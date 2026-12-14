@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 class SpaController {
 
-    @GetMapping({"/farms/{farmId}", "/farms/{farmId}/{section}"})
+    @GetMapping({"/farms/{farmId}", "/farms/{farmId}/{section}", "/farms/{farmId}/{section}/{itemId}"})
     String farm() {
         return "forward:/index.html";
     }

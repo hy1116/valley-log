@@ -292,7 +292,7 @@ a.friend.done:hover { background: var(--success-bg); }
 .skill-xp { text-align: right; font-variant-numeric: tabular-nums; }
 
 /* Comments */
-.comments { padding-top: 1.25rem; border-top: 1px solid var(--border); max-width: 720px; }
+.comments { padding-top: 1.25rem; border-top: 1px solid var(--border); }
 .comments .group-title { display: inline-flex; align-items: center; gap: 0.4rem; margin: 0; }
 .comment-form { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.75rem; }
 .comment-form input, .comment-form textarea {
@@ -311,7 +311,8 @@ a.friend.done:hover { background: var(--success-bg); }
 .comment-delete { margin-left: auto; display: inline-grid; place-items: center; padding: 0.25rem; border: 0; border-radius: var(--radius-sm); background: none; color: var(--muted); cursor: pointer; }
 .comment-delete:hover { background: var(--hover); color: var(--error-fg); }
 
-/* Item detail */
+/* Item detail: one column, so every block lines up with the title divider */
+.detail { max-width: 760px; }
 .back-link {
   align-self: flex-start; display: inline-flex; align-items: center; gap: 0.35rem;
   padding: 0; border: 0; background: none; color: var(--muted); font-weight: 500; cursor: pointer;
@@ -330,7 +331,7 @@ a.friend.done:hover { background: var(--success-bg); }
 .facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 0.75rem; margin: 0; }
 .fact { display: flex; flex-direction: column; gap: 0.2rem; padding: 0.75rem 1rem; }
 .fact dd { margin: 0; font-weight: 600; }
-.info-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; max-width: 640px; }
+.info-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
 .info-list li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.55rem 1rem; }
 .info-list li + li { border-top: 1px solid var(--border); }
 .info-list .muted { flex: none; font-variant-numeric: tabular-nums; }

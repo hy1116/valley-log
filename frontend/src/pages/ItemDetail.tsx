@@ -38,13 +38,16 @@ interface Props {
 
 export default function ItemDetail({ section, itemId, catalog, progress, farmer, backTo }: Props) {
   const navigate = useNavigate()
-  useEffect(() => window.scrollTo(0, 0), [section, itemId])
+  // Block body: newer browsers return a Promise from scrollTo, and an effect must not return one.
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [section, itemId])
   // Go back in history when we came from the list, so its search and filter are kept.
   const back = () => ((window.history.state?.idx ?? 0) > 0 ? navigate(-1) : navigate(backTo))
 
   const content = renderDetail(section, itemId, catalog, progress, farmer)
   return (
-    <section className="stack-lg">
+    <section className="stack-lg detail">
       <button type="button" className="back-link" onClick={back}>
         <ArrowLeft size={16} /> {SECTION_TITLES[section]}
       </button>
