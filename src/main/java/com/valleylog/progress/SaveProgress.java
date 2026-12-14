@@ -1,6 +1,7 @@
 package com.valleylog.progress;
 
 import java.util.List;
+import java.util.Map;
 
 import com.valleylog.farm.FarmSnapshot.GameDate;
 import com.valleylog.farm.FarmSnapshot.Skills;
@@ -17,7 +18,9 @@ public record SaveProgress(
         /* Valley weather today (sunny, rainy, greenRain, stormy, snowy, windy); null when unknown. */
         String weather,
         /* Game time on the hour (1400 = 2pm); null for save imports. */
-        Integer timeOfDay) {
+        Integer timeOfDay,
+        /* Objects held in inventories and chests: id → count per quality (normal, silver, gold, iridium); null when unknown. */
+        Map<String, List<Integer>> itemsOwned) {
 
     public record FarmerProgress(
             long uniqueId,

@@ -94,6 +94,8 @@ export interface SaveProgress {
   weather?: Weather | null
   /** Game time on the hour (1400 = 2pm, 2500 = 1am); null for save imports. */
   timeOfDay?: number | null
+  /** Objects held in inventories and chests: id → count per quality (normal, silver, gold, iridium); null when unknown. */
+  itemsOwned?: Record<string, number[]> | null
 }
 
 export interface BundleItem {

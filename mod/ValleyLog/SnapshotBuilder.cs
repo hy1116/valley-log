@@ -37,7 +37,8 @@ namespace ValleyLog
                 CommunityCenter: ReadCommunityCenter(),
                 Weather: ReadWeather(),
                 // Whole hours: fish times are on the hour, and syncing every 10 game minutes would be wasteful.
-                TimeOfDay: Game1.timeOfDay / 100 * 100));
+                TimeOfDay: Game1.timeOfDay / 100 * 100,
+                ItemsOwned: ReadItemsOwned()));
         }
 
         private static CommunityCenterData ReadCommunityCenter()
@@ -140,6 +141,52 @@ namespace ValleyLog
             }
             return result;
         }
+
+        /// <summary>
+        /// Objects the players hold: every farmer's inventory and every storage chest (fridges, sheds and the shared
+        /// Junimo chest included), as unqualified id → count per quality (normal, silver, gold, iridium). Placed
+        /// objects and items on the ground are not held, so they are left out.
+        /// </summary>
+        private static SortedDictionary<string, IReadOnlyList<int>> ReadItemsOwned()
+        {
+            var counts = new SortedDictionary<string, int[]>(StringComparer.Ordinal);
+            var seen = new HashSet<object>(ReferenceEqualityComparer.Instance);
+
+            void Add(IEnumerable<Item?> items)
+            {
+                if (!seen.Add(items)) return; // e.g. Junimo chests share one inventory
+                foreach (Item? item in items)
+                {
+                    if (item is not StardewValley.Object obj || !item.QualifiedItemId.StartsWith("(O)")) continue;
+                    int[] perQuality = counts.TryGetValue(item.ItemId, out int[]? existing) ? existing : counts[item.ItemId] = new int[4];
+                    perQuality[QualityIndex(obj.Quality)] += item.Stack;
+                }
+            }
+
+            foreach (Farmer farmer in Game1.getAllFarmers())
+                Add(farmer.Items);
+            Utility.ForEachLocation(location =>
+            {
+                foreach (StardewValley.Object obj in location.objects.Values)
+                {
+                    if (obj is StardewValley.Objects.Chest { playerChest.Value: true } chest)
+                        Add(chest.GetItemsForPlayer());
+                }
+                if (location is FarmHouse house && house.fridge.Value != null)
+                    Add(house.fridge.Value.Items);
+                if (location is IslandFarmHouse islandHouse && islandHouse.fridge.Value != null)
+                    Add(islandHouse.fridge.Value.Items);
+                return true;
+            });
+
+            var result = new SortedDictionary<string, IReadOnlyList<int>>(StringComparer.Ordinal);
+            foreach ((string id, int[] perQuality) in counts)
+                result[id] = perQuality;
+            return result;
+        }
+
+        /// <summary>Quality 0, 1, 2, 4 → index 0–3.</summary>
+        private static int QualityIndex(int quality) => quality switch { >= 4 => 3, 2 => 2, 1 => 1, _ => 0 };
 
         /// <summary>Weather in the valley (the island has its own), as the server names it.</summary>
         private static string ReadWeather()

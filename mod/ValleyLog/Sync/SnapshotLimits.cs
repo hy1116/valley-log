@@ -46,6 +46,7 @@ namespace ValleyLog.Sync
                     .ToList(),
                 InstallId = Truncate(snapshot.InstallId, MaxShortTextLength),
                 Weather = Truncate(snapshot.Weather, 16),
+                ItemsOwned = snapshot.ItemsOwned == null ? null : LimitOwned(snapshot.ItemsOwned),
                 CommunityCenter = snapshot.CommunityCenter == null ? null : Apply(snapshot.CommunityCenter),
             };
         }
@@ -91,6 +92,17 @@ namespace ValleyLog.Sync
                 CraftingRecipes = farmer.CraftingRecipes == null ? null : Limit(farmer.CraftingRecipes, MaxEntries, MaxRecipeNameLength),
                 MonstersKilled = farmer.MonstersKilled == null ? null : Limit(farmer.MonstersKilled),
             };
+        }
+
+        private static IReadOnlyDictionary<string, IReadOnlyList<int>> LimitOwned(IReadOnlyDictionary<string, IReadOnlyList<int>> source)
+        {
+            var result = new SortedDictionary<string, IReadOnlyList<int>>(StringComparer.Ordinal);
+            foreach (KeyValuePair<string, IReadOnlyList<int>> pair in source.OrderBy(p => p.Key, StringComparer.Ordinal))
+            {
+                if (result.Count >= MaxShippedEntries) break;
+                if (IsValidKey(pair.Key, MaxKeyLength) && pair.Value.Count == 4) result[pair.Key] = pair.Value;
+            }
+            return result;
         }
 
         /// <summary>Keeps entries with acceptable keys, sorted so that fingerprints stay stable.</summary>

@@ -47,6 +47,7 @@ namespace ValleyLog.Tests
             Assert.Equal(65, farmer.GetProperty("monstersKilled").GetProperty("Green Slime").GetInt32());
             Assert.Equal("rainy", root.GetProperty("weather").GetString());
             Assert.Equal(1400, root.GetProperty("timeOfDay").GetInt32());
+            Assert.Equal(2, root.GetProperty("itemsOwned").GetProperty("24")[2].GetInt32());
         }
 
         [Fact]
@@ -357,7 +358,8 @@ namespace ValleyLog.Tests
                     ItemNames: new SortedDictionary<string, string>(StringComparer.Ordinal) { ["24"] = "파스닙" },
                     Joja: false),
                 Weather: "rainy",
-                TimeOfDay: 1400);
+                TimeOfDay: 1400,
+                ItemsOwned: new SortedDictionary<string, IReadOnlyList<int>>(StringComparer.Ordinal) { ["24"] = new[] { 3, 0, 2, 0 } });
         }
     }
 }

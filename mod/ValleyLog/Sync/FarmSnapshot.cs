@@ -17,7 +17,8 @@ namespace ValleyLog.Sync
         string? InstallId = null,
         CommunityCenterData? CommunityCenter = null,
         string? Weather = null,
-        int? TimeOfDay = null);
+        int? TimeOfDay = null,
+        IReadOnlyDictionary<string, IReadOnlyList<int>>? ItemsOwned = null);
 
     /// <summary>
     /// Community center bundles of this save, which can be remixed or changed by mods.

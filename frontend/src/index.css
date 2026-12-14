@@ -306,6 +306,12 @@ a.friend.done:hover { background: var(--success-bg); }
 /* Today */
 .today-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 0.75rem; }
 .today-card { min-width: 0; display: flex; flex-direction: column; gap: 0.4rem; padding: 1rem 1.1rem; }
+.today-grid.three { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.6fr); }
+.ready-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.ready-list a { display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.2rem 0.3rem; margin: 0 -0.3rem; border-radius: var(--radius-sm); }
+.ready-list a:hover { background: var(--hover); }
+.owned-note { display: inline-flex; align-items: center; gap: 0.3rem; color: var(--success); }
+.tag.owned { color: var(--success); border-color: var(--success-border); background: var(--success-bg); }
 a.today-card:hover { border-color: var(--fg); }
 .birthday-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
 .birthday { display: flex; align-items: baseline; gap: 0.6rem; padding: 0.25rem 0.3rem; border-radius: var(--radius-sm); }
@@ -315,7 +321,7 @@ a.today-card:hover { border-color: var(--fg); }
 .birthday-name { font-weight: 600; white-space: nowrap; }
 .birthday-gift { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 640px) {
-  .today-grid { grid-template-columns: minmax(0, 1fr); }
+  .today-grid, .today-grid.three { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* "Catchable now" filter */

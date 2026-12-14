@@ -1,4 +1,4 @@
-import { ArrowRight, Cake, Check, Clock, Coins, CookingPot, Download, Fish, Gift, Hammer, Heart, Landmark, LayoutDashboard, Menu, Package, Puzzle, Search, Sprout, Swords, TrendingUp, Truck, X, type LucideIcon } from 'lucide-react'
+import { ArrowRight, Cake, Check, Clock, Coins, CookingPot, Download, Fish, Gift, Hammer, Heart, Backpack, Landmark, LayoutDashboard, Menu, Package, Puzzle, Search, Sprout, Swords, TrendingUp, Truck, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, useParams, useSearchParams } from 'react-router'
 import { ApiError, MOD_UPDATE_URL, api, type Catalog, type FarmerProgress, type InstalledMod, type SaveProgress } from '../api'
@@ -11,6 +11,7 @@ import LiveBadge from '../components/LiveBadge'
 import BundlesSection from '../components/BundlesSection'
 import ModUpdate from '../components/ModUpdate'
 import { installedVersion, useLatestModVersion } from '../modVersion'
+import { canFillBundleSlot, fillable, ownedCount, type ItemsOwned } from '../owned'
 import ProgressBar from '../components/ProgressBar'
 import SkillsPanel from '../components/SkillsPanel'
 import ShareButton from '../components/ShareButton'
@@ -211,7 +212,7 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
                 {section === 'friends' && catalog && <FriendsSection base={base} catalog={catalog} farmer={farmer} flash={flash} />}
                 {section === 'bundles' && catalog && <BundlesPage base={base} catalog={catalog} progress={progress} />}
                 {section === 'crafting' && catalog && <CraftingSection base={base} catalog={catalog} farmer={farmer} flash={flash} />}
-                {section === 'shipping' && catalog && <ShippingSection base={base} catalog={catalog} farmer={farmer} flash={flash} />}
+                {section === 'shipping' && catalog && <ShippingSection base={base} catalog={catalog} farmer={farmer} owned={progress.itemsOwned} flash={flash} />}
                 {section === 'monsters' && catalog && <MonstersSection catalog={catalog} farmer={farmer} />}
               </>
             )}
@@ -283,8 +284,9 @@ function TodayPanel({ base, catalog, progress, farmer }: { base: string; catalog
   const biting = catalog.fish.filter((f) => f.type !== 'LEGENDARY_FAMILY' && !caught.has(f.id)
     && catchableNow(catalog.details.fish[f.id], conditions)).length
   const birthdays = upcomingBirthdays(catalog, progress.date)
+  const ready = progress.itemsOwned ? fillable(catalog, progress, farmer, progress.itemsOwned) : null
   return (
-    <div className="today-grid">
+    <div className={`today-grid${ready ? ' three' : ''}`}>
       <Link to={`${base}/fish?now=1&status=missing`} className="card today-card">
         <span className="stat-label"><Clock size={14} /> 지금 잡을 수 있는 새 물고기</span>
         <span className="stat-value">{biting}마리</span>
@@ -294,6 +296,17 @@ function TodayPanel({ base, catalog, progress, farmer }: { base: string; catalog
           {conditions.time != null ? <> · {formatGameTime(conditions.time)}</> : <> · 시간 무관</>}
         </span>
       </Link>
+      {ready && (
+        <div className="card today-card">
+          <span className="stat-label"><Backpack size={14} /> 가지고 있는 걸로 채울 수 있어요</span>
+          <ul className="ready-list">
+            <li><Link to={`${base}/museum?owned=1&status=missing`}>박물관 기증 <strong>{ready.museum.length}개</strong></Link></li>
+            {farmer.shipping && <li><Link to={`${base}/shipping?owned=1&status=missing`}>출하 <strong>{ready.shipping.length}개</strong></Link></li>}
+            {progress.communityCenter && <li><Link to={`${base}/bundles?owned=1`}>마을회관 꾸러미 <strong>{ready.bundleSlots}칸</strong></Link></li>}
+          </ul>
+          <span className="muted small">소지품과 상자 기준</span>
+        </div>
+      )}
       <div className="card today-card">
         <span className="stat-label"><Cake size={14} /> 다가오는 생일 (7일 이내)</span>
         {birthdays.length === 0 ? (
@@ -391,6 +404,31 @@ function useFilter() {
   }
 }
 
+/** An on/off filter kept in the URL (e.g. ?owned=1), like the search. */
+function useToggleParam(name: string): [boolean, () => void] {
+  const [params, setParams] = useSearchParams()
+  const on = params.get(name) === '1'
+  const toggle = () => setParams((current) => {
+    const next = new URLSearchParams(current)
+    if (on) next.delete(name)
+    else next.set(name, '1')
+    return next
+  }, { replace: true })
+  return [on, toggle]
+}
+
+/** "Only what I hold" filter for collections that items in inventories and chests can fill. */
+function OwnedToggle({ on, onToggle, count }: { on: boolean; onToggle: () => void; count: number }) {
+  return (
+    <div className="now-filter">
+      <button type="button" className={`chip-toggle${on ? ' active' : ''}`} aria-pressed={on} onClick={onToggle}>
+        <Backpack size={14} /> 가지고 있는 것만
+      </button>
+      <span className="muted small">소지품·상자에 있는데 아직 안 채운 것 {count}개</span>
+    </div>
+  )
+}
+
 /** Catalog entries as grid items: Korean name, with the English one kept for search. */
 interface NamedItem extends Item {
   englishName: string
@@ -406,14 +444,7 @@ interface FishSectionProps {
 
 function FishSection({ base, catalog, farmer, progress, flash }: FishSectionProps) {
   const f = useFilter()
-  const [params, setParams] = useSearchParams()
-  const nowOnly = params.get('now') === '1'
-  const toggleNow = () => setParams((current) => {
-    const next = new URLSearchParams(current)
-    if (nowOnly) next.delete('now')
-    else next.set('now', '1')
-    return next
-  }, { replace: true })
+  const [nowOnly, toggleNow] = useToggleParam('now')
   const conditions = conditionsOf(progress)
   const done = new Set(farmer.fish.completedIds)
   const items = useMemo<NamedItem[]>(
@@ -481,7 +512,11 @@ function CookingSection({ base, catalog, farmer, flash }: { base: string; catalo
 
 function MuseumSection({ base, catalog, progress, flash }: { base: string; catalog: Catalog; progress: SaveProgress; flash: Set<string> }) {
   const f = useFilter()
+  const [ownedOnly, toggleOwned] = useToggleParam('owned')
   const done = new Set(progress.museum.completedIds)
+  const owned = progress.itemsOwned
+  // Held but not donated yet: shown with a "보유 중" tag.
+  const held = new Set(owned ? catalog.museum.map((m) => m.id).filter((id) => !done.has(id) && ownedCount(owned, id) > 0) : [])
   const groups = useMemo(() => {
     const named = (kind: 'ARTIFACT' | 'MINERAL'): NamedItem[] => catalog.museum
       .filter((m) => m.kind === kind)
@@ -495,6 +530,7 @@ function MuseumSection({ base, catalog, progress, flash }: { base: string; catal
     <section className="stack">
       <SectionHeader title="박물관 기증" done={progress.museum.completed} total={progress.museum.total}>
         <Filters query={f.query} onQuery={f.setQuery} status={f.status} onStatus={f.setStatus} placeholder="유물·광물 검색 (한글·영어)" />
+        {owned && <OwnedToggle on={ownedOnly} onToggle={toggleOwned} count={held.size} />}
       </SectionHeader>
       {groups.map((g) => (
         <div key={g.title} className="stack-sm">
@@ -502,9 +538,11 @@ function MuseumSection({ base, catalog, progress, flash }: { base: string; catal
             {g.title} <span className="muted">{g.items.filter((i) => done.has(i.id)).length} / {g.items.length}</span>
           </h3>
           <ItemGrid
-            items={g.items.filter((i) => matches([i.name, i.englishName], done.has(i.id), f.query, f.status))}
+            items={g.items.filter((i) => matches([i.name, i.englishName], done.has(i.id), f.query, f.status)
+              && (!ownedOnly || held.has(i.id)))}
             doneIds={done}
             highlightIds={flash}
+            partial={{ ids: held, label: '보유 중' }}
             linkTo={(id) => `${base}/museum/${id}`}
           />
         </div>
@@ -577,24 +615,37 @@ function CraftingSection({ base, catalog, farmer, flash }: { base: string; catal
   )
 }
 
-function ShippingSection({ base, catalog, farmer, flash }: { base: string; catalog: Catalog; farmer: FarmerProgress; flash: Set<string> }) {
+interface ShippingSectionProps {
+  base: string
+  catalog: Catalog
+  farmer: FarmerProgress
+  owned: ItemsOwned | null | undefined
+  flash: Set<string>
+}
+
+function ShippingSection({ base, catalog, farmer, owned, flash }: ShippingSectionProps) {
   const f = useFilter()
+  const [ownedOnly, toggleOwned] = useToggleParam('owned')
   const items = useMemo<NamedItem[]>(
     () => catalog.shipping.map((s) => ({ id: s.id, name: catalog.details.shipping[s.id]?.nameKo ?? s.name, englishName: s.name })),
     [catalog],
   )
   if (!farmer.shipping) return <NeedsModUpdate icon={Truck} title="출하" />
   const shipped = new Set(farmer.shipping.completedIds)
+  const held = new Set(owned ? catalog.shipping.map((s) => s.id).filter((id) => !shipped.has(id) && ownedCount(owned, id) > 0) : [])
   return (
     <section className="stack">
       <SectionHeader title="출하 도감" done={farmer.shipping.completed} total={farmer.shipping.total}>
         <p className="muted small">물고기·요리·유물·광물은 각자의 도감에서 세요.</p>
         <Filters query={f.query} onQuery={f.setQuery} status={f.status} onStatus={f.setStatus} placeholder="품목 검색 (한글·영어)" />
+        {owned && <OwnedToggle on={ownedOnly} onToggle={toggleOwned} count={held.size} />}
       </SectionHeader>
       <ItemGrid
-        items={items.filter((i) => matches([i.name, i.englishName], shipped.has(i.id), f.query, f.status))}
+        items={items.filter((i) => matches([i.name, i.englishName], shipped.has(i.id), f.query, f.status)
+          && (!ownedOnly || held.has(i.id)))}
         doneIds={shipped}
         highlightIds={flash}
+        partial={{ ids: held, label: '보유 중' }}
         linkTo={(id) => `${base}/shipping/${encodeURIComponent(id)}`}
       />
     </section>
@@ -704,5 +755,15 @@ function WaitingForData({ farmId }: { farmId: string }) {
 
 function BundlesPage({ base, catalog, progress }: { base: string; catalog: Catalog; progress: SaveProgress }) {
   const filter = useFilter()
-  return <BundlesSection base={base} catalog={catalog} progress={progress.communityCenter} filter={filter} />
+  const [ownedOnly, toggleOwned] = useToggleParam('owned')
+  const owned = progress.itemsOwned
+  const slots = owned
+    ? (progress.communityCenter?.rooms ?? []).flatMap((r) => r.bundles).filter((b) => !b.complete)
+      .reduce((sum, b) => sum + b.items.filter((i) => canFillBundleSlot(owned, i)).length, 0)
+    : 0
+  return (
+    <BundlesSection base={base} catalog={catalog} progress={progress.communityCenter} filter={filter}
+      owned={owned} ownedOnly={ownedOnly}
+      toolbar={owned && <OwnedToggle on={ownedOnly} onToggle={toggleOwned} count={slots} />} />
+  )
 }

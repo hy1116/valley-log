@@ -67,5 +67,6 @@ class ProgressCalculatorTest {
                 .returns(false, MonsterGoalProgress::complete);
         assertThat(progress.weather()).isEqualTo("rainy");
         assertThat(progress.timeOfDay()).as("unknown for save imports").isNull();
+        assertThat(progress.itemsOwned()).as("chests are not read from saves").isNull();
     }
 }

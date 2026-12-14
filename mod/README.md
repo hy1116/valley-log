@@ -1,6 +1,6 @@
 # Valley Log SMAPI mod
 
-Sends the farm state (fish caught, museum donations, friendships, cooking, skill levels, community center bundles, items shipped, crafting, monsters killed, weather and time, money, date) and the installed
+Sends the farm state (fish caught, museum donations, friendships, cooking, skill levels, community center bundles, items shipped, crafting, monsters killed, weather and time, items held in inventories and chests, money, date) and the installed
 SMAPI mod list to the Valley Log server while you play. Only the host sends data in multiplayer, since it has every farmer's data.
 
 ## When it syncs

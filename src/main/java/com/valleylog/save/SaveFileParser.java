@@ -115,7 +115,7 @@ public class SaveFileParser {
                 parseInt(rootFields.get("dayOfMonth")));
         String farmName = player.childText("farmName").orElse("");
         return new FarmSnapshot(null, rootFields.get("gameVersion"), farmName, date, List.copyOf(farmers), Set.copyOf(museum),
-                null, null, null, communityCenter(bundleData, bundleProgress, player), weather(rootFields), null);
+                null, null, null, communityCenter(bundleData, bundleProgress, player), weather(rootFields), null, null);
     }
 
     /** The save is written overnight, so these hold the weather of the day it loads into. */

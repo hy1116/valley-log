@@ -26,6 +26,8 @@ import jakarta.validation.constraints.Size;
  * @param communityCenter community center bundles of the save; null when unknown (older clients, 1.5 saves)
  * @param weather      valley weather today: sunny, rainy, greenRain, stormy, snowy or windy; null when unknown
  * @param timeOfDay    game time as the game counts it (1400 = 2pm, 2500 = 1am), on the hour; null for save imports
+ * @param itemsOwned   objects held in inventories and storage chests: unqualified id → count per quality
+ *                     (normal, silver, gold, iridium); null when unknown (save imports, older clients)
  */
 public record FarmSnapshot(
         Instant capturedAt,
@@ -39,7 +41,8 @@ public record FarmSnapshot(
         @Size(max = 32) String installId,
         @Valid CommunityCenterData communityCenter,
         @Size(max = 16) String weather,
-        @Min(0) @Max(2600) Integer timeOfDay) {
+        @Min(0) @Max(2600) Integer timeOfDay,
+        @Size(max = 3000) Map<@Size(max = 64) String, @NotNull @Size(min = 4, max = 4) List<@NotNull @Min(0) Integer>> itemsOwned) {
 
     /**
      * Bundles as the save defines them: they can be remixed or changed by mods, so they are not in the catalog.
@@ -101,6 +104,6 @@ public record FarmSnapshot(
 
     public FarmSnapshot withCapturedAt(Instant time) {
         return new FarmSnapshot(time, gameVersion, farmName, date, farmers, museumDonations, smapiVersion, mods, installId,
-                communityCenter, weather, timeOfDay);
+                communityCenter, weather, timeOfDay, itemsOwned);
     }
 }

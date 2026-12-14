@@ -42,7 +42,8 @@ public class ProgressCalculator {
                 save.farmers().stream().map(this::farmer).toList(),
                 save.communityCenter() == null ? null : CommunityCenterProgress.of(save.communityCenter()),
                 save.weather(),
-                save.timeOfDay());
+                save.timeOfDay(),
+                save.itemsOwned());
     }
 
     private FarmerProgress farmer(FarmerData data) {

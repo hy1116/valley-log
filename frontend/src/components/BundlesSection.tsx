@@ -1,7 +1,9 @@
-import { Check, Download, Gift, Package } from 'lucide-react'
+import { Backpack, Check, Download, Gift, Package } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { MOD_UPDATE_URL, type Bundle, type BundleItem, type Catalog, type CommunityCenterProgress } from '../api'
 import { matches, type StatusFilter } from '../filters'
+import { canFillBundleSlot, type ItemsOwned } from '../owned'
 import Filters from './Filters'
 import ProgressBar from './ProgressBar'
 
@@ -24,6 +26,12 @@ interface Props {
   catalog: Catalog
   progress: CommunityCenterProgress | null | undefined
   filter: { query: string; setQuery: (q: string) => void; status: StatusFilter; setStatus: (s: StatusFilter) => void }
+  /** Items in inventories and chests; null when unknown. */
+  owned?: ItemsOwned | null
+  /** Only bundles with a slot that held items can fill now. */
+  ownedOnly?: boolean
+  /** Extra filters under the search. */
+  toolbar?: ReactNode
 }
 
 /** Korean name of a bundle item: the game's translation for vanilla items, else the name the mod sent. */
@@ -44,7 +52,7 @@ function itemLink(base: string, catalog: Catalog, id: string) {
   return null
 }
 
-export default function BundlesSection({ base, catalog, progress, filter: f }: Props) {
+export default function BundlesSection({ base, catalog, progress, filter: f, owned, ownedOnly = false, toolbar }: Props) {
   if (!progress) {
     return (
       <div className="card empty-state">
@@ -61,6 +69,7 @@ export default function BundlesSection({ base, catalog, progress, filter: f }: P
 
   const visible = (bundle: Bundle) =>
     matches([bundleName(catalog, bundle), bundle.name, ...bundle.items.map((i) => itemName(catalog, i))], bundle.complete, f.query, f.status)
+    && (!ownedOnly || (!bundle.complete && bundle.items.some((i) => canFillBundleSlot(owned, i))))
 
   return (
     <section className="stack">
@@ -74,6 +83,7 @@ export default function BundlesSection({ base, catalog, progress, filter: f }: P
           <p className="alert warning">조자 회원이라 꾸러미 대신 조자 개발 양식으로 마을회관을 복구해요.</p>
         )}
         <Filters query={f.query} onQuery={f.setQuery} status={f.status} onStatus={f.setStatus} placeholder="꾸러미·아이템 검색" />
+        {toolbar}
       </div>
 
       {progress.rooms.map((room) => {
@@ -87,7 +97,7 @@ export default function BundlesSection({ base, catalog, progress, filter: f }: P
               {room.id === BONUS_ROOM && <span className="tag">복구 후</span>}
             </h3>
             <div className="bundle-grid">
-              {bundles.map((bundle) => <BundleCard key={bundle.index} base={base} catalog={catalog} bundle={bundle} />)}
+              {bundles.map((bundle) => <BundleCard key={bundle.index} base={base} catalog={catalog} bundle={bundle} owned={owned} />)}
             </div>
           </div>
         )
@@ -99,9 +109,11 @@ export default function BundlesSection({ base, catalog, progress, filter: f }: P
   )
 }
 
-function BundleCard({ base, catalog, bundle }: { base: string; catalog: Catalog; bundle: Bundle }) {
+function BundleCard({ base, catalog, bundle, owned }: { base: string; catalog: Catalog; bundle: Bundle; owned?: ItemsOwned | null }) {
   // A completed bundle can have more slots marked than it needed.
   const donated = Math.min(bundle.donated, bundle.required)
+  const fillable = (item: BundleItem) => !bundle.complete && canFillBundleSlot(owned, item)
+  const fillableCount = bundle.items.filter(fillable).length
   const rewardName = bundle.reward?.type === 'O' ? catalog.details.items[bundle.reward.id] : null
   return (
     <div className={`card bundle${bundle.complete ? ' done' : ''}`}>
@@ -115,6 +127,9 @@ function BundleCard({ base, catalog, bundle }: { base: string; catalog: Catalog;
       {bundle.required < bundle.items.length && (
         <p className="muted small">{bundle.items.length}개 중 {bundle.required}개만 넣으면 돼요</p>
       )}
+      {fillableCount > 0 && (
+        <p className="small owned-note"><Backpack size={13} /> 가지고 있는 걸로 {fillableCount}칸 채울 수 있어요</p>
+      )}
       <ul className="bundle-items">
         {bundle.items.map((item, i) => {
           const name = itemName(catalog, item)
@@ -127,6 +142,7 @@ function BundleCard({ base, catalog, bundle }: { base: string; catalog: Catalog;
               <span className="bundle-item-name">{name}</span>
               {item.id !== '-1' && item.count > 1 && <span className="muted small">×{item.count}</span>}
               {QUALITY[item.quality] && <span className="tag">{QUALITY[item.quality]} 품질</span>}
+              {fillable(item) && <span className="tag owned" title="소지품·상자에 있어요">보유</span>}
             </>
           )
           return (
