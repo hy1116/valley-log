@@ -8,7 +8,7 @@ const LABELS: Record<LiveStatus, string> = {
 
 export default function LiveBadge({ status }: { status: LiveStatus }) {
   return (
-    <span className={`live-badge ${status}`}>
+    <span className={`live-badge ${status}`} title="게임과의 실시간 연결 상태">
       <span className="dot" aria-hidden />
       {LABELS[status]}
     </span>

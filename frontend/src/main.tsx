@@ -11,6 +11,7 @@ createRoot(document.getElementById('root')!).render(
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/farms/:farmId" element={<FarmPage />} />
+        <Route path="/farms/:farmId/:section" element={<FarmPage />} />
         <Route path="*" element={<HomePage />} />
       </Routes>
     </BrowserRouter>

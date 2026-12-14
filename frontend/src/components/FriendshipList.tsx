@@ -1,33 +1,32 @@
-import type { Friendship, Villager } from '../api'
+import { Heart } from 'lucide-react'
+import type { Friendship } from '../api'
 import { isMaxed } from '../friendship'
 
 interface Props {
   friendships: Friendship[]
-  villagers: Villager[]
-  onlyMissing: boolean
+  marriageable: Set<string>
   highlightIds: Set<string>
 }
 
-export default function FriendshipList({ friendships, villagers, onlyMissing, highlightIds }: Props) {
-  const marriageable = new Set(villagers.filter((v) => v.marriageable).map((v) => v.id))
-  const visible = onlyMissing ? friendships.filter((f) => !isMaxed(f)) : friendships
-  if (visible.length === 0) {
-    return <p className="empty">모든 주민과 최고 하트예요! 💖</p>
-  }
+export default function FriendshipList({ friendships, marriageable, highlightIds }: Props) {
+  if (friendships.length === 0) return <p className="empty">조건에 맞는 주민이 없어요.</p>
   return (
-    <ul className="friendships">
-      {visible.map((f) => (
-        <li key={f.villagerId} className={`friend${isMaxed(f) ? ' maxed' : ''}${highlightIds.has(f.villagerId) ? ' just-done' : ''}`}>
-          <span className="friend-name">
-            {f.name}
-            {marriageable.has(f.villagerId) && <span className="badge">연애</span>}
-          </span>
-          <span className="hearts" aria-label={`${f.hearts} / ${f.maxHearts} 하트`}>
+    <ul className="friend-list">
+      {friendships.map((f) => (
+        <li key={f.villagerId} className={`friend${isMaxed(f) ? ' done' : ''}${highlightIds.has(f.villagerId) ? ' flash' : ''}`}>
+          <div className="friend-name">
+            <span>{f.name}</span>
+            {marriageable.has(f.villagerId) && <span className="tag">연애 가능</span>}
+          </div>
+          <div className="hearts" aria-label={`${f.hearts} / ${f.maxHearts} 하트`}>
             {Array.from({ length: Math.max(f.maxHearts, f.hearts) }, (_, i) => (
-              <span key={i} className={i < f.hearts ? 'heart full' : 'heart'}>♥</span>
+              <Heart key={i} size={14} className={i < f.hearts ? 'heart full' : 'heart'} />
             ))}
-          </span>
-          <span className="friend-points">{f.points.toLocaleString('ko-KR')}pt</span>
+          </div>
+          <div className="friend-points">
+            {f.hearts}/{f.maxHearts}
+            <span className="muted"> · {f.points.toLocaleString('ko-KR')}pt</span>
+          </div>
         </li>
       ))}
     </ul>
