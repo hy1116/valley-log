@@ -1,0 +1,34 @@
+package com.valleylog.catalog;
+
+import java.util.List;
+
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+/** Read-only access to static game data for the frontend. */
+@RestController
+@RequestMapping("/api/catalog")
+public class CatalogController {
+
+    private final GameCatalog catalog;
+
+    public CatalogController(GameCatalog catalog) {
+        this.catalog = catalog;
+    }
+
+    @GetMapping("/villagers")
+    public List<Villager> villagers() {
+        return catalog.villagers().all();
+    }
+
+    @GetMapping("/fish")
+    public List<Fish> fish() {
+        return catalog.fish().all();
+    }
+
+    @GetMapping("/museum")
+    public List<MuseumItem> museum() {
+        return catalog.museum().all();
+    }
+}

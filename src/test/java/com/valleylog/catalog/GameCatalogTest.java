@@ -1,0 +1,48 @@
+package com.valleylog.catalog;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+
+import tools.jackson.databind.json.JsonMapper;
+
+class GameCatalogTest {
+
+    private final GameCatalog catalog = new GameCatalog(JsonMapper.builder().build());
+
+    @Test
+    void loadsAllSocialVillagers() {
+        assertThat(catalog.villagers().size()).isEqualTo(34);
+        assertThat(catalog.villagers().all()).filteredOn(Villager::marriageable).hasSize(12);
+        assertThat(catalog.villagers().find("Krobus")).get()
+                .returns(false, Villager::marriageable)
+                .returns(10, Villager::maxHearts);
+    }
+
+    @Test
+    void museumHas95Donations() {
+        assertThat(catalog.museum().size()).isEqualTo(95);
+        assertThat(catalog.museum().all()).filteredOn(i -> i.kind() == MuseumItem.Kind.ARTIFACT).hasSize(42);
+        assertThat(catalog.museum().all()).filteredOn(i -> i.kind() == MuseumItem.Kind.MINERAL).hasSize(53);
+        assertThat(catalog.museum().find("578")).get().returns("Star Shards", MuseumItem::name);
+        assertThat(catalog.museum().contains("102")).as("Lost Book is not a museum donation").isFalse();
+    }
+
+    @Test
+    void fishCatalogSeparatesLegendaryFamily() {
+        assertThat(catalog.fish().find("128")).get().returns("Pufferfish", Fish::name);
+        assertThat(catalog.fish().find("163")).get().returns(Fish.FishType.LEGENDARY, Fish::type);
+        assertThat(catalog.fish().all()).filteredOn(f -> !f.countsTowardCollection()).hasSize(5);
+    }
+
+    @Test
+    void rejectsDuplicateIds() {
+        var duplicated = List.of(new Villager("Abigail", "Abigail", true), new Villager("Abigail", "Abby", true));
+        assertThatThrownBy(() -> new Catalog<>("villagers", duplicated))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("duplicate id 'Abigail'");
+    }
+}
