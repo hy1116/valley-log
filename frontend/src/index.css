@@ -120,6 +120,11 @@ button, input, select { font: inherit; color: inherit; }
 
 .alert { padding: 0.6rem 0.8rem; border-radius: var(--radius-sm); border: 1px solid; font-size: 0.929rem; }
 .alert.warning { background: var(--warning-bg); border-color: var(--warning-border); color: var(--warning-fg); }
+.alert.success { display: flex; align-items: center; gap: 0.4rem; background: var(--success-bg); border-color: var(--success-border); color: var(--fg); }
+.alert.success svg { color: var(--success); flex: none; }
+.steps { margin: 0; padding-left: 1.25rem; display: flex; flex-direction: column; gap: 0.35rem; }
+.row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.details-body { margin-top: 0.75rem; }
 .alert.error { background: var(--error-bg); border-color: var(--error-border); color: var(--error-fg); margin-bottom: 1rem; }
 
 .code-inline { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.857rem; background: var(--hover); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.4rem 0.6rem; }

@@ -34,8 +34,13 @@ echo "Building..."
 (cd "$REPO" && ./gradlew bootJar -q)
 JAR="$(ls "$REPO"/build/libs/*.jar | grep -v -- '-plain.jar' | head -1)"
 
-# Stop the running app before replacing its jar.
+# Stop the running app before replacing its jar. bootout is asynchronous: wait until the service is gone,
+# otherwise the bootstrap below fails with "Input/output error".
 launchctl bootout "$DOMAIN/$LABEL" 2>/dev/null || true
+for _ in $(seq 1 40); do
+  launchctl print "$DOMAIN/$LABEL" >/dev/null 2>&1 || break
+  sleep 0.5
+done
 
 mkdir -p "$APP_DIR" "$(dirname "$PLIST")"
 cp "$JAR" "$APP_DIR/valley-log.jar"
