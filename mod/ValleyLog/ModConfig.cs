@@ -18,6 +18,12 @@ namespace ValleyLog
         /// <summary>Random id of this download, shown in the SMAPI console and on the dashboard.</summary>
         public string InstallId { get; set; } = "";
 
+        /// <summary>
+        /// The save this farm belongs to (the game's unique id). Set automatically by the first save that syncs, so
+        /// loading another save does not overwrite this farm. Clear it, or run valleylog_bind, to switch saves.
+        /// </summary>
+        public string SaveId { get; set; } = "";
+
         /// <summary>Whether to include your installed mod list (shown on the farm's dashboard).</summary>
         public bool ShareModList { get; set; } = true;
 

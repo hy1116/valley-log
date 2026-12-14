@@ -24,7 +24,7 @@ namespace ValleyLog
                 .Select(ToFarmerData)
                 .ToList();
 
-            return new FarmSnapshot(
+            return SnapshotLimits.Apply(new FarmSnapshot(
                 CapturedAt: DateTimeOffset.UtcNow,
                 GameVersion: Game1.version,
                 FarmName: Game1.player.farmName.Value,
@@ -33,7 +33,7 @@ namespace ValleyLog
                 MuseumDonations: ReadMuseumDonations(),
                 SmapiVersion: Constants.ApiVersion.ToString(),
                 Mods: modRegistry == null ? null : ReadMods(modRegistry),
-                InstallId: string.IsNullOrWhiteSpace(installId) ? null : installId);
+                InstallId: string.IsNullOrWhiteSpace(installId) ? null : installId));
         }
 
         private static IReadOnlyList<InstalledMod> ReadMods(IModRegistry registry)

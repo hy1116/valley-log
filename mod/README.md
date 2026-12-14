@@ -11,7 +11,19 @@ SMAPI mod list to the Valley Log server while you play. Only the host sends data
 
 On startup the SMAPI console shows the install ID of this download and the dashboard link.
 
-Console commands in SMAPI: `valleylog_status`, `valleylog_sync` (send now, and resume after an error).
+## One save per farm
+
+The first save that syncs is linked to the farm (`SaveId` in `config.json`). Other saves loaded later are
+not sent, so they cannot overwrite the farm; the game shows a message instead. To move the farm to another
+save, load that save and run `valleylog_bind` (or clear `SaveId`).
+
+Values the server would reject (e.g. modded items with ids over 64 characters, which the dashboard does not
+show anyway) are left out of the snapshot, so one modded item cannot stop the sync.
+
+Console commands in SMAPI: `valleylog_status`, `valleylog_sync` (send now, and resume after an error),
+`valleylog_bind` (link the loaded save to the farm).
+
+In-game messages are translated in `i18n/` (English default, Korean).
 
 ## Build
 
@@ -48,6 +60,7 @@ Copy the mod folder into `Mods`, run the game once to create `config.json`, then
   "IngestToken": "vl_...",
   "FarmId": "<farm id from the dashboard URL>",
   "InstallId": "",
+  "SaveId": "",
   "ShareModList": true,
   "SyncIntervalSeconds": 5
 }

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Concurrent;
+using System.Globalization;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewValley;
@@ -9,7 +10,8 @@ namespace ValleyLog
 {
     /// <summary>
     /// Sends the farm state to Valley Log when a save loads, each day starts, after saving, and every few
-    /// seconds while playing if anything changed. Only the host sends: it has every farmer's data.
+    /// seconds while playing if anything changed. Only the host sends: it has every farmer's data, and only
+    /// from the save the farm is bound to (<see cref="ModConfig.SaveId"/>), so other saves never overwrite it.
     /// </summary>
     internal sealed class ModEntry : Mod
     {
@@ -19,6 +21,7 @@ namespace ValleyLog
         private int secondsUntilCheck;
         private bool announcedConnection;
         private bool warnedFarmhand;
+        private bool warnedOtherSave;
 
         public override void Entry(IModHelper helper)
         {
@@ -28,7 +31,11 @@ namespace ValleyLog
             helper.Events.GameLoop.SaveLoaded += (_, _) => Sync(force: true);
             helper.Events.GameLoop.DayStarted += (_, _) => Sync(force: true);
             helper.Events.GameLoop.Saved += (_, _) => Sync(force: true);
-            helper.Events.GameLoop.ReturnedToTitle += (_, _) => warnedFarmhand = false;
+            helper.Events.GameLoop.ReturnedToTitle += (_, _) =>
+            {
+                warnedFarmhand = false;
+                warnedOtherSave = false;
+            };
             helper.Events.GameLoop.OneSecondUpdateTicked += OnOneSecondUpdateTicked;
 
             helper.ConsoleCommands.Add("valleylog_sync", "Sends the current farm state to Valley Log now.", (_, _) =>
@@ -37,6 +44,8 @@ namespace ValleyLog
                 if (!Sync(force: true))
                     Monitor.Log("Nothing sent: load a save first (as host), or check the messages above.", LogLevel.Info);
             });
+            helper.ConsoleCommands.Add("valleylog_bind", "Links the loaded save to your Valley Log farm, replacing the "
+                + "save it was linked to, and syncs it.", (_, _) => BindCurrentSave());
             helper.ConsoleCommands.Add("valleylog_status", "Shows the Valley Log connection status.", (_, _) => LogStatus());
         }
 
@@ -94,6 +103,8 @@ namespace ValleyLog
                 }
                 return false;
             }
+            if (!IsBoundSave())
+                return false;
 
             try
             {
@@ -106,6 +117,50 @@ namespace ValleyLog
             }
         }
 
+        private static string CurrentSaveId()
+        {
+            return Game1.uniqueIDForThisGame.ToString(CultureInfo.InvariantCulture);
+        }
+
+        /// <summary>Binds the first save that syncs to the farm; afterwards only that save is sent.</summary>
+        private bool IsBoundSave()
+        {
+            string current = CurrentSaveId();
+            if (string.IsNullOrWhiteSpace(config.SaveId))
+            {
+                config.SaveId = current;
+                Helper.WriteConfig(config);
+                Monitor.Log($"Linked this save ({Game1.player.farmName.Value} Farm, id {current}) to your Valley Log farm.", LogLevel.Info);
+                return true;
+            }
+            if (config.SaveId.Trim() == current)
+                return true;
+
+            if (!warnedOtherSave)
+            {
+                warnedOtherSave = true;
+                Monitor.Log($"This save (id {current}) is not the one linked to your Valley Log farm (id {config.SaveId}), "
+                    + "so it is not synced. To sync this save to the farm instead, run valleylog_bind.", LogLevel.Warn);
+                Game1.addHUDMessage(new HUDMessage(Helper.Translation.Get("hud.other-save").ToString(), HUDMessage.error_type));
+            }
+            return false;
+        }
+
+        private void BindCurrentSave()
+        {
+            if (!Context.IsWorldReady || !Context.IsMainPlayer)
+            {
+                Monitor.Log("Load the save you want to link first (as host).", LogLevel.Info);
+                return;
+            }
+            config.SaveId = CurrentSaveId();
+            Helper.WriteConfig(config);
+            warnedOtherSave = false;
+            Monitor.Log($"Linked this save ({Game1.player.farmName.Value} Farm, id {config.SaveId}) to your Valley Log farm.", LogLevel.Info);
+            synchronizer?.Resume();
+            Sync(force: true);
+        }
+
         private void Report(SyncResult result)
         {
             if (result.Success)
@@ -114,7 +169,7 @@ namespace ValleyLog
                 if (!announcedConnection)
                 {
                     announcedConnection = true;
-                    Game1.addHUDMessage(new HUDMessage("Valley Log 연결됨", HUDMessage.newQuest_type));
+                    Game1.addHUDMessage(new HUDMessage(Helper.Translation.Get("hud.connected").ToString(), HUDMessage.newQuest_type));
                 }
                 return;
             }
@@ -123,7 +178,7 @@ namespace ValleyLog
             {
                 case SyncFailure.Unauthorized:
                     Monitor.Log(result.Message, LogLevel.Error);
-                    Game1.addHUDMessage(new HUDMessage("Valley Log: 토큰이 거부됐어요", HUDMessage.error_type));
+                    Game1.addHUDMessage(new HUDMessage(Helper.Translation.Get("hud.unauthorized").ToString(), HUDMessage.error_type));
                     break;
                 case SyncFailure.Rejected:
                     Monitor.Log(result.Message, LogLevel.Warn);
@@ -155,6 +210,9 @@ namespace ValleyLog
             string last = synchronizer.LastSuccessUtc is DateTime t ? $"{(DateTime.UtcNow - t).TotalSeconds:0}s ago" : "never";
             Monitor.Log($"Server: {config.ServerUrl}. Last successful sync: {last}. Paused: {synchronizer.Paused}. "
                 + $"Last result: {synchronizer.LastResult?.Message ?? "-"}", LogLevel.Info);
+            string bound = string.IsNullOrWhiteSpace(config.SaveId) ? "none yet (the first save that syncs)" : config.SaveId;
+            string loaded = Context.IsWorldReady ? CurrentSaveId() : "-";
+            Monitor.Log($"Linked save: {bound}. Loaded save: {loaded}.", LogLevel.Info);
         }
     }
 }

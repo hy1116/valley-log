@@ -2,7 +2,7 @@
   "Name": "Valley Log",
   "Author": "Valley Log",
   "Version": "1.0.0",
-  "Description": "Sends your farm's progress (fish, museum, friendships) to Valley Log in real time.",
+  "Description": "Sends your farm's progress (fish, museum, friendships, cooking) to Valley Log in real time.",
   "UniqueID": "ValleyLog.Sync",
   "EntryDll": "ValleyLog.dll",
   "MinimumApiVersion": "4.0.0",

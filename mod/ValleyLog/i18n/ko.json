@@ -1,0 +1,5 @@
+{
+  "hud.connected": "Valley Log 연결됨",
+  "hud.unauthorized": "Valley Log: 토큰이 거부됐어요",
+  "hud.other-save": "Valley Log: 연결된 세이브가 아니라서 동기화하지 않아요"
+}

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Text.Json;
@@ -216,6 +217,66 @@ namespace ValleyLog.Tests
 
             protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
                 => Task.FromResult(respond(request));
+        }
+    }
+
+    public class SnapshotLimitsTests
+    {
+        [Fact]
+        public void LeavesValidSnapshotUnchanged()
+        {
+            FarmSnapshot sample = Snapshots.Sample(fish: 2);
+            Assert.Equal(SnapshotJson.Serialize(sample), SnapshotJson.Serialize(SnapshotLimits.Apply(sample)));
+        }
+
+        [Fact]
+        public void DropsEntriesTheServerWouldReject()
+        {
+            string longId = new string('x', SnapshotLimits.MaxKeyLength + 1);
+            FarmSnapshot sample = Snapshots.Sample(fish: 2);
+            FarmerData farmer = sample.Farmers[0] with
+            {
+                FishCaught = new SortedDictionary<string, int>(StringComparer.Ordinal) { ["128"] = 2, [longId] = 1 },
+                FriendshipPoints = new SortedDictionary<string, int>(StringComparer.Ordinal) { ["Abigail"] = 10, [longId] = 5 },
+                RecipesCooked = new SortedDictionary<string, int>(StringComparer.Ordinal) { ["194"] = 1, [longId] = 1 },
+                CookingRecipesKnown = new[] { "Fried Egg", new string('r', SnapshotLimits.MaxRecipeNameLength + 1) },
+            };
+            FarmSnapshot limited = SnapshotLimits.Apply(sample with
+            {
+                Farmers = new[] { farmer },
+                MuseumDonations = new[] { "96", longId, " " },
+                Mods = new[]
+                {
+                    new InstalledMod("A.Mod", new string('n', 300), new string('1', 80), null),
+                    new InstalledMod(new string('i', 201), "Too long id", "1.0.0", null),
+                },
+            });
+
+            FarmerData f = limited.Farmers[0];
+            Assert.Equal(new[] { "128" }, f.FishCaught.Keys);
+            Assert.Equal(new[] { "Abigail" }, f.FriendshipPoints.Keys);
+            Assert.Equal(new[] { "194" }, f.RecipesCooked!.Keys);
+            Assert.Equal(new[] { "Fried Egg" }, f.CookingRecipesKnown);
+            Assert.Equal(new[] { "96" }, limited.MuseumDonations);
+            InstalledMod mod = Assert.Single(limited.Mods!);
+            Assert.Equal(SnapshotLimits.MaxModTextLength, mod.Name.Length);
+            Assert.Equal(SnapshotLimits.MaxModVersionLength, mod.Version.Length);
+        }
+
+        [Fact]
+        public void CapsFarmerCountAndText()
+        {
+            FarmSnapshot sample = Snapshots.Sample(fish: 1);
+            FarmerData farmer = sample.Farmers[0] with { Name = new string('a', 150) };
+            FarmSnapshot limited = SnapshotLimits.Apply(sample with
+            {
+                FarmName = new string('f', 150),
+                Farmers = Enumerable.Repeat(farmer, 20).ToList(),
+            });
+
+            Assert.Equal(SnapshotLimits.MaxFarmers, limited.Farmers.Count);
+            Assert.Equal(SnapshotLimits.MaxNameLength, limited.Farmers[0].Name.Length);
+            Assert.Equal(SnapshotLimits.MaxNameLength, limited.FarmName!.Length);
         }
     }
 

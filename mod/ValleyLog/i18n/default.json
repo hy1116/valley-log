@@ -1,0 +1,5 @@
+{
+  "hud.connected": "Valley Log connected",
+  "hud.unauthorized": "Valley Log: the token was rejected",
+  "hud.other-save": "Valley Log: this save is not linked to your farm, so it is not synced"
+}
