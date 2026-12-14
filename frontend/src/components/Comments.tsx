@@ -42,9 +42,8 @@ export default function Comments({ itemType, itemId }: { itemType: CommentItemTy
   const [now, setNow] = useState(() => Date.now())
 
   useEffect(() => {
+    // The parent keys this component by item, so state starts fresh for each item.
     let active = true
-    setComments(null)
-    setLoadError(false)
     api.getComments(itemType, itemId)
       .then((list) => active && setComments(list))
       .catch(() => active && setLoadError(true))
