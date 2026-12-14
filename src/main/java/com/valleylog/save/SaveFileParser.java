@@ -104,7 +104,7 @@ public class SaveFileParser {
                 rootFields.getOrDefault("currentSeason", "spring"),
                 parseInt(rootFields.get("dayOfMonth")));
         String farmName = player.childText("farmName").orElse("");
-        return new FarmSnapshot(null, rootFields.get("gameVersion"), farmName, date, List.copyOf(farmers), Set.copyOf(museum), null, null);
+        return new FarmSnapshot(null, rootFields.get("gameVersion"), farmName, date, List.copyOf(farmers), Set.copyOf(museum), null, null, null);
     }
 
     private static final Set<String> ROOT_FIELDS = Set.of("year", "currentSeason", "dayOfMonth", "gameVersion");
@@ -117,7 +117,25 @@ public class SaveFileParser {
                 parseLong(farmer.childText("money").orElse(null)),
                 parseLong(farmer.childText("totalMoneyEarned").orElse(null)),
                 readFishCaught(farmer),
-                readFriendships(farmer));
+                readFriendships(farmer),
+                List.copyOf(readIntDictionary(farmer, "cookingRecipes").keySet()),
+                readIntDictionary(farmer, "recipesCooked"));
+    }
+
+    /**
+     * Reads a {@code <name><item><key><string|int>K</..></key><value><int>V</int></value></item>..} dictionary.
+     * Object ids in keys are unqualified.
+     */
+    private Map<String, Integer> readIntDictionary(XmlNode farmer, String name) {
+        Map<String, Integer> result = new LinkedHashMap<>();
+        farmer.child(name).ifPresent(dict -> {
+            for (XmlNode item : dict.children("item")) {
+                Optional<String> key = item.child("key").flatMap(XmlNode::firstChildText).map(SaveFileParser::unqualify);
+                int value = item.child("value").flatMap(XmlNode::firstChildText).map(SaveFileParser::parseInt).orElse(0);
+                key.ifPresent(k -> result.put(k, value));
+            }
+        });
+        return result;
     }
 
     /** {@code <fishCaught><item><key><string>(O)128</string></key><value><ArrayOfInt><int>count</int>...} */

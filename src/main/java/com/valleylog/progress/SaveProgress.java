@@ -19,7 +19,14 @@ public record SaveProgress(
             long money,
             long totalMoneyEarned,
             CollectionProgress fish,
-            List<Friendship> friendships) {}
+            List<Friendship> friendships,
+            CookingProgress cooking) {}
+
+    /**
+     * @param cooked   dishes cooked at least once (this is what counts for Gourmet Chef)
+     * @param knownIds catalog ids of recipes learned but not necessarily cooked
+     */
+    public record CookingProgress(CollectionProgress cooked, List<String> knownIds) {}
 
     public record Friendship(String villagerId, String name, int points, int hearts, int maxHearts) {}
 }

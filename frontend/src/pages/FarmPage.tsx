@@ -1,4 +1,4 @@
-import { ArrowRight, Coins, Fish, Heart, Landmark, LayoutDashboard, Puzzle, Search, Sprout, TrendingUp, type LucideIcon } from 'lucide-react'
+import { ArrowRight, Coins, CookingPot, Fish, Heart, Landmark, LayoutDashboard, Puzzle, Search, Sprout, TrendingUp, type LucideIcon } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, useParams } from 'react-router'
 import { ApiError, api, type Catalog, type FarmerProgress, type InstalledMod, type SaveProgress } from '../api'
@@ -13,11 +13,12 @@ import { isMaxed } from '../friendship'
 import { rememberFarm } from '../recentFarms'
 import { useLiveFarm } from '../useLiveFarm'
 
-type Section = 'overview' | 'fish' | 'museum' | 'friends' | 'mods'
+type Section = 'overview' | 'fish' | 'cooking' | 'museum' | 'friends' | 'mods'
 
 const SECTIONS: { id: Section; label: string; icon: LucideIcon; path: string }[] = [
   { id: 'overview', label: '개요', icon: LayoutDashboard, path: '' },
   { id: 'fish', label: '물고기', icon: Fish, path: '/fish' },
+  { id: 'cooking', label: '요리', icon: CookingPot, path: '/cooking' },
   { id: 'museum', label: '박물관', icon: Landmark, path: '/museum' },
   { id: 'friends', label: '호감도', icon: Heart, path: '/friends' },
   { id: 'mods', label: '모드', icon: Puzzle, path: '/mods' },
@@ -32,6 +33,7 @@ function newlyDone(previous: SaveProgress | null, next: SaveProgress, farmerInde
   const ids = (p: SaveProgress) => [
     ...p.museum.completedIds,
     ...(p.farmers[farmerIndex]?.fish.completedIds ?? []),
+    ...(p.farmers[farmerIndex]?.cooking.cooked.completedIds ?? []),
     ...(p.farmers[farmerIndex]?.friendships.filter(isMaxed).map((f) => f.villagerId) ?? []),
   ]
   const before = new Set(ids(previous))
@@ -92,6 +94,7 @@ function FarmDashboard({ farmId, section }: { farmId: string; section: Section }
   const counts: Partial<Record<Section, [number, number]>> = progress && farmer
     ? {
         fish: [farmer.fish.completed, farmer.fish.total],
+        cooking: [farmer.cooking.cooked.completed, farmer.cooking.cooked.total],
         museum: [progress.museum.completed, progress.museum.total],
         friends: [farmer.friendships.filter(isMaxed).length, farmer.friendships.length],
       }
@@ -116,6 +119,7 @@ function FarmDashboard({ farmId, section }: { farmId: string; section: Section }
         <div className="side-footer">
           <LiveBadge status={status} />
           <span className="muted small">동기화 {formatAgo(farm?.lastReceivedAt ?? null, now)}</span>
+          {farm?.installId && <span className="muted small mono" title="SMAPI 콘솔에 표시되는 설치 ID">{farm.installId}</span>}
         </div>
       </aside>
 
@@ -150,6 +154,7 @@ function FarmDashboard({ farmId, section }: { farmId: string; section: Section }
             {section === 'overview' && <Overview base={base} progress={progress} farmer={farmer} />}
             {section !== 'overview' && section !== 'mods' && !catalog && <p className="empty">도감 데이터를 불러오는 중…</p>}
             {section === 'fish' && catalog && <FishSection catalog={catalog} farmer={farmer} flash={flash} />}
+            {section === 'cooking' && catalog && <CookingSection catalog={catalog} farmer={farmer} flash={flash} />}
             {section === 'museum' && catalog && <MuseumSection catalog={catalog} progress={progress} flash={flash} />}
             {section === 'friends' && catalog && <FriendsSection catalog={catalog} farmer={farmer} flash={flash} />}
             {section === 'mods' && <ModsSection mods={farm?.mods ?? null} />}
@@ -171,6 +176,8 @@ function Overview({ base, progress, farmer }: { base: string; progress: SaveProg
       <div className="card-grid">
         <CollectionCard to={`${base}/fish`} icon={Fish} title="물고기" description="낚시·통발로 잡은 물고기"
           done={farmer.fish.completed} total={farmer.fish.total} />
+        <CollectionCard to={`${base}/cooking`} icon={CookingPot} title="요리" description="한 번 이상 만들어 본 요리"
+          done={farmer.cooking.cooked.completed} total={farmer.cooking.cooked.total} />
         <CollectionCard to={`${base}/museum`} icon={Landmark} title="박물관" description="유물·광물 기증 (농장 공용)"
           done={progress.museum.completed} total={progress.museum.total} />
         <CollectionCard to={`${base}/friends`} icon={Heart} title="호감도" description="최고 하트에 도달한 주민"
@@ -250,6 +257,30 @@ function FishSection({ catalog, farmer, flash }: { catalog: Catalog; farmer: Far
         <Filters query={f.query} onQuery={f.setQuery} status={f.status} onStatus={f.setStatus} placeholder="물고기 검색" />
       </SectionHeader>
       <ItemGrid items={items.filter((i) => matches(i.name, done.has(i.id), f.query, f.status))} doneIds={done} highlightIds={flash} />
+    </section>
+  )
+}
+
+function CookingSection({ catalog, farmer, flash }: { catalog: Catalog; farmer: FarmerProgress; flash: Set<string> }) {
+  const f = useFilter()
+  const cooked = new Set(farmer.cooking.cooked.completedIds)
+  const known = new Set(farmer.cooking.knownIds)
+  const learnedOnly = farmer.cooking.knownIds.filter((id) => !cooked.has(id)).length
+  const items = useMemo<Item[]>(() => catalog.cooking.map((r) => ({ id: r.id, name: r.name })), [catalog])
+  return (
+    <section className="stack">
+      <SectionHeader title="요리 도감" done={farmer.cooking.cooked.completed} total={farmer.cooking.cooked.total}>
+        <p className="muted small">
+          레시피만 알고 아직 만들지 않은 요리 {learnedOnly}개 · 모르는 레시피 {catalog.cooking.length - known.size}개
+        </p>
+        <Filters query={f.query} onQuery={f.setQuery} status={f.status} onStatus={f.setStatus} placeholder="요리 검색" />
+      </SectionHeader>
+      <ItemGrid
+        items={items.filter((i) => matches(i.name, cooked.has(i.id), f.query, f.status))}
+        doneIds={cooked}
+        highlightIds={flash}
+        partial={{ ids: known, label: '레시피 보유' }}
+      />
     </section>
   )
 }

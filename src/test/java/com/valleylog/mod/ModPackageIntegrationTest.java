@@ -51,6 +51,7 @@ class ModPackageIntegrationTest {
     @Autowired JsonMapper json;
 
     private String token;
+    private String farmId;
 
     @BeforeEach
     void setUp() throws IOException {
@@ -58,7 +59,9 @@ class ModPackageIntegrationTest {
             for (Path p : files.toList()) Files.delete(p);
         }
         var created = mvc.post().uri("/api/farms").contentType(MediaType.APPLICATION_JSON).content("{}").exchange();
-        token = json.readTree(created.getResponse().getContentAsByteArray()).get("ingestToken").asString();
+        JsonNode body = json.readTree(created.getResponse().getContentAsByteArray());
+        token = body.get("ingestToken").asString();
+        farmId = body.get("farmId").asString();
     }
 
     @Test
@@ -81,6 +84,13 @@ class ModPackageIntegrationTest {
         assertThat(config.get("IngestToken").asString()).isEqualTo(token);
         assertThat(config.get("ServerUrl").asString()).isEqualTo("http://localhost");
         assertThat(config.get("Enabled").asBoolean()).isTrue();
+        assertThat(config.get("FarmId").asString()).isEqualTo(farmId);
+        assertThat(config.get("InstallId").asString())
+                .matches("VL-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}")
+                .isEqualTo(result.getResponse().getHeader("X-Install-Id"));
+        // Every download gets its own install id.
+        JsonNode second = json.readTree(unzip(download(token).getResponse().getContentAsByteArray()).get("ValleyLog/config.json"));
+        assertThat(second.get("InstallId").asString()).isNotEqualTo(config.get("InstallId").asString());
     }
 
     @Test

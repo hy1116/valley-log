@@ -12,6 +12,12 @@ namespace ValleyLog
         /// <summary>Ingest token (vl_...) of your farm. Keep it secret: it allows writing to your farm.</summary>
         public string IngestToken { get; set; } = "";
 
+        /// <summary>Your farm's id on the website (filled in by the download), used to show the dashboard link.</summary>
+        public string FarmId { get; set; } = "";
+
+        /// <summary>Random id of this download, shown in the SMAPI console and on the dashboard.</summary>
+        public string InstallId { get; set; } = "";
+
         /// <summary>Whether to include your installed mod list (shown on the farm's dashboard).</summary>
         public bool ShareModList { get; set; } = true;
 

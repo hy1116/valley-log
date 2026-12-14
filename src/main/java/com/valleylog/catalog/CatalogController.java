@@ -31,4 +31,9 @@ public class CatalogController {
     public List<MuseumItem> museum() {
         return catalog.museum().all();
     }
+
+    @GetMapping("/cooking")
+    public List<CookingRecipe> cooking() {
+        return catalog.cooking().all();
+    }
 }

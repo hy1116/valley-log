@@ -11,6 +11,7 @@ import com.valleylog.progress.SaveProgress;
  * @param progress     null until the first snapshot arrives
  * @param smapiVersion null unless the data came from the mod
  * @param mods         the host's installed mods; null when unknown
+ * @param installId    mod download that sent the latest data; null for save imports
  */
 public record FarmView(
         UUID id,
@@ -19,4 +20,5 @@ public record FarmView(
         Instant lastReceivedAt,
         SaveProgress progress,
         String smapiVersion,
-        List<InstalledMod> mods) {}
+        List<InstalledMod> mods,
+        String installId) {}

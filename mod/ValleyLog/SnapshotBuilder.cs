@@ -14,7 +14,7 @@ namespace ValleyLog
         private const string MuseumLocation = "ArchaeologyHouse";
 
         /// <param name="modRegistry">Installed mods to include, or null to leave the mod list out.</param>
-        public static FarmSnapshot Build(IModRegistry? modRegistry)
+        public static FarmSnapshot Build(IModRegistry? modRegistry, string? installId)
         {
             // Includes offline farmhands; unclaimed cabins have a farmhand without a name.
             List<FarmerData> farmers = Game1.getAllFarmers()
@@ -32,7 +32,8 @@ namespace ValleyLog
                 Farmers: farmers,
                 MuseumDonations: ReadMuseumDonations(),
                 SmapiVersion: Constants.ApiVersion.ToString(),
-                Mods: modRegistry == null ? null : ReadMods(modRegistry));
+                Mods: modRegistry == null ? null : ReadMods(modRegistry),
+                InstallId: string.IsNullOrWhiteSpace(installId) ? null : installId);
         }
 
         private static IReadOnlyList<InstalledMod> ReadMods(IModRegistry registry)
@@ -60,6 +61,14 @@ namespace ValleyLog
                 friendships[pair.Key] = pair.Value.Points;
             }
 
+            List<string> knownRecipes = farmer.cookingRecipes.Keys.OrderBy(name => name, StringComparer.Ordinal).ToList();
+
+            var cooked = new SortedDictionary<string, int>(StringComparer.Ordinal);
+            foreach (KeyValuePair<string, int> pair in farmer.recipesCooked.Pairs)
+            {
+                cooked[ItemIds.Unqualify(pair.Key)] = pair.Value;
+            }
+
             return new FarmerData(
                 UniqueId: farmer.UniqueMultiplayerID,
                 Name: farmer.Name,
@@ -67,7 +76,9 @@ namespace ValleyLog
                 Money: farmer.Money,
                 TotalMoneyEarned: farmer.totalMoneyEarned,
                 FishCaught: fish,
-                FriendshipPoints: friendships);
+                FriendshipPoints: friendships,
+                CookingRecipesKnown: knownRecipes,
+                RecipesCooked: cooked);
         }
 
         private static IReadOnlyList<string> ReadMuseumDonations()

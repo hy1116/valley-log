@@ -7,9 +7,11 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.FileTime;
+import java.security.SecureRandom;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.UUID;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
@@ -30,6 +32,9 @@ import tools.jackson.databind.json.JsonMapper;
 public class ModPackageService {
 
     private static final String MANIFEST = "manifest.json";
+    /** Unambiguous characters for install ids (no 0/O, 1/I/L). */
+    private static final String ID_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
+    private static final SecureRandom RANDOM = new SecureRandom();
     private static final String CONFIG = "config.json";
 
     private final ModProperties properties;
@@ -40,7 +45,14 @@ public class ModPackageService {
         this.jsonMapper = jsonMapper;
     }
 
-    public byte[] build(String serverUrl, String ingestToken) {
+    /**
+     * A personalized mod package. {@code installId} is a random id for this download; the mod prints it
+     * in the SMAPI console and sends it with every snapshot, so players can tell installs apart.
+     */
+    public record ModPackage(byte[] zip, String installId) {}
+
+    public ModPackage build(String serverUrl, String ingestToken, UUID farmId) {
+        String installId = newInstallId();
         Path template = findTemplate();
         var buffer = new ByteArrayOutputStream();
         try (InputStream file = Files.newInputStream(template);
@@ -63,12 +75,22 @@ public class ModPackageService {
                 throw new ModPackageUnavailableException("The mod template " + template.getFileName() + " has no manifest.json");
             }
             out.putNextEntry(new ZipEntry(modFolder + CONFIG));
-            out.write(jsonMapper.writerWithDefaultPrettyPrinter().writeValueAsBytes(config(serverUrl, ingestToken)));
+            out.write(jsonMapper.writerWithDefaultPrettyPrinter()
+                    .writeValueAsBytes(config(serverUrl, ingestToken, farmId, installId)));
             out.closeEntry();
         } catch (IOException e) {
             throw new UncheckedIOException("Failed to build mod package from " + template, e);
         }
-        return buffer.toByteArray();
+        return new ModPackage(buffer.toByteArray(), installId);
+    }
+
+    static String newInstallId() {
+        StringBuilder id = new StringBuilder("VL-");
+        for (int i = 0; i < 8; i++) {
+            if (i == 4) id.append('-');
+            id.append(ID_ALPHABET.charAt(RANDOM.nextInt(ID_ALPHABET.length())));
+        }
+        return id.toString();
     }
 
     /** Server URL to write into the package: the configured public URL, else the given fallback. */
@@ -77,12 +99,15 @@ public class ModPackageService {
         return configured == null || configured.isBlank() ? requestBaseUrl : configured;
     }
 
-    private static Map<String, Object> config(String serverUrl, String ingestToken) {
+    private static Map<String, Object> config(String serverUrl, String ingestToken, UUID farmId, String installId) {
         // Property names match ModConfig in the mod (SMAPI reads them case-insensitively).
         Map<String, Object> config = new LinkedHashMap<>();
         config.put("Enabled", true);
         config.put("ServerUrl", serverUrl);
         config.put("IngestToken", ingestToken);
+        config.put("FarmId", farmId.toString());
+        config.put("InstallId", installId);
+        config.put("ShareModList", true);
         config.put("SyncIntervalSeconds", 5);
         return config;
     }

@@ -7,6 +7,9 @@
     <fishCaught>
       <item><key><int>129</int></key><value><ArrayOfInt><int>5</int><int>12</int></ArrayOfInt></value></item>
     </fishCaught>
+    <recipesCooked>
+      <item><key><int>194</int></key><value><int>2</int></value></item>
+    </recipesCooked>
     <friendshipData>
       <item><key><string>Penny</string></key><value><Friendship><Points>500</Points></Friendship></value></item>
     </friendshipData>

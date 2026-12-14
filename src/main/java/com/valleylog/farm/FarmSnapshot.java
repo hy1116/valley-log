@@ -22,6 +22,7 @@ import jakarta.validation.constraints.Size;
  * @param smapiVersion SMAPI version of the sending game; null for save imports
  * @param mods         SMAPI mods installed on the host's game; null when unknown (save imports, or the
  *                     player turned sharing off)
+ * @param installId    id of the mod download that sent this snapshot (shown in the SMAPI console)
  */
 public record FarmSnapshot(
         Instant capturedAt,
@@ -31,7 +32,8 @@ public record FarmSnapshot(
         @NotEmpty @Size(max = 16) List<@Valid FarmerData> farmers,
         @NotNull @Size(max = 500) Set<@NotBlank @Size(max = 64) String> museumDonations,
         @Size(max = 32) String smapiVersion,
-        @Size(max = 1000) List<@Valid InstalledMod> mods) {
+        @Size(max = 1000) List<@Valid InstalledMod> mods,
+        @Size(max = 32) String installId) {
 
     public record InstalledMod(
             @NotBlank @Size(max = 200) String id,
@@ -42,8 +44,10 @@ public record FarmSnapshot(
     public record GameDate(@Min(1) int year, @NotBlank @Size(max = 16) String season, @Min(1) @Max(28) int day) {}
 
     /**
-     * @param fishCaught       unqualified item id → number caught
-     * @param friendshipPoints villager internal name → friendship points (250 per heart)
+     * @param fishCaught           unqualified item id → number caught
+     * @param friendshipPoints     villager internal name → friendship points (250 per heart)
+     * @param cookingRecipesKnown  names of learned cooking recipes; null when unknown (older clients)
+     * @param recipesCooked        unqualified dish id → times cooked; null when unknown (older clients)
      */
     public record FarmerData(
             long uniqueId,
@@ -52,9 +56,11 @@ public record FarmSnapshot(
             long money,
             long totalMoneyEarned,
             @NotNull @Size(max = 1000) Map<@Size(max = 64) String, Integer> fishCaught,
-            @NotNull @Size(max = 1000) Map<@Size(max = 64) String, Integer> friendshipPoints) {}
+            @NotNull @Size(max = 1000) Map<@Size(max = 64) String, Integer> friendshipPoints,
+            @Size(max = 1000) List<@Size(max = 100) String> cookingRecipesKnown,
+            @Size(max = 1000) Map<@Size(max = 64) String, Integer> recipesCooked) {}
 
     public FarmSnapshot withCapturedAt(Instant time) {
-        return new FarmSnapshot(time, gameVersion, farmName, date, farmers, museumDonations, smapiVersion, mods);
+        return new FarmSnapshot(time, gameVersion, farmName, date, farmers, museumDonations, smapiVersion, mods, installId);
     }
 }

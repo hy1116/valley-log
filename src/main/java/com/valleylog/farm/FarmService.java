@@ -82,6 +82,7 @@ public class FarmService {
                 farm.getSnapshotReceivedAt(),
                 snapshot == null ? null : calculator.calculate(snapshot),
                 snapshot == null ? null : snapshot.smapiVersion(),
-                snapshot == null ? null : snapshot.mods());
+                snapshot == null ? null : snapshot.mods(),
+                snapshot == null ? null : snapshot.installId());
     }
 }

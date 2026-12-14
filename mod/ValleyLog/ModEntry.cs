@@ -58,7 +58,7 @@ namespace ValleyLog
             {
                 var sync = new Synchronizer(new SyncClient(config.ServerUrl, config.IngestToken.Trim()));
                 sync.Completed += results.Enqueue; // handled on the game thread
-                Monitor.Log($"Valley Log will sync to {config.ServerUrl}.", LogLevel.Info);
+                LogIdentity(LogLevel.Info);
                 return sync;
             }
             catch (ArgumentException e)
@@ -97,7 +97,7 @@ namespace ValleyLog
 
             try
             {
-                return synchronizer.TrySync(SnapshotBuilder.Build(config.ShareModList ? Helper.ModRegistry : null), force, DateTime.UtcNow) != null;
+                return synchronizer.TrySync(SnapshotBuilder.Build(config.ShareModList ? Helper.ModRegistry : null, config.InstallId), force, DateTime.UtcNow) != null;
             }
             catch (Exception e)
             {
@@ -134,8 +134,19 @@ namespace ValleyLog
             }
         }
 
+        /// <summary>Prints the install id and dashboard link so players can find their farm.</summary>
+        private void LogIdentity(LogLevel level)
+        {
+            string installId = string.IsNullOrWhiteSpace(config.InstallId) ? "(none)" : config.InstallId;
+            Monitor.Log($"Valley Log install ID: {installId}", level);
+            Monitor.Log(string.IsNullOrWhiteSpace(config.FarmId)
+                ? $"Valley Log server: {config.ServerUrl}"
+                : $"Valley Log dashboard: {config.ServerUrl.TrimEnd('/')}/farms/{config.FarmId}", level);
+        }
+
         private void LogStatus()
         {
+            LogIdentity(LogLevel.Info);
             if (synchronizer == null)
             {
                 Monitor.Log("Not syncing (see earlier messages about config.json).", LogLevel.Info);

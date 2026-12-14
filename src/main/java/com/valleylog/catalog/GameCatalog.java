@@ -21,11 +21,13 @@ public class GameCatalog {
     private final Catalog<Villager> villagers;
     private final Catalog<Fish> fish;
     private final Catalog<MuseumItem> museum;
+    private final Catalog<CookingRecipe> cooking;
 
     public GameCatalog(JsonMapper jsonMapper) {
         this.villagers = load(jsonMapper, "villagers", new TypeReference<>() {});
         this.fish = load(jsonMapper, "fish", new TypeReference<>() {});
         this.museum = load(jsonMapper, "museum", new TypeReference<>() {});
+        this.cooking = load(jsonMapper, "cooking", new TypeReference<>() {});
     }
 
     public Catalog<Villager> villagers() {
@@ -38,6 +40,10 @@ public class GameCatalog {
 
     public Catalog<MuseumItem> museum() {
         return museum;
+    }
+
+    public Catalog<CookingRecipe> cooking() {
+        return cooking;
     }
 
     private static <T extends CatalogEntry> Catalog<T> load(JsonMapper mapper, String name, TypeReference<List<T>> type) {

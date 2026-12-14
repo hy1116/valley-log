@@ -34,6 +34,8 @@ class SaveFileParserTest {
         assertThat(host.totalMoneyEarned()).isEqualTo(480000);
         assertThat(host.fishCaught()).isEqualTo(Map.of("128", 3, "163", 1, "898", 1, "Goby", 2));
         assertThat(host.friendshipPoints()).containsEntry("Abigail", 2125).containsEntry("Lewis", 999);
+        assertThat(host.cookingRecipesKnown()).containsExactly("Fried Egg", "Cookies", "Salad");
+        assertThat(host.recipesCooked()).isEqualTo(Map.of("194", 3, "223", 1));
 
         FarmerData farmhand = save.farmers().get(1);
         assertThat(farmhand.host()).isFalse();
@@ -47,6 +49,7 @@ class SaveFileParserTest {
 
         assertThat(save.farmers()).extracting(FarmerData::name).containsExactly("Old", "Cabin Kid");
         assertThat(save.farmers().getFirst().fishCaught()).isEqualTo(Map.of("129", 5));
+        assertThat(save.farmers().getFirst().recipesCooked()).isEqualTo(Map.of("194", 2));
         assertThat(save.museumDonations()).containsExactly("101");
     }
 

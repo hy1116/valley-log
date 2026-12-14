@@ -127,14 +127,17 @@ function RegisteredFarm({ created }: { created: CreatedFarm }) {
   async function downloadMod() {
     setDownloadState(null)
     try {
-      const blob = await api.downloadModPackage(created.ingestToken)
+      const { blob, installId } = await api.downloadModPackage(created.ingestToken)
       const url = URL.createObjectURL(blob)
       const link = document.createElement('a')
       link.href = url
       link.download = 'ValleyLog.zip'
       link.click()
       URL.revokeObjectURL(url)
-      setDownloadState('받은 ZIP을 게임의 Mods 폴더에 압축 해제하고 SMAPI로 게임을 실행하세요.')
+      setDownloadState(
+        `받은 ZIP을 게임의 Mods 폴더에 압축 해제하고 SMAPI로 게임을 실행하세요.` +
+          (installId ? ` SMAPI 콘솔에 설치 ID ${installId}가 표시돼요.` : ''),
+      )
     } catch (err) {
       setDownloadState(
         err instanceof ApiError && err.status === 503

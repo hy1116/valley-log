@@ -22,6 +22,13 @@ export interface Friendship {
   maxHearts: number
 }
 
+export interface CookingProgress {
+  /** Dishes cooked at least once. */
+  cooked: CollectionProgress
+  /** Catalog ids of learned recipes. */
+  knownIds: string[]
+}
+
 export interface FarmerProgress {
   uniqueId: number
   name: string
@@ -30,6 +37,7 @@ export interface FarmerProgress {
   totalMoneyEarned: number
   fish: CollectionProgress
   friendships: Friendship[]
+  cooking: CookingProgress
 }
 
 export interface SaveProgress {
@@ -57,6 +65,8 @@ export interface FarmView {
   smapiVersion: string | null
   /** The host's installed SMAPI mods; null when unknown. */
   mods: InstalledMod[] | null
+  /** Mod download that sent the latest data. */
+  installId: string | null
 }
 
 export interface CreatedFarm {
@@ -78,6 +88,12 @@ export interface MuseumItem {
   kind: 'ARTIFACT' | 'MINERAL'
 }
 
+export interface CookingRecipe {
+  id: string
+  name: string
+  recipeName: string
+}
+
 export interface Villager {
   id: string
   name: string
@@ -88,6 +104,7 @@ export interface Catalog {
   fish: Fish[]
   museum: MuseumItem[]
   villagers: Villager[]
+  cooking: CookingRecipe[]
 }
 
 export class ApiError extends Error {
@@ -134,21 +151,22 @@ export const api = {
   },
 
   /** The mod zip preconfigured with this farm's token. */
-  downloadModPackage: async (token: string): Promise<Blob> => {
+  downloadModPackage: async (token: string): Promise<{ blob: Blob; installId: string | null }> => {
     const response = await fetch('/api/ingest/mod-package', {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}` },
     })
     if (!response.ok) throw new ApiError(response.status, response.statusText)
-    return response.blob()
+    return { blob: await response.blob(), installId: response.headers.get('X-Install-Id') }
   },
 
   getCatalog: async (): Promise<Catalog> => {
-    const [fish, museum, villagers] = await Promise.all([
+    const [fish, museum, villagers, cooking] = await Promise.all([
       request<Fish[]>('/api/catalog/fish'),
       request<MuseumItem[]>('/api/catalog/museum'),
       request<Villager[]>('/api/catalog/villagers'),
+      request<CookingRecipe[]>('/api/catalog/cooking'),
     ])
-    return { fish, museum, villagers }
+    return { fish, museum, villagers, cooking }
   },
 }

@@ -39,6 +39,15 @@ class GameCatalogTest {
     }
 
     @Test
+    void cookingHas81RecipesWithRecipeNames() {
+        assertThat(catalog.cooking().size()).isEqualTo(81);
+        assertThat(catalog.cooking().find("223")).get()
+                .returns("Cookie", CookingRecipe::name)
+                .returns("Cookies", CookingRecipe::recipeName);
+        assertThat(catalog.cooking().all()).extracting(CookingRecipe::recipeName).doesNotHaveDuplicates();
+    }
+
+    @Test
     void rejectsDuplicateIds() {
         var duplicated = List.of(new Villager("Abigail", "Abigail", true), new Villager("Abigail", "Abby", true));
         assertThatThrownBy(() -> new Catalog<>("villagers", duplicated))

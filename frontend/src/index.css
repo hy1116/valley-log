@@ -247,6 +247,9 @@ button, input, select { font: inherit; color: inherit; }
 .item.done { background: var(--success-bg); border-color: var(--success-border); }
 .item.done .item-check { background: var(--success); border-color: var(--success); }
 .item.done .item-name { color: var(--fg); font-weight: 500; }
+.item.partial { border-style: dashed; border-color: var(--border-strong); }
+.item.partial .item-name { color: var(--fg); }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 
 .friend-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
 .friend {

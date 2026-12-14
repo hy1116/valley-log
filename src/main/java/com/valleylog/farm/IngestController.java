@@ -20,6 +20,7 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import com.valleylog.mod.ModPackageService;
+import com.valleylog.mod.ModPackageService.ModPackage;
 import com.valleylog.save.SaveFileParser;
 
 import jakarta.validation.Valid;
@@ -61,13 +62,15 @@ public class IngestController {
      * POST because the response contains the secret token and must not be cached or linked.
      */
     @PostMapping("/mod-package")
-    public ResponseEntity<byte[]> modPackage(@RequestAttribute(IngestAuthInterceptor.TOKEN_ATTRIBUTE) String token) {
+    public ResponseEntity<byte[]> modPackage(@RequestAttribute(IngestAuthInterceptor.FARM_ID_ATTRIBUTE) UUID farmId,
+                                             @RequestAttribute(IngestAuthInterceptor.TOKEN_ATTRIBUTE) String token) {
         String serverUrl = modPackages.serverUrl(ServletUriComponentsBuilder.fromCurrentContextPath().toUriString());
-        byte[] zip = modPackages.build(serverUrl, token);
+        ModPackage modPackage = modPackages.build(serverUrl, token, farmId);
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType("application/zip"))
                 .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename("ValleyLog.zip").build().toString())
+                .header("X-Install-Id", modPackage.installId())
                 .cacheControl(CacheControl.noStore())
-                .body(zip);
+                .body(modPackage.zip());
     }
 }

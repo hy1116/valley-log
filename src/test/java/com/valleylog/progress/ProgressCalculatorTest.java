@@ -45,5 +45,11 @@ class ProgressCalculatorTest {
                 .returns(0, Friendship::points);
 
         assertThat(progress.farmers().get(1).fish().completedIds()).containsExactly("715");
+
+        // Cooked: Fried Egg, Cookie. Known recipes: Fried Egg, Salad, Cookies ("Cookies" → dish 223).
+        assertThat(host.cooking().cooked().completedIds()).containsExactly("194", "223");
+        assertThat(host.cooking().cooked().total()).isEqualTo(81);
+        assertThat(host.cooking().knownIds()).containsExactly("194", "196", "223");
+        assertThat(progress.farmers().get(1).cooking().cooked().completed()).isZero();
     }
 }

@@ -74,7 +74,10 @@ class FarmIngestIntegrationTest {
                 .hasPathSatisfying("$.progress.farmers[0].friendships[0].hearts", v -> v.assertThat().isEqualTo(4))
                 .hasPathSatisfying("$.smapiVersion", v -> v.assertThat().isEqualTo("4.3.2"))
                 .hasPathSatisfying("$.mods[0].id", v -> v.assertThat().isEqualTo("Pathoschild.LookupAnything"))
-                .hasPathSatisfying("$.mods[0].version", v -> v.assertThat().isEqualTo("1.49.0"));
+                .hasPathSatisfying("$.mods[0].version", v -> v.assertThat().isEqualTo("1.49.0"))
+                .hasPathSatisfying("$.installId", v -> v.assertThat().isEqualTo("VL-ABCD-2345"))
+                .hasPathSatisfying("$.progress.farmers[0].cooking.cooked.completed", v -> v.assertThat().isEqualTo(1))
+                .hasPathSatisfying("$.progress.farmers[0].cooking.knownIds.length()", v -> v.assertThat().isEqualTo(2));
         assertThat(recorder.events).extracting(FarmUpdatedEvent::farmId).containsExactly(farmId);
     }
 
@@ -143,11 +146,14 @@ class FarmIngestIntegrationTest {
                   "date": {"year": 1, "season": "spring", "day": 3},
                   "museumDonations": ["96"],
                   "smapiVersion": "4.3.2",
+                  "installId": "VL-ABCD-2345",
                   "mods": [{"id": "Pathoschild.LookupAnything", "name": "Lookup Anything", "version": "1.49.0", "author": "Pathoschild"}],
                   "farmers": [{
                     "uniqueId": 42, "name": "Hana", "host": true, "money": 100, "totalMoneyEarned": 1000,
                     "fishCaught": {%s},
-                    "friendshipPoints": {"Abigail": 1000}
+                    "friendshipPoints": {"Abigail": 1000},
+                    "cookingRecipesKnown": ["Fried Egg", "Omelet"],
+                    "recipesCooked": {"194": 2}
                   }]
                 }
                 """.formatted(capturedAt, fish);

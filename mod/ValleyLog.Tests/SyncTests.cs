@@ -32,6 +32,9 @@ namespace ValleyLog.Tests
             Assert.Equal("Pathoschild.LookupAnything", mod.GetProperty("id").GetString());
             Assert.Equal("Lookup Anything", mod.GetProperty("name").GetString());
             Assert.Equal("1.49.0", mod.GetProperty("version").GetString());
+            Assert.Equal("VL-ABCD-2345", root.GetProperty("installId").GetString());
+            Assert.Equal("Fried Egg", farmer.GetProperty("cookingRecipesKnown")[0].GetString());
+            Assert.Equal(2, farmer.GetProperty("recipesCooked").GetProperty("194").GetInt32());
         }
 
         [Fact]
@@ -227,7 +230,9 @@ namespace ValleyLog.Tests
                 Money: 12500,
                 TotalMoneyEarned: 480000,
                 FishCaught: new SortedDictionary<string, int>(StringComparer.Ordinal) { ["128"] = fish, ["Goby"] = 1 },
-                FriendshipPoints: new SortedDictionary<string, int>(StringComparer.Ordinal) { ["Abigail"] = 2125 });
+                FriendshipPoints: new SortedDictionary<string, int>(StringComparer.Ordinal) { ["Abigail"] = 2125 },
+                CookingRecipesKnown: new[] { "Fried Egg", "Omelet" },
+                RecipesCooked: new SortedDictionary<string, int>(StringComparer.Ordinal) { ["194"] = 2 });
             return new FarmSnapshot(
                 CapturedAt: new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero),
                 GameVersion: "1.6.15",
@@ -240,7 +245,8 @@ namespace ValleyLog.Tests
                 {
                     new InstalledMod("Pathoschild.LookupAnything", "Lookup Anything", "1.49.0", "Pathoschild"),
                     new InstalledMod("ValleyLog.Sync", "Valley Log", "1.0.0", "Valley Log"),
-                });
+                },
+                InstallId: "VL-ABCD-2345");
         }
     }
 }

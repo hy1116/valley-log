@@ -8,9 +8,11 @@ import org.springframework.stereotype.Component;
 
 import com.valleylog.catalog.Catalog;
 import com.valleylog.catalog.CatalogEntry;
+import com.valleylog.catalog.CookingRecipe;
 import com.valleylog.catalog.Fish;
 import com.valleylog.catalog.GameCatalog;
 import com.valleylog.catalog.Villager;
+import com.valleylog.progress.SaveProgress.CookingProgress;
 import com.valleylog.progress.SaveProgress.FarmerProgress;
 import com.valleylog.progress.SaveProgress.Friendship;
 import com.valleylog.farm.FarmSnapshot;
@@ -45,7 +47,23 @@ public class ProgressCalculator {
                 data.money(),
                 data.totalMoneyEarned(),
                 fish(data.fishCaught()),
-                friendships(data.friendshipPoints()));
+                friendships(data.friendshipPoints()),
+                cooking(data.cookingRecipesKnown(), data.recipesCooked()));
+    }
+
+    private CookingProgress cooking(List<String> knownRecipeNames, Map<String, Integer> cooked) {
+        Set<String> known = knownRecipeNames == null ? Set.of() : Set.copyOf(knownRecipeNames);
+        Map<String, Integer> cookedCounts = cooked == null ? Map.of() : cooked;
+        List<CookingRecipe> recipes = catalog.cooking().all();
+        List<String> cookedIds = recipes.stream()
+                .map(CookingRecipe::id)
+                .filter(id -> cookedCounts.getOrDefault(id, 0) > 0)
+                .toList();
+        List<String> knownIds = recipes.stream()
+                .filter(r -> known.contains(r.recipeName()))
+                .map(CookingRecipe::id)
+                .toList();
+        return new CookingProgress(CollectionProgress.of(cookedIds, recipes.size()), knownIds);
     }
 
     private CollectionProgress fish(Map<String, Integer> caught) {

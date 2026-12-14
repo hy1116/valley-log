@@ -18,6 +18,15 @@
       <item><key><string>(O)898</string></key><value><ArrayOfInt><int>1</int><int>40</int><int>0</int></ArrayOfInt></value></item>
       <item><key><string>(O)Goby</string></key><value><ArrayOfInt><int>2</int><int>9</int><int>0</int></ArrayOfInt></value></item>
     </fishCaught>
+    <cookingRecipes>
+      <item><key><string>Fried Egg</string></key><value><int>0</int></value></item>
+      <item><key><string>Cookies</string></key><value><int>0</int></value></item>
+      <item><key><string>Salad</string></key><value><int>0</int></value></item>
+    </cookingRecipes>
+    <recipesCooked>
+      <item><key><string>194</string></key><value><int>3</int></value></item>
+      <item><key><string>223</string></key><value><int>1</int></value></item>
+    </recipesCooked>
   </player>
   <locations>
     <GameLocation xsi:type="Farm"><name>Farm</name></GameLocation>
