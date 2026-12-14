@@ -1,7 +1,7 @@
 # Valley Log SMAPI mod
 
-Sends the farm state (fish caught, museum donations, friendships, money, date) to the Valley Log
-server while you play. Only the host sends data in multiplayer, since it has every farmer's data.
+Sends the farm state (fish caught, museum donations, friendships, money, date) and the installed
+SMAPI mod list to the Valley Log server while you play. Only the host sends data in multiplayer, since it has every farmer's data.
 
 ## When it syncs
 
@@ -44,6 +44,7 @@ Copy the mod folder into `Mods`, run the game once to create `config.json`, then
   "Enabled": true,
   "ServerUrl": "https://valleylog.hypepia.com",
   "IngestToken": "vl_...",
+  "ShareModList": true,
   "SyncIntervalSeconds": 5
 }
 ```

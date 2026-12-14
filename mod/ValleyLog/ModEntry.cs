@@ -97,7 +97,7 @@ namespace ValleyLog
 
             try
             {
-                return synchronizer.TrySync(SnapshotBuilder.Build(), force, DateTime.UtcNow) != null;
+                return synchronizer.TrySync(SnapshotBuilder.Build(config.ShareModList ? Helper.ModRegistry : null), force, DateTime.UtcNow) != null;
             }
             catch (Exception e)
             {

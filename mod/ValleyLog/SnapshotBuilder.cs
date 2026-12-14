@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using StardewModdingAPI;
 using StardewValley;
 using StardewValley.Locations;
 using ValleyLog.Sync;
@@ -12,7 +13,8 @@ namespace ValleyLog
     {
         private const string MuseumLocation = "ArchaeologyHouse";
 
-        public static FarmSnapshot Build()
+        /// <param name="modRegistry">Installed mods to include, or null to leave the mod list out.</param>
+        public static FarmSnapshot Build(IModRegistry? modRegistry)
         {
             // Includes offline farmhands; unclaimed cabins have a farmhand without a name.
             List<FarmerData> farmers = Game1.getAllFarmers()
@@ -28,7 +30,19 @@ namespace ValleyLog
                 FarmName: Game1.player.farmName.Value,
                 Date: new GameDate(Game1.year, Game1.currentSeason, Game1.dayOfMonth),
                 Farmers: farmers,
-                MuseumDonations: ReadMuseumDonations());
+                MuseumDonations: ReadMuseumDonations(),
+                SmapiVersion: Constants.ApiVersion.ToString(),
+                Mods: modRegistry == null ? null : ReadMods(modRegistry));
+        }
+
+        private static IReadOnlyList<InstalledMod> ReadMods(IModRegistry registry)
+        {
+            return registry.GetAll()
+                .Select(mod => mod.Manifest)
+                .Select(m => new InstalledMod(m.UniqueID, m.Name, m.Version.ToString(), m.Author))
+                .OrderBy(m => m.Name, StringComparer.OrdinalIgnoreCase)
+                .ThenBy(m => m.Id, StringComparer.Ordinal)
+                .ToList();
         }
 
         private static FarmerData ToFarmerData(Farmer farmer)

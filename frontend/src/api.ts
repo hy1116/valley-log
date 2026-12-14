@@ -40,12 +40,23 @@ export interface SaveProgress {
   farmers: FarmerProgress[]
 }
 
+export interface InstalledMod {
+  id: string
+  name: string | null
+  version: string | null
+  author: string | null
+}
+
 export interface FarmView {
   id: string
   name: string | null
   lastCapturedAt: string | null
   lastReceivedAt: string | null
   progress: SaveProgress | null
+  /** Only present when the data came from the mod. */
+  smapiVersion: string | null
+  /** The host's installed SMAPI mods; null when unknown. */
+  mods: InstalledMod[] | null
 }
 
 export interface CreatedFarm {

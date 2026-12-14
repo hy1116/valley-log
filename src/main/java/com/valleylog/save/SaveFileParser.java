@@ -104,7 +104,7 @@ public class SaveFileParser {
                 rootFields.getOrDefault("currentSeason", "spring"),
                 parseInt(rootFields.get("dayOfMonth")));
         String farmName = player.childText("farmName").orElse("");
-        return new FarmSnapshot(null, rootFields.get("gameVersion"), farmName, date, List.copyOf(farmers), Set.copyOf(museum));
+        return new FarmSnapshot(null, rootFields.get("gameVersion"), farmName, date, List.copyOf(farmers), Set.copyOf(museum), null, null);
     }
 
     private static final Set<String> ROOT_FIELDS = Set.of("year", "currentSeason", "dayOfMonth", "gameVersion");

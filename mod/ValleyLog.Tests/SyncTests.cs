@@ -27,6 +27,18 @@ namespace ValleyLog.Tests
             // Dictionary keys are not camel-cased.
             Assert.Equal(2125, farmer.GetProperty("friendshipPoints").GetProperty("Abigail").GetInt32());
             Assert.Equal("96", root.GetProperty("museumDonations")[0].GetString());
+            Assert.Equal("4.3.2", root.GetProperty("smapiVersion").GetString());
+            JsonElement mod = root.GetProperty("mods")[0];
+            Assert.Equal("Pathoschild.LookupAnything", mod.GetProperty("id").GetString());
+            Assert.Equal("Lookup Anything", mod.GetProperty("name").GetString());
+            Assert.Equal("1.49.0", mod.GetProperty("version").GetString());
+        }
+
+        [Fact]
+        public void OmittedModListSerializesAsNull()
+        {
+            using JsonDocument doc = JsonDocument.Parse(SnapshotJson.Serialize(Snapshots.Sample(fish: 1) with { Mods = null }));
+            Assert.Equal(JsonValueKind.Null, doc.RootElement.GetProperty("mods").ValueKind);
         }
 
         [Fact]
@@ -222,7 +234,13 @@ namespace ValleyLog.Tests
                 FarmName: "Moonlight",
                 Date: new GameDate(2, "fall", 17),
                 Farmers: new[] { farmer },
-                MuseumDonations: new[] { "96", "578" });
+                MuseumDonations: new[] { "96", "578" },
+                SmapiVersion: "4.3.2",
+                Mods: new[]
+                {
+                    new InstalledMod("Pathoschild.LookupAnything", "Lookup Anything", "1.49.0", "Pathoschild"),
+                    new InstalledMod("ValleyLog.Sync", "Valley Log", "1.0.0", "Valley Log"),
+                });
         }
     }
 }

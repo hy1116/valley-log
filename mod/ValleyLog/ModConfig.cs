@@ -12,6 +12,9 @@ namespace ValleyLog
         /// <summary>Ingest token (vl_...) of your farm. Keep it secret: it allows writing to your farm.</summary>
         public string IngestToken { get; set; } = "";
 
+        /// <summary>Whether to include your installed mod list (shown on the farm's dashboard).</summary>
+        public bool ShareModList { get; set; } = true;
+
         /// <summary>How often (seconds) to check for changes while playing. Unchanged state is never re-sent.</summary>
         public int SyncIntervalSeconds { get; set; } = 5;
     }

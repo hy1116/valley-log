@@ -1,7 +1,7 @@
-import { ArrowRight, Coins, Fish, Heart, Landmark, LayoutDashboard, Sprout, TrendingUp, type LucideIcon } from 'lucide-react'
+import { ArrowRight, Coins, Fish, Heart, Landmark, LayoutDashboard, Puzzle, Search, Sprout, TrendingUp, type LucideIcon } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, useParams } from 'react-router'
-import { ApiError, api, type Catalog, type FarmerProgress, type SaveProgress } from '../api'
+import { ApiError, api, type Catalog, type FarmerProgress, type InstalledMod, type SaveProgress } from '../api'
 import Filters from '../components/Filters'
 import { matches, type StatusFilter } from '../filters'
 import FriendshipList from '../components/FriendshipList'
@@ -13,13 +13,14 @@ import { isMaxed } from '../friendship'
 import { rememberFarm } from '../recentFarms'
 import { useLiveFarm } from '../useLiveFarm'
 
-type Section = 'overview' | 'fish' | 'museum' | 'friends'
+type Section = 'overview' | 'fish' | 'museum' | 'friends' | 'mods'
 
 const SECTIONS: { id: Section; label: string; icon: LucideIcon; path: string }[] = [
   { id: 'overview', label: '개요', icon: LayoutDashboard, path: '' },
   { id: 'fish', label: '물고기', icon: Fish, path: '/fish' },
   { id: 'museum', label: '박물관', icon: Landmark, path: '/museum' },
   { id: 'friends', label: '호감도', icon: Heart, path: '/friends' },
+  { id: 'mods', label: '모드', icon: Puzzle, path: '/mods' },
 ]
 
 const FISH_TAGS: Record<string, string> = { CRAB_POT: '통발', LEGENDARY: '전설' }
@@ -95,6 +96,7 @@ function FarmDashboard({ farmId, section }: { farmId: string; section: Section }
         friends: [farmer.friendships.filter(isMaxed).length, farmer.friendships.length],
       }
     : {}
+  const modCount = farm?.mods?.length
   const base = `/farms/${farmId}`
 
   return (
@@ -107,6 +109,7 @@ function FarmDashboard({ farmId, section }: { farmId: string; section: Section }
               <Icon size={16} />
               <span>{label}</span>
               {counts[id] && <span className="nav-count">{counts[id][0]}/{counts[id][1]}</span>}
+              {id === 'mods' && modCount != null && <span className="nav-count">{modCount}</span>}
             </NavLink>
           ))}
         </nav>
@@ -124,6 +127,7 @@ function FarmDashboard({ farmId, section }: { farmId: string; section: Section }
               <p className="subtitle">
                 {formatGameDate(progress.date)}
                 {progress.gameVersion && <> · v{progress.gameVersion}</>}
+                {farm?.smapiVersion && <> · SMAPI {farm.smapiVersion}</>}
               </p>
             )}
           </div>
@@ -144,10 +148,11 @@ function FarmDashboard({ farmId, section }: { farmId: string; section: Section }
         {progress && farmer && (
           <>
             {section === 'overview' && <Overview base={base} progress={progress} farmer={farmer} />}
-            {section !== 'overview' && !catalog && <p className="empty">도감 데이터를 불러오는 중…</p>}
+            {section !== 'overview' && section !== 'mods' && !catalog && <p className="empty">도감 데이터를 불러오는 중…</p>}
             {section === 'fish' && catalog && <FishSection catalog={catalog} farmer={farmer} flash={flash} />}
             {section === 'museum' && catalog && <MuseumSection catalog={catalog} progress={progress} flash={flash} />}
             {section === 'friends' && catalog && <FriendsSection catalog={catalog} farmer={farmer} flash={flash} />}
+            {section === 'mods' && <ModsSection mods={farm?.mods ?? null} />}
           </>
         )}
       </div>
@@ -287,6 +292,56 @@ function FriendsSection({ catalog, farmer, flash }: { catalog: Catalog; farmer: 
         marriageable={marriageable}
         highlightIds={flash}
       />
+    </section>
+  )
+}
+
+function ModsSection({ mods }: { mods: InstalledMod[] | null }) {
+  const [query, setQuery] = useState('')
+  if (mods == null) {
+    return (
+      <div className="card empty-state">
+        <span className="icon-box"><Puzzle size={20} /></span>
+        <h2 className="title-sm">모드 정보가 없어요</h2>
+        <p className="muted">
+          세이브 파일로 가져온 데이터이거나, 모드 설정에서 모드 목록 공유(ShareModList)를 끈 경우예요.
+          Valley Log 모드로 연동하면 설치된 모드가 여기에 표시돼요.
+        </p>
+      </div>
+    )
+  }
+  const q = query.trim().toLowerCase()
+  const visible = mods.filter((m) =>
+    [m.name, m.id, m.author].some((field) => field?.toLowerCase().includes(q)),
+  )
+  return (
+    <section className="stack">
+      <div className="section-head">
+        <div className="section-title">
+          <h2 className="title-sm">설치된 모드</h2>
+          <span className="muted small">호스트 기준 {mods.length}개</span>
+        </div>
+        <label className="search">
+          <Search size={16} aria-hidden />
+          <input type="search" value={query} placeholder="이름·ID·제작자 검색" onChange={(e) => setQuery(e.target.value)} />
+        </label>
+      </div>
+      {visible.length === 0 ? (
+        <p className="empty">조건에 맞는 모드가 없어요.</p>
+      ) : (
+        <ul className="mod-list">
+          {visible.map((m) => (
+            <li key={m.id} className="mod">
+              <div className="mod-main">
+                <span className="mod-name">{m.name ?? m.id}</span>
+                <span className="mod-id">{m.id}</span>
+              </div>
+              <span className="muted">{m.author ?? ''}</span>
+              {m.version && <span className="tag">v{m.version}</span>}
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   )
 }

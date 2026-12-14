@@ -71,7 +71,10 @@ class FarmIngestIntegrationTest {
                 .hasPathSatisfying("$.lastCapturedAt", v -> v.assertThat().isEqualTo("2026-12-14T10:00:00Z"))
                 .hasPathSatisfying("$.progress.museum.completed", v -> v.assertThat().isEqualTo(1))
                 .hasPathSatisfying("$.progress.farmers[0].fish.completed", v -> v.assertThat().isEqualTo(2))
-                .hasPathSatisfying("$.progress.farmers[0].friendships[0].hearts", v -> v.assertThat().isEqualTo(4));
+                .hasPathSatisfying("$.progress.farmers[0].friendships[0].hearts", v -> v.assertThat().isEqualTo(4))
+                .hasPathSatisfying("$.smapiVersion", v -> v.assertThat().isEqualTo("4.3.2"))
+                .hasPathSatisfying("$.mods[0].id", v -> v.assertThat().isEqualTo("Pathoschild.LookupAnything"))
+                .hasPathSatisfying("$.mods[0].version", v -> v.assertThat().isEqualTo("1.49.0"));
         assertThat(recorder.events).extracting(FarmUpdatedEvent::farmId).containsExactly(farmId);
     }
 
@@ -109,7 +112,8 @@ class FarmIngestIntegrationTest {
 
         assertThat(mvc.get().uri("/api/farms/{id}", farmId)).bodyJson()
                 .hasPathSatisfying("$.progress.farmName", v -> v.assertThat().isEqualTo("Moonlight"))
-                .hasPathSatisfying("$.progress.farmers.length()", v -> v.assertThat().isEqualTo(2));
+                .hasPathSatisfying("$.progress.farmers.length()", v -> v.assertThat().isEqualTo(2))
+                .hasPathSatisfying("$.mods", v -> v.assertThat().isNull());
     }
 
     @Test
@@ -138,6 +142,8 @@ class FarmIngestIntegrationTest {
                   "farmName": "Moonlight",
                   "date": {"year": 1, "season": "spring", "day": 3},
                   "museumDonations": ["96"],
+                  "smapiVersion": "4.3.2",
+                  "mods": [{"id": "Pathoschild.LookupAnything", "name": "Lookup Anything", "version": "1.49.0", "author": "Pathoschild"}],
                   "farmers": [{
                     "uniqueId": 42, "name": "Hana", "host": true, "money": 100, "totalMoneyEarned": 1000,
                     "fishCaught": {%s},

@@ -11,7 +11,12 @@ namespace ValleyLog.Sync
         string? FarmName,
         GameDate Date,
         IReadOnlyList<FarmerData> Farmers,
-        IReadOnlyList<string> MuseumDonations);
+        IReadOnlyList<string> MuseumDonations,
+        string? SmapiVersion = null,
+        IReadOnlyList<InstalledMod>? Mods = null);
+
+    /// <summary>A SMAPI mod installed on the sending (host) player's game.</summary>
+    public sealed record InstalledMod(string Id, string Name, string Version, string? Author);
 
     public sealed record GameDate(int Year, string Season, int Day);
 
