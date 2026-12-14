@@ -1,0 +1,85 @@
+package com.valleylog.farm;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.util.UUID;
+
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.valleylog.progress.ProgressCalculator;
+
+import tools.jackson.databind.json.JsonMapper;
+
+@Service
+public class FarmService {
+
+    private final FarmRepository farms;
+    private final ProgressCalculator calculator;
+    private final JsonMapper jsonMapper;
+    private final ApplicationEventPublisher events;
+    private final Clock clock;
+
+    public FarmService(FarmRepository farms, ProgressCalculator calculator, JsonMapper jsonMapper,
+                       ApplicationEventPublisher events, Clock clock) {
+        this.farms = farms;
+        this.calculator = calculator;
+        this.jsonMapper = jsonMapper;
+        this.events = events;
+        this.clock = clock;
+    }
+
+    /** A newly created farm and its ingest token; the token cannot be retrieved again. */
+    public record CreatedFarm(UUID farmId, String ingestToken) {}
+
+    @Transactional
+    public CreatedFarm create(String name) {
+        String token = IngestTokens.generate();
+        Farm farm = new Farm(UUID.randomUUID(), name, IngestTokens.hash(token), clock.instant());
+        farms.save(farm);
+        return new CreatedFarm(farm.getId(), token);
+    }
+
+    /** Resolves the farm an ingest token belongs to. */
+    @Transactional(readOnly = true)
+    public UUID authenticate(String token) {
+        if (token == null || !token.startsWith(IngestTokens.PREFIX)) {
+            throw new InvalidIngestTokenException();
+        }
+        return farms.findByIngestTokenHash(IngestTokens.hash(token))
+                .map(Farm::getId)
+                .orElseThrow(InvalidIngestTokenException::new);
+    }
+
+    /**
+     * Stores the snapshot unless a newer one is already stored.
+     *
+     * @return whether the snapshot was stored
+     */
+    @Transactional
+    public boolean applySnapshot(UUID farmId, FarmSnapshot snapshot) {
+        Instant now = clock.instant();
+        FarmSnapshot stamped = snapshot.capturedAt() == null ? snapshot.withCapturedAt(now) : snapshot;
+        int updated = farms.applySnapshot(farmId, jsonMapper.writeValueAsString(stamped), stamped.capturedAt(), now);
+        if (updated == 1) {
+            events.publishEvent(new FarmUpdatedEvent(farmId, stamped.capturedAt()));
+        }
+        return updated == 1;
+    }
+
+    @Transactional(readOnly = true)
+    public FarmView view(UUID farmId) {
+        Farm farm = farms.findById(farmId).orElseThrow(() -> new FarmNotFoundException(farmId));
+        FarmSnapshot snapshot = farm.getSnapshot() == null
+                ? null
+                : jsonMapper.readValue(farm.getSnapshot(), FarmSnapshot.class);
+        String name = farm.getName() != null ? farm.getName() : snapshot != null ? snapshot.farmName() : null;
+        return new FarmView(
+                farm.getId(),
+                name,
+                farm.getSnapshotCapturedAt(),
+                farm.getSnapshotReceivedAt(),
+                snapshot == null ? null : calculator.calculate(snapshot));
+    }
+}

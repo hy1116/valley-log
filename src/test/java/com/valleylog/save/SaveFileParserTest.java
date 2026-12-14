@@ -10,8 +10,9 @@ import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
-import com.valleylog.save.ParsedSave.FarmerData;
-import com.valleylog.save.ParsedSave.GameDate;
+import com.valleylog.farm.FarmSnapshot;
+import com.valleylog.farm.FarmSnapshot.FarmerData;
+import com.valleylog.farm.FarmSnapshot.GameDate;
 
 class SaveFileParserTest {
 
@@ -19,7 +20,7 @@ class SaveFileParserTest {
 
     @Test
     void parsesV16CoopSave() {
-        ParsedSave save = parse("v16_coop.xml");
+        FarmSnapshot save = parse("v16_coop.xml");
 
         assertThat(save.gameVersion()).isEqualTo("1.6.15");
         assertThat(save.farmName()).isEqualTo("Moonlight");
@@ -42,7 +43,7 @@ class SaveFileParserTest {
 
     @Test
     void parsesV15SaveWithCabinFarmhand() {
-        ParsedSave save = parse("v15_cabin.xml");
+        FarmSnapshot save = parse("v15_cabin.xml");
 
         assertThat(save.farmers()).extracting(FarmerData::name).containsExactly("Old", "Cabin Kid");
         assertThat(save.farmers().getFirst().fishCaught()).isEqualTo(Map.of("129", 5));
@@ -71,7 +72,7 @@ class SaveFileParserTest {
         assertThatThrownBy(() -> parser.parse(xml(xxe))).isInstanceOf(SaveParseException.class);
     }
 
-    private ParsedSave parse(String fixture) {
+    private FarmSnapshot parse(String fixture) {
         try (InputStream in = getClass().getResourceAsStream("/saves/" + fixture)) {
             return parser.parse(in);
         } catch (java.io.IOException e) {

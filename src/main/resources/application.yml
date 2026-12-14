@@ -18,6 +18,8 @@ spring:
     multipart:
       max-file-size: 100MB
       max-request-size: 100MB
+      # Parse uploads only when the handler reads them, i.e. after ingest authentication.
+      resolve-lazily: true
 
 management:
   endpoints:

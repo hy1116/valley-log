@@ -1,0 +1,159 @@
+package com.valleylog.farm;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
+import org.springframework.context.event.EventListener;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.web.servlet.assertj.MockMvcTester;
+
+import com.valleylog.TestcontainersConfiguration;
+
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@Import({TestcontainersConfiguration.class, FarmIngestIntegrationTest.EventRecorder.class})
+class FarmIngestIntegrationTest {
+
+    @Autowired MockMvcTester mvc;
+    @Autowired JsonMapper json;
+    @Autowired EventRecorder recorder;
+
+    private UUID farmId;
+    private String token;
+
+    @BeforeEach
+    void createFarm() {
+        var result = mvc.post().uri("/api/farms").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\":\"Test Farm\"}").exchange();
+        assertThat(result).hasStatus(HttpStatus.CREATED);
+        JsonNode body = json.readTree(result.getResponse().getContentAsByteArray());
+        farmId = UUID.fromString(body.get("farmId").asString());
+        token = body.get("ingestToken").asString();
+        assertThat(token).startsWith("vl_");
+        recorder.events.clear();
+    }
+
+    @Test
+    void farmHasNoProgressUntilFirstSnapshot() {
+        assertThat(mvc.get().uri("/api/farms/{id}", farmId))
+                .hasStatusOk()
+                .bodyJson()
+                .hasPathSatisfying("$.name", v -> v.assertThat().isEqualTo("Test Farm"))
+                .hasPathSatisfying("$.progress", v -> v.assertThat().isNull());
+    }
+
+    @Test
+    void storesSnapshotAndComputesProgress() {
+        assertThat(putSnapshot(token, snapshot("2026-12-14T10:00:00Z", "128", "129")))
+                .hasStatusOk()
+                .bodyJson().hasPathSatisfying("$.applied", v -> v.assertThat().isEqualTo(true));
+
+        assertThat(mvc.get().uri("/api/farms/{id}", farmId))
+                .hasStatusOk()
+                .bodyJson()
+                .hasPathSatisfying("$.lastCapturedAt", v -> v.assertThat().isEqualTo("2026-12-14T10:00:00Z"))
+                .hasPathSatisfying("$.progress.museum.completed", v -> v.assertThat().isEqualTo(1))
+                .hasPathSatisfying("$.progress.farmers[0].fish.completed", v -> v.assertThat().isEqualTo(2))
+                .hasPathSatisfying("$.progress.farmers[0].friendships[0].hearts", v -> v.assertThat().isEqualTo(4));
+        assertThat(recorder.events).extracting(FarmUpdatedEvent::farmId).containsExactly(farmId);
+    }
+
+    @Test
+    void ignoresSnapshotsOlderThanTheStoredOne() {
+        putSnapshot(token, snapshot("2026-12-14T10:00:05Z", "128", "129", "130"));
+        assertThat(putSnapshot(token, snapshot("2026-12-14T10:00:00Z", "128")))
+                .hasStatusOk()
+                .bodyJson().hasPathSatisfying("$.applied", v -> v.assertThat().isEqualTo(false));
+
+        assertThat(mvc.get().uri("/api/farms/{id}", farmId)).bodyJson()
+                .hasPathSatisfying("$.progress.farmers[0].fish.completed", v -> v.assertThat().isEqualTo(3));
+        assertThat(recorder.events).hasSize(1);
+    }
+
+    @Test
+    void rejectsMissingOrWrongToken() {
+        assertThat(putSnapshot(null, snapshot("2026-12-14T10:00:00Z"))).hasStatus(HttpStatus.UNAUTHORIZED);
+        assertThat(putSnapshot("vl_wrong", snapshot("2026-12-14T10:00:00Z"))).hasStatus(HttpStatus.UNAUTHORIZED);
+        // Authentication happens before the body is validated.
+        assertThat(putSnapshot(null, "{}")).hasStatus(HttpStatus.UNAUTHORIZED);
+    }
+
+    @Test
+    void rejectsInvalidSnapshot() {
+        assertThat(putSnapshot(token, "{\"farmers\":[],\"museumDonations\":[]}")).hasStatus(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    void importsSaveFile() throws Exception {
+        byte[] save = new ClassPathResource("saves/v16_coop.xml").getContentAsByteArray();
+        assertThat(mvc.post().uri("/api/ingest/save").header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                .multipart().file(new MockMultipartFile("file", "save", "application/xml", save)))
+                .hasStatusOk();
+
+        assertThat(mvc.get().uri("/api/farms/{id}", farmId)).bodyJson()
+                .hasPathSatisfying("$.progress.farmName", v -> v.assertThat().isEqualTo("Moonlight"))
+                .hasPathSatisfying("$.progress.farmers.length()", v -> v.assertThat().isEqualTo(2));
+    }
+
+    @Test
+    void unknownFarmIs404() {
+        assertThat(mvc.get().uri("/api/farms/{id}", UUID.randomUUID())).hasStatus(HttpStatus.NOT_FOUND);
+    }
+
+    private MockMvcTester.MockMvcRequestBuilder putSnapshotRequest(String bearer, String body) {
+        var request = mvc.put().uri("/api/ingest/snapshot").contentType(MediaType.APPLICATION_JSON).content(body);
+        return bearer == null ? request : request.header(HttpHeaders.AUTHORIZATION, "Bearer " + bearer);
+    }
+
+    private org.springframework.test.web.servlet.assertj.MvcTestResult putSnapshot(String bearer, String body) {
+        return putSnapshotRequest(bearer, body).exchange();
+    }
+
+    private static String snapshot(String capturedAt, String... fishIds) {
+        StringBuilder fish = new StringBuilder();
+        for (String id : fishIds) {
+            fish.append(fish.isEmpty() ? "" : ",").append("\"").append(id).append("\":1");
+        }
+        return """
+                {
+                  "capturedAt": "%s",
+                  "gameVersion": "1.6.15",
+                  "farmName": "Moonlight",
+                  "date": {"year": 1, "season": "spring", "day": 3},
+                  "museumDonations": ["96"],
+                  "farmers": [{
+                    "uniqueId": 42, "name": "Hana", "host": true, "money": 100, "totalMoneyEarned": 1000,
+                    "fishCaught": {%s},
+                    "friendshipPoints": {"Abigail": 1000}
+                  }]
+                }
+                """.formatted(capturedAt, fish);
+    }
+
+    @TestConfiguration(proxyBeanMethods = false)
+    static class EventRecorder {
+        final List<FarmUpdatedEvent> events = new ArrayList<>();
+
+        @EventListener
+        void on(FarmUpdatedEvent event) {
+            events.add(event);
+        }
+    }
+}

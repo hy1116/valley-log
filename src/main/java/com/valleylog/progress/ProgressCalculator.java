@@ -13,8 +13,8 @@ import com.valleylog.catalog.GameCatalog;
 import com.valleylog.catalog.Villager;
 import com.valleylog.progress.SaveProgress.FarmerProgress;
 import com.valleylog.progress.SaveProgress.Friendship;
-import com.valleylog.save.ParsedSave;
-import com.valleylog.save.ParsedSave.FarmerData;
+import com.valleylog.farm.FarmSnapshot;
+import com.valleylog.farm.FarmSnapshot.FarmerData;
 
 /** Compares parsed save data against the game catalog. Ids unknown to the catalog are ignored. */
 @Component
@@ -28,7 +28,7 @@ public class ProgressCalculator {
         this.catalog = catalog;
     }
 
-    public SaveProgress calculate(ParsedSave save) {
+    public SaveProgress calculate(FarmSnapshot save) {
         return new SaveProgress(
                 save.gameVersion(),
                 save.farmName(),

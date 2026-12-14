@@ -16,8 +16,9 @@ import javax.xml.stream.XMLStreamReader;
 
 import org.springframework.stereotype.Component;
 
-import com.valleylog.save.ParsedSave.FarmerData;
-import com.valleylog.save.ParsedSave.GameDate;
+import com.valleylog.farm.FarmSnapshot;
+import com.valleylog.farm.FarmSnapshot.FarmerData;
+import com.valleylog.farm.FarmSnapshot.GameDate;
 
 /**
  * Streams a Stardew Valley main save file ({@code <SaveGame>} XML) and extracts only the parts
@@ -37,7 +38,7 @@ public class SaveFileParser {
         factory.setProperty(XMLInputFactory.IS_SUPPORTING_EXTERNAL_ENTITIES, false);
     }
 
-    public ParsedSave parse(InputStream in) {
+    public FarmSnapshot parse(InputStream in) {
         try {
             XMLStreamReader reader = factory.createXMLStreamReader(in);
             try {
@@ -50,7 +51,7 @@ public class SaveFileParser {
         }
     }
 
-    private ParsedSave parse(XMLStreamReader reader) throws XMLStreamException {
+    private FarmSnapshot parse(XMLStreamReader reader) throws XMLStreamException {
         XmlNode player = null;
         List<XmlNode> farmhands = new ArrayList<>();
         Set<String> museum = new LinkedHashSet<>();
@@ -103,7 +104,7 @@ public class SaveFileParser {
                 rootFields.getOrDefault("currentSeason", "spring"),
                 parseInt(rootFields.get("dayOfMonth")));
         String farmName = player.childText("farmName").orElse("");
-        return new ParsedSave(rootFields.get("gameVersion"), farmName, date, List.copyOf(farmers), Set.copyOf(museum));
+        return new FarmSnapshot(null, rootFields.get("gameVersion"), farmName, date, List.copyOf(farmers), Set.copyOf(museum));
     }
 
     private static final Set<String> ROOT_FIELDS = Set.of("year", "currentSeason", "dayOfMonth", "gameVersion");

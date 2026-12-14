@@ -1,0 +1,35 @@
+package com.valleylog.farm;
+
+import java.time.Instant;
+import java.util.Optional;
+import java.util.UUID;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+public interface FarmRepository extends JpaRepository<Farm, UUID> {
+
+    Optional<Farm> findByIngestTokenHash(String ingestTokenHash);
+
+    /**
+     * Stores a snapshot unless a newer one is already stored. Atomic, so concurrent or
+     * out-of-order uploads can never replace newer state with older state.
+     *
+     * @return 1 if stored, 0 if ignored as stale
+     */
+    @Modifying(clearAutomatically = true)
+    @Query(value = """
+            UPDATE farms
+               SET snapshot = CAST(:snapshot AS jsonb),
+                   snapshot_captured_at = :capturedAt,
+                   snapshot_received_at = :receivedAt
+             WHERE id = :id
+               AND (snapshot_captured_at IS NULL OR snapshot_captured_at <= :capturedAt)
+            """, nativeQuery = true)
+    int applySnapshot(@Param("id") UUID id,
+                      @Param("snapshot") String snapshot,
+                      @Param("capturedAt") Instant capturedAt,
+                      @Param("receivedAt") Instant receivedAt);
+}

@@ -2,7 +2,7 @@ package com.valleylog.progress;
 
 import java.util.List;
 
-import com.valleylog.save.ParsedSave.GameDate;
+import com.valleylog.farm.FarmSnapshot.GameDate;
 
 /** Progress of a whole save. Museum donations are shared by all farmers; the rest is per farmer. */
 public record SaveProgress(
