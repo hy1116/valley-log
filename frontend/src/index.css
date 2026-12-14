@@ -282,6 +282,15 @@ a.friend.done:hover { background: var(--success-bg); }
 .mod-id { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.786rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mod > .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+/* Mod update */
+.mod-update { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.9rem 1rem; margin-bottom: 1rem; }
+.mod-update.outdated { background: var(--success-bg); border-color: var(--success-border); }
+.mod-update-text { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
+.mod-update .btn { flex-shrink: 0; }
+@media (max-width: 640px) {
+  .mod-update { flex-direction: column; align-items: stretch; }
+}
+
 /* Community center bundles */
 .group-title .tag { margin-left: 0.4rem; font-weight: 400; }
 .bundle-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.75rem; align-items: start; }

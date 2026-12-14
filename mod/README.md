@@ -25,6 +25,14 @@ Console commands in SMAPI: `valleylog_status`, `valleylog_sync` (send now, and r
 
 In-game messages are translated in `i18n/` (English default, Korean).
 
+## Updating
+
+Use **업데이트 받기** on the farm dashboard (`GET /api/mod/update`): the latest mod without `config.json`.
+Close the game and extract it over the installed `Mods/ValleyLog` folder; the existing `config.json` (token,
+install ID, linked save) is kept. Downloading the personalized package again instead gives a new install ID and
+an unlinked save. The dashboard compares the installed version (from the shared mod list) with
+`GET /api/mod/latest` and shows the update when it is newer.
+
 ## Build
 
 Requires the .NET SDK (6 or later), **Stardew Valley 1.6 and SMAPI 4 installed** (ModBuildConfig

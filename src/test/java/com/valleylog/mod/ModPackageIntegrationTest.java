@@ -110,6 +110,22 @@ class ModPackageIntegrationTest {
     @Test
     void unavailableUntilTheModIsBuilt() {
         assertThat(download(token)).hasStatus(HttpStatus.SERVICE_UNAVAILABLE);
+        assertThat(mvc.get().uri("/api/mod/update").exchange()).hasStatus(HttpStatus.SERVICE_UNAVAILABLE);
+    }
+
+    @Test
+    void updateNeedsNoTokenAndKeepsTheInstalledConfig() throws IOException {
+        writeTemplate(distDir.resolve("ValleyLog 1.2.0.zip"), Map.of(
+                "ValleyLog/manifest.json", "{\"UniqueID\":\"ValleyLog.Sync\",\"Version\":\"1.2.0\"}",
+                "ValleyLog/ValleyLog.dll", "binary",
+                "ValleyLog/config.json", "{}"));
+
+        MvcTestResult result = mvc.get().uri("/api/mod/update").exchange();
+
+        assertThat(result).hasStatusOk()
+                .hasHeader(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"ValleyLog-1.2.0-update.zip\"");
+        assertThat(unzip(result.getResponse().getContentAsByteArray())).doesNotContainKey("ValleyLog/config.json");
+        assertThat(mvc.get().uri("/api/mod/latest")).hasStatusOk().bodyJson().extractingPath("$.version").isEqualTo("1.2.0");
     }
 
     @Test

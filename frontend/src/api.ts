@@ -259,6 +259,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return response.json() as Promise<T>
 }
 
+/** The latest mod without config.json: extracted over an installed mod, it keeps its settings and install id. */
+export const MOD_UPDATE_URL = '/api/mod/update'
+
 export const api = {
   getFarm: (farmId: string) => request<FarmView>(`/api/farms/${encodeURIComponent(farmId)}`),
 
@@ -288,6 +291,9 @@ export const api = {
     if (!response.ok) throw new ApiError(response.status, response.statusText)
     return { blob: await response.blob(), installId: response.headers.get('X-Install-Id') }
   },
+
+  /** Version of the mod this server hands out; null if the server has no mod build. */
+  getLatestModVersion: () => request<{ version: string | null }>('/api/mod/latest').then((r) => r.version, () => null),
 
   getComments: (type: CommentItemType, itemId: string) =>
     request<Comment[]>(`/api/comments/${type}/${encodeURIComponent(itemId)}`),

@@ -9,6 +9,8 @@ import FriendshipList from '../components/FriendshipList'
 import ItemGrid, { type Item } from '../components/ItemGrid'
 import LiveBadge from '../components/LiveBadge'
 import BundlesSection from '../components/BundlesSection'
+import ModUpdate from '../components/ModUpdate'
+import { installedVersion, useLatestModVersion } from '../modVersion'
 import ProgressBar from '../components/ProgressBar'
 import SkillsPanel from '../components/SkillsPanel'
 import { formatAgo, formatGameDate, formatGold, percent } from '../format'
@@ -60,6 +62,7 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
   const [flash, setFlash] = useState<Set<string>>(new Set())
   const [now, setNow] = useState(() => Date.now())
   const previous = useRef<SaveProgress | null>(null)
+  const latestMod = useLatestModVersion()
 
   useEffect(() => {
     api.getCatalog().then(setCatalog).catch(() => setCatalog(null))
@@ -107,6 +110,7 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
       }
     : {}
   const modCount = farm?.mods?.length
+  const installedMod = installedVersion(farm?.mods)
   const base = `/farms/${farmId}`
 
   return (
@@ -155,6 +159,7 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
         </header>
 
         {farm && !progress && <WaitingForData farmId={farm.id} />}
+        {section !== 'mods' && <ModUpdate latest={latestMod} installed={installedMod} />}
 
         {progress && farmer && (
           <>
@@ -172,7 +177,12 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
                 {section === 'bundles' && catalog && <BundlesPage base={base} catalog={catalog} progress={progress} />}
               </>
             )}
-            {section === 'mods' && <ModsSection mods={farm?.mods ?? null} />}
+            {section === 'mods' && (
+              <div className="stack">
+                <ModUpdate latest={latestMod} installed={installedMod} always />
+                <ModsSection mods={farm?.mods ?? null} />
+              </div>
+            )}
           </>
         )}
       </div>

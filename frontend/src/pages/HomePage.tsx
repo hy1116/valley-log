@@ -189,6 +189,9 @@ function Registered({ registration }: { registration: Registration }) {
             <button type="button" className="btn" onClick={redownload}><Download size={16} /> 다시 받기</button>
           </div>
           <p className="muted small">
+            다시 받으면 설치 ID가 새로 바뀌고 세이브 연결도 처음부터 다시 해요. 이미 설치했다면 농장 대시보드의 <strong>업데이트 받기</strong>로 버전만 올리세요.
+          </p>
+          <p className="muted small">
             이 대시보드 주소를 저장해 두세요. 모드 ZIP에는 내 농장 열쇠가 들어 있으니 다른 사람과 공유하지 마세요.
           </p>
         </>

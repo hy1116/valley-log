@@ -1,6 +1,6 @@
-import { Check, Gift, Package } from 'lucide-react'
+import { Check, Download, Gift, Package } from 'lucide-react'
 import { Link } from 'react-router'
-import type { Bundle, BundleItem, Catalog, CommunityCenterProgress } from '../api'
+import { MOD_UPDATE_URL, type Bundle, type BundleItem, type Catalog, type CommunityCenterProgress } from '../api'
 import { matches, type StatusFilter } from '../filters'
 import Filters from './Filters'
 import ProgressBar from './ProgressBar'
@@ -54,6 +54,7 @@ export default function BundlesSection({ base, catalog, progress, filter: f }: P
           Valley Log 모드를 최신 버전으로 업데이트하면 꾸러미 진행 상황이 표시돼요.
           세이브 파일로 가져온 경우 1.6 세이브만 지원해요.
         </p>
+        <a className="btn primary" href={MOD_UPDATE_URL} download><Download size={16} /> 모드 업데이트 받기</a>
       </div>
     )
   }

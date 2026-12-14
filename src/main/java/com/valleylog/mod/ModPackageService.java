@@ -53,8 +53,42 @@ public class ModPackageService {
 
     public ModPackage build(String serverUrl, String ingestToken, UUID farmId) {
         String installId = newInstallId();
+        byte[] config = jsonMapper.writerWithDefaultPrettyPrinter()
+                .writeValueAsBytes(config(serverUrl, ingestToken, farmId, installId));
+        return new ModPackage(copyTemplate(findTemplate(), config).zip(), installId);
+    }
+
+    /**
+     * The latest mod without a config.json, for updating an installed mod: extracted over the existing folder,
+     * it keeps the player's config (ingest token, install id, linked save). Holds no secrets.
+     *
+     * @param version the mod version from its manifest, or null if unreadable
+     */
+    public record ModUpdate(byte[] zip, String version) {}
+
+    public ModUpdate update() {
+        return copyTemplate(findTemplate(), null);
+    }
+
+    /** Version of the mod the server hands out. */
+    public String latestVersion() {
         Path template = findTemplate();
+        try (InputStream file = Files.newInputStream(template); var in = new ZipInputStream(file)) {
+            for (ZipEntry entry; (entry = in.getNextEntry()) != null; ) {
+                if (fileName(entry.getName()).equals(MANIFEST)) {
+                    return manifestVersion(in.readAllBytes());
+                }
+            }
+        } catch (IOException e) {
+            throw new UncheckedIOException("Failed to read mod template " + template, e);
+        }
+        throw new ModPackageUnavailableException("The mod template " + template.getFileName() + " has no manifest.json");
+    }
+
+    /** Copies the template, leaving out its config.json; adds {@code config} in the mod folder when given. */
+    private ModUpdate copyTemplate(Path template, byte[] config) {
         var buffer = new ByteArrayOutputStream();
+        String version = null;
         try (InputStream file = Files.newInputStream(template);
              var in = new ZipInputStream(file);
              var out = new ZipOutputStream(buffer)) {
@@ -62,26 +96,38 @@ public class ModPackageService {
             for (ZipEntry entry; (entry = in.getNextEntry()) != null; ) {
                 String name = entry.getName();
                 if (fileName(name).equals(CONFIG)) {
-                    continue; // replaced by the personalized config below
+                    continue; // personalized, or kept from the installed mod
                 }
+                byte[] content = in.readAllBytes();
                 if (fileName(name).equals(MANIFEST)) {
                     modFolder = name.substring(0, name.length() - MANIFEST.length());
+                    version = manifestVersion(content);
                 }
                 out.putNextEntry(new ZipEntry(name));
-                in.transferTo(out);
+                out.write(content);
                 out.closeEntry();
             }
             if (modFolder == null) {
                 throw new ModPackageUnavailableException("The mod template " + template.getFileName() + " has no manifest.json");
             }
-            out.putNextEntry(new ZipEntry(modFolder + CONFIG));
-            out.write(jsonMapper.writerWithDefaultPrettyPrinter()
-                    .writeValueAsBytes(config(serverUrl, ingestToken, farmId, installId)));
-            out.closeEntry();
+            if (config != null) {
+                out.putNextEntry(new ZipEntry(modFolder + CONFIG));
+                out.write(config);
+                out.closeEntry();
+            }
         } catch (IOException e) {
             throw new UncheckedIOException("Failed to build mod package from " + template, e);
         }
-        return new ModPackage(buffer.toByteArray(), installId);
+        return new ModUpdate(buffer.toByteArray(), version);
+    }
+
+    private String manifestVersion(byte[] manifest) {
+        try {
+            var version = jsonMapper.readTree(manifest).get("Version");
+            return version == null || !version.isString() ? null : version.asString();
+        } catch (RuntimeException e) {
+            return null; // SMAPI allows comments and trailing commas in manifests; the version is only informative
+        }
     }
 
     static String newInstallId() {
