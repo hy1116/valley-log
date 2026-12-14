@@ -13,6 +13,7 @@ import ModUpdate from '../components/ModUpdate'
 import { installedVersion, useLatestModVersion } from '../modVersion'
 import ProgressBar from '../components/ProgressBar'
 import SkillsPanel from '../components/SkillsPanel'
+import ShareButton from '../components/ShareButton'
 import { SEASONS, formatAgo, formatGameDate, formatGold, percent } from '../format'
 import { WEATHER_LABELS, catchableNow, conditionsOf, formatGameTime, upcomingBirthdays } from '../today'
 import { isMaxed } from '../friendship'
@@ -155,16 +156,19 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
               </p>
             )}
           </div>
-          {progress && progress.farmers.length > 1 && (
-            <label className="select">
-              <span className="sr-only">농부 선택</span>
-              <select value={farmerIndex} onChange={(e) => setFarmerIndex(Number(e.target.value))}>
-                {progress.farmers.map((f, i) => (
-                  <option key={`${f.name}-${i}`} value={i}>{f.name}{f.host ? ' (호스트)' : ''}</option>
-                ))}
-              </select>
-            </label>
-          )}
+          <div className="header-actions">
+            {farm && <ShareButton farmId={farm.id} farmName={farmName} />}
+            {progress && progress.farmers.length > 1 && (
+              <label className="select">
+                <span className="sr-only">농부 선택</span>
+                <select value={farmerIndex} onChange={(e) => setFarmerIndex(Number(e.target.value))}>
+                  {progress.farmers.map((f, i) => (
+                    <option key={`${f.name}-${i}`} value={i}>{f.name}{f.host ? ' (호스트)' : ''}</option>
+                  ))}
+                </select>
+              </label>
+            )}
+          </div>
         </header>
 
         {farm && !progress && <WaitingForData farmId={farm.id} />}

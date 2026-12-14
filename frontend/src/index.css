@@ -198,6 +198,9 @@ button, input, select { font: inherit; color: inherit; }
 .main { min-width: 0; padding: 2rem 2.5rem 4rem; max-width: 1200px; }
 .page-header { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; margin-bottom: 2rem; }
 .select select { padding-right: 2rem; cursor: pointer; }
+.header-actions { display: flex; align-items: center; gap: 0.5rem; flex-shrink: 0; }
+.share-btn { height: 2rem; padding: 0 0.7rem; font-size: 0.85rem; color: var(--muted); }
+.share-btn:hover { color: var(--fg); }
 
 /* Overview */
 .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }
