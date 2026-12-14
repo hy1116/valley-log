@@ -45,3 +45,40 @@ dependencies {
 tasks.withType<Test> {
 	useJUnitPlatform()
 }
+
+// Frontend (frontend/, Vite + React) is built with npm and served by Spring Boot from classpath:/static.
+// Pass -PskipFrontend to build the backend alone.
+val frontendDir = layout.projectDirectory.dir("frontend")
+
+val npmInstall by tasks.registering(Exec::class) {
+	description = "Installs frontend dependencies."
+	workingDir = frontendDir.asFile
+	commandLine("npm", "ci", "--no-audit", "--no-fund")
+	inputs.files(frontendDir.file("package.json"), frontendDir.file("package-lock.json"))
+	outputs.dir(frontendDir.dir("node_modules"))
+}
+
+val npmBuild by tasks.registering(Exec::class) {
+	description = "Builds the frontend into frontend/dist."
+	dependsOn(npmInstall)
+	workingDir = frontendDir.asFile
+	commandLine("npm", "run", "build")
+	inputs.dir(frontendDir.dir("src"))
+	inputs.dir(frontendDir.dir("public"))
+	inputs.files(
+		frontendDir.file("index.html"),
+		frontendDir.file("package.json"),
+		frontendDir.file("vite.config.ts"),
+		frontendDir.file("tsconfig.json"),
+		frontendDir.file("tsconfig.app.json"),
+		frontendDir.file("tsconfig.node.json"),
+	)
+	outputs.dir(frontendDir.dir("dist"))
+}
+
+if (!providers.gradleProperty("skipFrontend").isPresent) {
+	tasks.processResources {
+		dependsOn(npmBuild)
+		from(frontendDir.dir("dist")) { into("static") }
+	}
+}

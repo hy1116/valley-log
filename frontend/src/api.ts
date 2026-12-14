@@ -1,0 +1,133 @@
+// Types mirror the Spring Boot API (com.valleylog.*).
+
+export type Season = 'spring' | 'summer' | 'fall' | 'winter'
+
+export interface GameDate {
+  year: number
+  season: Season | string
+  day: number
+}
+
+export interface CollectionProgress {
+  completed: number
+  total: number
+  completedIds: string[]
+}
+
+export interface Friendship {
+  villagerId: string
+  name: string
+  points: number
+  hearts: number
+  maxHearts: number
+}
+
+export interface FarmerProgress {
+  uniqueId: number
+  name: string
+  host: boolean
+  money: number
+  totalMoneyEarned: number
+  fish: CollectionProgress
+  friendships: Friendship[]
+}
+
+export interface SaveProgress {
+  gameVersion: string | null
+  farmName: string | null
+  date: GameDate
+  museum: CollectionProgress
+  farmers: FarmerProgress[]
+}
+
+export interface FarmView {
+  id: string
+  name: string | null
+  lastCapturedAt: string | null
+  lastReceivedAt: string | null
+  progress: SaveProgress | null
+}
+
+export interface CreatedFarm {
+  farmId: string
+  ingestToken: string
+}
+
+export type FishType = 'ROD' | 'CRAB_POT' | 'LEGENDARY' | 'LEGENDARY_FAMILY'
+
+export interface Fish {
+  id: string
+  name: string
+  type: FishType
+}
+
+export interface MuseumItem {
+  id: string
+  name: string
+  kind: 'ARTIFACT' | 'MINERAL'
+}
+
+export interface Villager {
+  id: string
+  name: string
+  marriageable: boolean
+}
+
+export interface Catalog {
+  fish: Fish[]
+  museum: MuseumItem[]
+  villagers: Villager[]
+}
+
+export class ApiError extends Error {
+  readonly status: number
+
+  constructor(status: number, message: string) {
+    super(message)
+    this.status = status
+  }
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(path, init)
+  if (!response.ok) {
+    let detail = response.statusText
+    try {
+      detail = (await response.json()).detail ?? detail
+    } catch {
+      // not a JSON problem response
+    }
+    throw new ApiError(response.status, detail)
+  }
+  return response.json() as Promise<T>
+}
+
+export const api = {
+  getFarm: (farmId: string) => request<FarmView>(`/api/farms/${encodeURIComponent(farmId)}`),
+
+  createFarm: (name: string) =>
+    request<CreatedFarm>('/api/farms', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: name || null }),
+    }),
+
+  importSave: (token: string, file: File) => {
+    const body = new FormData()
+    body.append('file', file)
+    return request<{ farmId: string; applied: boolean }>('/api/ingest/save', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      body,
+    })
+  },
+
+  getCatalog: async (): Promise<Catalog> => {
+    const [fish, museum, villagers] = await Promise.all([
+      request<Fish[]>('/api/catalog/fish'),
+      request<MuseumItem[]>('/api/catalog/museum'),
+      request<Villager[]>('/api/catalog/villagers'),
+    ])
+    return { fish, museum, villagers }
+  },
+}

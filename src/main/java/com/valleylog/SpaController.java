@@ -1,0 +1,14 @@
+package com.valleylog;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
+
+/** Serves the React app for its client-side routes so they survive a page reload or a shared link. */
+@Controller
+class SpaController {
+
+    @GetMapping("/farms/{farmId}")
+    String farm() {
+        return "forward:/index.html";
+    }
+}
