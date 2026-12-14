@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds Valley Log and runs it as a macOS LaunchAgent: starts at login and restarts if it crashes.
-# Re-run after pulling changes to redeploy. Stop with: scripts/deploy-local.sh --stop
+# Pulls the latest main first (fast-forward only); skip that with --no-pull. Stop with: scripts/deploy-local.sh --stop
 set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
@@ -27,6 +27,16 @@ find_java21() {
   echo "Java 21 not found (set JAVA21_HOME)" >&2
   exit 1
 }
+
+if [[ "${1:-}" != "--no-pull" ]]; then
+  echo "Pulling..."
+  before="$(git -C "$REPO" rev-parse HEAD)"
+  git -C "$REPO" pull --ff-only
+  # The pull may have changed this script: run the new version instead of the copy bash already has open.
+  if [[ "$(git -C "$REPO" rev-parse HEAD)" != "$before" ]]; then
+    exec "$REPO/scripts/deploy-local.sh" --no-pull
+  fi
+fi
 
 JAVA="$(find_java21)"
 
