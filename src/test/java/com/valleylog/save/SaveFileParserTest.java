@@ -1,0 +1,85 @@
+package com.valleylog.save;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import java.io.ByteArrayInputStream;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.Map;
+
+import org.junit.jupiter.api.Test;
+
+import com.valleylog.save.ParsedSave.FarmerData;
+import com.valleylog.save.ParsedSave.GameDate;
+
+class SaveFileParserTest {
+
+    private final SaveFileParser parser = new SaveFileParser();
+
+    @Test
+    void parsesV16CoopSave() {
+        ParsedSave save = parse("v16_coop.xml");
+
+        assertThat(save.gameVersion()).isEqualTo("1.6.15");
+        assertThat(save.farmName()).isEqualTo("Moonlight");
+        assertThat(save.date()).isEqualTo(new GameDate(2, "fall", 17));
+        assertThat(save.museumDonations()).containsExactlyInAnyOrder("96", "578", "60");
+
+        assertThat(save.farmers()).extracting(FarmerData::name).containsExactly("Hana", "Joon");
+        FarmerData host = save.farmers().getFirst();
+        assertThat(host.host()).isTrue();
+        assertThat(host.uniqueId()).isEqualTo(-6029473862117289401L);
+        assertThat(host.totalMoneyEarned()).isEqualTo(480000);
+        assertThat(host.fishCaught()).isEqualTo(Map.of("128", 3, "163", 1, "898", 1, "Goby", 2));
+        assertThat(host.friendshipPoints()).containsEntry("Abigail", 2125).containsEntry("Lewis", 999);
+
+        FarmerData farmhand = save.farmers().get(1);
+        assertThat(farmhand.host()).isFalse();
+        assertThat(farmhand.fishCaught()).isEqualTo(Map.of("715", 4));
+        assertThat(farmhand.friendshipPoints()).isEmpty();
+    }
+
+    @Test
+    void parsesV15SaveWithCabinFarmhand() {
+        ParsedSave save = parse("v15_cabin.xml");
+
+        assertThat(save.farmers()).extracting(FarmerData::name).containsExactly("Old", "Cabin Kid");
+        assertThat(save.farmers().getFirst().fishCaught()).isEqualTo(Map.of("129", 5));
+        assertThat(save.museumDonations()).containsExactly("101");
+    }
+
+    @Test
+    void rejectsNonSaveXml() {
+        assertThatThrownBy(() -> parser.parse(xml("<Farmer><name>x</name></Farmer>")))
+                .isInstanceOf(SaveParseException.class)
+                .hasMessageContaining("<SaveGame>");
+    }
+
+    @Test
+    void rejectsGarbage() {
+        assertThatThrownBy(() -> parser.parse(xml("not xml at all"))).isInstanceOf(SaveParseException.class);
+    }
+
+    @Test
+    void doesNotResolveExternalEntities() {
+        String xxe = """
+                <?xml version="1.0"?>
+                <!DOCTYPE SaveGame [<!ENTITY secret SYSTEM "file:///etc/passwd">]>
+                <SaveGame><player><name>&secret;</name></player></SaveGame>
+                """;
+        assertThatThrownBy(() -> parser.parse(xml(xxe))).isInstanceOf(SaveParseException.class);
+    }
+
+    private ParsedSave parse(String fixture) {
+        try (InputStream in = getClass().getResourceAsStream("/saves/" + fixture)) {
+            return parser.parse(in);
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+    }
+
+    private static InputStream xml(String content) {
+        return new ByteArrayInputStream(content.getBytes(StandardCharsets.UTF_8));
+    }
+}

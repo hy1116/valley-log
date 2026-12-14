@@ -1,0 +1,194 @@
+package com.valleylog.save;
+
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+
+import javax.xml.stream.XMLInputFactory;
+import javax.xml.stream.XMLStreamConstants;
+import javax.xml.stream.XMLStreamException;
+import javax.xml.stream.XMLStreamReader;
+
+import org.springframework.stereotype.Component;
+
+import com.valleylog.save.ParsedSave.FarmerData;
+import com.valleylog.save.ParsedSave.GameDate;
+
+/**
+ * Streams a Stardew Valley main save file ({@code <SaveGame>} XML) and extracts only the parts
+ * needed for progress tracking. Supports the 1.5 and 1.6 save layouts.
+ */
+@Component
+public class SaveFileParser {
+
+    private static final String QUALIFIED_OBJECT_PREFIX = "(O)";
+
+    private final XMLInputFactory factory;
+
+    public SaveFileParser() {
+        factory = XMLInputFactory.newFactory();
+        // Uploaded files are untrusted: never resolve DTDs or external entities (XXE).
+        factory.setProperty(XMLInputFactory.SUPPORT_DTD, false);
+        factory.setProperty(XMLInputFactory.IS_SUPPORTING_EXTERNAL_ENTITIES, false);
+    }
+
+    public ParsedSave parse(InputStream in) {
+        try {
+            XMLStreamReader reader = factory.createXMLStreamReader(in);
+            try {
+                return parse(reader);
+            } finally {
+                reader.close();
+            }
+        } catch (XMLStreamException e) {
+            throw new SaveParseException("Not a valid save file: " + e.getMessage(), e);
+        }
+    }
+
+    private ParsedSave parse(XMLStreamReader reader) throws XMLStreamException {
+        XmlNode player = null;
+        List<XmlNode> farmhands = new ArrayList<>();
+        Set<String> museum = new LinkedHashSet<>();
+        Map<String, String> rootFields = new LinkedHashMap<>();
+
+        List<String> path = new ArrayList<>();
+        while (reader.hasNext()) {
+            int event = reader.next();
+            if (event == XMLStreamConstants.END_ELEMENT) {
+                path.removeLast();
+                continue;
+            }
+            if (event != XMLStreamConstants.START_ELEMENT) {
+                continue;
+            }
+            String name = reader.getLocalName();
+            int depth = path.size() + 1; // depth of this element; root is 1
+
+            if (depth == 1 && !name.equals("SaveGame")) {
+                throw new SaveParseException("Not a main save file: root element is <" + name + ">, expected <SaveGame>");
+            }
+            if (depth == 2 && name.equals("player")) {
+                player = readSubtree(reader);
+            } else if (depth == 3 && name.equals("Farmer") && path.getLast().equals("farmhands")) {
+                farmhands.add(readSubtree(reader)); // 1.6: SaveGame/farmhands/Farmer
+            } else if (name.equals("farmhand") && path.contains("locations")) {
+                farmhands.add(readSubtree(reader)); // 1.5: farmhand inside a Cabin location
+            } else if (name.equals("museumPieces")) {
+                readMuseumPieces(readSubtree(reader), museum);
+            } else if (depth == 2 && ROOT_FIELDS.contains(name)) {
+                rootFields.put(name, reader.getElementText());
+            } else {
+                path.add(name);
+            }
+        }
+
+        if (player == null) {
+            throw new SaveParseException("Save file has no <player> element");
+        }
+
+        List<FarmerData> farmers = new ArrayList<>();
+        farmers.add(toFarmer(player, true));
+        farmhands.stream()
+                .filter(f -> f.childText("name").isPresent()) // unclaimed cabins have a nameless farmhand
+                .map(f -> toFarmer(f, false))
+                .forEach(farmers::add);
+
+        var date = new GameDate(
+                parseInt(rootFields.get("year")),
+                rootFields.getOrDefault("currentSeason", "spring"),
+                parseInt(rootFields.get("dayOfMonth")));
+        String farmName = player.childText("farmName").orElse("");
+        return new ParsedSave(rootFields.get("gameVersion"), farmName, date, List.copyOf(farmers), Set.copyOf(museum));
+    }
+
+    private static final Set<String> ROOT_FIELDS = Set.of("year", "currentSeason", "dayOfMonth", "gameVersion");
+
+    private FarmerData toFarmer(XmlNode farmer, boolean host) {
+        return new FarmerData(
+                parseLong(farmer.childText("UniqueMultiplayerID").orElse(null)),
+                farmer.childText("name").orElse(""),
+                host,
+                parseLong(farmer.childText("money").orElse(null)),
+                parseLong(farmer.childText("totalMoneyEarned").orElse(null)),
+                readFishCaught(farmer),
+                readFriendships(farmer));
+    }
+
+    /** {@code <fishCaught><item><key><string>(O)128</string></key><value><ArrayOfInt><int>count</int>...} */
+    private Map<String, Integer> readFishCaught(XmlNode farmer) {
+        Map<String, Integer> result = new LinkedHashMap<>();
+        farmer.child("fishCaught").ifPresent(fc -> {
+            for (XmlNode item : fc.children("item")) {
+                Optional<String> id = item.child("key").flatMap(XmlNode::firstChildText).map(SaveFileParser::unqualify);
+                Optional<Integer> count = item.child("value")
+                        .flatMap(XmlNode::firstChild) // ArrayOfInt
+                        .flatMap(XmlNode::firstChildText)
+                        .map(SaveFileParser::parseInt);
+                id.ifPresent(i -> result.put(i, count.orElse(0)));
+            }
+        });
+        return result;
+    }
+
+    /** {@code <friendshipData><item><key><string>Abigail</string></key><value><Friendship><Points>..} */
+    private Map<String, Integer> readFriendships(XmlNode farmer) {
+        Map<String, Integer> result = new LinkedHashMap<>();
+        farmer.child("friendshipData").ifPresent(fd -> {
+            for (XmlNode item : fd.children("item")) {
+                Optional<String> npc = item.child("key").flatMap(XmlNode::firstChildText);
+                Optional<Integer> points = item.child("value")
+                        .flatMap(v -> v.child("Friendship"))
+                        .flatMap(f -> f.childText("Points"))
+                        .map(SaveFileParser::parseInt);
+                npc.ifPresent(n -> result.put(n, points.orElse(0)));
+            }
+        });
+        return result;
+    }
+
+    /** {@code <museumPieces><item><key><Vector2>..</Vector2></key><value><string>96</string></value></item>} */
+    private void readMuseumPieces(XmlNode pieces, Set<String> into) {
+        for (XmlNode item : pieces.children("item")) {
+            item.child("value").flatMap(XmlNode::firstChildText).map(SaveFileParser::unqualify).ifPresent(into::add);
+        }
+    }
+
+    /** Reads the element the reader is positioned on (and everything below it) into an {@link XmlNode}. */
+    private static XmlNode readSubtree(XMLStreamReader reader) throws XMLStreamException {
+        String name = reader.getLocalName();
+        Map<String, String> attributes = new LinkedHashMap<>();
+        for (int i = 0; i < reader.getAttributeCount(); i++) {
+            attributes.put(reader.getAttributeLocalName(i), reader.getAttributeValue(i));
+        }
+        List<XmlNode> children = new ArrayList<>();
+        StringBuilder text = new StringBuilder();
+        while (true) {
+            int event = reader.next();
+            switch (event) {
+                case XMLStreamConstants.START_ELEMENT -> children.add(readSubtree(reader));
+                case XMLStreamConstants.CHARACTERS, XMLStreamConstants.CDATA -> text.append(reader.getText());
+                case XMLStreamConstants.END_ELEMENT -> {
+                    return new XmlNode(name, Map.copyOf(attributes), List.copyOf(children), text.toString().trim());
+                }
+                default -> { }
+            }
+        }
+    }
+
+    static String unqualify(String itemId) {
+        return itemId.startsWith(QUALIFIED_OBJECT_PREFIX) ? itemId.substring(QUALIFIED_OBJECT_PREFIX.length()) : itemId;
+    }
+
+    private static int parseInt(String value) {
+        return value == null || value.isBlank() ? 0 : Integer.parseInt(value.trim());
+    }
+
+    private static long parseLong(String value) {
+        return value == null || value.isBlank() ? 0L : Long.parseLong(value.trim());
+    }
+}

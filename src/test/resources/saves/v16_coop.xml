@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SaveGame xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <player>
+    <name>Hana</name>
+    <farmName>Moonlight</farmName>
+    <money>12500</money>
+    <totalMoneyEarned>480000</totalMoneyEarned>
+    <UniqueMultiplayerID>-6029473862117289401</UniqueMultiplayerID>
+    <items><Item xsi:type="Object"><name>Parsnip</name></Item></items>
+    <friendshipData>
+      <item><key><string>Abigail</string></key><value><Friendship><Points>2125</Points><GiftsThisWeek>0</GiftsThisWeek><Status>Dating</Status></Friendship></value></item>
+      <item><key><string>Lewis</string></key><value><Friendship><Points>999</Points><Status>Friendly</Status></Friendship></value></item>
+      <item><key><string>Marlon</string></key><value><Friendship><Points>300</Points></Friendship></value></item>
+    </friendshipData>
+    <fishCaught>
+      <item><key><string>(O)128</string></key><value><ArrayOfInt><int>3</int><int>21</int><int>0</int></ArrayOfInt></value></item>
+      <item><key><string>(O)163</string></key><value><ArrayOfInt><int>1</int><int>110</int><int>0</int></ArrayOfInt></value></item>
+      <item><key><string>(O)898</string></key><value><ArrayOfInt><int>1</int><int>40</int><int>0</int></ArrayOfInt></value></item>
+      <item><key><string>(O)Goby</string></key><value><ArrayOfInt><int>2</int><int>9</int><int>0</int></ArrayOfInt></value></item>
+    </fishCaught>
+  </player>
+  <locations>
+    <GameLocation xsi:type="Farm"><name>Farm</name></GameLocation>
+    <GameLocation xsi:type="LibraryMuseum">
+      <name>ArchaeologyHouse</name>
+      <museumPieces>
+        <item><key><Vector2><X>26</X><Y>5</Y></Vector2></key><value><string>96</string></value></item>
+        <item><key><Vector2><X>27</X><Y>5</Y></Vector2></key><value><string>578</string></value></item>
+        <item><key><Vector2><X>28</X><Y>5</Y></Vector2></key><value><string>(O)60</string></value></item>
+      </museumPieces>
+    </GameLocation>
+  </locations>
+  <currentSeason>fall</currentSeason>
+  <dayOfMonth>17</dayOfMonth>
+  <year>2</year>
+  <farmhands>
+    <Farmer>
+      <name>Joon</name>
+      <UniqueMultiplayerID>3817236523812331</UniqueMultiplayerID>
+      <money>800</money>
+      <totalMoneyEarned>15000</totalMoneyEarned>
+      <friendshipData/>
+      <fishCaught>
+        <item><key><string>(O)715</string></key><value><ArrayOfInt><int>4</int><int>0</int><int>0</int></ArrayOfInt></value></item>
+      </fishCaught>
+    </Farmer>
+    <Farmer>
+      <name></name>
+      <UniqueMultiplayerID>991</UniqueMultiplayerID>
+    </Farmer>
+  </farmhands>
+  <gameVersion>1.6.15</gameVersion>
+</SaveGame>

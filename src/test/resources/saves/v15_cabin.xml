@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SaveGame xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <player>
+    <name>Old</name>
+    <farmName>Legacy</farmName>
+    <UniqueMultiplayerID>1</UniqueMultiplayerID>
+    <fishCaught>
+      <item><key><int>129</int></key><value><ArrayOfInt><int>5</int><int>12</int></ArrayOfInt></value></item>
+    </fishCaught>
+    <friendshipData>
+      <item><key><string>Penny</string></key><value><Friendship><Points>500</Points></Friendship></value></item>
+    </friendshipData>
+  </player>
+  <locations>
+    <GameLocation xsi:type="Farm">
+      <buildings>
+        <Building xsi:type="Cabin">
+          <indoors xsi:type="Cabin">
+            <farmhand><name>Cabin Kid</name><UniqueMultiplayerID>2</UniqueMultiplayerID></farmhand>
+          </indoors>
+        </Building>
+      </buildings>
+    </GameLocation>
+    <GameLocation xsi:type="LibraryMuseum">
+      <museumPieces>
+        <item><key><Vector2><X>1</X><Y>1</Y></Vector2></key><value><int>101</int></value></item>
+      </museumPieces>
+    </GameLocation>
+  </locations>
+  <currentSeason>spring</currentSeason>
+  <dayOfMonth>1</dayOfMonth>
+  <year>1</year>
+  <gameVersion>1.5.6</gameVersion>
+</SaveGame>
