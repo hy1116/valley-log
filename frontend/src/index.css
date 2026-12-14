@@ -198,7 +198,7 @@ button, input, select { font: inherit; color: inherit; }
 .nav-count { margin-left: auto; font-size: 0.786rem; font-variant-numeric: tabular-nums; color: var(--muted); }
 .side-footer { margin-top: auto; display: flex; flex-direction: column; gap: 0.25rem; padding: 0.75rem 0.6rem 0; border-top: 1px solid var(--border); }
 
-.main { min-width: 0; padding: 2rem 2.5rem 4rem; max-width: 1200px; }
+.main { min-width: 0; width: 100%; padding: 2rem 2.5rem 4rem; max-width: 1200px; margin: 0 auto; }
 .page-header { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; margin-bottom: 2rem; }
 .select select { padding-right: 2rem; cursor: pointer; }
 .header-actions { display: flex; align-items: center; gap: 0.5rem; flex-shrink: 0; }
