@@ -44,6 +44,32 @@ namespace ValleyLog.Sync
                         Truncate(m.Author, MaxModTextLength)))
                     .ToList(),
                 InstallId = Truncate(snapshot.InstallId, MaxShortTextLength),
+                CommunityCenter = snapshot.CommunityCenter == null ? null : Apply(snapshot.CommunityCenter),
+            };
+        }
+
+        public const int MaxBundles = 200;
+        public const int MaxBundleKeyLength = 100;
+        public const int MaxBundleDefinitionLength = 2000;
+        public const int MaxBundleSlots = 100;
+
+        /// <summary>Bundles with an oversized definition are dropped; modded item ids may be long, so they get more room.</summary>
+        private static CommunityCenterData Apply(CommunityCenterData cc)
+        {
+            return cc with
+            {
+                BundleData = cc.BundleData
+                    .Where(b => IsValidKey(b.Key, MaxBundleKeyLength) && b.Value.Length <= MaxBundleDefinitionLength)
+                    .Take(MaxBundles)
+                    .ToDictionary(b => b.Key, b => b.Value),
+                BundleProgress = cc.BundleProgress
+                    .Where(b => IsValidKey(b.Key, MaxShortTextLength) && b.Value.Count <= MaxBundleSlots)
+                    .Take(MaxBundles)
+                    .ToDictionary(b => b.Key, b => b.Value),
+                ItemNames = cc.ItemNames
+                    .Where(i => IsValidKey(i.Key, MaxBundleKeyLength))
+                    .Take(MaxEntries)
+                    .ToDictionary(i => i.Key, i => Truncate(i.Value, MaxNameLength) ?? i.Key),
             };
         }
 

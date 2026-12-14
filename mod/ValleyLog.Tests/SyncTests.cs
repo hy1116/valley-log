@@ -36,6 +36,30 @@ namespace ValleyLog.Tests
             Assert.Equal("VL-ABCD-2345", root.GetProperty("installId").GetString());
             Assert.Equal("Fried Egg", farmer.GetProperty("cookingRecipesKnown")[0].GetString());
             Assert.Equal(2, farmer.GetProperty("recipesCooked").GetProperty("194").GetInt32());
+            Assert.Equal(6, farmer.GetProperty("skills").GetProperty("farming").GetProperty("level").GetInt32());
+            JsonElement cc = root.GetProperty("communityCenter");
+            Assert.StartsWith("Spring Crops/", cc.GetProperty("bundleData").GetProperty("Pantry/0").GetString());
+            Assert.True(cc.GetProperty("bundleProgress").GetProperty("0")[0].GetBoolean());
+            Assert.Equal("파스닙", cc.GetProperty("itemNames").GetProperty("24").GetString());
+            Assert.False(cc.GetProperty("joja").GetBoolean());
+        }
+
+        [Fact]
+        public void DropsOversizedBundles()
+        {
+            FarmSnapshot sample = Snapshots.Sample(fish: 1);
+            var cc = sample.CommunityCenter!;
+            var bundles = new Dictionary<string, string>(cc.BundleData) { ["Pantry/99"] = "Huge/" + new string('x', 3000) };
+            var names = new Dictionary<string, string>(cc.ItemNames) { ["24"] = new string('a', 150) };
+
+            CommunityCenterData limited = SnapshotLimits.Apply(sample with
+            {
+                CommunityCenter = cc with { BundleData = bundles, ItemNames = names },
+            }).CommunityCenter!;
+
+            Assert.False(limited.BundleData.ContainsKey("Pantry/99"));
+            Assert.True(limited.BundleData.ContainsKey("Pantry/0"));
+            Assert.Equal(SnapshotLimits.MaxNameLength, limited.ItemNames["24"].Length);
         }
 
         [Fact]
@@ -310,7 +334,20 @@ namespace ValleyLog.Tests
                     new InstalledMod("Pathoschild.LookupAnything", "Lookup Anything", "1.49.0", "Pathoschild"),
                     new InstalledMod("ValleyLog.Sync", "Valley Log", "1.0.0", "Valley Log"),
                 },
-                InstallId: "VL-ABCD-2345");
+                InstallId: "VL-ABCD-2345",
+                CommunityCenter: new CommunityCenterData(
+                    BundleData: new SortedDictionary<string, string>(StringComparer.Ordinal)
+                    {
+                        ["Pantry/0"] = "Spring Crops/O 465 20/24 1 0 188 1 0 190 1 0 192 1 0/0///Spring Crops",
+                        ["Vault/23"] = "2,500g/O 220 3/-1 2500 2500/4///2,500g",
+                    },
+                    BundleProgress: new SortedDictionary<string, IReadOnlyList<bool>>(StringComparer.Ordinal)
+                    {
+                        ["0"] = new[] { true, false, true, false },
+                        ["23"] = new[] { false },
+                    },
+                    ItemNames: new SortedDictionary<string, string>(StringComparer.Ordinal) { ["24"] = "파스닙" },
+                    Joja: false));
         }
     }
 }

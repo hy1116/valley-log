@@ -23,6 +23,7 @@ import jakarta.validation.constraints.Size;
  * @param mods         SMAPI mods installed on the host's game; null when unknown (save imports, or the
  *                     player turned sharing off)
  * @param installId    id of the mod download that sent this snapshot (shown in the SMAPI console)
+ * @param communityCenter community center bundles of the save; null when unknown (older clients, 1.5 saves)
  */
 public record FarmSnapshot(
         Instant capturedAt,
@@ -33,7 +34,22 @@ public record FarmSnapshot(
         @NotNull @Size(max = 500) Set<@NotBlank @Size(max = 64) String> museumDonations,
         @Size(max = 32) String smapiVersion,
         @Size(max = 1000) List<@Valid InstalledMod> mods,
-        @Size(max = 32) String installId) {
+        @Size(max = 32) String installId,
+        @Valid CommunityCenterData communityCenter) {
+
+    /**
+     * Bundles as the save defines them: they can be remixed or changed by mods, so they are not in the catalog.
+     *
+     * @param bundleData     "Room/index" → "name/reward/id count quality .../color/required/sprite/display name"
+     * @param bundleProgress bundle index → whether each item slot has been donated
+     * @param itemNames      item id → display name in the player's language; null for save imports
+     * @param joja           whether the player took the Joja route instead
+     */
+    public record CommunityCenterData(
+            @NotNull @Size(max = 200) Map<@NotBlank @Size(max = 100) String, @NotNull @Size(max = 2000) String> bundleData,
+            @NotNull @Size(max = 200) Map<@NotBlank @Size(max = 32) String, @NotNull @Size(max = 100) List<@NotNull Boolean>> bundleProgress,
+            @Size(max = 1000) Map<@Size(max = 100) String, @Size(max = 100) String> itemNames,
+            boolean joja) {}
 
     public record InstalledMod(
             @NotBlank @Size(max = 200) String id,
@@ -74,6 +90,7 @@ public record FarmSnapshot(
     public record Skill(@Min(0) @Max(100) int level, @Min(0) int experience) {}
 
     public FarmSnapshot withCapturedAt(Instant time) {
-        return new FarmSnapshot(time, gameVersion, farmName, date, farmers, museumDonations, smapiVersion, mods, installId);
+        return new FarmSnapshot(time, gameVersion, farmName, date, farmers, museumDonations, smapiVersion, mods, installId,
+                communityCenter);
     }
 }

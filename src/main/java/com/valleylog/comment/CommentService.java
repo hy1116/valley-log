@@ -9,6 +9,7 @@ import java.time.Instant;
 import java.util.Base64;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.data.domain.Limit;
@@ -22,6 +23,9 @@ public class CommentService {
 
     /** Comments shown per entry, newest first. */
     static final int PAGE_SIZE = 200;
+
+    /** Catalogs whose entries have a detail page with comments. */
+    static final Set<String> ITEM_TYPES = Set.of("fish", "museum", "cooking", "villagers");
 
     private static final SecureRandom RANDOM = new SecureRandom();
 
@@ -79,7 +83,7 @@ public class CommentService {
 
     /** Only entries the site shows can have comments, so the table cannot fill with arbitrary keys. */
     private void requireItem(String itemType, String itemId) {
-        var details = catalog.details().get(itemType);
+        var details = ITEM_TYPES.contains(itemType) ? catalog.details().get(itemType) : null;
         if (details == null || !details.containsKey(itemId)) {
             throw new CommentNotFoundException();
         }

@@ -11,7 +11,9 @@ public record SaveProgress(
         String farmName,
         GameDate date,
         CollectionProgress museum,
-        List<FarmerProgress> farmers) {
+        List<FarmerProgress> farmers,
+        /* Shared by all farmers; null when the data came from an older mod version or a 1.5 save. */
+        CommunityCenterProgress communityCenter) {
 
     public record FarmerProgress(
             long uniqueId,

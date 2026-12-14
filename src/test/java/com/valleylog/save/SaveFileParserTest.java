@@ -45,6 +45,10 @@ class SaveFileParserTest {
         assertThat(farmhand.fishCaught()).isEqualTo(Map.of("715", 4));
         assertThat(farmhand.friendshipPoints()).isEmpty();
         assertThat(farmhand.skills().farming()).as("missing fields read as level 0").isEqualTo(new FarmSnapshot.Skill(0, 0));
+
+        assertThat(save.communityCenter().bundleData()).containsOnlyKeys("Pantry/0");
+        assertThat(save.communityCenter().bundleProgress().get("0")).containsExactly(true, true, false, true);
+        assertThat(save.communityCenter().joja()).isFalse();
     }
 
     @Test
@@ -52,6 +56,7 @@ class SaveFileParserTest {
         FarmSnapshot save = parse("v15_cabin.xml");
 
         assertThat(save.farmers()).extracting(FarmerData::name).containsExactly("Old", "Cabin Kid");
+        assertThat(save.communityCenter()).as("1.5 saves have no bundle data").isNull();
         assertThat(save.farmers().getFirst().fishCaught()).isEqualTo(Map.of("129", 5));
         assertThat(save.farmers().getFirst().recipesCooked()).isEqualTo(Map.of("194", 2));
         assertThat(save.museumDonations()).containsExactly("101");

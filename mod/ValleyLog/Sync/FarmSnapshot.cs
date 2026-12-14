@@ -14,7 +14,21 @@ namespace ValleyLog.Sync
         IReadOnlyList<string> MuseumDonations,
         string? SmapiVersion = null,
         IReadOnlyList<InstalledMod>? Mods = null,
-        string? InstallId = null);
+        string? InstallId = null,
+        CommunityCenterData? CommunityCenter = null);
+
+    /// <summary>
+    /// Community center bundles of this save, which can be remixed or changed by mods.
+    /// </summary>
+    /// <param name="BundleData">"Room/index" → bundle definition, as the game stores it.</param>
+    /// <param name="BundleProgress">Bundle index → whether each item slot has been donated.</param>
+    /// <param name="ItemNames">Unqualified item id → display name in the game's language, for every bundle item.</param>
+    /// <param name="Joja">Whether the player bought a Joja membership (bundles are replaced by Joja projects).</param>
+    public sealed record CommunityCenterData(
+        IReadOnlyDictionary<string, string> BundleData,
+        IReadOnlyDictionary<string, IReadOnlyList<bool>> BundleProgress,
+        IReadOnlyDictionary<string, string> ItemNames,
+        bool Joja);
 
     /// <summary>A SMAPI mod installed on the sending (host) player's game.</summary>
     public sealed record InstalledMod(string Id, string Name, string Version, string? Author);

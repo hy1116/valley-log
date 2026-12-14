@@ -33,7 +33,50 @@ namespace ValleyLog
                 MuseumDonations: ReadMuseumDonations(),
                 SmapiVersion: Constants.ApiVersion.ToString(),
                 Mods: modRegistry == null ? null : ReadMods(modRegistry),
-                InstallId: string.IsNullOrWhiteSpace(installId) ? null : installId));
+                InstallId: string.IsNullOrWhiteSpace(installId) ? null : installId,
+                CommunityCenter: ReadCommunityCenter()));
+        }
+
+        private static CommunityCenterData ReadCommunityCenter()
+        {
+            var bundleData = new SortedDictionary<string, string>(StringComparer.Ordinal);
+            foreach (KeyValuePair<string, string> pair in Game1.netWorldState.Value.BundleData)
+            {
+                bundleData[pair.Key] = pair.Value;
+            }
+
+            var progress = new SortedDictionary<string, IReadOnlyList<bool>>(StringComparer.Ordinal);
+            foreach (KeyValuePair<int, bool[]> pair in Game1.netWorldState.Value.Bundles.Pairs)
+            {
+                progress[pair.Key.ToString()] = pair.Value.ToArray();
+            }
+
+            // Names as the player sees them, so modded items (e.g. from Stardew Valley Expanded) have a readable name.
+            var itemNames = new SortedDictionary<string, string>(StringComparer.Ordinal);
+            foreach (string definition in bundleData.Values)
+            {
+                foreach (string id in BundleItemIds(definition))
+                {
+                    if (!itemNames.ContainsKey(id))
+                        itemNames[id] = ItemRegistry.GetDataOrErrorItem(id).DisplayName;
+                }
+            }
+
+            return new CommunityCenterData(bundleData, progress, itemNames, Game1.MasterPlayer.mailReceived.Contains("JojaMember"));
+        }
+
+        /// <summary>Item ids of a bundle definition ("name/reward/id count quality .../..."); -1 means gold.</summary>
+        private static IEnumerable<string> BundleItemIds(string definition)
+        {
+            string[] fields = definition.Split('/');
+            if (fields.Length < 3)
+                yield break;
+            string[] items = fields[2].Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            for (int i = 0; i + 2 < items.Length; i += 3)
+            {
+                if (items[i] != "-1")
+                    yield return ItemIds.Unqualify(items[i]);
+            }
         }
 
         private static IReadOnlyList<InstalledMod> ReadMods(IModRegistry registry)

@@ -72,6 +72,49 @@ export interface SaveProgress {
   date: GameDate
   museum: CollectionProgress
   farmers: FarmerProgress[]
+  /** Shared by all farmers; null when the data came from an older mod version or a 1.5 save. */
+  communityCenter?: CommunityCenterProgress | null
+}
+
+export interface BundleItem {
+  /** Unqualified item id, or "-1" for gold (then count is the amount). */
+  id: string
+  count: number
+  /** 0 any, 1 silver, 2 gold, 4 iridium. */
+  quality: number
+  donated: boolean
+  /** Display name from the game, when the mod sent one. */
+  name: string | null
+}
+
+export interface Bundle {
+  index: number
+  /** Internal (English) name, e.g. "Spring Crops". */
+  name: string
+  displayName: string
+  color: number
+  /** Items needed; can be fewer than offered. */
+  required: number
+  donated: number
+  complete: boolean
+  reward: { type: string; id: string; count: number } | null
+  items: BundleItem[]
+}
+
+export interface BundleRoom {
+  /** Room name in the save, e.g. "Crafts Room". */
+  id: string
+  completed: number
+  total: number
+  bundles: Bundle[]
+}
+
+export interface CommunityCenterProgress {
+  joja: boolean
+  /** Bundles completed, not counting the bonus Abandoned Joja Mart room. */
+  completed: number
+  total: number
+  rooms: BundleRoom[]
 }
 
 export interface InstalledMod {
@@ -179,6 +222,10 @@ export interface CatalogDetails {
   museum: Record<string, MuseumDetails>
   cooking: Record<string, CookingDetails>
   villagers: Record<string, VillagerDetails>
+  /** Korean name of every object, by unqualified id. */
+  items: Record<string, string>
+  /** Korean bundle names by internal (English) name. */
+  bundles: Record<string, string>
 }
 
 export interface Catalog {

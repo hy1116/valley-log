@@ -18,6 +18,7 @@ import javax.xml.stream.XMLStreamReader;
 import org.springframework.stereotype.Component;
 
 import com.valleylog.farm.FarmSnapshot;
+import com.valleylog.farm.FarmSnapshot.CommunityCenterData;
 import com.valleylog.farm.FarmSnapshot.FarmerData;
 import com.valleylog.farm.FarmSnapshot.GameDate;
 import com.valleylog.farm.FarmSnapshot.Skill;
@@ -59,6 +60,8 @@ public class SaveFileParser {
         List<XmlNode> farmhands = new ArrayList<>();
         Set<String> museum = new LinkedHashSet<>();
         Map<String, String> rootFields = new LinkedHashMap<>();
+        XmlNode bundleData = null;
+        XmlNode bundleProgress = null;
 
         List<String> path = new ArrayList<>();
         while (reader.hasNext()) {
@@ -84,6 +87,10 @@ public class SaveFileParser {
                 farmhands.add(readSubtree(reader)); // 1.5: farmhand inside a Cabin location
             } else if (name.equals("museumPieces")) {
                 readMuseumPieces(readSubtree(reader), museum);
+            } else if (depth == 2 && name.equals("bundleData")) {
+                bundleData = readSubtree(reader); // 1.6: the save's (possibly remixed or modded) bundles
+            } else if (name.equals("bundles") && path.contains("locations")) {
+                bundleProgress = readSubtree(reader); // inside the CommunityCenter location
             } else if (depth == 2 && ROOT_FIELDS.contains(name)) {
                 rootFields.put(name, reader.getElementText());
             } else {
@@ -107,7 +114,40 @@ public class SaveFileParser {
                 rootFields.getOrDefault("currentSeason", "spring"),
                 parseInt(rootFields.get("dayOfMonth")));
         String farmName = player.childText("farmName").orElse("");
-        return new FarmSnapshot(null, rootFields.get("gameVersion"), farmName, date, List.copyOf(farmers), Set.copyOf(museum), null, null, null);
+        return new FarmSnapshot(null, rootFields.get("gameVersion"), farmName, date, List.copyOf(farmers), Set.copyOf(museum),
+                null, null, null, communityCenter(bundleData, bundleProgress, player));
+    }
+
+    /**
+     * {@code <bundleData>} is a string→string dictionary; {@code <bundles>} maps an int bundle index to an
+     * {@code <ArrayOfBoolean>}. Saves before 1.6 have no bundle data: their bundles are left out.
+     */
+    private static CommunityCenterData communityCenter(XmlNode bundleData, XmlNode bundleProgress, XmlNode player) {
+        if (bundleData == null) {
+            return null;
+        }
+        Map<String, String> definitions = new LinkedHashMap<>();
+        for (XmlNode item : bundleData.children("item")) {
+            Optional<String> key = item.child("key").flatMap(XmlNode::firstChildText);
+            Optional<String> value = item.child("value").flatMap(XmlNode::firstChildText);
+            if (key.isPresent() && value.isPresent()) {
+                definitions.put(key.get(), value.get());
+            }
+        }
+        Map<String, List<Boolean>> progress = new LinkedHashMap<>();
+        if (bundleProgress != null) {
+            for (XmlNode item : bundleProgress.children("item")) {
+                Optional<String> key = item.child("key").flatMap(XmlNode::firstChildText);
+                List<Boolean> slots = item.child("value").flatMap(XmlNode::firstChild)
+                        .map(array -> array.children("boolean").stream().map(b -> "true".equals(b.text().strip())).toList())
+                        .orElse(List.of());
+                key.ifPresent(k -> progress.put(k.strip(), slots));
+            }
+        }
+        boolean joja = player.child("mailReceived").stream()
+                .flatMap(mail -> mail.children("string").stream())
+                .anyMatch(mail -> "JojaMember".equals(mail.text()));
+        return new CommunityCenterData(definitions, progress, null, joja);
     }
 
     private static final Set<String> ROOT_FIELDS = Set.of("year", "currentSeason", "dayOfMonth", "gameVersion");

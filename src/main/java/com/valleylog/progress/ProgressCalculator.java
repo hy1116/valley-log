@@ -36,7 +36,8 @@ public class ProgressCalculator {
                 save.farmName(),
                 save.date(),
                 collection(catalog.museum(), save.museumDonations()),
-                save.farmers().stream().map(this::farmer).toList());
+                save.farmers().stream().map(this::farmer).toList(),
+                save.communityCenter() == null ? null : CommunityCenterProgress.of(save.communityCenter()));
     }
 
     private FarmerProgress farmer(FarmerData data) {

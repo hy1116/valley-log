@@ -28,6 +28,9 @@ Write("fish", Generators.Fish(game, CatalogIds("fish")));
 Write("museum", Generators.Museum(game, CatalogIds("museum")));
 Write("cooking", Generators.Cooking(game, CatalogIds("cooking")));
 Write("villagers", Generators.Villagers(game, CatalogIds("villagers")));
+// For community center bundles, whose items and names come from each save (they can be remixed or modded).
+Write("items", Generators.ItemNames(game));
+Write("bundles", Generators.BundleNames(game));
 return;
 
 List<string> CatalogIds(string name)
@@ -84,6 +87,17 @@ sealed class Game
     /// <summary>Resolves [LocalizedText Strings\File:Key] tokens to Korean.</summary>
     public string Text(string? text) =>
         text == null ? "" : LocalizedText.Replace(text, m => String(m.Groups[1].Value, m.Groups[2].Value) ?? m.Value).Replace("^", "\n").Trim();
+
+    /// <summary>Standard bundle definitions ("Room/index" → "name/reward/items/..."), English or Korean.</summary>
+    public Dictionary<string, string> Bundles(bool localized) =>
+        content.Load<Dictionary<string, string>>(localized ? "Data/Bundles.ko-KR" : "Data/Bundles");
+
+    /// <summary>A whole Korean string table, e.g. Strings/BundleNames.</summary>
+    public Dictionary<string, string> StringTable(string file)
+    {
+        String(file, "");
+        return strings[file];
+    }
 
     public string? String(string file, string key)
     {
@@ -460,6 +474,38 @@ static class Generators
             entry["universalLoves"] = Array(universalLoves);
             result[id] = entry;
         }
+        return result;
+    }
+
+    /// <summary>Korean name of every object, by unqualified id.</summary>
+    public static JsonObject ItemNames(Game game)
+    {
+        var result = new JsonObject();
+        foreach (var (id, obj) in game.Objects.OrderBy(o => o.Key, StringComparer.Ordinal))
+        {
+            var name = game.Text(obj.DisplayName);
+            if (name.Length > 0 && !name.StartsWith("[")) result[id] = name;
+        }
+        return result;
+    }
+
+    /// <summary>Korean bundle names by the English name saves use (first field of a bundle definition).</summary>
+    public static JsonObject BundleNames(Game game)
+    {
+        // Remixed bundles are named in Strings/BundleNames; standard ones by the last field of Data/Bundles.ko-KR.
+        var names = new Dictionary<string, string>(game.StringTable("Strings/BundleNames"));
+        var english = game.Bundles(localized: false);
+        var korean = game.Bundles(localized: true);
+        foreach (var (key, definition) in english)
+        {
+            if (!korean.TryGetValue(key, out var localized)) continue;
+            var name = definition.Split('/')[0];
+            var display = localized.Split('/')[^1];
+            if (display.Length > 0) names[name] = display;
+        }
+        var result = new JsonObject();
+        foreach (var (name, display) in names.OrderBy(o => o.Key, StringComparer.Ordinal))
+            result[name] = display;
         return result;
     }
 

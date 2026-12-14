@@ -1,4 +1,4 @@
-import { ArrowRight, Coins, CookingPot, Fish, Heart, Landmark, LayoutDashboard, Puzzle, Search, Sprout, TrendingUp, type LucideIcon } from 'lucide-react'
+import { ArrowRight, Coins, CookingPot, Fish, Heart, Landmark, LayoutDashboard, Package, Puzzle, Search, Sprout, TrendingUp, type LucideIcon } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, useParams, useSearchParams } from 'react-router'
 import { ApiError, api, type Catalog, type FarmerProgress, type InstalledMod, type SaveProgress } from '../api'
@@ -8,6 +8,7 @@ import ItemDetail, { type DetailSection } from './ItemDetail'
 import FriendshipList from '../components/FriendshipList'
 import ItemGrid, { type Item } from '../components/ItemGrid'
 import LiveBadge from '../components/LiveBadge'
+import BundlesSection from '../components/BundlesSection'
 import ProgressBar from '../components/ProgressBar'
 import SkillsPanel from '../components/SkillsPanel'
 import { formatAgo, formatGameDate, formatGold, percent } from '../format'
@@ -15,13 +16,14 @@ import { isMaxed } from '../friendship'
 import { rememberFarm } from '../recentFarms'
 import { useLiveFarm } from '../useLiveFarm'
 
-type Section = 'overview' | 'fish' | 'cooking' | 'museum' | 'friends' | 'mods'
+type Section = 'overview' | 'fish' | 'cooking' | 'museum' | 'bundles' | 'friends' | 'mods'
 
 const SECTIONS: { id: Section; label: string; icon: LucideIcon; path: string }[] = [
   { id: 'overview', label: '개요', icon: LayoutDashboard, path: '' },
   { id: 'fish', label: '물고기', icon: Fish, path: '/fish' },
   { id: 'cooking', label: '요리', icon: CookingPot, path: '/cooking' },
   { id: 'museum', label: '박물관', icon: Landmark, path: '/museum' },
+  { id: 'bundles', label: '마을회관', icon: Package, path: '/bundles' },
   { id: 'friends', label: '호감도', icon: Heart, path: '/friends' },
   { id: 'mods', label: '모드', icon: Puzzle, path: '/mods' },
 ]
@@ -101,6 +103,7 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
         cooking: [farmer.cooking.cooked.completed, farmer.cooking.cooked.total],
         museum: [progress.museum.completed, progress.museum.total],
         friends: [farmer.friendships.filter(isMaxed).length, farmer.friendships.length],
+        ...(progress.communityCenter ? { bundles: [progress.communityCenter.completed, progress.communityCenter.total] as [number, number] } : {}),
       }
     : {}
   const modCount = farm?.mods?.length
@@ -166,6 +169,7 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
                 {section === 'cooking' && catalog && <CookingSection base={base} catalog={catalog} farmer={farmer} flash={flash} />}
                 {section === 'museum' && catalog && <MuseumSection base={base} catalog={catalog} progress={progress} flash={flash} />}
                 {section === 'friends' && catalog && <FriendsSection base={base} catalog={catalog} farmer={farmer} flash={flash} />}
+                {section === 'bundles' && catalog && <BundlesPage base={base} catalog={catalog} progress={progress} />}
               </>
             )}
             {section === 'mods' && <ModsSection mods={farm?.mods ?? null} />}
@@ -192,6 +196,10 @@ function Overview({ base, progress, farmer }: { base: string; progress: SaveProg
           done={farmer.cooking.cooked.completed} total={farmer.cooking.cooked.total} />
         <CollectionCard to={`${base}/museum`} icon={Landmark} title="박물관" description="유물·광물 기증 (농장 공용)"
           done={progress.museum.completed} total={progress.museum.total} />
+        {progress.communityCenter && (
+          <CollectionCard to={`${base}/bundles`} icon={Package} title="마을회관" description="꾸러미 완료 (농장 공용)"
+            done={progress.communityCenter.completed} total={progress.communityCenter.total} />
+        )}
         <CollectionCard to={`${base}/friends`} icon={Heart} title="호감도" description="최고 하트에 도달한 주민"
           done={maxed} total={farmer.friendships.length} />
       </div>
@@ -448,4 +456,9 @@ function WaitingForData({ farmId }: { farmId: string }) {
       <code className="code-inline">{farmId}</code>
     </div>
   )
+}
+
+function BundlesPage({ base, catalog, progress }: { base: string; catalog: Catalog; progress: SaveProgress }) {
+  const filter = useFilter()
+  return <BundlesSection base={base} catalog={catalog} progress={progress.communityCenter} filter={filter} />
 }

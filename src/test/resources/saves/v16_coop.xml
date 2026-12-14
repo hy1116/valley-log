@@ -34,6 +34,7 @@
   </player>
   <locations>
     <GameLocation xsi:type="Farm"><name>Farm</name></GameLocation>
+    <GameLocation xsi:type="CommunityCenter"><name>CommunityCenter</name><bundles><item><key><int>0</int></key><value><ArrayOfBoolean><boolean>true</boolean><boolean>true</boolean><boolean>false</boolean><boolean>true</boolean></ArrayOfBoolean></value></item></bundles></GameLocation>
     <GameLocation xsi:type="LibraryMuseum">
       <name>ArchaeologyHouse</name>
       <museumPieces>
@@ -62,5 +63,6 @@
       <UniqueMultiplayerID>991</UniqueMultiplayerID>
     </Farmer>
   </farmhands>
+  <bundleData><item><key><string>Pantry/0</string></key><value><string>Spring Crops/O 465 20/24 1 0 188 1 0 190 1 0 192 1 0/0///Spring Crops</string></value></item></bundleData>
   <gameVersion>1.6.15</gameVersion>
 </SaveGame>

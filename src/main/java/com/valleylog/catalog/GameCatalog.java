@@ -39,7 +39,10 @@ public class GameCatalog {
                 "villagers", loadDetails(jsonMapper, "villagers"),
                 "fish", loadDetails(jsonMapper, "fish"),
                 "museum", loadDetails(jsonMapper, "museum"),
-                "cooking", loadDetails(jsonMapper, "cooking"));
+                "cooking", loadDetails(jsonMapper, "cooking"),
+                // Names for community center bundles, which come from each save: by item id, and by bundle name.
+                "items", loadDetails(jsonMapper, "items"),
+                "bundles", loadDetails(jsonMapper, "bundles"));
     }
 
     public Catalog<Villager> villagers() {
@@ -58,7 +61,10 @@ public class GameCatalog {
         return cooking;
     }
 
-    /** Display details by catalog name ("villagers", "fish", "museum", "cooking"), then by entry id. */
+    /**
+     * Display details by catalog name ("villagers", "fish", "museum", "cooking"), then by entry id; plus Korean
+     * names under "items" (by item id) and "bundles" (by bundle name).
+     */
     public Map<String, Map<String, JsonNode>> details() {
         return details;
     }

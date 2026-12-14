@@ -54,6 +54,7 @@ class CommentIntegrationTest {
     void rejectsUnknownItemsAndInvalidComments() {
         assertThat(mvc.get().uri("/api/comments/fish/not-a-fish")).hasStatus(HttpStatus.NOT_FOUND);
         assertThat(mvc.get().uri("/api/comments/weapons/1")).hasStatus(HttpStatus.NOT_FOUND);
+        assertThat(mvc.get().uri("/api/comments/items/24")).as("name tables have no pages").hasStatus(HttpStatus.NOT_FOUND);
         assertThat(post("/api/comments/fish/not-a-fish", "Hana", "hi", "10.0.0.2")).hasStatus(HttpStatus.NOT_FOUND);
         assertThat(post("/api/comments/fish/128", " ", "hi", "10.0.0.2")).hasStatus(HttpStatus.BAD_REQUEST);
         assertThat(post("/api/comments/fish/128", "Hana", "x".repeat(1001), "10.0.0.2")).hasStatus(HttpStatus.BAD_REQUEST);
