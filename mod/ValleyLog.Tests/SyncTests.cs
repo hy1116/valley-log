@@ -42,6 +42,11 @@ namespace ValleyLog.Tests
             Assert.True(cc.GetProperty("bundleProgress").GetProperty("0")[0].GetBoolean());
             Assert.Equal("파스닙", cc.GetProperty("itemNames").GetProperty("24").GetString());
             Assert.False(cc.GetProperty("joja").GetBoolean());
+            Assert.Equal(15, farmer.GetProperty("itemsShipped").GetProperty("24").GetInt32());
+            Assert.Equal(3, farmer.GetProperty("craftingRecipes").GetProperty("Chest").GetInt32());
+            Assert.Equal(65, farmer.GetProperty("monstersKilled").GetProperty("Green Slime").GetInt32());
+            Assert.Equal("rainy", root.GetProperty("weather").GetString());
+            Assert.Equal(1400, root.GetProperty("timeOfDay").GetInt32());
         }
 
         [Fact]
@@ -320,7 +325,10 @@ namespace ValleyLog.Tests
                 RecipesCooked: new SortedDictionary<string, int>(StringComparer.Ordinal) { ["194"] = 2 },
                 Skills: new Skills(
                     Farming: new Skill(6, 4500), Fishing: new Skill(3, 900), Foraging: new Skill(2, 400),
-                    Mining: new Skill(4, 1500), Combat: new Skill(1, 150), Luck: new Skill(0, 0)));
+                    Mining: new Skill(4, 1500), Combat: new Skill(1, 150), Luck: new Skill(0, 0)),
+                ItemsShipped: new SortedDictionary<string, int>(StringComparer.Ordinal) { ["24"] = 15 },
+                CraftingRecipes: new SortedDictionary<string, int>(StringComparer.Ordinal) { ["Chest"] = 3, ["Sprinkler"] = 0 },
+                MonstersKilled: new SortedDictionary<string, int>(StringComparer.Ordinal) { ["Green Slime"] = 65 });
             return new FarmSnapshot(
                 CapturedAt: new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero),
                 GameVersion: "1.6.15",
@@ -347,7 +355,9 @@ namespace ValleyLog.Tests
                         ["23"] = new[] { false },
                     },
                     ItemNames: new SortedDictionary<string, string>(StringComparer.Ordinal) { ["24"] = "파스닙" },
-                    Joja: false));
+                    Joja: false),
+                Weather: "rainy",
+                TimeOfDay: 1400);
         }
     }
 }

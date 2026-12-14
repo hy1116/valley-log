@@ -31,6 +31,23 @@
       <item><key><string>194</string></key><value><int>3</int></value></item>
       <item><key><string>223</string></key><value><int>1</int></value></item>
     </recipesCooked>
+    <basicShipped>
+      <item><key><string>24</string></key><value><int>15</int></value></item>
+      <item><key><string>(O)388</string></key><value><int>99</int></value></item>
+      <item><key><string>128</string></key><value><int>1</int></value></item>
+    </basicShipped>
+    <craftingRecipes>
+      <item><key><string>Chest</string></key><value><int>2</int></value></item>
+      <item><key><string>Sprinkler</string></key><value><int>0</int></value></item>
+      <item><key><string>Wedding Ring</string></key><value><int>1</int></value></item>
+    </craftingRecipes>
+    <stats>
+      <specificMonstersKilled>
+        <item><key><string>Green Slime</string></key><value><int>600</int></value></item>
+        <item><key><string>Frost Jelly</string></key><value><int>400</int></value></item>
+        <item><key><string>Bat</string></key><value><int>12</int></value></item>
+      </specificMonstersKilled>
+    </stats>
   </player>
   <locations>
     <GameLocation xsi:type="Farm"><name>Farm</name></GameLocation>
@@ -46,6 +63,8 @@
   </locations>
   <currentSeason>fall</currentSeason>
   <dayOfMonth>17</dayOfMonth>
+  <isRaining>true</isRaining>
+  <isLightning>false</isLightning>
   <year>2</year>
   <farmhands>
     <Farmer>

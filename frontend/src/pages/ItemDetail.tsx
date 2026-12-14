@@ -7,13 +7,15 @@ import { Hearts } from '../components/FriendshipList'
 import { SEASONS, formatChance, formatSeasons } from '../format'
 import { isMaxed } from '../friendship'
 
-export type DetailSection = 'fish' | 'cooking' | 'museum' | 'friends'
+export type DetailSection = 'fish' | 'cooking' | 'museum' | 'friends' | 'shipping' | 'crafting'
 
 const SECTION_TITLES: Record<DetailSection, string> = {
   fish: '물고기 도감',
   cooking: '요리 도감',
   museum: '박물관 기증',
   friends: '주민 호감도',
+  shipping: '출하 도감',
+  crafting: '제작 도감',
 }
 
 const COMMENT_TYPES: Record<DetailSection, CommentItemType> = {
@@ -21,6 +23,8 @@ const COMMENT_TYPES: Record<DetailSection, CommentItemType> = {
   cooking: 'cooking',
   museum: 'museum',
   friends: 'villagers',
+  shipping: 'shipping',
+  crafting: 'crafting',
 }
 
 const WEATHER: Record<string, string> = { sunny: '맑은 날', rainy: '비 오는 날', any: '상관없음' }
@@ -153,6 +157,52 @@ function renderDetail(section: DetailSection, id: string, catalog: Catalog, prog
       )
     }
 
+    case 'shipping': {
+      const item = catalog.shipping.find((s) => s.id === id)
+      const d = catalog.details.shipping[id]
+      if (!item || !d) return null
+      const shipped = farmer.shipping?.completedIds.includes(id) ?? false
+      return (
+        <>
+          <DetailHeader name={d.nameKo} englishName={item.name} description={d.description}
+            status={farmer.shipping ? (shipped ? { done: true, label: '출하함' } : { done: false, label: '아직 출하 안 함' }) : undefined} />
+          <Facts facts={[
+            ['기본 판매가', d.price ? `${d.price.toLocaleString('ko-KR')}골드` : '—'],
+            ['출하 방법', '출하 상자에 넣기'],
+          ]} />
+        </>
+      )
+    }
+
+    case 'crafting': {
+      const recipe = catalog.crafting.find((r) => r.id === id)
+      const d = catalog.details.crafting[id]
+      if (!recipe || !d) return null
+      const crafted = farmer.crafting?.crafted.completedIds.includes(id) ?? false
+      const known = farmer.crafting?.knownIds.includes(id) ?? false
+      return (
+        <>
+          <DetailHeader name={d.nameKo} englishName={recipe.name} description={d.description}
+            status={farmer.crafting
+              ? crafted ? { done: true, label: '만들어 봄' } : { done: false, label: known ? '레시피 보유 · 아직 안 만듦' : '레시피 없음' }
+              : undefined} />
+          <Block title={d.yield ? `재료 (한 번에 ${d.yield}개)` : '재료'}>
+            <ul className="info-list">
+              {d.ingredients.map((i) => (
+                <li key={i.name}>
+                  <span>{i.name}</span>
+                  <span className="muted">×{i.count}</span>
+                </li>
+              ))}
+            </ul>
+          </Block>
+          <Block title="레시피 얻는 법">
+            {d.sources.length > 0 ? <SourceList sources={d.sources} /> : <p className="muted">알려진 방법이 없어요.</p>}
+          </Block>
+        </>
+      )
+    }
+
     case 'friends': {
       const villager = catalog.villagers.find((v) => v.id === id)
       const d = catalog.details.villagers[id]
@@ -173,6 +223,7 @@ function renderDetail(section: DetailSection, id: string, catalog: Catalog, prog
           {d.universalLoves && d.universalLoves.length > 0 && (
             <Block title="모두가 정말 좋아하는 선물"><Chips items={d.universalLoves} /></Block>
           )}
+          {d.hates && d.hates.length > 0 && <Block title="싫어하는 선물"><Chips items={d.hates} /></Block>}
         </>
       )
     }

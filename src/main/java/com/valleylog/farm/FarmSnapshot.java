@@ -24,6 +24,8 @@ import jakarta.validation.constraints.Size;
  *                     player turned sharing off)
  * @param installId    id of the mod download that sent this snapshot (shown in the SMAPI console)
  * @param communityCenter community center bundles of the save; null when unknown (older clients, 1.5 saves)
+ * @param weather      valley weather today: sunny, rainy, greenRain, stormy, snowy or windy; null when unknown
+ * @param timeOfDay    game time as the game counts it (1400 = 2pm, 2500 = 1am), on the hour; null for save imports
  */
 public record FarmSnapshot(
         Instant capturedAt,
@@ -35,7 +37,9 @@ public record FarmSnapshot(
         @Size(max = 32) String smapiVersion,
         @Size(max = 1000) List<@Valid InstalledMod> mods,
         @Size(max = 32) String installId,
-        @Valid CommunityCenterData communityCenter) {
+        @Valid CommunityCenterData communityCenter,
+        @Size(max = 16) String weather,
+        @Min(0) @Max(2600) Integer timeOfDay) {
 
     /**
      * Bundles as the save defines them: they can be remixed or changed by mods, so they are not in the catalog.
@@ -65,6 +69,9 @@ public record FarmSnapshot(
      * @param cookingRecipesKnown  names of learned cooking recipes; null when unknown (older clients)
      * @param recipesCooked        unqualified dish id → times cooked; null when unknown (older clients)
      * @param skills               base skill levels (without buffs); null when unknown (older clients)
+ * @param itemsShipped         unqualified item id → number shipped; null when unknown (older clients)
+ * @param craftingRecipes      learned crafting recipe name → times crafted; null when unknown (older clients)
+ * @param monstersKilled       internal monster name → number killed; null when unknown (older clients)
      */
     public record FarmerData(
             long uniqueId,
@@ -76,7 +83,10 @@ public record FarmSnapshot(
             @NotNull @Size(max = 1000) Map<@Size(max = 64) String, Integer> friendshipPoints,
             @Size(max = 1000) List<@Size(max = 100) String> cookingRecipesKnown,
             @Size(max = 1000) Map<@Size(max = 64) String, Integer> recipesCooked,
-            @Valid Skills skills) {}
+            @Valid Skills skills,
+            @Size(max = 3000) Map<@Size(max = 64) String, Integer> itemsShipped,
+            @Size(max = 1000) Map<@Size(max = 100) String, Integer> craftingRecipes,
+            @Size(max = 1000) Map<@Size(max = 64) String, Integer> monstersKilled) {}
 
     public record Skills(
             @NotNull @Valid Skill farming,
@@ -91,6 +101,6 @@ public record FarmSnapshot(
 
     public FarmSnapshot withCapturedAt(Instant time) {
         return new FarmSnapshot(time, gameVersion, farmName, date, farmers, museumDonations, smapiVersion, mods, installId,
-                communityCenter);
+                communityCenter, weather, timeOfDay);
     }
 }

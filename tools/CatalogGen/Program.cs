@@ -3,8 +3,9 @@
 //
 //   dotnet run --project tools/CatalogGen -- [<game Content folder>] [<repo root>]
 //
-// Only the ids already in src/main/resources/catalog/*.json are written; those files stay the
-// source of truth for which entries count toward a collection.
+// For fish, museum, cooking and villagers only the ids already in src/main/resources/catalog/*.json are
+// written; those files stay the source of truth for what counts. The shipping, crafting and monster goal
+// lists follow the game's own rules, so they are generated as well.
 
 using System.Text.Encodings.Web;
 using System.Text.Json;
@@ -12,7 +13,10 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
+using StardewValley.GameData;
+using StardewValley.GameData.BigCraftables;
 using StardewValley.GameData.Characters;
+using StardewValley.GameData.Weapons;
 using StardewValley.GameData.Locations;
 using StardewValley.GameData.Objects;
 using StardewValley.GameData.Shops;
@@ -24,6 +28,13 @@ var outDir = Path.Combine(catalogDir, "details");
 Directory.CreateDirectory(outDir);
 
 var game = new Game(new ContentManager(new GameServiceContainer(), contentDir));
+// These collections follow the game's own rules, so their lists are generated too.
+WriteList("shipping", Generators.ShippingList(game));
+WriteList("crafting", Generators.CraftingList(game));
+WriteList("monsters", Generators.MonsterGoalList(game));
+Write("shipping", Generators.Shipping(game, CatalogIds("shipping")));
+Write("crafting", Generators.Crafting(game, CatalogIds("crafting")));
+Write("monsters", Generators.MonsterGoals(game, CatalogIds("monsters")));
 Write("fish", Generators.Fish(game, CatalogIds("fish")));
 Write("museum", Generators.Museum(game, CatalogIds("museum")));
 Write("cooking", Generators.Cooking(game, CatalogIds("cooking")));
@@ -44,6 +55,14 @@ void Write(string name, JsonObject details)
     var options = new JsonSerializerOptions { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
     File.WriteAllText(Path.Combine(outDir, name + ".json"), details.ToJsonString(options) + "\n");
     Console.WriteLine($"{name}: {details.Count} entries");
+}
+
+void WriteList(string name, IEnumerable<JsonObject> entries)
+{
+    var options = new JsonSerializerOptions { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+    var lines = entries.Select(e => "  " + e.ToJsonString(options).Replace("\":", "\": ").Replace(",\"", ", \"")).ToList();
+    File.WriteAllText(Path.Combine(catalogDir, name + ".json"), "[\n" + string.Join(",\n", lines) + "\n]\n");
+    Console.WriteLine($"{name} list: {lines.Count} entries");
 }
 
 static string FindRepoRoot()
@@ -72,7 +91,34 @@ sealed class Game
         CookingChannel = content.Load<Dictionary<string, string>>("Data/TV/CookingChannel");
         GiftTastes = content.Load<Dictionary<string, string>>("Data/NPCGiftTastes");
         Monsters = LoadLocalized("Data/Monsters");
+        BigCraftables = content.Load<Dictionary<string, BigCraftableData>>("Data/BigCraftables");
+        CraftingRecipes = content.Load<Dictionary<string, string>>("Data/CraftingRecipes");
+        MonsterSlayerQuests = content.Load<Dictionary<string, MonsterSlayerQuestData>>("Data/MonsterSlayerQuests");
+        Weapons = content.Load<Dictionary<string, WeaponData>>("Data/Weapons");
+        Hats = LoadLocalized("Data/hats");
     }
+
+    public Dictionary<string, BigCraftableData> BigCraftables { get; }
+    public Dictionary<string, string> CraftingRecipes { get; }
+    public Dictionary<string, MonsterSlayerQuestData> MonsterSlayerQuests { get; }
+    public Dictionary<string, WeaponData> Weapons { get; }
+    public Dictionary<string, string> Hats { get; }
+
+    /// <summary>Korean name of a qualified item id of the common types; unqualified ids are objects.</summary>
+    public string? ItemName(string id)
+    {
+        if (id.StartsWith("(BC)"))
+            return BigCraftables.TryGetValue(id[4..], out var bc) ? Text(bc.DisplayName) : null;
+        if (id.StartsWith("(W)"))
+            return Weapons.TryGetValue(id[3..], out var weapon) ? Text(weapon.DisplayName) : null;
+        if (id.StartsWith("(H)"))
+            return Hats.TryGetValue(id[3..], out var hat) && hat.Split('/') is { Length: > 5 } f ? f[5] : null;
+        return ObjectName(id);
+    }
+
+    /// <summary>Korean monster name from Data/Monsters, or the internal name.</summary>
+    public string MonsterName(string id) =>
+        Monsters.TryGetValue(id, out var raw) && raw.Split('/') is { Length: > 14 } f && f[14].Length > 0 ? f[14] : id;
 
     public Dictionary<string, ObjectData> Objects { get; }
     public Dictionary<string, LocationData> Locations { get; }
@@ -470,8 +516,129 @@ static class Generators
                 var loves = Gifts(game, tastes.Split('/')[1]);
                 entry["loves"] = Array(loves);
                 entry["likes"] = Array(Gifts(game, tastes.Split('/')[3]));
+                entry["hates"] = Array(Gifts(game, tastes.Split('/')[7]));
             }
             entry["universalLoves"] = Array(universalLoves);
+            result[id] = entry;
+        }
+        return result;
+    }
+
+    /// <summary>Items that count for the shipping collection, by the game's own rule.</summary>
+    public static IEnumerable<JsonObject> ShippingList(Game game)
+    {
+        StardewValley.Game1.objectData = game.Objects; // read by isPotentialBasicShipped
+        return game.Objects
+            .Where(o => StardewValley.Object.isPotentialBasicShipped(o.Key, o.Value.Category, o.Value.Type))
+            .OrderBy(o => int.TryParse(o.Key, out var n) ? n : int.MaxValue).ThenBy(o => o.Key, StringComparer.Ordinal)
+            .Select(o => new JsonObject { ["id"] = o.Key, ["name"] = o.Value.Name });
+    }
+
+    public static JsonObject Shipping(Game game, List<string> ids)
+    {
+        var result = new JsonObject();
+        foreach (var id in ids)
+        {
+            var entry = Base(game, game.Objects[id]);
+            if (game.Objects[id].Price > 0) entry["price"] = game.Objects[id].Price;
+            result[id] = entry;
+        }
+        return result;
+    }
+
+    /// <summary>Crafting recipes by the name saves use; the Wedding Ring does not count toward perfection.</summary>
+    public static IEnumerable<JsonObject> CraftingList(Game game) =>
+        game.CraftingRecipes.Keys.Where(k => k != "Wedding Ring")
+            .Select(k => new JsonObject { ["id"] = k, ["name"] = k });
+
+    public static JsonObject Crafting(Game game, List<string> ids)
+    {
+        // Recipes sold in shops, by the qualified id of what they make.
+        var shops = new Dictionary<string, List<(string shop, int price)>>();
+        foreach (var (shopId, shop) in game.Shops)
+            foreach (var item in shop.Items ?? new())
+                if (item.IsRecipe && item.ItemId != null && ShopNames.ContainsKey(shopId))
+                    (shops.TryGetValue(item.ItemId, out var list) ? list : shops[item.ItemId] = new()).Add((shopId, item.Price));
+
+        var result = new JsonObject();
+        foreach (var id in ids)
+        {
+            var fields = game.CraftingRecipes[id].Split('/');
+            var yield = fields[2].Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            var big = fields.Length > 3 && fields[3] == "true";
+            var qualified = (big ? "(BC)" : "(O)") + yield[0];
+
+            var entry = new JsonObject();
+            string? name = null, description = null;
+            if (big && game.BigCraftables.TryGetValue(yield[0], out var bc))
+                (name, description) = (game.Text(bc.DisplayName), game.Text(bc.Description));
+            else if (!big && game.Objects.TryGetValue(yield[0], out var obj))
+                (name, description) = (game.Text(obj.DisplayName), game.Text(obj.Description));
+            entry["nameKo"] = string.IsNullOrEmpty(name) ? id : name;
+            if (!string.IsNullOrEmpty(description)) entry["description"] = description;
+            if (yield.Length > 1 && int.TryParse(yield[1], out var count) && count > 1) entry["yield"] = count;
+
+            var ingredients = new JsonArray();
+            var parts = fields[0].Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            for (var i = 0; i + 1 < parts.Length; i += 2)
+                ingredients.Add(new JsonObject
+                {
+                    ["name"] = CategoryNames.TryGetValue(parts[i], out var category) ? category : game.ObjectName(parts[i]) ?? parts[i],
+                    ["count"] = int.Parse(parts[i + 1]),
+                });
+            entry["ingredients"] = ingredients;
+
+            var sources = new JsonArray();
+            var unlock = fields.Length > 4 ? fields[4].Split(' ', StringSplitOptions.RemoveEmptyEntries) : System.Array.Empty<string>();
+            switch (unlock.FirstOrDefault())
+            {
+                case "default":
+                    sources.Add(Source("default", "처음부터 알고 있음", null));
+                    break;
+                case "f" when unlock.Length >= 3:
+                    sources.Add(Source("friendship", $"{game.NpcName(unlock[1])} 하트 {unlock[2]}개 (편지)", null));
+                    break;
+                case "s" when unlock.Length >= 3:
+                    sources.Add(Source("skill", $"{SkillNames.GetValueOrDefault(unlock[1], unlock[1])} 레벨 {unlock[2]}", null));
+                    break;
+                case "l" when unlock.Length >= 2:
+                    sources.Add(Source("skill", $"전체 레벨 {unlock[1]}", null));
+                    break;
+            }
+            if (shops.TryGetValue(qualified, out var sold))
+                foreach (var (shop, price) in sold)
+                    sources.Add(Source("shop", price > 0 ? $"{ShopNames[shop]} ({price:N0}골드)" : ShopNames[shop], null));
+            if (sources.Count == 0)
+                sources.Add(Source("other", "이벤트·퀘스트 등으로 배움", null));
+            entry["sources"] = sources;
+            result[id] = entry;
+        }
+        return result;
+    }
+
+    /// <summary>Monster Eradication Goals at the Adventurer's Guild.</summary>
+    public static IEnumerable<JsonObject> MonsterGoalList(Game game) =>
+        game.MonsterSlayerQuests.Select(q => new JsonObject
+        {
+            ["id"] = q.Key,
+            ["name"] = q.Key,
+            ["targets"] = Array(q.Value.Targets ?? new()),
+            ["count"] = q.Value.Count,
+        });
+
+    public static JsonObject MonsterGoals(Game game, List<string> ids)
+    {
+        var result = new JsonObject();
+        foreach (var id in ids)
+        {
+            var quest = game.MonsterSlayerQuests[id];
+            var entry = new JsonObject
+            {
+                ["nameKo"] = game.Text(quest.DisplayName) is { Length: > 0 } name ? name : id,
+                ["targetsKo"] = Array((quest.Targets ?? new()).Select(game.MonsterName).Distinct()),
+            };
+            if (quest.RewardItemId is { Length: > 0 } reward && game.ItemName(reward) is { Length: > 0 } rewardName)
+                entry["reward"] = rewardName;
             result[id] = entry;
         }
         return result;

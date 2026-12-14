@@ -282,6 +282,32 @@ a.friend.done:hover { background: var(--success-bg); }
 .mod-id { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.786rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mod > .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+/* Today */
+.today-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 0.75rem; }
+.today-card { display: flex; flex-direction: column; gap: 0.4rem; padding: 1rem 1.1rem; }
+a.today-card:hover { border-color: var(--fg); }
+.birthday-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.birthday { display: flex; align-items: baseline; gap: 0.6rem; padding: 0.25rem 0.3rem; border-radius: var(--radius-sm); }
+.birthday:hover { background: var(--hover); }
+.birthday-when { min-width: 2.6rem; font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+.birthday-when.today { color: var(--success); }
+.birthday-name { font-weight: 600; }
+.birthday-gift { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 640px) {
+  .today-grid { grid-template-columns: 1fr; }
+}
+
+/* "Catchable now" filter */
+.now-filter { display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem; }
+.chip-toggle { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.75rem; border: 1px solid var(--border); border-radius: 999px; background: none; color: inherit; font: inherit; font-size: 0.85rem; cursor: pointer; }
+.chip-toggle:hover { background: var(--hover); }
+.chip-toggle.active { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+
+/* Monster goals */
+.goal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.75rem; align-items: start; }
+.goal { display: flex; flex-direction: column; gap: 0.55rem; padding: 0.9rem 1rem; }
+.goal.done { background: var(--success-bg); border-color: var(--success-border); }
+
 /* Mod update */
 .mod-update { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.9rem 1rem; margin-bottom: 1rem; }
 .mod-update.outdated { background: var(--success-bg); border-color: var(--success-border); }

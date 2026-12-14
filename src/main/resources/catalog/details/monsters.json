@@ -1,0 +1,102 @@
+{
+  "Slimes": {
+    "nameKo": "슬라임",
+    "targetsKo": [
+      "초록 슬라임",
+      "서리 젤리",
+      "슬러지",
+      "호랑 슬라임"
+    ],
+    "reward": "슬라임부리미 반지"
+  },
+  "Shadows": {
+    "nameKo": "공허의 정령",
+    "targetsKo": [
+      "그림자 가이",
+      "그림자 주술사",
+      "그림자 덩치",
+      "그림자 저격수"
+    ],
+    "reward": "흉포한 반지"
+  },
+  "Bats": {
+    "nameKo": "박쥐",
+    "targetsKo": [
+      "박쥐",
+      "서리 박쥐",
+      "용암 박쥐",
+      "이리듐 박쥐"
+    ],
+    "reward": "흡혈 반지"
+  },
+  "Skeletons": {
+    "nameKo": "해골",
+    "targetsKo": [
+      "해골",
+      "해골 마법사"
+    ],
+    "reward": "해골 가면"
+  },
+  "Insects": {
+    "nameKo": "동굴 벌레",
+    "targetsKo": [
+      "유충",
+      "파리",
+      "벌레"
+    ],
+    "reward": "곤충 머리"
+  },
+  "Duggy": {
+    "nameKo": "더기",
+    "targetsKo": [
+      "더기",
+      "마그마 더기"
+    ],
+    "reward": "안전모"
+  },
+  "DustSpirits": {
+    "nameKo": "먼지 정령",
+    "targetsKo": [
+      "먼지 정령"
+    ],
+    "reward": "도둑의 반지"
+  },
+  "Crabs": {
+    "nameKo": "바위 게",
+    "targetsKo": [
+      "돌 게",
+      "용암 게",
+      "이리듐 게"
+    ],
+    "reward": "게딱지 반지"
+  },
+  "Mummies": {
+    "nameKo": "미라",
+    "targetsKo": [
+      "미라"
+    ],
+    "reward": "신비한 모자"
+  },
+  "Dinos": {
+    "nameKo": "페퍼 렉스",
+    "targetsKo": [
+      "페퍼 렉스"
+    ],
+    "reward": "기사의 투구"
+  },
+  "Serpents": {
+    "nameKo": "용",
+    "targetsKo": [
+      "용",
+      "제왕 용"
+    ],
+    "reward": "네이팜 반지"
+  },
+  "FlameSpirits": {
+    "nameKo": "마그마 요정",
+    "targetsKo": [
+      "마그마 요정",
+      "마그마 스파커"
+    ]
+  }
+}

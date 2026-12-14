@@ -78,7 +78,10 @@ class FarmIngestIntegrationTest {
                 .hasPathSatisfying("$.installId", v -> v.assertThat().isEqualTo("VL-ABCD-2345"))
                 .hasPathSatisfying("$.progress.farmers[0].cooking.cooked.completed", v -> v.assertThat().isEqualTo(1))
                 .hasPathSatisfying("$.progress.farmers[0].cooking.knownIds.length()", v -> v.assertThat().isEqualTo(2))
-                .hasPathSatisfying("$.progress.farmers[0].skills.farming.level", v -> v.assertThat().isEqualTo(6));
+                .hasPathSatisfying("$.progress.farmers[0].skills.farming.level", v -> v.assertThat().isEqualTo(6))
+                .hasPathSatisfying("$.progress.farmers[0].shipping.completed", v -> v.assertThat().isEqualTo(1))
+                .hasPathSatisfying("$.progress.farmers[0].crafting.crafted.completed", v -> v.assertThat().isEqualTo(1))
+                .hasPathSatisfying("$.progress.weather", v -> v.assertThat().isEqualTo("rainy"));
         assertThat(recorder.events).extracting(FarmUpdatedEvent::farmId).containsExactly(farmId);
     }
 
@@ -148,6 +151,8 @@ class FarmIngestIntegrationTest {
                   "museumDonations": ["96"],
                   "smapiVersion": "4.3.2",
                   "installId": "VL-ABCD-2345",
+                  "weather": "rainy",
+                  "timeOfDay": 1400,
                   "mods": [{"id": "Pathoschild.LookupAnything", "name": "Lookup Anything", "version": "1.49.0", "author": "Pathoschild"}],
                   "farmers": [{
                     "uniqueId": 42, "name": "Hana", "host": true, "money": 100, "totalMoneyEarned": 1000,
@@ -155,7 +160,10 @@ class FarmIngestIntegrationTest {
                     "friendshipPoints": {"Abigail": 1000},
                     "cookingRecipesKnown": ["Fried Egg", "Omelet"],
                     "recipesCooked": {"194": 2},
-                    "skills": {"farming": {"level": 6, "experience": 4500}, "fishing": {"level": 3, "experience": 900}, "foraging": {"level": 0, "experience": 0}, "mining": {"level": 4, "experience": 1500}, "combat": {"level": 0, "experience": 0}, "luck": {"level": 0, "experience": 0}}
+                    "skills": {"farming": {"level": 6, "experience": 4500}, "fishing": {"level": 3, "experience": 900}, "foraging": {"level": 0, "experience": 0}, "mining": {"level": 4, "experience": 1500}, "combat": {"level": 0, "experience": 0}, "luck": {"level": 0, "experience": 0}},
+                    "itemsShipped": {"24": 15},
+                    "craftingRecipes": {"Chest": 1},
+                    "monstersKilled": {"Green Slime": 65}
                   }]
                 }
                 """.formatted(capturedAt, fish);

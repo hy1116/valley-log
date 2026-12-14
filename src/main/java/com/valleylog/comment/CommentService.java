@@ -25,7 +25,7 @@ public class CommentService {
     static final int PAGE_SIZE = 200;
 
     /** Catalogs whose entries have a detail page with comments. */
-    static final Set<String> ITEM_TYPES = Set.of("fish", "museum", "cooking", "villagers");
+    static final Set<String> ITEM_TYPES = Set.of("fish", "museum", "cooking", "villagers", "shipping", "crafting");
 
     private static final SecureRandom RANDOM = new SecureRandom();
 

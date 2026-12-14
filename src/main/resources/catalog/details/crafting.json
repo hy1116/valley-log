@@ -1,0 +1,3211 @@
+{
+  "Wood Fence": {
+    "nameKo": "나무 울타리",
+    "description": "잔디와 동물을 안에 가둘 수 있습니다",
+    "ingredients": [
+      {
+        "name": "나무",
+        "count": 2
+      }
+    ],
+    "sources": [
+      {
+        "kind": "default",
+        "label": "처음부터 알고 있음"
+      }
+    ]
+  },
+  "Stone Fence": {
+    "nameKo": "돌 울타리",
+    "description": "나무 울타리보다 오래 지속됩니다.",
+    "ingredients": [
+      {
+        "name": "돌",
+        "count": 2
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "농사 레벨 2"
+      }
+    ]
+  },
+  "Iron Fence": {
+    "nameKo": "철 울타리",
+    "description": "돌 울타리보다 오래 지속됩니다.",
+    "yield": 10,
+    "ingredients": [
+      {
+        "name": "철 주괴",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "농사 레벨 4"
+      }
+    ]
+  },
+  "Hardwood Fence": {
+    "nameKo": "단단한 나무 울타리",
+    "description": "가장 튼튼한 울타리입니다.",
+    "ingredients": [
+      {
+        "name": "단단한 나무",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "농사 레벨 6"
+      }
+    ]
+  },
+  "Grass Starter": {
+    "nameKo": "번식용 잔디",
+    "description": "농장에 심어서 새로운 잔디밭을 시작할 수 있습니다.",
+    "ingredients": [
+      {
+        "name": "섬유",
+        "count": 10
+      }
+    ],
+    "sources": [
+      {
+        "kind": "shop",
+        "label": "피에르네 잡화점 (1,000골드)"
+      }
+    ]
+  },
+  "Blue Grass Starter": {
+    "nameKo": "번식용 파란 잔디",
+    "description": "농장에 심어서 새로운 파란 잔디밭을 시작할 수 있습니다.",
+    "ingredients": [
+      {
+        "name": "섬유",
+        "count": 25
+      },
+      {
+        "name": "이끼",
+        "count": 10
+      },
+      {
+        "name": "신비한 시럽",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "shop",
+        "label": "Qi의 보석 상점"
+      }
+    ]
+  },
+  "Gate": {
+    "nameKo": "울타리 문",
+    "description": "울타리를 지나갈 수 있게 해줍니다.",
+    "ingredients": [
+      {
+        "name": "나무",
+        "count": 10
+      }
+    ],
+    "sources": [
+      {
+        "kind": "default",
+        "label": "처음부터 알고 있음"
+      }
+    ]
+  },
+  "Chest": {
+    "nameKo": "보관함",
+    "description": "아이템을 저장할 수 있는 공간.",
+    "ingredients": [
+      {
+        "name": "나무",
+        "count": 50
+      }
+    ],
+    "sources": [
+      {
+        "kind": "default",
+        "label": "처음부터 알고 있음"
+      }
+    ]
+  },
+  "Big Chest": {
+    "nameKo": "큰 보관함",
+    "description": "일반적인 보관함보다 거의 두 배 많은 물건을 담을 수 있습니다.",
+    "ingredients": [
+      {
+        "name": "나무",
+        "count": 120
+      },
+      {
+        "name": "구리 주괴",
+        "count": 2
+      }
+    ],
+    "sources": [
+      {
+        "kind": "other",
+        "label": "이벤트·퀘스트 등으로 배움"
+      }
+    ]
+  },
+  "Stone Chest": {
+    "nameKo": "석조 보관함",
+    "description": "아이템을 저장할 수 있는 공간.",
+    "ingredients": [
+      {
+        "name": "돌",
+        "count": 50
+      }
+    ],
+    "sources": [
+      {
+        "kind": "other",
+        "label": "이벤트·퀘스트 등으로 배움"
+      }
+    ]
+  },
+  "Big Stone Chest": {
+    "nameKo": "큰 석조 보관함",
+    "description": "일반적인 보관함보다 거의 두 배 많은 물건을 담을 수 있습니다.",
+    "ingredients": [
+      {
+        "name": "돌",
+        "count": 250
+      }
+    ],
+    "sources": [
+      {
+        "kind": "shop",
+        "label": "드워프 (5,000골드)"
+      }
+    ]
+  },
+  "Torch": {
+    "nameKo": "횃불",
+    "description": "적은 양의 빛을 제공합니다.",
+    "ingredients": [
+      {
+        "name": "나무",
+        "count": 1
+      },
+      {
+        "name": "수액",
+        "count": 2
+      }
+    ],
+    "sources": [
+      {
+        "kind": "default",
+        "label": "처음부터 알고 있음"
+      }
+    ]
+  },
+  "Scarecrow": {
+    "nameKo": "허수아비",
+    "description": "까마귀가 작물을 해치지 못하게 막아줍니다. 효과 범위가 8칸 정도로 제한되어있습니다.",
+    "ingredients": [
+      {
+        "name": "나무",
+        "count": 50
+      },
+      {
+        "name": "석탄",
+        "count": 1
+      },
+      {
+        "name": "섬유",
+        "count": 20
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "농사 레벨 1"
+      }
+    ]
+  },
+  "Deluxe Scarecrow": {
+    "nameKo": "디럭스 허수아비",
+    "description": "까마귀가 작물을 해치지 못하게 막아줍니다. 16칸 정도의 넓은 효과 범위를 가졌습니다.",
+    "ingredients": [
+      {
+        "name": "나무",
+        "count": 50
+      },
+      {
+        "name": "이리듐광석",
+        "count": 1
+      },
+      {
+        "name": "섬유",
+        "count": 40
+      }
+    ],
+    "sources": [
+      {
+        "kind": "other",
+        "label": "이벤트·퀘스트 등으로 배움"
+      }
+    ]
+  },
+  "Bee House": {
+    "nameKo": "양봉장",
+    "description": "실외에 설치한 후 맛있는 꿀이 모이는 것을 기다리세요! (겨울 제외).",
+    "ingredients": [
+      {
+        "name": "나무",
+        "count": 40
+      },
+      {
+        "name": "석탄",
+        "count": 8
+      },
+      {
+        "name": "철 주괴",
+        "count": 1
+      },
+      {
+        "name": "메이플 시럽",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "농사 레벨 3"
+      }
+    ]
+  },
+  "Keg": {
+    "nameKo": "술통",
+    "description": "과일이나 채소를 넣어두면 시간이 지나서 음료가 됩니다.",
+    "ingredients": [
+      {
+        "name": "나무",
+        "count": 30
+      },
+      {
+        "name": "구리 주괴",
+        "count": 1
+      },
+      {
+        "name": "철 주괴",
+        "count": 1
+      },
+      {
+        "name": "참나무 수지",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "농사 레벨 8"
+      }
+    ]
+  },
+  "Cask": {
+    "nameKo": "숙성용 나무통",
+    "description": "지하실에 설치해서 술이나 치즈를 숙성시킬 수 있습니다.",
+    "ingredients": [
+      {
+        "name": "나무",
+        "count": 20
+      },
+      {
+        "name": "단단한 나무",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "other",
+        "label": "이벤트·퀘스트 등으로 배움"
+      }
+    ]
+  },
+  "Dehydrator": {
+    "nameKo": "탈수기",
+    "description": "과일이나 식용버섯 5개를 넣어서 말릴 수 있습니다.",
+    "ingredients": [
+      {
+        "name": "나무",
+        "count": 30
+      },
+      {
+        "name": "점토",
+        "count": 2
+      },
+      {
+        "name": "불의 석영",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "shop",
+        "label": "피에르네 잡화점 (5,000골드)"
+      }
+    ]
+  },
+  "Furnace": {
+    "nameKo": "용광로",
+    "description": "광석과 석탄을 넣어서 주괴를 생산합니다.",
+    "ingredients": [
+      {
+        "name": "구리광석",
+        "count": 20
+      },
+      {
+        "name": "돌",
+        "count": 25
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "전체 레벨 2"
+      }
+    ]
+  },
+  "Heavy Furnace": {
+    "nameKo": "중형 용광로",
+    "description": "한 번에 5개의 주괴를 제작합니다. 매번 25개의 광석과 3개의 석탄이 필요합니다.",
+    "ingredients": [
+      {
+        "name": "(BC)13",
+        "count": 2
+      },
+      {
+        "name": "철 주괴",
+        "count": 3
+      },
+      {
+        "name": "돌",
+        "count": 50
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "전체 레벨 2"
+      }
+    ]
+  },
+  "Anvil": {
+    "nameKo": "모루",
+    "description": "장신구를 무작위로 변경할 수 있습니다. 이리듐 주괴를 3개 소모합니다.",
+    "ingredients": [
+      {
+        "name": "철 주괴",
+        "count": 50
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "전체 레벨 2"
+      }
+    ]
+  },
+  "Mini-Forge": {
+    "nameKo": "미니 대장간",
+    "description": "이제 집에서 편리하게 드워프 대장간을 이용할 수 있습니다.",
+    "ingredients": [
+      {
+        "name": "용의 이빨",
+        "count": 5
+      },
+      {
+        "name": "철 주괴",
+        "count": 10
+      },
+      {
+        "name": "금 주괴",
+        "count": 10
+      },
+      {
+        "name": "이리듐 주괴",
+        "count": 5
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "전체 레벨 2"
+      }
+    ]
+  },
+  "Garden Pot": {
+    "nameKo": "정원용 화분",
+    "description": "실내에서 계절에 제약받지 않고 작물을 키울 수 있습니다. 실외에 설치할 경우, 계절에 맞는 작물만 기를 수 있습니다.",
+    "ingredients": [
+      {
+        "name": "점토",
+        "count": 1
+      },
+      {
+        "name": "돌",
+        "count": 10
+      },
+      {
+        "name": "정제된 석영",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "other",
+        "label": "이벤트·퀘스트 등으로 배움"
+      }
+    ]
+  },
+  "Wood Sign": {
+    "nameKo": "나무 표지판",
+    "description": "아이템을 표지판에 사용하면 사용된 아이템이 표시됩니다. 이때 사용된 아이템은 소모되지 않습니다.",
+    "ingredients": [
+      {
+        "name": "나무",
+        "count": 25
+      }
+    ],
+    "sources": [
+      {
+        "kind": "default",
+        "label": "처음부터 알고 있음"
+      }
+    ]
+  },
+  "Stone Sign": {
+    "nameKo": "돌 표지판",
+    "description": "아이템을 표지판에 사용하면 사용된 아이템이 표시됩니다. 이때 사용된 아이템은 소모되지 않습니다.",
+    "ingredients": [
+      {
+        "name": "돌",
+        "count": 25
+      }
+    ],
+    "sources": [
+      {
+        "kind": "default",
+        "label": "처음부터 알고 있음"
+      }
+    ]
+  },
+  "Dark Sign": {
+    "nameKo": "어두운 표지판",
+    "description": "아이템을 표지판에 사용하면 사용된 아이템이 표시됩니다. 이때 사용된 아이템은 소모되지 않습니다.",
+    "ingredients": [
+      {
+        "name": "박쥐 날개",
+        "count": 5
+      },
+      {
+        "name": "뼛조각",
+        "count": 5
+      }
+    ],
+    "sources": [
+      {
+        "kind": "friendship",
+        "label": "크로버스 하트 3개 (편지)"
+      }
+    ]
+  },
+  "Text Sign": {
+    "nameKo": "글 표지판",
+    "description": "이 표지판은 원하는 문구를 적을 수 있습니다.",
+    "ingredients": [
+      {
+        "name": "나무",
+        "count": 25
+      }
+    ],
+    "sources": [
+      {
+        "kind": "default",
+        "label": "처음부터 알고 있음"
+      }
+    ]
+  },
+  "Cheese Press": {
+    "nameKo": "치즈 착제기",
+    "description": "우유를 넣어두면 치즈가 만들어집니다.",
+    "ingredients": [
+      {
+        "name": "나무",
+        "count": 45
+      },
+      {
+        "name": "돌",
+        "count": 45
+      },
+      {
+        "name": "단단한 나무",
+        "count": 10
+      },
+      {
+        "name": "구리 주괴",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "농사 레벨 6"
+      }
+    ]
+  },
+  "Mayonnaise Machine": {
+    "nameKo": "마요네즈 기계",
+    "description": "알을 사용해 마요네즈를 생산합니다.",
+    "ingredients": [
+      {
+        "name": "나무",
+        "count": 15
+      },
+      {
+        "name": "돌",
+        "count": 15
+      },
+      {
+        "name": "땅의 수정",
+        "count": 1
+      },
+      {
+        "name": "구리 주괴",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "농사 레벨 2"
+      }
+    ]
+  },
+  "Seed Maker": {
+    "nameKo": "씨앗 생성기",
+    "description": "채소나 과일을 넣어서 씨앗을 생산합니다. 나무에서 열리는 작물은 사용할 수 없습니다.",
+    "ingredients": [
+      {
+        "name": "나무",
+        "count": 25
+      },
+      {
+        "name": "석탄",
+        "count": 10
+      },
+      {
+        "name": "금 주괴",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "농사 레벨 9"
+      }
+    ]
+  },
+  "Loom": {
+    "nameKo": "물레",
+    "description": "양털을 사용해서 옷감을 만듭니다.",
+    "ingredients": [
+      {
+        "name": "나무",
+        "count": 60
+      },
+      {
+        "name": "섬유",
+        "count": 30
+      },
+      {
+        "name": "소나무 타르",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "농사 레벨 7"
+      }
+    ]
+  },
+  "Oil Maker": {
+    "nameKo": "착유기",
+    "description": "송로버섯 기름을 만듭니다.",
+    "ingredients": [
+      {
+        "name": "슬라임",
+        "count": 50
+      },
+      {
+        "name": "단단한 나무",
+        "count": 20
+      },
+      {
+        "name": "금 주괴",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "농사 레벨 8"
+      }
+    ]
+  },
+  "Recycling Machine": {
+    "nameKo": "재활용 기계",
+    "description": "낚시를 통해 얻은 쓰레기를 유용한 물건으로 변환합니다.",
+    "ingredients": [
+      {
+        "name": "나무",
+        "count": 25
+      },
+      {
+        "name": "돌",
+        "count": 25
+      },
+      {
+        "name": "철 주괴",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "낚시 레벨 4"
+      }
+    ]
+  },
+  "Worm Bin": {
+    "nameKo": "지렁이 통",
+    "description": "정기적으로 지렁이를 생산합니다. 지렁이들은 자급자족할 수 있습니다.",
+    "ingredients": [
+      {
+        "name": "단단한 나무",
+        "count": 15
+      },
+      {
+        "name": "금 주괴",
+        "count": 1
+      },
+      {
+        "name": "철 주괴",
+        "count": 1
+      },
+      {
+        "name": "섬유",
+        "count": 50
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "낚시 레벨 4"
+      }
+    ]
+  },
+  "Deluxe Worm Bin": {
+    "nameKo": "디럭스 지렁이 통",
+    "description": "정기적으로 디럭스 미끼를 생산합니다. 지렁이들은 자급자족할 수 있습니다.",
+    "ingredients": [
+      {
+        "name": "(BC)154",
+        "count": 1
+      },
+      {
+        "name": "이끼",
+        "count": 30
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "낚시 레벨 8"
+      }
+    ]
+  },
+  "Bait Maker": {
+    "nameKo": "미끼 제작기",
+    "description": "생선을 넣으면 전용 미끼를 제작합니다.",
+    "ingredients": [
+      {
+        "name": "철 주괴",
+        "count": 3
+      },
+      {
+        "name": "산호",
+        "count": 3
+      },
+      {
+        "name": "성게",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "낚시 레벨 6"
+      }
+    ]
+  },
+  "Fish Smoker": {
+    "nameKo": "생선 훈제기",
+    "description": "석탄과 함께 생선을 넣으면 훈제 생선을 만듭니다. 훈제 생선은 가치가 2배입니다.",
+    "ingredients": [
+      {
+        "name": "단단한 나무",
+        "count": 10
+      },
+      {
+        "name": "바다 젤리",
+        "count": 1
+      },
+      {
+        "name": "강 젤리",
+        "count": 1
+      },
+      {
+        "name": "동굴 젤리",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "shop",
+        "label": "윌리의 생선 가게 (10,000골드)"
+      }
+    ]
+  },
+  "Preserves Jar": {
+    "nameKo": "절임통",
+    "description": "채소를 넣어두면 피클을 만들고, 과일을 넣어두면 잼을 만듭니다.",
+    "ingredients": [
+      {
+        "name": "나무",
+        "count": 50
+      },
+      {
+        "name": "돌",
+        "count": 40
+      },
+      {
+        "name": "석탄",
+        "count": 8
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "농사 레벨 4"
+      }
+    ]
+  },
+  "Charcoal Kiln": {
+    "nameKo": "숯 가마",
+    "description": "나무 10조각을 석탄 1조각으로 바꿔줍니다.",
+    "ingredients": [
+      {
+        "name": "나무",
+        "count": 20
+      },
+      {
+        "name": "구리 주괴",
+        "count": 2
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "채집 레벨 2"
+      }
+    ]
+  },
+  "Tapper": {
+    "nameKo": "수액 채취기",
+    "description": "단풍나무, 참나무, 소나무에 설치하면 수액을 모읍니다.",
+    "ingredients": [
+      {
+        "name": "나무",
+        "count": 40
+      },
+      {
+        "name": "구리 주괴",
+        "count": 2
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "채집 레벨 4"
+      }
+    ]
+  },
+  "Mushroom Log": {
+    "nameKo": "버섯 통나무",
+    "description": "주기적으로 버섯을 생산합니다. 주변에 야생 나무가 많을수록 효과가 뛰어납니다.",
+    "ingredients": [
+      {
+        "name": "단단한 나무",
+        "count": 10
+      },
+      {
+        "name": "이끼",
+        "count": 10
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "채집 레벨 4"
+      }
+    ]
+  },
+  "Lightning Rod": {
+    "nameKo": "피뢰침",
+    "description": "번개로부터 전기를 모아서 배터리 팩을 만듭니다.",
+    "ingredients": [
+      {
+        "name": "철 주괴",
+        "count": 1
+      },
+      {
+        "name": "정제된 석영",
+        "count": 1
+      },
+      {
+        "name": "박쥐 날개",
+        "count": 5
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "채집 레벨 6"
+      }
+    ]
+  },
+  "Slime Incubator": {
+    "nameKo": "슬라임 부화기",
+    "description": "슬라임 알을 부화시킵니다. 추가로 슬라임을 실외에서 키울 수 있습니다.",
+    "ingredients": [
+      {
+        "name": "이리듐 주괴",
+        "count": 2
+      },
+      {
+        "name": "슬라임",
+        "count": 100
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "전투 레벨 8"
+      }
+    ]
+  },
+  "Slime Egg-Press": {
+    "nameKo": "슬라임 알 압착기",
+    "description": "슬라임 100조각을 압축해서 슬라임 알을 만듭니다. 과학기술의 기적이에요!",
+    "ingredients": [
+      {
+        "name": "석탄",
+        "count": 25
+      },
+      {
+        "name": "불의 석영",
+        "count": 1
+      },
+      {
+        "name": "배터리 팩",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "전투 레벨 6"
+      }
+    ]
+  },
+  "Crystalarium": {
+    "nameKo": "결정생성기",
+    "description": "원하는 보석을 넣어두면 같은 종류의 보석을 생산합니다.",
+    "ingredients": [
+      {
+        "name": "돌",
+        "count": 99
+      },
+      {
+        "name": "금 주괴",
+        "count": 5
+      },
+      {
+        "name": "이리듐 주괴",
+        "count": 2
+      },
+      {
+        "name": "배터리 팩",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "채광 레벨 9"
+      }
+    ]
+  },
+  "Mini-Jukebox": {
+    "nameKo": "미니-주크박스",
+    "description": "원하는 노래를 틀 수 있습니다.",
+    "ingredients": [
+      {
+        "name": "철 주괴",
+        "count": 2
+      },
+      {
+        "name": "배터리 팩",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "other",
+        "label": "이벤트·퀘스트 등으로 배움"
+      }
+    ]
+  },
+  "Sprinkler": {
+    "nameKo": "스프링클러",
+    "description": "매일 아침 주변 4칸에 물을 뿌립니다.",
+    "ingredients": [
+      {
+        "name": "구리 주괴",
+        "count": 1
+      },
+      {
+        "name": "철 주괴",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "농사 레벨 2"
+      }
+    ]
+  },
+  "Quality Sprinkler": {
+    "nameKo": "고급 스프링클러",
+    "description": "매일 아침 주변 8칸에 물을 뿌립니다.",
+    "ingredients": [
+      {
+        "name": "철 주괴",
+        "count": 1
+      },
+      {
+        "name": "금 주괴",
+        "count": 1
+      },
+      {
+        "name": "정제된 석영",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "농사 레벨 6"
+      }
+    ]
+  },
+  "Iridium Sprinkler": {
+    "nameKo": "이리듐 스프링클러",
+    "description": "매일 아침 주변 24칸에 물을 뿌립니다.",
+    "ingredients": [
+      {
+        "name": "금 주괴",
+        "count": 1
+      },
+      {
+        "name": "이리듐 주괴",
+        "count": 1
+      },
+      {
+        "name": "배터리 팩",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "농사 레벨 9"
+      }
+    ]
+  },
+  "Staircase": {
+    "nameKo": "계단",
+    "description": "광산에서 사용하면 한층 내려갑니다.",
+    "ingredients": [
+      {
+        "name": "돌",
+        "count": 99
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "채광 레벨 2"
+      }
+    ]
+  },
+  "Flute Block": {
+    "nameKo": "플루트 블록",
+    "description": "지나갈 때 플루트 소리를 냅니다.",
+    "ingredients": [
+      {
+        "name": "나무",
+        "count": 10
+      },
+      {
+        "name": "구리광석",
+        "count": 2
+      },
+      {
+        "name": "섬유",
+        "count": 20
+      }
+    ],
+    "sources": [
+      {
+        "kind": "other",
+        "label": "이벤트·퀘스트 등으로 배움"
+      }
+    ]
+  },
+  "Drum Block": {
+    "nameKo": "드럼 블록",
+    "description": "지나갈 때 드럼 소리를 냅니다.",
+    "ingredients": [
+      {
+        "name": "돌",
+        "count": 10
+      },
+      {
+        "name": "구리광석",
+        "count": 2
+      },
+      {
+        "name": "섬유",
+        "count": 20
+      }
+    ],
+    "sources": [
+      {
+        "kind": "other",
+        "label": "이벤트·퀘스트 등으로 배움"
+      }
+    ]
+  },
+  "Basic Fertilizer": {
+    "nameKo": "기본 비료",
+    "description": "토양의 질을 향상시켜 더 높은 등급의 작물이 자랄 확률을 높입니다. 호미질한 땅에 섞어 쓰십시오.",
+    "ingredients": [
+      {
+        "name": "수액",
+        "count": 2
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "농사 레벨 1"
+      }
+    ]
+  },
+  "Tree Fertilizer": {
+    "nameKo": "나무용 비료",
+    "description": "나무에 사용하여 겨울에도 급성장시킬 수 있습니다. 과일나무에는 사용할 수 없습니다.",
+    "ingredients": [
+      {
+        "name": "섬유",
+        "count": 5
+      },
+      {
+        "name": "돌",
+        "count": 5
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "채집 레벨 7"
+      }
+    ]
+  },
+  "Mystic Tree Seed": {
+    "nameKo": "신비한 나무 씨앗",
+    "description": "심으면 특별한 나무가 자랍니다.",
+    "ingredients": [
+      {
+        "name": "도토리",
+        "count": 5
+      },
+      {
+        "name": "단풍 씨앗",
+        "count": 5
+      },
+      {
+        "name": "솔방울",
+        "count": 5
+      },
+      {
+        "name": "마호가니 씨앗",
+        "count": 5
+      }
+    ],
+    "sources": [
+      {
+        "kind": "other",
+        "label": "이벤트·퀘스트 등으로 배움"
+      }
+    ]
+  },
+  "Quality Fertilizer": {
+    "nameKo": "고급 비료",
+    "description": "토양의 질을 향상시켜 더 높은 등급의 작물이 자랄 확률을 높입니다. 호미질한 땅에 섞어 쓰십시오",
+    "yield": 2,
+    "ingredients": [
+      {
+        "name": "수액",
+        "count": 4
+      },
+      {
+        "name": "아무 물고기",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "농사 레벨 9"
+      }
+    ]
+  },
+  "Basic Retaining Soil": {
+    "nameKo": "기본 보습 토양",
+    "description": "수분을 잃지 않을 확률이 있는 토양. 호미질한 땅에 섞어 쓰십시오.",
+    "ingredients": [
+      {
+        "name": "돌",
+        "count": 2
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "농사 레벨 4"
+      }
+    ]
+  },
+  "Quality Retaining Soil": {
+    "nameKo": "고급 보습 토양",
+    "description": "수분을 잃지 않을 확률이 높은 토양. 호미질한 땅에 섞어 쓰십시오.",
+    "yield": 2,
+    "ingredients": [
+      {
+        "name": "돌",
+        "count": 3
+      },
+      {
+        "name": "점토",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "농사 레벨 7"
+      }
+    ]
+  },
+  "Speed-Gro": {
+    "nameKo": "성장 촉진제",
+    "description": "잎이 피는 것을 촉진합니다. 성장 속도를 최소 10% 빠르게 해줍니다. 호미질한 땅에 섞어 쓰십시오.",
+    "yield": 5,
+    "ingredients": [
+      {
+        "name": "소나무 타르",
+        "count": 1
+      },
+      {
+        "name": "이끼",
+        "count": 5
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "농사 레벨 3"
+      }
+    ]
+  },
+  "Deluxe Speed-Gro": {
+    "nameKo": "디럭스 성장 촉진제",
+    "description": "잎이 피는 것을 촉진합니다. 성장 속도를 최소 20% 빠르게 해줍니다. 호미질한 땅에 섞어 쓰십시오.",
+    "yield": 5,
+    "ingredients": [
+      {
+        "name": "참나무 수지",
+        "count": 1
+      },
+      {
+        "name": "뼛조각",
+        "count": 5
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "농사 레벨 8"
+      }
+    ]
+  },
+  "Hyper Speed-Gro": {
+    "nameKo": "하이퍼 성장 촉진제",
+    "description": "잎이 피는 것을 촉진합니다. 성장 속도를 최소 33% 빠르게 해줍니다. 호미질한 땅에 섞어 쓰십시오.",
+    "ingredients": [
+      {
+        "name": "방사능 광석",
+        "count": 1
+      },
+      {
+        "name": "뼛조각",
+        "count": 3
+      },
+      {
+        "name": "태양 정수",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "shop",
+        "label": "Qi의 보석 상점"
+      }
+    ]
+  },
+  "Deluxe Fertilizer": {
+    "nameKo": "디럭스 비료",
+    "description": "토양의 질을 크게 향상시켜 더 높은 등급의 작물이 자랄 확률을 높입니다. 호미질한 땅에 섞어 쓰십시오.",
+    "yield": 5,
+    "ingredients": [
+      {
+        "name": "이리듐 주괴",
+        "count": 1
+      },
+      {
+        "name": "수액",
+        "count": 40
+      }
+    ],
+    "sources": [
+      {
+        "kind": "shop",
+        "label": "Qi의 보석 상점"
+      }
+    ]
+  },
+  "Deluxe Retaining Soil": {
+    "nameKo": "디럭스 보습 토양",
+    "description": "밤사이 수분을 잃지 않을 확률이 100%인 토양. 호미질한 땅에 섞어 쓰십시오.",
+    "ingredients": [
+      {
+        "name": "돌",
+        "count": 5
+      },
+      {
+        "name": "섬유",
+        "count": 3
+      },
+      {
+        "name": "점토",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "shop",
+        "label": "진저 섬 상인"
+      }
+    ]
+  },
+  "Cherry Bomb": {
+    "nameKo": "체리 폭탄",
+    "description": "작은 폭발을 일으킵니다. 물러서세요!",
+    "ingredients": [
+      {
+        "name": "구리광석",
+        "count": 4
+      },
+      {
+        "name": "석탄",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "채광 레벨 1"
+      }
+    ]
+  },
+  "Bomb": {
+    "nameKo": "폭탄",
+    "description": "폭발을 일으킵니다. 조심해요!",
+    "ingredients": [
+      {
+        "name": "철광석",
+        "count": 4
+      },
+      {
+        "name": "석탄",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "채광 레벨 6"
+      }
+    ]
+  },
+  "Mega Bomb": {
+    "nameKo": "거대 폭탄",
+    "description": "강력한 폭발을 일으킵니다. 사용 시 매우 주의해주세요.",
+    "ingredients": [
+      {
+        "name": "금광석",
+        "count": 4
+      },
+      {
+        "name": "태양 정수",
+        "count": 1
+      },
+      {
+        "name": "공허 정수",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "채광 레벨 8"
+      }
+    ]
+  },
+  "Explosive Ammo": {
+    "nameKo": "폭발성 탄약",
+    "description": "새총으로 발사할 수 있습니다.",
+    "yield": 5,
+    "ingredients": [
+      {
+        "name": "철 주괴",
+        "count": 1
+      },
+      {
+        "name": "석탄",
+        "count": 2
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "전투 레벨 8"
+      }
+    ]
+  },
+  "Transmute (Fe)": {
+    "nameKo": "철 주괴",
+    "description": "순수한 철 주괴 하나.",
+    "ingredients": [
+      {
+        "name": "구리 주괴",
+        "count": 3
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "채광 레벨 4"
+      }
+    ]
+  },
+  "Transmute (Au)": {
+    "nameKo": "금 주괴",
+    "description": "순수한 금 주괴 하나.",
+    "ingredients": [
+      {
+        "name": "철 주괴",
+        "count": 2
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "채광 레벨 7"
+      }
+    ]
+  },
+  "Ancient Seeds": {
+    "nameKo": "고대 씨앗",
+    "description": "아직 자랄 수 있을까요?",
+    "ingredients": [
+      {
+        "name": "고대 씨앗",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "other",
+        "label": "이벤트·퀘스트 등으로 배움"
+      }
+    ]
+  },
+  "Wild Seeds (Sp)": {
+    "nameKo": "봄 씨앗 모음",
+    "description": "봄철의 야생 씨앗 모음.",
+    "yield": 10,
+    "ingredients": [
+      {
+        "name": "야생 고추냉이",
+        "count": 1
+      },
+      {
+        "name": "수선화",
+        "count": 1
+      },
+      {
+        "name": "리크",
+        "count": 1
+      },
+      {
+        "name": "민들레",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "채집 레벨 1"
+      }
+    ]
+  },
+  "Wild Seeds (Su)": {
+    "nameKo": "여름 씨앗 모음",
+    "description": "여름철의 야생 씨앗 모음.",
+    "yield": 10,
+    "ingredients": [
+      {
+        "name": "백량금",
+        "count": 1
+      },
+      {
+        "name": "포도",
+        "count": 1
+      },
+      {
+        "name": "스위트피",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "채집 레벨 4"
+      }
+    ]
+  },
+  "Wild Seeds (Fa)": {
+    "nameKo": "가을 씨앗 모음",
+    "description": "가을철의 야생 씨앗 모음.",
+    "yield": 10,
+    "ingredients": [
+      {
+        "name": "흔한 버섯",
+        "count": 1
+      },
+      {
+        "name": "야생 자두",
+        "count": 1
+      },
+      {
+        "name": "헤이즐넛",
+        "count": 1
+      },
+      {
+        "name": "블랙베리",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "채집 레벨 6"
+      }
+    ]
+  },
+  "Wild Seeds (Wi)": {
+    "nameKo": "겨울 씨앗 모음",
+    "description": "겨울철의 야생 씨앗 모음.",
+    "yield": 10,
+    "ingredients": [
+      {
+        "name": "겨울뿌리",
+        "count": 1
+      },
+      {
+        "name": "수정 과일",
+        "count": 1
+      },
+      {
+        "name": "눈마",
+        "count": 1
+      },
+      {
+        "name": "크로커스",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "채집 레벨 7"
+      }
+    ]
+  },
+  "Fiber Seeds": {
+    "nameKo": "섬유 씨앗",
+    "description": "모든 계절에 심을 수 있습니다. 물을 줄 필요가 없습니다. 낫으로 수확할 수 있습니다. 성장하려면 7일 소요됩니다.",
+    "yield": 4,
+    "ingredients": [
+      {
+        "name": "씨앗 모음",
+        "count": 1
+      },
+      {
+        "name": "수액",
+        "count": 5
+      },
+      {
+        "name": "점토",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "other",
+        "label": "이벤트·퀘스트 등으로 배움"
+      }
+    ]
+  },
+  "Tea Sapling": {
+    "nameKo": "차나무 묘목",
+    "description": "20일 후 성목이 됩니다. 겨울을 제외한 모든 계절의 마지막 주에 찻잎을 생산합니다. 물을 줄 필요가 없습니다!",
+    "ingredients": [
+      {
+        "name": "아무 야생 씨앗",
+        "count": 2
+      },
+      {
+        "name": "섬유",
+        "count": 5
+      },
+      {
+        "name": "나무",
+        "count": 5
+      }
+    ],
+    "sources": [
+      {
+        "kind": "other",
+        "label": "이벤트·퀘스트 등으로 배움"
+      }
+    ]
+  },
+  "Warp Totem: Farm": {
+    "nameKo": "워프 토템: 농장",
+    "description": "집으로 순간이동합니다. 사용 시 소모됩니다.",
+    "ingredients": [
+      {
+        "name": "단단한 나무",
+        "count": 1
+      },
+      {
+        "name": "벌꿀",
+        "count": 1
+      },
+      {
+        "name": "섬유",
+        "count": 20
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "채집 레벨 8"
+      }
+    ]
+  },
+  "Warp Totem: Mountains": {
+    "nameKo": "워프 토템: 산",
+    "description": "산으로 순간이동합니다. 사용 시 소모됩니다.",
+    "ingredients": [
+      {
+        "name": "단단한 나무",
+        "count": 1
+      },
+      {
+        "name": "철 주괴",
+        "count": 1
+      },
+      {
+        "name": "돌",
+        "count": 25
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "채집 레벨 7"
+      }
+    ]
+  },
+  "Warp Totem: Beach": {
+    "nameKo": "워프 토템: 해변",
+    "description": "해변으로 순간이동합니다. 사용 시 소모됩니다.",
+    "ingredients": [
+      {
+        "name": "단단한 나무",
+        "count": 1
+      },
+      {
+        "name": "산호",
+        "count": 2
+      },
+      {
+        "name": "섬유",
+        "count": 10
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "채집 레벨 6"
+      }
+    ]
+  },
+  "Warp Totem: Desert": {
+    "nameKo": "워프 토템: 사막",
+    "description": "칼리코 사막으로 순간이동합니다. 사용 시 소모됩니다.",
+    "ingredients": [
+      {
+        "name": "단단한 나무",
+        "count": 2
+      },
+      {
+        "name": "코코넛",
+        "count": 1
+      },
+      {
+        "name": "이리듐광석",
+        "count": 4
+      }
+    ],
+    "sources": [
+      {
+        "kind": "shop",
+        "label": "사막 상인"
+      }
+    ]
+  },
+  "Warp Totem: Island": {
+    "nameKo": "워프 토템: 섬",
+    "description": "진저 섬으로 순간이동시켜 줍니다. 사용 시 소모됩니다.",
+    "ingredients": [
+      {
+        "name": "단단한 나무",
+        "count": 5
+      },
+      {
+        "name": "용의 이빨",
+        "count": 1
+      },
+      {
+        "name": "생강",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "shop",
+        "label": "화산 드워프 (10,000골드)"
+      }
+    ]
+  },
+  "Rain Totem": {
+    "nameKo": "비의 토템",
+    "description": "사용하면 내일 비가 올 확률을 크게 높일 수 있습니다. 사용 시 소모됩니다.",
+    "ingredients": [
+      {
+        "name": "단단한 나무",
+        "count": 1
+      },
+      {
+        "name": "송로버섯 오일",
+        "count": 1
+      },
+      {
+        "name": "소나무 타르",
+        "count": 5
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "채집 레벨 9"
+      }
+    ]
+  },
+  "Treasure Totem": {
+    "nameKo": "보물 토템",
+    "description": "팔 수 있는 지형에서 사용하면 주변에 보물을 소환합니다.",
+    "ingredients": [
+      {
+        "name": "단단한 나무",
+        "count": 5
+      },
+      {
+        "name": "신비한 시럽",
+        "count": 1
+      },
+      {
+        "name": "이끼",
+        "count": 10
+      }
+    ],
+    "sources": [
+      {
+        "kind": "other",
+        "label": "이벤트·퀘스트 등으로 배움"
+      }
+    ]
+  },
+  "Cookout Kit": {
+    "nameKo": "야외 요리 키트",
+    "description": "요리용 모닥불을 피워서, 야외에서도 요리를 할 수 있습니다!",
+    "ingredients": [
+      {
+        "name": "나무",
+        "count": 15
+      },
+      {
+        "name": "섬유",
+        "count": 10
+      },
+      {
+        "name": "석탄",
+        "count": 3
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "채집 레벨 3"
+      }
+    ]
+  },
+  "Tent Kit": {
+    "nameKo": "텐트 키트",
+    "description": "잠을 잘 수 있는 일회용 텐트를 배치합니다. 야외에서만 사용할 수 있습니다.",
+    "ingredients": [
+      {
+        "name": "단단한 나무",
+        "count": 10
+      },
+      {
+        "name": "섬유",
+        "count": 25
+      },
+      {
+        "name": "옷감",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "채집 레벨 8"
+      }
+    ]
+  },
+  "Field Snack": {
+    "nameKo": "수제 에너지바",
+    "description": "배고픈 채집가를 위한 간식.",
+    "ingredients": [
+      {
+        "name": "도토리",
+        "count": 1
+      },
+      {
+        "name": "단풍 씨앗",
+        "count": 1
+      },
+      {
+        "name": "솔방울",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "채집 레벨 1"
+      }
+    ]
+  },
+  "Statue Of Blessings": {
+    "nameKo": "축복의 조각상",
+    "description": "조각상에 손을 대면 매일 특별한 축복을 받습니다.",
+    "ingredients": [
+      {
+        "name": "돌",
+        "count": 999
+      },
+      {
+        "name": "섬유",
+        "count": 999
+      },
+      {
+        "name": "수액",
+        "count": 999
+      },
+      {
+        "name": "이끼",
+        "count": 333
+      }
+    ],
+    "sources": [
+      {
+        "kind": "other",
+        "label": "이벤트·퀘스트 등으로 배움"
+      }
+    ]
+  },
+  "Statue Of The Dwarf King": {
+    "nameKo": "드워프 킹의 조각상",
+    "description": "매일 채광 관련 능력 두 가지 중 하나를 선택할 수 있습니다.",
+    "ingredients": [
+      {
+        "name": "이리듐 주괴",
+        "count": 20
+      }
+    ],
+    "sources": [
+      {
+        "kind": "other",
+        "label": "이벤트·퀘스트 등으로 배움"
+      }
+    ]
+  },
+  "Jack-O-Lantern": {
+    "nameKo": "호박등",
+    "description": "기발한 가을 장식.",
+    "ingredients": [
+      {
+        "name": "호박",
+        "count": 1
+      },
+      {
+        "name": "횃불",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "other",
+        "label": "이벤트·퀘스트 등으로 배움"
+      }
+    ]
+  },
+  "Wood Floor": {
+    "nameKo": "나무 바닥",
+    "description": "바닥을 장식하거나 길을 만들 수 있습니다.",
+    "ingredients": [
+      {
+        "name": "나무",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "전체 레벨 0"
+      }
+    ]
+  },
+  "Straw Floor": {
+    "nameKo": "짚 바닥",
+    "description": "바닥을 장식하거나 길을 만들 수 있습니다.",
+    "ingredients": [
+      {
+        "name": "나무",
+        "count": 1
+      },
+      {
+        "name": "섬유",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "전체 레벨 0"
+      }
+    ]
+  },
+  "Weathered Floor": {
+    "nameKo": "오래된 바닥",
+    "description": "바닥을 장식하거나 길을 만들 수 있습니다.",
+    "ingredients": [
+      {
+        "name": "나무",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "전체 레벨 0"
+      },
+      {
+        "kind": "shop",
+        "label": "드워프 (500골드)"
+      }
+    ]
+  },
+  "Rustic Plank Floor": {
+    "nameKo": "소박한 판자 바닥",
+    "description": "바닥을 장식하거나 길을 만들 수 있습니다.",
+    "ingredients": [
+      {
+        "name": "나무",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "전체 레벨 0"
+      }
+    ]
+  },
+  "Crystal Floor": {
+    "nameKo": "수정 바닥",
+    "description": "바닥을 장식하거나 길을 만들 수 있습니다.",
+    "yield": 5,
+    "ingredients": [
+      {
+        "name": "정제된 석영",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "전체 레벨 0"
+      },
+      {
+        "kind": "shop",
+        "label": "크로버스 (500골드)"
+      }
+    ]
+  },
+  "Stone Floor": {
+    "nameKo": "돌 바닥",
+    "description": "바닥을 장식하거나 길을 만들 수 있습니다.",
+    "ingredients": [
+      {
+        "name": "돌",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "전체 레벨 0"
+      }
+    ]
+  },
+  "Stone Walkway Floor": {
+    "nameKo": "돌길 바닥",
+    "description": "바닥을 장식하거나 길을 만들 수 있습니다.",
+    "ingredients": [
+      {
+        "name": "돌",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "전체 레벨 0"
+      }
+    ]
+  },
+  "Brick Floor": {
+    "nameKo": "벽돌 바닥",
+    "description": "바닥을 장식하거나 길을 만들 수 있습니다.",
+    "yield": 5,
+    "ingredients": [
+      {
+        "name": "점토",
+        "count": 2
+      },
+      {
+        "name": "돌",
+        "count": 5
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "전체 레벨 0"
+      }
+    ]
+  },
+  "Wood Path": {
+    "nameKo": "나무 길",
+    "description": "바닥을 장식하거나 길을 만들 수 있습니다.",
+    "ingredients": [
+      {
+        "name": "나무",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "default",
+        "label": "처음부터 알고 있음"
+      }
+    ]
+  },
+  "Gravel Path": {
+    "nameKo": "자갈 길",
+    "description": "바닥을 장식하거나 길을 만들 수 있습니다.",
+    "ingredients": [
+      {
+        "name": "돌",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "default",
+        "label": "처음부터 알고 있음"
+      }
+    ]
+  },
+  "Cobblestone Path": {
+    "nameKo": "조약돌 길",
+    "description": "바닥을 장식하거나 길을 만들 수 있습니다.",
+    "ingredients": [
+      {
+        "name": "돌",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "default",
+        "label": "처음부터 알고 있음"
+      }
+    ]
+  },
+  "Stepping Stone Path": {
+    "nameKo": "디딤돌 길",
+    "description": "바닥을 장식하거나 길을 만들 수 있습니다.",
+    "ingredients": [
+      {
+        "name": "돌",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "전체 레벨 0"
+      }
+    ]
+  },
+  "Crystal Path": {
+    "nameKo": "수정 길",
+    "description": "바닥을 장식하거나 길을 만들 수 있습니다.",
+    "yield": 5,
+    "ingredients": [
+      {
+        "name": "정제된 석영",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "전체 레벨 0"
+      }
+    ]
+  },
+  "Bait": {
+    "nameKo": "미끼",
+    "description": "물고기가 더 빨리 물게끔 합니다. 낚싯대에 연결해서 사용해야 합니다.",
+    "yield": 5,
+    "ingredients": [
+      {
+        "name": "벌레 고기",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "낚시 레벨 2"
+      }
+    ]
+  },
+  "Deluxe Bait": {
+    "nameKo": "디럭스 미끼",
+    "description": "물고기가 더 빠르게 물게 하고 \"낚시 막대\"의 크기를 증가시켜줍니다.",
+    "yield": 5,
+    "ingredients": [
+      {
+        "name": "미끼",
+        "count": 5
+      },
+      {
+        "name": "이끼",
+        "count": 2
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "낚시 레벨 4"
+      }
+    ]
+  },
+  "Wild Bait": {
+    "nameKo": "야생 미끼",
+    "description": "라이너스가 알려준 특수한 레시피. 동시에 물고기를 두 마리 낚을 확률이 있습니다.",
+    "yield": 5,
+    "ingredients": [
+      {
+        "name": "섬유",
+        "count": 10
+      },
+      {
+        "name": "벌레 고기",
+        "count": 5
+      },
+      {
+        "name": "슬라임",
+        "count": 5
+      }
+    ],
+    "sources": [
+      {
+        "kind": "other",
+        "label": "이벤트·퀘스트 등으로 배움"
+      }
+    ]
+  },
+  "Challenge Bait": {
+    "nameKo": "도전 미끼",
+    "description": "\"완벽하게\" 물고기를 낚으면 물고기를 3배로 받습니다. 다만, 물고기가 \"낚시 막대\"를 벗어날 때마다 획득량이 줄어듭니다.",
+    "yield": 5,
+    "ingredients": [
+      {
+        "name": "뼛조각",
+        "count": 5
+      },
+      {
+        "name": "이끼",
+        "count": 2
+      }
+    ],
+    "sources": [
+      {
+        "kind": "other",
+        "label": "이벤트·퀘스트 등으로 배움"
+      }
+    ]
+  },
+  "Magnet": {
+    "nameKo": "자석",
+    "description": "낚시 중 보물을 발견할 확률을 높여줍니다. 하지만 생선들이 이 맛을 좋아하진 않습니다.",
+    "yield": 3,
+    "ingredients": [
+      {
+        "name": "철 주괴",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "낚시 레벨 9"
+      }
+    ]
+  },
+  "Spinner": {
+    "nameKo": "회전식 미끼",
+    "description": "특유의 모양 때문에 물속에서 회전합니다. 낚시 중에 물고기가 무는 속도를 약간 증가시켜줍니다.",
+    "ingredients": [
+      {
+        "name": "철 주괴",
+        "count": 2
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "낚시 레벨 6"
+      }
+    ]
+  },
+  "Dressed Spinner": {
+    "nameKo": "꾸며진 회전식 미끼",
+    "description": "금속 탭과 형형색색의 띠가 물고기에게 유혹적인 장관을 펼칩니다. 낚시 중 물고기가 무는 속도를 증가시킵니다.",
+    "ingredients": [
+      {
+        "name": "철 주괴",
+        "count": 2
+      },
+      {
+        "name": "옷감",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "낚시 레벨 8"
+      }
+    ]
+  },
+  "Trap Bobber": {
+    "nameKo": "함정 찌",
+    "description": "물고기를 잡아끌어오고 있지 않을 때 탈출 속도를 늦춥니다.",
+    "ingredients": [
+      {
+        "name": "구리 주괴",
+        "count": 1
+      },
+      {
+        "name": "수액",
+        "count": 10
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "낚시 레벨 6"
+      }
+    ]
+  },
+  "Sonar Bobber": {
+    "nameKo": "음파탐지 찌",
+    "description": "잡기 전에 줄에 잡힌 물고기를 표기해 줍니다.",
+    "ingredients": [
+      {
+        "name": "철 주괴",
+        "count": 1
+      },
+      {
+        "name": "정제된 석영",
+        "count": 2
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "낚시 레벨 6"
+      }
+    ]
+  },
+  "Cork Bobber": {
+    "nameKo": "코르크 찌",
+    "description": "\"낚시 막대\"의 크기를 약간 늘려줍니다.",
+    "ingredients": [
+      {
+        "name": "나무",
+        "count": 10
+      },
+      {
+        "name": "단단한 나무",
+        "count": 5
+      },
+      {
+        "name": "슬라임",
+        "count": 10
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "낚시 레벨 7"
+      }
+    ]
+  },
+  "Treasure Hunter": {
+    "nameKo": "보물사냥꾼",
+    "description": "보물을 수집하고 있을 때 물고기가 탈출하지 못합니다. 추가로 보물을 찾을 확률이 약간 늘어납니다.",
+    "ingredients": [
+      {
+        "name": "금 주괴",
+        "count": 2
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "낚시 레벨 7"
+      }
+    ]
+  },
+  "Barbed Hook": {
+    "nameKo": "가시 돋친 낚시바늘",
+    "description": "낚은 것을 더 꽉 잡아서, \"낚시 막대\"가 잡힌 것에 달라붙게 합니다. 약하고 느린 물고기를 상대로 제일 효과가 큽니다.",
+    "ingredients": [
+      {
+        "name": "구리 주괴",
+        "count": 1
+      },
+      {
+        "name": "철 주괴",
+        "count": 1
+      },
+      {
+        "name": "금 주괴",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "낚시 레벨 8"
+      }
+    ]
+  },
+  "Oil Of Garlic": {
+    "nameKo": "마늘즙",
+    "description": "마시면 약한 몬스터가 당신을 피하게 됩니다.",
+    "ingredients": [
+      {
+        "name": "마늘",
+        "count": 10
+      },
+      {
+        "name": "기름",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "전투 레벨 6"
+      }
+    ]
+  },
+  "Life Elixir": {
+    "nameKo": "생명의 영약",
+    "description": "체력을 최대치까지 회복시켜줍니다.",
+    "ingredients": [
+      {
+        "name": "붉은 버섯",
+        "count": 1
+      },
+      {
+        "name": "보라색 버섯",
+        "count": 1
+      },
+      {
+        "name": "곰보버섯",
+        "count": 1
+      },
+      {
+        "name": "살구버섯",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "전투 레벨 2"
+      }
+    ]
+  },
+  "Crab Pot": {
+    "nameKo": "게잡이 통발",
+    "description": "물속에 설치한 뒤, 미끼를 장착하고 다음날 무언가 잡혔는지 확인하세요. 개울, 강, 바다에서 사용할 수 있습니다.",
+    "ingredients": [
+      {
+        "name": "나무",
+        "count": 40
+      },
+      {
+        "name": "철 주괴",
+        "count": 3
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "낚시 레벨 3"
+      }
+    ]
+  },
+  "Iridium Band": {
+    "nameKo": "이리듐 밴드",
+    "description": "빛이 나고, 아이템을 끌어들이며, 공격력을 10% 증가시켜줍니다.",
+    "ingredients": [
+      {
+        "name": "이리듐 주괴",
+        "count": 5
+      },
+      {
+        "name": "태양 정수",
+        "count": 50
+      },
+      {
+        "name": "공허 정수",
+        "count": 50
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "전투 레벨 9"
+      }
+    ]
+  },
+  "Ring of Yoba": {
+    "nameKo": "요바의 반지",
+    "description": "가끔 착용자를 피해로부터 보호해줍니다.",
+    "ingredients": [
+      {
+        "name": "금 주괴",
+        "count": 5
+      },
+      {
+        "name": "철 주괴",
+        "count": 5
+      },
+      {
+        "name": "다이아몬드",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "전투 레벨 7"
+      }
+    ]
+  },
+  "Sturdy Ring": {
+    "nameKo": "튼튼한 반지",
+    "description": "상태 이상의 지속시간을 반으로 줄여줍니다.",
+    "ingredients": [
+      {
+        "name": "구리 주괴",
+        "count": 2
+      },
+      {
+        "name": "벌레 고기",
+        "count": 25
+      },
+      {
+        "name": "슬라임",
+        "count": 25
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "전투 레벨 1"
+      }
+    ]
+  },
+  "Warrior Ring": {
+    "nameKo": "전사 반지",
+    "description": "몬스터를 처치한 후 가끔 \"전사의 기운\"을 받습니다.",
+    "ingredients": [
+      {
+        "name": "철 주괴",
+        "count": 10
+      },
+      {
+        "name": "석탄",
+        "count": 25
+      },
+      {
+        "name": "얼어붙은 눈물",
+        "count": 10
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "전투 레벨 4"
+      }
+    ]
+  },
+  "Tub o' Flowers": {
+    "nameKo": "꽃바구니",
+    "description": "참나무 통에 심어둔 꽃. 봄과 여름에 꽃이 핍니다.",
+    "ingredients": [
+      {
+        "name": "나무",
+        "count": 15
+      },
+      {
+        "name": "튤립 구근",
+        "count": 1
+      },
+      {
+        "name": "재즈 씨앗",
+        "count": 1
+      },
+      {
+        "name": "양귀비 씨앗",
+        "count": 1
+      },
+      {
+        "name": "여름별꽃 씨앗",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "other",
+        "label": "이벤트·퀘스트 등으로 배움"
+      }
+    ]
+  },
+  "Wooden Brazier": {
+    "nameKo": "나무 화로",
+    "description": "중간 정도 밝기의 빛을 제공합니다.",
+    "ingredients": [
+      {
+        "name": "나무",
+        "count": 10
+      },
+      {
+        "name": "석탄",
+        "count": 1
+      },
+      {
+        "name": "섬유",
+        "count": 5
+      }
+    ],
+    "sources": [
+      {
+        "kind": "other",
+        "label": "이벤트·퀘스트 등으로 배움"
+      }
+    ]
+  },
+  "Wicked Statue": {
+    "nameKo": "사악한 석상",
+    "description": "왠지 사람을 불안하게 하는 생김새의 석상.",
+    "ingredients": [
+      {
+        "name": "석탄",
+        "count": 5
+      },
+      {
+        "name": "돌",
+        "count": 25
+      }
+    ],
+    "sources": [
+      {
+        "kind": "shop",
+        "label": "크로버스 (1,000골드)"
+      }
+    ]
+  },
+  "Stone Brazier": {
+    "nameKo": "돌 화로",
+    "description": "중간 정도 양의 빛을 제공합니다.",
+    "ingredients": [
+      {
+        "name": "돌",
+        "count": 10
+      },
+      {
+        "name": "석탄",
+        "count": 1
+      },
+      {
+        "name": "섬유",
+        "count": 5
+      }
+    ],
+    "sources": [
+      {
+        "kind": "other",
+        "label": "이벤트·퀘스트 등으로 배움"
+      }
+    ]
+  },
+  "Gold Brazier": {
+    "nameKo": "황금 화로",
+    "description": "중간 정도 양의 빛을 제공합니다.",
+    "ingredients": [
+      {
+        "name": "금 주괴",
+        "count": 1
+      },
+      {
+        "name": "석탄",
+        "count": 1
+      },
+      {
+        "name": "섬유",
+        "count": 5
+      }
+    ],
+    "sources": [
+      {
+        "kind": "other",
+        "label": "이벤트·퀘스트 등으로 배움"
+      }
+    ]
+  },
+  "Campfire": {
+    "nameKo": "모닥불",
+    "description": "중간 정도 양의 빛을 제공합니다.",
+    "ingredients": [
+      {
+        "name": "돌",
+        "count": 10
+      },
+      {
+        "name": "나무",
+        "count": 10
+      },
+      {
+        "name": "섬유",
+        "count": 10
+      }
+    ],
+    "sources": [
+      {
+        "kind": "default",
+        "label": "처음부터 알고 있음"
+      }
+    ]
+  },
+  "Stump Brazier": {
+    "nameKo": "그루터기 화로",
+    "description": "중간 정도 양의 빛을 제공합니다.",
+    "ingredients": [
+      {
+        "name": "단단한 나무",
+        "count": 5
+      },
+      {
+        "name": "석탄",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "other",
+        "label": "이벤트·퀘스트 등으로 배움"
+      }
+    ]
+  },
+  "Carved Brazier": {
+    "nameKo": "조각된 화로",
+    "description": "중간 정도 양의 빛을 제공합니다.",
+    "ingredients": [
+      {
+        "name": "단단한 나무",
+        "count": 10
+      },
+      {
+        "name": "석탄",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "other",
+        "label": "이벤트·퀘스트 등으로 배움"
+      }
+    ]
+  },
+  "Skull Brazier": {
+    "nameKo": "해골 화로",
+    "description": "중간 정도 양의 빛을 제공합니다.",
+    "ingredients": [
+      {
+        "name": "뼛조각",
+        "count": 10
+      }
+    ],
+    "sources": [
+      {
+        "kind": "other",
+        "label": "이벤트·퀘스트 등으로 배움"
+      }
+    ]
+  },
+  "Barrel Brazier": {
+    "nameKo": "나무통 화로",
+    "description": "중간 정도 양의 빛을 제공합니다.",
+    "ingredients": [
+      {
+        "name": "나무",
+        "count": 50
+      },
+      {
+        "name": "태양 정수",
+        "count": 1
+      },
+      {
+        "name": "석탄",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "other",
+        "label": "이벤트·퀘스트 등으로 배움"
+      }
+    ]
+  },
+  "Marble Brazier": {
+    "nameKo": "대리석 화로",
+    "description": "중간 정도 양의 빛을 제공합니다.",
+    "ingredients": [
+      {
+        "name": "대리석",
+        "count": 1
+      },
+      {
+        "name": "아쿠아마린",
+        "count": 1
+      },
+      {
+        "name": "돌",
+        "count": 100
+      }
+    ],
+    "sources": [
+      {
+        "kind": "other",
+        "label": "이벤트·퀘스트 등으로 배움"
+      }
+    ]
+  },
+  "Wood Lamp-post": {
+    "nameKo": "목제 가로등",
+    "description": "많은 양의 빛을 제공합니다.",
+    "ingredients": [
+      {
+        "name": "나무",
+        "count": 50
+      },
+      {
+        "name": "배터리 팩",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "other",
+        "label": "이벤트·퀘스트 등으로 배움"
+      }
+    ]
+  },
+  "Iron Lamp-post": {
+    "nameKo": "철제 가로등",
+    "description": "많은 양의 빛을 제공합니다.",
+    "ingredients": [
+      {
+        "name": "철 주괴",
+        "count": 1
+      },
+      {
+        "name": "배터리 팩",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "other",
+        "label": "이벤트·퀘스트 등으로 배움"
+      }
+    ]
+  },
+  "Fairy Dust": {
+    "nameKo": "요정 가루",
+    "description": "술통이나 용광로 등 정제설비에 뿌려서 즉시 생산품을 받을 수 있습니다.",
+    "ingredients": [
+      {
+        "name": "다이아몬드",
+        "count": 1
+      },
+      {
+        "name": "요정장미",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "other",
+        "label": "이벤트·퀘스트 등으로 배움"
+      }
+    ]
+  },
+  "Bug Steak": {
+    "nameKo": "벌레 스테이크",
+    "description": "배고픈 동굴 탐사꾼을 위한 최후의 비책.",
+    "ingredients": [
+      {
+        "name": "벌레 고기",
+        "count": 10
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "전투 레벨 1"
+      }
+    ]
+  },
+  "Quality Bobber": {
+    "nameKo": "고급 찌",
+    "description": "낚아올린 물고기의 등급을 향상시킵니다.",
+    "ingredients": [
+      {
+        "name": "구리 주괴",
+        "count": 1
+      },
+      {
+        "name": "수액",
+        "count": 20
+      },
+      {
+        "name": "태양 정수",
+        "count": 5
+      }
+    ],
+    "sources": [
+      {
+        "kind": "other",
+        "label": "이벤트·퀘스트 등으로 배움"
+      }
+    ]
+  },
+  "Monster Musk": {
+    "nameKo": "몬스터 사향",
+    "description": "향수처럼 뿌리면 숨어있던 몬스터를 유인해낼 수 있습니다.",
+    "ingredients": [
+      {
+        "name": "박쥐 날개",
+        "count": 30
+      },
+      {
+        "name": "슬라임",
+        "count": 30
+      }
+    ],
+    "sources": [
+      {
+        "kind": "other",
+        "label": "이벤트·퀘스트 등으로 배움"
+      }
+    ]
+  },
+  "Mini-Obelisk": {
+    "nameKo": "미니 오벨리스크",
+    "description": "농장에 두 개를 설치해 양쪽으로 순간이동할 수 있습니다.",
+    "ingredients": [
+      {
+        "name": "단단한 나무",
+        "count": 30
+      },
+      {
+        "name": "태양 정수",
+        "count": 20
+      },
+      {
+        "name": "금 주괴",
+        "count": 3
+      }
+    ],
+    "sources": [
+      {
+        "kind": "other",
+        "label": "이벤트·퀘스트 등으로 배움"
+      }
+    ]
+  },
+  "Farm Computer": {
+    "nameKo": "농장 컴퓨터",
+    "description": "농장을 스캔해서 유용한 정보를 표시합니다.",
+    "ingredients": [
+      {
+        "name": "드워프 도구",
+        "count": 1
+      },
+      {
+        "name": "배터리 팩",
+        "count": 1
+      },
+      {
+        "name": "정제된 석영",
+        "count": 10
+      }
+    ],
+    "sources": [
+      {
+        "kind": "other",
+        "label": "이벤트·퀘스트 등으로 배움"
+      }
+    ]
+  },
+  "Ostrich Incubator": {
+    "nameKo": "타조알 부화기",
+    "description": "타조알을 부화시킵니다. 외양간에 설치 가능합니다.",
+    "ingredients": [
+      {
+        "name": "뼛조각",
+        "count": 50
+      },
+      {
+        "name": "단단한 나무",
+        "count": 50
+      },
+      {
+        "name": "잉걸불 파편",
+        "count": 20
+      }
+    ],
+    "sources": [
+      {
+        "kind": "other",
+        "label": "이벤트·퀘스트 등으로 배움"
+      }
+    ]
+  },
+  "Geode Crusher": {
+    "nameKo": "정동석 분쇄기",
+    "description": "자동으로 정동석을 가공합니다.",
+    "ingredients": [
+      {
+        "name": "금 주괴",
+        "count": 2
+      },
+      {
+        "name": "돌",
+        "count": 50
+      },
+      {
+        "name": "다이아몬드",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "other",
+        "label": "이벤트·퀘스트 등으로 배움"
+      }
+    ]
+  },
+  "Solar Panel": {
+    "nameKo": "태양 전지판",
+    "description": "햇빛을 받으면 서서히 배터리 팩을 생성합니다.",
+    "ingredients": [
+      {
+        "name": "정제된 석영",
+        "count": 10
+      },
+      {
+        "name": "철 주괴",
+        "count": 5
+      },
+      {
+        "name": "금 주괴",
+        "count": 5
+      }
+    ],
+    "sources": [
+      {
+        "kind": "other",
+        "label": "이벤트·퀘스트 등으로 배움"
+      }
+    ]
+  },
+  "Bone Mill": {
+    "nameKo": "뼈 제분기",
+    "description": "뼈 소재 아이템으로 비료를 만듭니다.",
+    "ingredients": [
+      {
+        "name": "뼛조각",
+        "count": 10
+      },
+      {
+        "name": "점토",
+        "count": 3
+      },
+      {
+        "name": "돌",
+        "count": 20
+      }
+    ],
+    "sources": [
+      {
+        "kind": "other",
+        "label": "이벤트·퀘스트 등으로 배움"
+      }
+    ]
+  },
+  "Thorns Ring": {
+    "nameKo": "가시 반지",
+    "description": "적이 착용자에게 피해를 입히면, 적도 함께 피해를 입습니다.",
+    "ingredients": [
+      {
+        "name": "뼛조각",
+        "count": 50
+      },
+      {
+        "name": "돌",
+        "count": 50
+      },
+      {
+        "name": "금 주괴",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "전투 레벨 7"
+      }
+    ]
+  },
+  "Glowstone Ring": {
+    "nameKo": "발광석 반지",
+    "description": "지속적으로 빛을 내며, 아이템 수집 범위를 증가시켜줍니다.",
+    "ingredients": [
+      {
+        "name": "태양 정수",
+        "count": 5
+      },
+      {
+        "name": "철 주괴",
+        "count": 5
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "채광 레벨 4"
+      }
+    ]
+  },
+  "Heavy Tapper": {
+    "nameKo": "중형 수액 채취기",
+    "description": "단풍나무, 참나무, 소나무에 설치하면 수액을 모읍니다. 일반 수액 채취기에 비해 두 배 빨리 결과물이 모입니다.",
+    "ingredients": [
+      {
+        "name": "단단한 나무",
+        "count": 30
+      },
+      {
+        "name": "방사능 주괴",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "shop",
+        "label": "Qi의 보석 상점"
+      }
+    ]
+  },
+  "Hopper": {
+    "nameKo": "호퍼",
+    "description": "호퍼에 넣어둔 아이템이 앞에 있는 기계에 자동으로 사용됩니다.",
+    "ingredients": [
+      {
+        "name": "단단한 나무",
+        "count": 10
+      },
+      {
+        "name": "이리듐 주괴",
+        "count": 1
+      },
+      {
+        "name": "방사능 주괴",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "shop",
+        "label": "Qi의 보석 상점"
+      }
+    ]
+  },
+  "Magic Bait": {
+    "nameKo": "마법 미끼",
+    "description": "계절, 시간, 날씨와 지역에 상관없이 물고기를 낚을 수 있습니다.",
+    "yield": 5,
+    "ingredients": [
+      {
+        "name": "방사능 광석",
+        "count": 1
+      },
+      {
+        "name": "벌레 고기",
+        "count": 3
+      }
+    ],
+    "sources": [
+      {
+        "kind": "shop",
+        "label": "Qi의 보석 상점"
+      }
+    ]
+  }
+}

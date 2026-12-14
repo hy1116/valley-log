@@ -28,6 +28,9 @@ public class GameCatalog {
     private final Catalog<Fish> fish;
     private final Catalog<MuseumItem> museum;
     private final Catalog<CookingRecipe> cooking;
+    private final Catalog<ShippingItem> shipping;
+    private final Catalog<CraftingRecipe> crafting;
+    private final Catalog<MonsterGoal> monsterGoals;
     private final Map<String, Map<String, JsonNode>> details;
 
     public GameCatalog(JsonMapper jsonMapper) {
@@ -35,11 +38,17 @@ public class GameCatalog {
         this.fish = load(jsonMapper, "fish", new TypeReference<>() {});
         this.museum = load(jsonMapper, "museum", new TypeReference<>() {});
         this.cooking = load(jsonMapper, "cooking", new TypeReference<>() {});
+        this.shipping = load(jsonMapper, "shipping", new TypeReference<>() {});
+        this.crafting = load(jsonMapper, "crafting", new TypeReference<>() {});
+        this.monsterGoals = load(jsonMapper, "monsters", new TypeReference<>() {});
         this.details = Map.of(
                 "villagers", loadDetails(jsonMapper, "villagers"),
                 "fish", loadDetails(jsonMapper, "fish"),
                 "museum", loadDetails(jsonMapper, "museum"),
                 "cooking", loadDetails(jsonMapper, "cooking"),
+                "shipping", loadDetails(jsonMapper, "shipping"),
+                "crafting", loadDetails(jsonMapper, "crafting"),
+                "monsters", loadDetails(jsonMapper, "monsters"),
                 // Names for community center bundles, which come from each save: by item id, and by bundle name.
                 "items", loadDetails(jsonMapper, "items"),
                 "bundles", loadDetails(jsonMapper, "bundles"));
@@ -61,8 +70,20 @@ public class GameCatalog {
         return cooking;
     }
 
+    public Catalog<ShippingItem> shipping() {
+        return shipping;
+    }
+
+    public Catalog<CraftingRecipe> crafting() {
+        return crafting;
+    }
+
+    public Catalog<MonsterGoal> monsterGoals() {
+        return monsterGoals;
+    }
+
     /**
-     * Display details by catalog name ("villagers", "fish", "museum", "cooking"), then by entry id; plus Korean
+     * Display details by catalog name ("villagers", "fish", "museum", "cooking", "shipping", "crafting", "monsters"), then by entry id; plus Korean
      * names under "items" (by item id) and "bundles" (by bundle name).
      */
     public Map<String, Map<String, JsonNode>> details() {

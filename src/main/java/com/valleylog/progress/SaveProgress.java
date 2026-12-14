@@ -13,7 +13,11 @@ public record SaveProgress(
         CollectionProgress museum,
         List<FarmerProgress> farmers,
         /* Shared by all farmers; null when the data came from an older mod version or a 1.5 save. */
-        CommunityCenterProgress communityCenter) {
+        CommunityCenterProgress communityCenter,
+        /* Valley weather today (sunny, rainy, greenRain, stormy, snowy, windy); null when unknown. */
+        String weather,
+        /* Game time on the hour (1400 = 2pm); null for save imports. */
+        Integer timeOfDay) {
 
     public record FarmerProgress(
             long uniqueId,
@@ -25,7 +29,19 @@ public record SaveProgress(
             List<Friendship> friendships,
             CookingProgress cooking,
             /** Null when the data came from an older mod version. */
-            Skills skills) {}
+            Skills skills,
+            /** Items shipped at least once; null when the data came from an older mod version. */
+            CollectionProgress shipping,
+            /** Recipes crafted at least once (what perfection counts); null when unknown. */
+            CraftingProgress crafting,
+            /** Adventurer's Guild goals in catalog order; null when unknown. */
+            List<MonsterGoalProgress> monsterGoals) {}
+
+    /** @param knownIds recipes learned, crafted or not */
+    public record CraftingProgress(CollectionProgress crafted, List<String> knownIds) {}
+
+    /** @param kills kills of the goal's monsters so far */
+    public record MonsterGoalProgress(String id, int kills, int count, boolean complete) {}
 
     /**
      * @param cooked   dishes cooked at least once (this is what counts for Gourmet Chef)

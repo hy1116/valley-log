@@ -14,6 +14,7 @@ namespace ValleyLog.Sync
     {
         public const int MaxFarmers = 16;
         public const int MaxEntries = 1000;
+        public const int MaxShippedEntries = 3000;
         public const int MaxMuseumDonations = 500;
         public const int MaxKeyLength = 64;
         public const int MaxRecipeNameLength = 100;
@@ -44,6 +45,7 @@ namespace ValleyLog.Sync
                         Truncate(m.Author, MaxModTextLength)))
                     .ToList(),
                 InstallId = Truncate(snapshot.InstallId, MaxShortTextLength),
+                Weather = Truncate(snapshot.Weather, 16),
                 CommunityCenter = snapshot.CommunityCenter == null ? null : Apply(snapshot.CommunityCenter),
             };
         }
@@ -85,17 +87,20 @@ namespace ValleyLog.Sync
                     .Take(MaxEntries)
                     .ToList(),
                 RecipesCooked = farmer.RecipesCooked == null ? null : Limit(farmer.RecipesCooked),
+                ItemsShipped = farmer.ItemsShipped == null ? null : Limit(farmer.ItemsShipped, MaxShippedEntries),
+                CraftingRecipes = farmer.CraftingRecipes == null ? null : Limit(farmer.CraftingRecipes, MaxEntries, MaxRecipeNameLength),
+                MonstersKilled = farmer.MonstersKilled == null ? null : Limit(farmer.MonstersKilled),
             };
         }
 
         /// <summary>Keeps entries with acceptable keys, sorted so that fingerprints stay stable.</summary>
-        private static IReadOnlyDictionary<string, int> Limit(IReadOnlyDictionary<string, int> source)
+        private static IReadOnlyDictionary<string, int> Limit(IReadOnlyDictionary<string, int> source, int maxEntries = MaxEntries, int maxKeyLength = MaxKeyLength)
         {
             var result = new SortedDictionary<string, int>(StringComparer.Ordinal);
             foreach (KeyValuePair<string, int> pair in source.OrderBy(p => p.Key, StringComparer.Ordinal))
             {
-                if (result.Count >= MaxEntries) break;
-                if (IsValidKey(pair.Key, MaxKeyLength)) result[pair.Key] = pair.Value;
+                if (result.Count >= maxEntries) break;
+                if (IsValidKey(pair.Key, maxKeyLength)) result[pair.Key] = pair.Value;
             }
             return result;
         }

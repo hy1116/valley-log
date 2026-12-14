@@ -40,6 +40,12 @@ export interface FarmerProgress {
   cooking: CookingProgress
   /** Base skill levels; null when the data came from an older mod version. */
   skills?: Skills | null
+  /** Items shipped at least once; null when the data came from an older mod version. */
+  shipping?: CollectionProgress | null
+  /** Recipes crafted at least once, and those learned; null when unknown. */
+  crafting?: { crafted: CollectionProgress; knownIds: string[] } | null
+  /** Adventurer's Guild goals in catalog order; null when unknown. */
+  monsterGoals?: MonsterGoalProgress[] | null
 }
 
 export interface Skill {
@@ -57,7 +63,17 @@ export interface Skills {
   luck: Skill
 }
 
-export type CommentItemType = 'fish' | 'museum' | 'cooking' | 'villagers'
+export interface MonsterGoalProgress {
+  id: string
+  kills: number
+  count: number
+  complete: boolean
+}
+
+/** Valley weather, as the mod reports it. */
+export type Weather = 'sunny' | 'rainy' | 'greenRain' | 'stormy' | 'snowy' | 'windy'
+
+export type CommentItemType = 'fish' | 'museum' | 'cooking' | 'villagers' | 'shipping' | 'crafting'
 
 export interface Comment {
   id: string
@@ -74,6 +90,10 @@ export interface SaveProgress {
   farmers: FarmerProgress[]
   /** Shared by all farmers; null when the data came from an older mod version or a 1.5 save. */
   communityCenter?: CommunityCenterProgress | null
+  /** Valley weather today; null when unknown. */
+  weather?: Weather | null
+  /** Game time on the hour (1400 = 2pm, 2500 = 1am); null for save imports. */
+  timeOfDay?: number | null
 }
 
 export interface BundleItem {
@@ -174,7 +194,7 @@ export interface Villager {
 export type SeasonId = 'spring' | 'summer' | 'fall' | 'winter'
 
 export interface Source {
-  kind: 'artifactSpot' | 'geode' | 'monster' | 'default' | 'friendship' | 'skill' | 'tv' | 'shop'
+  kind: 'artifactSpot' | 'geode' | 'monster' | 'default' | 'friendship' | 'skill' | 'tv' | 'shop' | 'other'
   label: string
   /** Chance per dig or drop, 0–1. */
   chance?: number
@@ -215,6 +235,26 @@ export interface VillagerDetails {
   loves?: string[]
   likes?: string[]
   universalLoves?: string[]
+  hates?: string[]
+}
+
+export interface ShippingDetails extends BaseDetails {
+  price?: number
+}
+
+export interface CraftingDetails {
+  nameKo: string
+  description?: string
+  /** Items made per craft, when more than one. */
+  yield?: number
+  ingredients: { name: string; count: number }[]
+  sources: Source[]
+}
+
+export interface MonsterGoalDetails {
+  nameKo: string
+  targetsKo: string[]
+  reward?: string
 }
 
 export interface CatalogDetails {
@@ -222,6 +262,9 @@ export interface CatalogDetails {
   museum: Record<string, MuseumDetails>
   cooking: Record<string, CookingDetails>
   villagers: Record<string, VillagerDetails>
+  shipping: Record<string, ShippingDetails>
+  crafting: Record<string, CraftingDetails>
+  monsters: Record<string, MonsterGoalDetails>
   /** Korean name of every object, by unqualified id. */
   items: Record<string, string>
   /** Korean bundle names by internal (English) name. */
@@ -233,7 +276,18 @@ export interface Catalog {
   museum: MuseumItem[]
   villagers: Villager[]
   cooking: CookingRecipe[]
+  shipping: { id: string; name: string }[]
+  crafting: { id: string; name: string }[]
+  monsters: MonsterGoal[]
   details: CatalogDetails
+}
+
+export interface MonsterGoal {
+  id: string
+  name: string
+  /** Internal monster names whose kills count. */
+  targets: string[]
+  count: number
 }
 
 export class ApiError extends Error {
@@ -315,13 +369,16 @@ export const api = {
   },
 
   getCatalog: async (): Promise<Catalog> => {
-    const [fish, museum, villagers, cooking, details] = await Promise.all([
+    const [fish, museum, villagers, cooking, shipping, crafting, monsters, details] = await Promise.all([
       request<Fish[]>('/api/catalog/fish'),
       request<MuseumItem[]>('/api/catalog/museum'),
       request<Villager[]>('/api/catalog/villagers'),
       request<CookingRecipe[]>('/api/catalog/cooking'),
+      request<Catalog['shipping']>('/api/catalog/shipping'),
+      request<Catalog['crafting']>('/api/catalog/crafting'),
+      request<MonsterGoal[]>('/api/catalog/monsters'),
       request<CatalogDetails>('/api/catalog/details'),
     ])
-    return { fish, museum, villagers, cooking, details }
+    return { fish, museum, villagers, cooking, shipping, crafting, monsters, details }
   },
 }

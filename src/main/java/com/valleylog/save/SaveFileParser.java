@@ -115,7 +115,19 @@ public class SaveFileParser {
                 parseInt(rootFields.get("dayOfMonth")));
         String farmName = player.childText("farmName").orElse("");
         return new FarmSnapshot(null, rootFields.get("gameVersion"), farmName, date, List.copyOf(farmers), Set.copyOf(museum),
-                null, null, null, communityCenter(bundleData, bundleProgress, player));
+                null, null, null, communityCenter(bundleData, bundleProgress, player), weather(rootFields), null);
+    }
+
+    /** The save is written overnight, so these hold the weather of the day it loads into. */
+    private static String weather(Map<String, String> root) {
+        if (!root.containsKey("isRaining")) {
+            return null;
+        }
+        if ("true".equals(root.get("isLightning"))) return "stormy";
+        if ("true".equals(root.get("isRaining"))) return "rainy";
+        if ("true".equals(root.get("isSnowing"))) return "snowy";
+        if ("true".equals(root.get("isDebrisWeather"))) return "windy";
+        return "sunny";
     }
 
     /**
@@ -150,7 +162,8 @@ public class SaveFileParser {
         return new CommunityCenterData(definitions, progress, null, joja);
     }
 
-    private static final Set<String> ROOT_FIELDS = Set.of("year", "currentSeason", "dayOfMonth", "gameVersion");
+    private static final Set<String> ROOT_FIELDS = Set.of("year", "currentSeason", "dayOfMonth", "gameVersion",
+            "isRaining", "isLightning", "isSnowing", "isDebrisWeather");
 
     private FarmerData toFarmer(XmlNode farmer, boolean host) {
         return new FarmerData(
@@ -163,7 +176,10 @@ public class SaveFileParser {
                 readFriendships(farmer),
                 List.copyOf(readIntDictionary(farmer, "cookingRecipes").keySet()),
                 readIntDictionary(farmer, "recipesCooked"),
-                readSkills(farmer));
+                readSkills(farmer),
+                readIntDictionary(farmer, "basicShipped"),
+                readIntDictionary(farmer, "craftingRecipes"),
+                farmer.child("stats").map(stats -> readIntDictionary(stats, "specificMonstersKilled")).orElse(Map.of()));
     }
 
     /** {@code <farmingLevel>} etc., and {@code <experiencePoints>} as six {@code <int>} in skill order. */
@@ -185,9 +201,9 @@ public class SaveFileParser {
      * Reads a {@code <name><item><key><string|int>K</..></key><value><int>V</int></value></item>..} dictionary.
      * Object ids in keys are unqualified.
      */
-    private Map<String, Integer> readIntDictionary(XmlNode farmer, String name) {
+    private Map<String, Integer> readIntDictionary(XmlNode parent, String name) {
         Map<String, Integer> result = new LinkedHashMap<>();
-        farmer.child(name).ifPresent(dict -> {
+        parent.child(name).ifPresent(dict -> {
             for (XmlNode item : dict.children("item")) {
                 Optional<String> key = item.child("key").flatMap(XmlNode::firstChildText).map(SaveFileParser::unqualify);
                 int value = item.child("value").flatMap(XmlNode::firstChildText).map(SaveFileParser::parseInt).orElse(0);

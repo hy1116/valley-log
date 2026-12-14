@@ -9,12 +9,15 @@ import org.springframework.stereotype.Component;
 import com.valleylog.catalog.Catalog;
 import com.valleylog.catalog.CatalogEntry;
 import com.valleylog.catalog.CookingRecipe;
+import com.valleylog.catalog.CraftingRecipe;
 import com.valleylog.catalog.Fish;
 import com.valleylog.catalog.GameCatalog;
 import com.valleylog.catalog.Villager;
 import com.valleylog.progress.SaveProgress.CookingProgress;
+import com.valleylog.progress.SaveProgress.CraftingProgress;
 import com.valleylog.progress.SaveProgress.FarmerProgress;
 import com.valleylog.progress.SaveProgress.Friendship;
+import com.valleylog.progress.SaveProgress.MonsterGoalProgress;
 import com.valleylog.farm.FarmSnapshot;
 import com.valleylog.farm.FarmSnapshot.FarmerData;
 
@@ -37,7 +40,9 @@ public class ProgressCalculator {
                 save.date(),
                 collection(catalog.museum(), save.museumDonations()),
                 save.farmers().stream().map(this::farmer).toList(),
-                save.communityCenter() == null ? null : CommunityCenterProgress.of(save.communityCenter()));
+                save.communityCenter() == null ? null : CommunityCenterProgress.of(save.communityCenter()),
+                save.weather(),
+                save.timeOfDay());
     }
 
     private FarmerProgress farmer(FarmerData data) {
@@ -50,7 +55,29 @@ public class ProgressCalculator {
                 fish(data.fishCaught()),
                 friendships(data.friendshipPoints()),
                 cooking(data.cookingRecipesKnown(), data.recipesCooked()),
-                data.skills());
+                data.skills(),
+                data.itemsShipped() == null ? null : collection(catalog.shipping(), positive(data.itemsShipped())),
+                data.craftingRecipes() == null ? null : crafting(data.craftingRecipes()),
+                data.monstersKilled() == null ? null : monsterGoals(data.monstersKilled()));
+    }
+
+    private CraftingProgress crafting(Map<String, Integer> recipes) {
+        return new CraftingProgress(
+                collection(catalog.crafting(), positive(recipes)),
+                catalog.crafting().all().stream().map(CraftingRecipe::id).filter(recipes::containsKey).toList());
+    }
+
+    private List<MonsterGoalProgress> monsterGoals(Map<String, Integer> killed) {
+        return catalog.monsterGoals().all().stream().map(goal -> {
+            int kills = goal.targets().stream().mapToInt(t -> killed.getOrDefault(t, 0)).sum();
+            return new MonsterGoalProgress(goal.id(), kills, goal.count(), kills >= goal.count());
+        }).toList();
+    }
+
+    /** Keys with a count above zero: learned but never crafted recipes are in the map with 0. */
+    private static Set<String> positive(Map<String, Integer> counts) {
+        return counts.entrySet().stream().filter(e -> e.getValue() != null && e.getValue() > 0).map(Map.Entry::getKey)
+                .collect(java.util.stream.Collectors.toSet());
     }
 
     private CookingProgress cooking(List<String> knownRecipeNames, Map<String, Integer> cooked) {

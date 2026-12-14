@@ -34,7 +34,10 @@ namespace ValleyLog
                 SmapiVersion: Constants.ApiVersion.ToString(),
                 Mods: modRegistry == null ? null : ReadMods(modRegistry),
                 InstallId: string.IsNullOrWhiteSpace(installId) ? null : installId,
-                CommunityCenter: ReadCommunityCenter()));
+                CommunityCenter: ReadCommunityCenter(),
+                Weather: ReadWeather(),
+                // Whole hours: fish times are on the hour, and syncing every 10 game minutes would be wasteful.
+                TimeOfDay: Game1.timeOfDay / 100 * 100));
         }
 
         private static CommunityCenterData ReadCommunityCenter()
@@ -122,7 +125,31 @@ namespace ValleyLog
                 FriendshipPoints: friendships,
                 CookingRecipesKnown: knownRecipes,
                 RecipesCooked: cooked,
-                Skills: ReadSkills(farmer));
+                Skills: ReadSkills(farmer),
+                ItemsShipped: Sorted(farmer.basicShipped.Pairs, unqualify: true),
+                CraftingRecipes: Sorted(farmer.craftingRecipes.Pairs, unqualify: false),
+                MonstersKilled: Sorted(farmer.stats.specificMonstersKilled, unqualify: false));
+        }
+
+        private static SortedDictionary<string, int> Sorted(IEnumerable<KeyValuePair<string, int>> pairs, bool unqualify)
+        {
+            var result = new SortedDictionary<string, int>(StringComparer.Ordinal);
+            foreach (KeyValuePair<string, int> pair in pairs)
+            {
+                result[unqualify ? ItemIds.Unqualify(pair.Key) : pair.Key] = pair.Value;
+            }
+            return result;
+        }
+
+        /// <summary>Weather in the valley (the island has its own), as the server names it.</summary>
+        private static string ReadWeather()
+        {
+            var weather = Game1.netWorldState.Value.GetWeatherForLocation("Default");
+            if (weather.IsLightning) return "stormy";
+            if (weather.IsRaining) return weather.IsGreenRain ? "greenRain" : "rainy";
+            if (weather.IsSnowing) return "snowy";
+            if (weather.IsDebrisWeather) return "windy";
+            return "sunny";
         }
 
         /// <summary>Base levels (the net fields, not the buffed FarmingLevel etc. properties).</summary>

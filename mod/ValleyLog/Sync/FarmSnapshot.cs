@@ -15,7 +15,9 @@ namespace ValleyLog.Sync
         string? SmapiVersion = null,
         IReadOnlyList<InstalledMod>? Mods = null,
         string? InstallId = null,
-        CommunityCenterData? CommunityCenter = null);
+        CommunityCenterData? CommunityCenter = null,
+        string? Weather = null,
+        int? TimeOfDay = null);
 
     /// <summary>
     /// Community center bundles of this save, which can be remixed or changed by mods.
@@ -38,6 +40,9 @@ namespace ValleyLog.Sync
     /// <param name="FishCaught">Unqualified item id → number caught.</param>
     /// <param name="FriendshipPoints">Villager internal name → friendship points.</param>
     /// <param name="CookingRecipesKnown">Names of learned cooking recipes.</param>
+    /// <param name="ItemsShipped">Unqualified item id → number shipped (the shipping collection).</param>
+    /// <param name="CraftingRecipes">Learned crafting recipe name → times crafted.</param>
+    /// <param name="MonstersKilled">Internal monster name → number killed (the Adventurer's Guild goals).</param>
     /// <param name="RecipesCooked">Unqualified dish id → times cooked.</param>
     /// <param name="Skills">Skill levels without food or equipment buffs.</param>
     public sealed record FarmerData(
@@ -50,7 +55,10 @@ namespace ValleyLog.Sync
         IReadOnlyDictionary<string, int> FriendshipPoints,
         IReadOnlyList<string>? CookingRecipesKnown = null,
         IReadOnlyDictionary<string, int>? RecipesCooked = null,
-        Skills? Skills = null);
+        Skills? Skills = null,
+        IReadOnlyDictionary<string, int>? ItemsShipped = null,
+        IReadOnlyDictionary<string, int>? CraftingRecipes = null,
+        IReadOnlyDictionary<string, int>? MonstersKilled = null);
 
     public sealed record Skills(Skill Farming, Skill Fishing, Skill Foraging, Skill Mining, Skill Combat, Skill Luck);
 

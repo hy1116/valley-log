@@ -53,7 +53,10 @@ class GameCatalogTest {
                 "villagers", catalog.villagers().all(),
                 "fish", catalog.fish().all(),
                 "museum", catalog.museum().all(),
-                "cooking", catalog.cooking().all());
+                "cooking", catalog.cooking().all(),
+                "shipping", catalog.shipping().all(),
+                "crafting", catalog.crafting().all(),
+                "monsters", catalog.monsterGoals().all());
         catalogs.forEach((name, entries) -> {
             var details = catalog.details().get(name);
             assertThat(entries).as(name).allSatisfy(entry -> {
@@ -63,6 +66,11 @@ class GameCatalogTest {
         });
         assertThat(catalog.details().get("fish").get("128").get("nameKo").asString()).isEqualTo("복어");
         assertThat(catalog.details().get("cooking").get("223").get("sources")).isNotEmpty();
+        assertThat(catalog.details().get("crafting").get("Chest").get("nameKo").asString()).isEqualTo("보관함");
+        assertThat(catalog.shipping().contains("24")).as("parsnip ships").isTrue();
+        assertThat(catalog.shipping().contains("128")).as("fish have their own collection").isFalse();
+        assertThat(catalog.crafting().contains("Wedding Ring")).isFalse();
+        assertThat(catalog.monsterGoals().find("Slimes").orElseThrow().targets()).contains("Green Slime");
     }
 
     @Test

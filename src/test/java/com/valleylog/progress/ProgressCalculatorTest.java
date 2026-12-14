@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import com.valleylog.catalog.GameCatalog;
 import com.valleylog.progress.SaveProgress.FarmerProgress;
 import com.valleylog.progress.SaveProgress.Friendship;
+import com.valleylog.progress.SaveProgress.MonsterGoalProgress;
 import com.valleylog.save.SaveFileParser;
 
 import tools.jackson.databind.json.JsonMapper;
@@ -51,5 +52,20 @@ class ProgressCalculatorTest {
         assertThat(host.cooking().cooked().total()).isEqualTo(81);
         assertThat(host.cooking().knownIds()).containsExactly("194", "196", "223");
         assertThat(progress.farmers().get(1).cooking().cooked().completed()).isZero();
+
+        // Parsnip and Wood ship; Pufferfish does not count (fish have their own collection).
+        assertThat(host.shipping().completedIds()).containsExactly("24", "388");
+        assertThat(host.shipping().total()).isEqualTo(154);
+        // Sprinkler is learned but never crafted; the Wedding Ring does not count.
+        assertThat(host.crafting().crafted().completedIds()).containsExactly("Chest");
+        assertThat(host.crafting().knownIds()).containsExactlyInAnyOrder("Chest", "Sprinkler");
+        assertThat(host.monsterGoals()).filteredOn(g -> g.id().equals("Slimes")).singleElement()
+                .returns(1000, MonsterGoalProgress::kills)
+                .returns(true, MonsterGoalProgress::complete);
+        assertThat(host.monsterGoals()).filteredOn(g -> g.id().equals("Bats")).singleElement()
+                .returns(12, MonsterGoalProgress::kills)
+                .returns(false, MonsterGoalProgress::complete);
+        assertThat(progress.weather()).isEqualTo("rainy");
+        assertThat(progress.timeOfDay()).as("unknown for save imports").isNull();
     }
 }

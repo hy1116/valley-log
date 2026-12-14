@@ -1,7 +1,7 @@
-import { ArrowRight, Coins, CookingPot, Fish, Heart, Landmark, LayoutDashboard, Package, Puzzle, Search, Sprout, TrendingUp, type LucideIcon } from 'lucide-react'
+import { ArrowRight, Cake, Check, Clock, Coins, CookingPot, Download, Fish, Gift, Hammer, Heart, Landmark, LayoutDashboard, Package, Puzzle, Search, Sprout, Swords, TrendingUp, Truck, type LucideIcon } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, useParams, useSearchParams } from 'react-router'
-import { ApiError, api, type Catalog, type FarmerProgress, type InstalledMod, type SaveProgress } from '../api'
+import { ApiError, MOD_UPDATE_URL, api, type Catalog, type FarmerProgress, type InstalledMod, type SaveProgress } from '../api'
 import Filters from '../components/Filters'
 import { STATUS_FILTERS, matches, type StatusFilter } from '../filters'
 import ItemDetail, { type DetailSection } from './ItemDetail'
@@ -13,20 +13,24 @@ import ModUpdate from '../components/ModUpdate'
 import { installedVersion, useLatestModVersion } from '../modVersion'
 import ProgressBar from '../components/ProgressBar'
 import SkillsPanel from '../components/SkillsPanel'
-import { formatAgo, formatGameDate, formatGold, percent } from '../format'
+import { SEASONS, formatAgo, formatGameDate, formatGold, percent } from '../format'
+import { WEATHER_LABELS, catchableNow, conditionsOf, formatGameTime, upcomingBirthdays } from '../today'
 import { isMaxed } from '../friendship'
 import { rememberFarm } from '../recentFarms'
 import { useLiveFarm } from '../useLiveFarm'
 
-type Section = 'overview' | 'fish' | 'cooking' | 'museum' | 'bundles' | 'friends' | 'mods'
+type Section = 'overview' | 'fish' | 'cooking' | 'crafting' | 'shipping' | 'museum' | 'bundles' | 'friends' | 'monsters' | 'mods'
 
 const SECTIONS: { id: Section; label: string; icon: LucideIcon; path: string }[] = [
   { id: 'overview', label: '개요', icon: LayoutDashboard, path: '' },
   { id: 'fish', label: '물고기', icon: Fish, path: '/fish' },
   { id: 'cooking', label: '요리', icon: CookingPot, path: '/cooking' },
+  { id: 'crafting', label: '제작', icon: Hammer, path: '/crafting' },
+  { id: 'shipping', label: '출하', icon: Truck, path: '/shipping' },
   { id: 'museum', label: '박물관', icon: Landmark, path: '/museum' },
   { id: 'bundles', label: '마을회관', icon: Package, path: '/bundles' },
   { id: 'friends', label: '호감도', icon: Heart, path: '/friends' },
+  { id: 'monsters', label: '몬스터', icon: Swords, path: '/monsters' },
   { id: 'mods', label: '모드', icon: Puzzle, path: '/mods' },
 ]
 
@@ -40,6 +44,8 @@ function newlyDone(previous: SaveProgress | null, next: SaveProgress, farmerInde
     ...p.museum.completedIds,
     ...(p.farmers[farmerIndex]?.fish.completedIds ?? []),
     ...(p.farmers[farmerIndex]?.cooking.cooked.completedIds ?? []),
+    ...(p.farmers[farmerIndex]?.crafting?.crafted.completedIds ?? []),
+    ...(p.farmers[farmerIndex]?.shipping?.completedIds ?? []),
     ...(p.farmers[farmerIndex]?.friendships.filter(isMaxed).map((f) => f.villagerId) ?? []),
   ]
   const before = new Set(ids(previous))
@@ -53,7 +59,7 @@ export default function FarmPage() {
   return <FarmDashboard key={farmId} farmId={farmId} section={current} itemId={itemId} />
 }
 
-const DETAIL_SECTIONS: Section[] = ['fish', 'cooking', 'museum', 'friends']
+const DETAIL_SECTIONS: Section[] = ['fish', 'cooking', 'museum', 'friends', 'shipping', 'crafting']
 
 function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: Section; itemId?: string }) {
   const { farm, status, error } = useLiveFarm(farmId)
@@ -106,6 +112,9 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
         cooking: [farmer.cooking.cooked.completed, farmer.cooking.cooked.total],
         museum: [progress.museum.completed, progress.museum.total],
         friends: [farmer.friendships.filter(isMaxed).length, farmer.friendships.length],
+        ...(farmer.crafting ? { crafting: [farmer.crafting.crafted.completed, farmer.crafting.crafted.total] as [number, number] } : {}),
+        ...(farmer.shipping ? { shipping: [farmer.shipping.completed, farmer.shipping.total] as [number, number] } : {}),
+        ...(farmer.monsterGoals ? { monsters: [farmer.monsterGoals.filter((g) => g.complete).length, farmer.monsterGoals.length] as [number, number] } : {}),
         ...(progress.communityCenter ? { bundles: [progress.communityCenter.completed, progress.communityCenter.total] as [number, number] } : {}),
       }
     : {}
@@ -163,18 +172,21 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
 
         {progress && farmer && (
           <>
-            {section === 'overview' && <Overview base={base} progress={progress} farmer={farmer} />}
+            {section === 'overview' && <Overview base={base} catalog={catalog} progress={progress} farmer={farmer} />}
             {section !== 'overview' && section !== 'mods' && !catalog && <p className="empty">도감 데이터를 불러오는 중…</p>}
             {itemId && catalog && DETAIL_SECTIONS.includes(section) ? (
               <ItemDetail section={section as DetailSection} itemId={itemId} catalog={catalog} progress={progress}
                 farmer={farmer} backTo={`${base}/${section}`} />
             ) : (
               <>
-                {section === 'fish' && catalog && <FishSection base={base} catalog={catalog} farmer={farmer} flash={flash} />}
+                {section === 'fish' && catalog && <FishSection base={base} catalog={catalog} farmer={farmer} progress={progress} flash={flash} />}
                 {section === 'cooking' && catalog && <CookingSection base={base} catalog={catalog} farmer={farmer} flash={flash} />}
                 {section === 'museum' && catalog && <MuseumSection base={base} catalog={catalog} progress={progress} flash={flash} />}
                 {section === 'friends' && catalog && <FriendsSection base={base} catalog={catalog} farmer={farmer} flash={flash} />}
                 {section === 'bundles' && catalog && <BundlesPage base={base} catalog={catalog} progress={progress} />}
+                {section === 'crafting' && catalog && <CraftingSection base={base} catalog={catalog} farmer={farmer} flash={flash} />}
+                {section === 'shipping' && catalog && <ShippingSection base={base} catalog={catalog} farmer={farmer} flash={flash} />}
+                {section === 'monsters' && catalog && <MonstersSection catalog={catalog} farmer={farmer} />}
               </>
             )}
             {section === 'mods' && (
@@ -190,20 +202,37 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
   )
 }
 
-function Overview({ base, progress, farmer }: { base: string; progress: SaveProgress; farmer: FarmerProgress }) {
+interface OverviewProps {
+  base: string
+  catalog: Catalog | null
+  progress: SaveProgress
+  farmer: FarmerProgress
+}
+
+function Overview({ base, catalog, progress, farmer }: OverviewProps) {
   const maxed = farmer.friendships.filter(isMaxed).length
+  const goalsDone = farmer.monsterGoals?.filter((g) => g.complete).length ?? 0
   return (
     <div className="stack-lg">
       <div className="stat-grid">
         <Stat icon={Coins} label="보유 골드" value={formatGold(farmer.money)} />
         <Stat icon={TrendingUp} label="총 수익" value={formatGold(farmer.totalMoneyEarned)} />
       </div>
+      {catalog && <TodayPanel base={base} catalog={catalog} progress={progress} farmer={farmer} />}
       <SkillsPanel skills={farmer.skills} />
       <div className="card-grid">
         <CollectionCard to={`${base}/fish`} icon={Fish} title="물고기" description="낚시·통발로 잡은 물고기"
           done={farmer.fish.completed} total={farmer.fish.total} />
         <CollectionCard to={`${base}/cooking`} icon={CookingPot} title="요리" description="한 번 이상 만들어 본 요리"
           done={farmer.cooking.cooked.completed} total={farmer.cooking.cooked.total} />
+        {farmer.crafting && (
+          <CollectionCard to={`${base}/crafting`} icon={Hammer} title="제작" description="한 번 이상 만들어 본 제작품"
+            done={farmer.crafting.crafted.completed} total={farmer.crafting.crafted.total} />
+        )}
+        {farmer.shipping && (
+          <CollectionCard to={`${base}/shipping`} icon={Truck} title="출하" description="출하 상자로 팔아 본 품목"
+            done={farmer.shipping.completed} total={farmer.shipping.total} />
+        )}
         <CollectionCard to={`${base}/museum`} icon={Landmark} title="박물관" description="유물·광물 기증 (농장 공용)"
           done={progress.museum.completed} total={progress.museum.total} />
         {progress.communityCenter && (
@@ -212,6 +241,53 @@ function Overview({ base, progress, farmer }: { base: string; progress: SaveProg
         )}
         <CollectionCard to={`${base}/friends`} icon={Heart} title="호감도" description="최고 하트에 도달한 주민"
           done={maxed} total={farmer.friendships.length} />
+        {farmer.monsterGoals && (
+          <CollectionCard to={`${base}/monsters`} icon={Swords} title="몬스터 처치 목표" description="모험가 길드 목표 달성"
+            done={goalsDone} total={farmer.monsterGoals.length} />
+        )}
+      </div>
+    </div>
+  )
+}
+
+/** What to do today: fish that bite now, and birthdays coming up. */
+function TodayPanel({ base, catalog, progress, farmer }: { base: string; catalog: Catalog; progress: SaveProgress; farmer: FarmerProgress }) {
+  const conditions = conditionsOf(progress)
+  const caught = new Set(farmer.fish.completedIds)
+  const biting = catalog.fish.filter((f) => f.type !== 'LEGENDARY_FAMILY' && !caught.has(f.id)
+    && catchableNow(catalog.details.fish[f.id], conditions)).length
+  const birthdays = upcomingBirthdays(catalog, progress.date)
+  return (
+    <div className="today-grid">
+      <Link to={`${base}/fish?now=1&status=missing`} className="card today-card">
+        <span className="stat-label"><Clock size={14} /> 지금 잡을 수 있는 새 물고기</span>
+        <span className="stat-value">{biting}마리</span>
+        <span className="muted small">
+          {SEASONS[conditions.season] ?? conditions.season}
+          {conditions.weather && <> · {WEATHER_LABELS[conditions.weather]}</>}
+          {conditions.time != null ? <> · {formatGameTime(conditions.time)}</> : <> · 시간 무관</>}
+        </span>
+      </Link>
+      <div className="card today-card">
+        <span className="stat-label"><Cake size={14} /> 다가오는 생일 (7일 이내)</span>
+        {birthdays.length === 0 ? (
+          <span className="muted small">이번 주에는 생일인 주민이 없어요.</span>
+        ) : (
+          <ul className="birthday-list">
+            {birthdays.map((b) => {
+              const loves = catalog.details.villagers[b.villagerId]?.loves ?? []
+              return (
+                <li key={b.villagerId}>
+                  <Link to={`${base}/friends/${b.villagerId}`} className="birthday">
+                    <span className={`birthday-when${b.inDays === 0 ? ' today' : ''}`}>{b.inDays === 0 ? '오늘' : `D-${b.inDays}`}</span>
+                    <span className="birthday-name">{b.name}</span>
+                    <span className="muted small birthday-gift">{SEASONS[b.season]} {b.day}일{loves.length > 0 && <> · {loves.slice(0, 2).join(', ')}</>}</span>
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
+        )}
       </div>
     </div>
   )
@@ -294,8 +370,25 @@ interface NamedItem extends Item {
   englishName: string
 }
 
-function FishSection({ base, catalog, farmer, flash }: { base: string; catalog: Catalog; farmer: FarmerProgress; flash: Set<string> }) {
+interface FishSectionProps {
+  base: string
+  catalog: Catalog
+  farmer: FarmerProgress
+  progress: SaveProgress
+  flash: Set<string>
+}
+
+function FishSection({ base, catalog, farmer, progress, flash }: FishSectionProps) {
   const f = useFilter()
+  const [params, setParams] = useSearchParams()
+  const nowOnly = params.get('now') === '1'
+  const toggleNow = () => setParams((current) => {
+    const next = new URLSearchParams(current)
+    if (nowOnly) next.delete('now')
+    else next.set('now', '1')
+    return next
+  }, { replace: true })
+  const conditions = conditionsOf(progress)
   const done = new Set(farmer.fish.completedIds)
   const items = useMemo<NamedItem[]>(
     () => catalog.fish.filter((x) => x.type !== 'LEGENDARY_FAMILY').map((x) => ({
@@ -310,9 +403,20 @@ function FishSection({ base, catalog, farmer, flash }: { base: string; catalog: 
     <section className="stack">
       <SectionHeader title="물고기 도감" done={farmer.fish.completed} total={farmer.fish.total}>
         <Filters query={f.query} onQuery={f.setQuery} status={f.status} onStatus={f.setStatus} placeholder="물고기 검색 (한글·영어)" />
+        <div className="now-filter">
+          <button type="button" className={`chip-toggle${nowOnly ? ' active' : ''}`} aria-pressed={nowOnly} onClick={toggleNow}>
+            <Clock size={14} /> 지금 잡을 수 있는 것만
+          </button>
+          <span className="muted small">
+            {SEASONS[conditions.season] ?? conditions.season}
+            {conditions.weather ? <> · {WEATHER_LABELS[conditions.weather]}</> : <> · 날씨 모름</>}
+            {conditions.time != null ? <> · {formatGameTime(conditions.time)}</> : <> · 시간 모름 (시간 조건은 무시)</>}
+          </span>
+        </div>
       </SectionHeader>
       <ItemGrid
-        items={items.filter((i) => matches([i.name, i.englishName], done.has(i.id), f.query, f.status))}
+        items={items.filter((i) => matches([i.name, i.englishName], done.has(i.id), f.query, f.status)
+          && (!nowOnly || catchableNow(catalog.details.fish[i.id], conditions)))}
         doneIds={done}
         highlightIds={flash}
         linkTo={(id) => `${base}/fish/${id}`}
@@ -400,6 +504,110 @@ function FriendsSection({ base, catalog, farmer, flash }: { base: string; catalo
         nameOf={nameOf}
         linkTo={(id) => `${base}/friends/${id}`}
       />
+    </section>
+  )
+}
+
+/** Shown for data the farm's mod version does not send yet. */
+function NeedsModUpdate({ icon: Icon, title }: { icon: LucideIcon; title: string }) {
+  return (
+    <div className="card empty-state">
+      <span className="icon-box"><Icon size={20} /></span>
+      <h2 className="title-sm">{title} 정보가 없어요</h2>
+      <p className="muted">
+        Valley Log 모드를 최신 버전으로 업데이트하면 표시돼요. 세이브 파일을 다시 올려도 돼요.
+      </p>
+      <a className="btn primary" href={MOD_UPDATE_URL} download><Download size={16} /> 모드 업데이트 받기</a>
+    </div>
+  )
+}
+
+function CraftingSection({ base, catalog, farmer, flash }: { base: string; catalog: Catalog; farmer: FarmerProgress; flash: Set<string> }) {
+  const f = useFilter()
+  const items = useMemo<NamedItem[]>(
+    () => catalog.crafting.map((r) => ({ id: r.id, name: catalog.details.crafting[r.id]?.nameKo ?? r.name, englishName: r.name })),
+    [catalog],
+  )
+  if (!farmer.crafting) return <NeedsModUpdate icon={Hammer} title="제작" />
+  const crafted = new Set(farmer.crafting.crafted.completedIds)
+  const known = new Set(farmer.crafting.knownIds)
+  const learnedOnly = farmer.crafting.knownIds.filter((id) => !crafted.has(id)).length
+  return (
+    <section className="stack">
+      <SectionHeader title="제작 도감" done={farmer.crafting.crafted.completed} total={farmer.crafting.crafted.total}>
+        <p className="muted small">
+          레시피만 알고 아직 만들지 않은 제작품 {learnedOnly}개 · 모르는 레시피 {catalog.crafting.length - known.size}개
+        </p>
+        <Filters query={f.query} onQuery={f.setQuery} status={f.status} onStatus={f.setStatus} placeholder="제작품 검색 (한글·영어)" />
+      </SectionHeader>
+      <ItemGrid
+        items={items.filter((i) => matches([i.name, i.englishName], crafted.has(i.id), f.query, f.status))}
+        doneIds={crafted}
+        highlightIds={flash}
+        partial={{ ids: known, label: '레시피 보유' }}
+        linkTo={(id) => `${base}/crafting/${encodeURIComponent(id)}`}
+      />
+    </section>
+  )
+}
+
+function ShippingSection({ base, catalog, farmer, flash }: { base: string; catalog: Catalog; farmer: FarmerProgress; flash: Set<string> }) {
+  const f = useFilter()
+  const items = useMemo<NamedItem[]>(
+    () => catalog.shipping.map((s) => ({ id: s.id, name: catalog.details.shipping[s.id]?.nameKo ?? s.name, englishName: s.name })),
+    [catalog],
+  )
+  if (!farmer.shipping) return <NeedsModUpdate icon={Truck} title="출하" />
+  const shipped = new Set(farmer.shipping.completedIds)
+  return (
+    <section className="stack">
+      <SectionHeader title="출하 도감" done={farmer.shipping.completed} total={farmer.shipping.total}>
+        <p className="muted small">물고기·요리·유물·광물은 각자의 도감에서 세요.</p>
+        <Filters query={f.query} onQuery={f.setQuery} status={f.status} onStatus={f.setStatus} placeholder="품목 검색 (한글·영어)" />
+      </SectionHeader>
+      <ItemGrid
+        items={items.filter((i) => matches([i.name, i.englishName], shipped.has(i.id), f.query, f.status))}
+        doneIds={shipped}
+        highlightIds={flash}
+        linkTo={(id) => `${base}/shipping/${encodeURIComponent(id)}`}
+      />
+    </section>
+  )
+}
+
+function MonstersSection({ catalog, farmer }: { catalog: Catalog; farmer: FarmerProgress }) {
+  const f = useFilter()
+  if (!farmer.monsterGoals) return <NeedsModUpdate icon={Swords} title="몬스터 처치" />
+  const done = farmer.monsterGoals.filter((g) => g.complete).length
+  const goals = farmer.monsterGoals
+    .map((g) => ({ goal: g, details: catalog.details.monsters[g.id] }))
+    .filter(({ goal, details }) => matches(
+      [details?.nameKo, goal.id, details?.reward, ...(details?.targetsKo ?? [])], goal.complete, f.query, f.status))
+  return (
+    <section className="stack">
+      <SectionHeader title="몬스터 처치 목표" done={done} total={farmer.monsterGoals.length}>
+        <p className="muted small">목표를 채우면 모험가 길드의 길에게 보상을 받을 수 있어요.</p>
+        <Filters query={f.query} onQuery={f.setQuery} status={f.status} onStatus={f.setStatus} placeholder="몬스터·보상 검색" />
+      </SectionHeader>
+      {goals.length === 0 ? (
+        <p className="empty">조건에 맞는 목표가 없어요.</p>
+      ) : (
+        <div className="goal-grid">
+          {goals.map(({ goal, details }) => (
+            <div key={goal.id} className={`card goal${goal.complete ? ' done' : ''}`}>
+              <div className="bundle-head">
+                <span className="bundle-name">{details?.nameKo ?? goal.id}</span>
+                {goal.complete
+                  ? <span className="status-pill done"><Check size={12} strokeWidth={3} /> 달성</span>
+                  : <span className="muted small">{goal.kills.toLocaleString('ko-KR')} / {goal.count.toLocaleString('ko-KR')}</span>}
+              </div>
+              <ProgressBar done={Math.min(goal.kills, goal.count)} total={goal.count} />
+              {details && <p className="muted small">{details.targetsKo.join(' · ')}</p>}
+              {details?.reward && <p className="muted small bundle-reward"><Gift size={13} /> 보상: {details.reward}</p>}
+            </div>
+          ))}
+        </div>
+      )}
     </section>
   )
 }

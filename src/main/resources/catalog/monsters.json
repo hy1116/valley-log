@@ -1,0 +1,14 @@
+[
+  {"id": "Slimes", "name": "Slimes", "targets": ["Green Slime", "Frost Jelly", "Sludge", "Tiger Slime"], "count": 1000},
+  {"id": "Shadows", "name": "Shadows", "targets": ["Shadow Guy", "Shadow Shaman", "Shadow Brute", "Shadow Sniper"], "count": 150},
+  {"id": "Bats", "name": "Bats", "targets": ["Bat", "Frost Bat", "Lava Bat", "Iridium Bat"], "count": 200},
+  {"id": "Skeletons", "name": "Skeletons", "targets": ["Skeleton", "Skeleton Mage"], "count": 50},
+  {"id": "Insects", "name": "Insects", "targets": ["Grub", "Fly", "Bug"], "count": 80},
+  {"id": "Duggy", "name": "Duggy", "targets": ["Duggy", "Magma Duggy"], "count": 30},
+  {"id": "DustSpirits", "name": "DustSpirits", "targets": ["Dust Spirit"], "count": 500},
+  {"id": "Crabs", "name": "Crabs", "targets": ["Rock Crab", "Lava Crab", "Iridium Crab"], "count": 60},
+  {"id": "Mummies", "name": "Mummies", "targets": ["Mummy"], "count": 100},
+  {"id": "Dinos", "name": "Dinos", "targets": ["Pepper Rex"], "count": 50},
+  {"id": "Serpents", "name": "Serpents", "targets": ["Serpent", "Royal Serpent"], "count": 250},
+  {"id": "FlameSpirits", "name": "FlameSpirits", "targets": ["Magma Sprite", "Magma Sparker"], "count": 150}
+]

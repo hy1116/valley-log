@@ -40,6 +40,21 @@ public class CatalogController {
         return catalog.cooking().all();
     }
 
+    @GetMapping("/shipping")
+    public List<ShippingItem> shipping() {
+        return catalog.shipping().all();
+    }
+
+    @GetMapping("/crafting")
+    public List<CraftingRecipe> crafting() {
+        return catalog.crafting().all();
+    }
+
+    @GetMapping("/monsters")
+    public List<MonsterGoal> monsters() {
+        return catalog.monsterGoals().all();
+    }
+
     /** Korean names and how to obtain each entry, by catalog name then by entry id. */
     @GetMapping("/details")
     public Map<String, Map<String, JsonNode>> details() {
