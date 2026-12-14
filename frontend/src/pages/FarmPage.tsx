@@ -1,4 +1,4 @@
-import { ArrowRight, Cake, Check, Clock, Coins, CookingPot, Download, Fish, Gift, Hammer, Heart, Landmark, LayoutDashboard, Package, Puzzle, Search, Sprout, Swords, TrendingUp, Truck, type LucideIcon } from 'lucide-react'
+import { ArrowRight, Cake, Check, Clock, Coins, CookingPot, Download, Fish, Gift, Hammer, Heart, Landmark, LayoutDashboard, Menu, Package, Puzzle, Search, Sprout, Swords, TrendingUp, Truck, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, useParams, useSearchParams } from 'react-router'
 import { ApiError, MOD_UPDATE_URL, api, type Catalog, type FarmerProgress, type InstalledMod, type SaveProgress } from '../api'
@@ -70,6 +70,16 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
   const [now, setNow] = useState(() => Date.now())
   const previous = useRef<SaveProgress | null>(null)
   const latestMod = useLatestModVersion()
+  const [menuOpen, setMenuOpen] = useState(false)
+
+  useEffect(() => {
+    if (!menuOpen) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [menuOpen])
 
   useEffect(() => {
     api.getCatalog().then(setCatalog).catch(() => setCatalog(null))
@@ -125,24 +135,36 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
 
   return (
     <div className="layout">
-      <aside className="sidebar">
-        <Link to="/" className="brand" aria-label="Valley Log 홈"><Sprout size={20} /><span className="brand-text">Valley Log</span></Link>
-        <nav className="side-nav" aria-label="섹션">
-          {SECTIONS.map(({ id, label, icon: Icon, path }) => (
-            <NavLink key={id} to={base + path} end={id === 'overview'} className={({ isActive }) => (isActive ? 'nav-item active' : 'nav-item')}>
-              <Icon size={16} />
-              <span>{label}</span>
-              {counts[id] && <span className="nav-count">{counts[id][0]}/{counts[id][1]}</span>}
-              {id === 'mods' && modCount != null && <span className="nav-count">{modCount}</span>}
-            </NavLink>
-          ))}
-        </nav>
-        <div className="side-footer">
-          <LiveBadge status={status} />
-          <span className="muted small">동기화 {formatAgo(farm?.lastReceivedAt ?? null, now)}</span>
-          {farm?.installId && <span className="muted small mono" title="SMAPI 콘솔에 표시되는 설치 ID">{farm.installId}</span>}
+      <aside className={`sidebar${menuOpen ? ' menu-open' : ''}`}>
+        <div className="sidebar-top">
+          <Link to="/" className="brand" aria-label="Valley Log 홈"><Sprout size={20} /><span className="brand-text">Valley Log</span></Link>
+          {/* Phones: the current section and a menu button instead of the sidebar. */}
+          <span className="mobile-section">{SECTIONS.find((s) => s.id === section)?.label}</span>
+          <button type="button" className="btn icon menu-toggle" aria-expanded={menuOpen} aria-controls="side-menu"
+            aria-label={menuOpen ? '메뉴 닫기' : '메뉴 열기'} onClick={() => setMenuOpen((open) => !open)}>
+            {menuOpen ? <X size={18} /> : <Menu size={18} />}
+          </button>
+        </div>
+        <div id="side-menu" className="side-menu">
+          <nav className="side-nav" aria-label="섹션">
+            {SECTIONS.map(({ id, label, icon: Icon, path }) => (
+              <NavLink key={id} to={base + path} end={id === 'overview'} onClick={() => setMenuOpen(false)}
+                className={({ isActive }) => (isActive ? 'nav-item active' : 'nav-item')}>
+                <Icon size={16} />
+                <span>{label}</span>
+                {counts[id] && <span className="nav-count">{counts[id][0]}/{counts[id][1]}</span>}
+                {id === 'mods' && modCount != null && <span className="nav-count">{modCount}</span>}
+              </NavLink>
+            ))}
+          </nav>
+          <div className="side-footer">
+            <LiveBadge status={status} />
+            <span className="muted small">동기화 {formatAgo(farm?.lastReceivedAt ?? null, now)}</span>
+            {farm?.installId && <span className="muted small mono" title="SMAPI 콘솔에 표시되는 설치 ID">{farm.installId}</span>}
+          </div>
         </div>
       </aside>
+      {menuOpen && <div className="menu-backdrop" aria-hidden onClick={() => setMenuOpen(false)} />}
 
       <div className="main">
         <header className="page-header">
