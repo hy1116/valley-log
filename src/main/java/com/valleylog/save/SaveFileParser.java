@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.IntFunction;
 
 import javax.xml.stream.XMLInputFactory;
 import javax.xml.stream.XMLStreamConstants;
@@ -19,6 +20,8 @@ import org.springframework.stereotype.Component;
 import com.valleylog.farm.FarmSnapshot;
 import com.valleylog.farm.FarmSnapshot.FarmerData;
 import com.valleylog.farm.FarmSnapshot.GameDate;
+import com.valleylog.farm.FarmSnapshot.Skill;
+import com.valleylog.farm.FarmSnapshot.Skills;
 
 /**
  * Streams a Stardew Valley main save file ({@code <SaveGame>} XML) and extracts only the parts
@@ -119,8 +122,24 @@ public class SaveFileParser {
                 readFishCaught(farmer),
                 readFriendships(farmer),
                 List.copyOf(readIntDictionary(farmer, "cookingRecipes").keySet()),
-                readIntDictionary(farmer, "recipesCooked"));
+                readIntDictionary(farmer, "recipesCooked"),
+                readSkills(farmer));
     }
+
+    /** {@code <farmingLevel>} etc., and {@code <experiencePoints>} as six {@code <int>} in skill order. */
+    private static Skills readSkills(XmlNode farmer) {
+        List<Integer> experience = farmer.child("experiencePoints")
+                .map(e -> e.children("int").stream().map(XmlNode::text).map(SaveFileParser::parseInt).toList())
+                .orElse(List.of());
+        IntFunction<Skill> skill = index -> new Skill(
+                farmer.childText(SKILL_LEVEL_FIELDS.get(index)).map(SaveFileParser::parseInt).orElse(0),
+                index < experience.size() ? experience.get(index) : 0);
+        return new Skills(skill.apply(0), skill.apply(1), skill.apply(2), skill.apply(3), skill.apply(4), skill.apply(5));
+    }
+
+    /** In the game's skill order (Farmer.farmingSkill = 0 … luckSkill = 5). */
+    private static final List<String> SKILL_LEVEL_FIELDS =
+            List.of("farmingLevel", "fishingLevel", "foragingLevel", "miningLevel", "combatLevel", "luckLevel");
 
     /**
      * Reads a {@code <name><item><key><string|int>K</..></key><value><int>V</int></value></item>..} dictionary.

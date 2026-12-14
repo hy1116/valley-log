@@ -48,6 +48,7 @@ public record FarmSnapshot(
      * @param friendshipPoints     villager internal name → friendship points (250 per heart)
      * @param cookingRecipesKnown  names of learned cooking recipes; null when unknown (older clients)
      * @param recipesCooked        unqualified dish id → times cooked; null when unknown (older clients)
+     * @param skills               base skill levels (without buffs); null when unknown (older clients)
      */
     public record FarmerData(
             long uniqueId,
@@ -58,7 +59,19 @@ public record FarmSnapshot(
             @NotNull @Size(max = 1000) Map<@Size(max = 64) String, Integer> fishCaught,
             @NotNull @Size(max = 1000) Map<@Size(max = 64) String, Integer> friendshipPoints,
             @Size(max = 1000) List<@Size(max = 100) String> cookingRecipesKnown,
-            @Size(max = 1000) Map<@Size(max = 64) String, Integer> recipesCooked) {}
+            @Size(max = 1000) Map<@Size(max = 64) String, Integer> recipesCooked,
+            @Valid Skills skills) {}
+
+    public record Skills(
+            @NotNull @Valid Skill farming,
+            @NotNull @Valid Skill fishing,
+            @NotNull @Valid Skill foraging,
+            @NotNull @Valid Skill mining,
+            @NotNull @Valid Skill combat,
+            @NotNull @Valid Skill luck) {}
+
+    /** @param experience total experience points in the skill */
+    public record Skill(@Min(0) @Max(100) int level, @Min(0) int experience) {}
 
     public FarmSnapshot withCapturedAt(Instant time) {
         return new FarmSnapshot(time, gameVersion, farmName, date, farmers, museumDonations, smapiVersion, mods, installId);

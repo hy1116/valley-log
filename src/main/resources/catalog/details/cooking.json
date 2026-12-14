@@ -1,0 +1,1818 @@
+{
+  "194": {
+    "nameKo": "계란 프라이",
+    "description": "한쪽만 익힌 계란 프라이.",
+    "ingredients": [
+      {
+        "name": "아무 달걀",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "default",
+        "label": "처음부터 알고 있음"
+      }
+    ]
+  },
+  "195": {
+    "nameKo": "오믈렛",
+    "description": "매우 푹신푹신합니다.",
+    "ingredients": [
+      {
+        "name": "아무 달걀",
+        "count": 1
+      },
+      {
+        "name": "아무 우유",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "tv",
+        "label": "요리 채널 '여왕의 소스' 1년 봄 28일"
+      },
+      {
+        "kind": "shop",
+        "label": "스타드롭 주점 (100골드)"
+      }
+    ]
+  },
+  "196": {
+    "nameKo": "샐러드",
+    "description": "건강한 야채샐러드",
+    "ingredients": [
+      {
+        "name": "리크",
+        "count": 1
+      },
+      {
+        "name": "민들레",
+        "count": 1
+      },
+      {
+        "name": "식초",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "friendship",
+        "label": "에밀리 하트 3개 (편지)"
+      }
+    ]
+  },
+  "197": {
+    "nameKo": "치즈 콜리플라워",
+    "description": "냄새가 너무 좋습니다!",
+    "ingredients": [
+      {
+        "name": "콜리플라워",
+        "count": 1
+      },
+      {
+        "name": "치즈",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "friendship",
+        "label": "팸 하트 3개 (편지)"
+      }
+    ]
+  },
+  "198": {
+    "nameKo": "생선구이",
+    "description": "허브를 깔고 구운 생선.",
+    "ingredients": [
+      {
+        "name": "선피쉬",
+        "count": 1
+      },
+      {
+        "name": "도미",
+        "count": 1
+      },
+      {
+        "name": "밀가루",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "tv",
+        "label": "요리 채널 '여왕의 소스' 1년 여름 7일"
+      }
+    ]
+  },
+  "199": {
+    "nameKo": "설탕당근 스프",
+    "description": "신선하고 든든합니다.",
+    "ingredients": [
+      {
+        "name": "파스닙",
+        "count": 1
+      },
+      {
+        "name": "아무 우유",
+        "count": 1
+      },
+      {
+        "name": "식초",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "friendship",
+        "label": "캐롤라인 하트 3개 (편지)"
+      }
+    ]
+  },
+  "200": {
+    "nameKo": "야채의 메들리",
+    "description": "영양분이 아주 많습니다.",
+    "ingredients": [
+      {
+        "name": "토마토",
+        "count": 1
+      },
+      {
+        "name": "사탕무",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "friendship",
+        "label": "캐롤라인 하트 7개 (편지)"
+      }
+    ]
+  },
+  "201": {
+    "nameKo": "완벽한 아침",
+    "description": "세상 모든 일을 해낼 수 있을 것 같은 기분입니다!",
+    "ingredients": [
+      {
+        "name": "계란 프라이",
+        "count": 1
+      },
+      {
+        "name": "아무 우유",
+        "count": 1
+      },
+      {
+        "name": "해시브라운",
+        "count": 1
+      },
+      {
+        "name": "팬케이크",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "tv",
+        "label": "요리 채널 '여왕의 소스' 2년 봄 21일"
+      }
+    ]
+  },
+  "202": {
+    "nameKo": "오징어튀김",
+    "description": "너무 쫄깃쫄깃합니다.",
+    "ingredients": [
+      {
+        "name": "오징어",
+        "count": 1
+      },
+      {
+        "name": "밀가루",
+        "count": 1
+      },
+      {
+        "name": "기름",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "friendship",
+        "label": "조디 하트 3개 (편지)"
+      }
+    ]
+  },
+  "203": {
+    "nameKo": "수상한 롤",
+    "description": "안에 무엇이 들었을까?",
+    "ingredients": [
+      {
+        "name": "밀가루",
+        "count": 1
+      },
+      {
+        "name": "충알고둥",
+        "count": 1
+      },
+      {
+        "name": "공허 마요네즈",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "friendship",
+        "label": "셰인 하트 7개 (편지)"
+      }
+    ]
+  },
+  "204": {
+    "nameKo": "행운의 점심",
+    "description": "특별한 작은 식사.",
+    "ingredients": [
+      {
+        "name": "해삼",
+        "count": 1
+      },
+      {
+        "name": "또띠아",
+        "count": 1
+      },
+      {
+        "name": "푸른 재즈",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "행운 레벨 8"
+      },
+      {
+        "kind": "tv",
+        "label": "요리 채널 '여왕의 소스' 2년 봄 28일"
+      }
+    ]
+  },
+  "205": {
+    "nameKo": "버섯구이",
+    "description": "진한 대지의 향기가 납니다.",
+    "ingredients": [
+      {
+        "name": "흔한 버섯",
+        "count": 1
+      },
+      {
+        "name": "곰보버섯",
+        "count": 1
+      },
+      {
+        "name": "기름",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "friendship",
+        "label": "드미트리우스 하트 3개 (편지)"
+      }
+    ]
+  },
+  "206": {
+    "nameKo": "피자",
+    "description": "여러 가지 타당한 이유로 인기있는 음식.",
+    "ingredients": [
+      {
+        "name": "밀가루",
+        "count": 1
+      },
+      {
+        "name": "토마토",
+        "count": 1
+      },
+      {
+        "name": "치즈",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "tv",
+        "label": "요리 채널 '여왕의 소스' 2년 봄 7일"
+      },
+      {
+        "kind": "shop",
+        "label": "스타드롭 주점 (150골드)"
+      }
+    ]
+  },
+  "207": {
+    "nameKo": "콩 스튜",
+    "description": "확실히 건강한 음식입니다.",
+    "ingredients": [
+      {
+        "name": "완두콩",
+        "count": 2
+      }
+    ],
+    "sources": [
+      {
+        "kind": "friendship",
+        "label": "클린트 하트 7개 (편지)"
+      }
+    ]
+  },
+  "208": {
+    "nameKo": "맛탕",
+    "description": "달콤하고 만족스럽습니다... 설탕에서 캐러멜의 향이 납니다.",
+    "ingredients": [
+      {
+        "name": "참마",
+        "count": 1
+      },
+      {
+        "name": "설탕",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "tv",
+        "label": "요리 채널 '여왕의 소스' 1년 가을 21일"
+      }
+    ]
+  },
+  "209": {
+    "nameKo": "깜짝잉어",
+    "description": "기름지고 별다른 맛은 없습니다.",
+    "ingredients": [
+      {
+        "name": "잉어",
+        "count": 4
+      }
+    ],
+    "sources": [
+      {
+        "kind": "tv",
+        "label": "요리 채널 '여왕의 소스' 2년 여름 7일"
+      }
+    ]
+  },
+  "210": {
+    "nameKo": "해시브라운",
+    "description": "바삭하고 황금빛 도는 갈색입니다!",
+    "ingredients": [
+      {
+        "name": "감자",
+        "count": 1
+      },
+      {
+        "name": "기름",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "tv",
+        "label": "요리 채널 '여왕의 소스' 2년 봄 14일"
+      },
+      {
+        "kind": "shop",
+        "label": "스타드롭 주점 (50골드)"
+      }
+    ]
+  },
+  "211": {
+    "nameKo": "팬케이크",
+    "description": "폭신하고 부드러운 팬케이크 두개.",
+    "ingredients": [
+      {
+        "name": "밀가루",
+        "count": 1
+      },
+      {
+        "name": "아무 달걀",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "tv",
+        "label": "요리 채널 '여왕의 소스' 1년 여름 14일"
+      },
+      {
+        "kind": "shop",
+        "label": "스타드롭 주점 (100골드)"
+      }
+    ]
+  },
+  "212": {
+    "nameKo": "연어 정찬",
+    "description": "레몬을 뿌려서 특별하게 즐기세요.",
+    "ingredients": [
+      {
+        "name": "연어",
+        "count": 1
+      },
+      {
+        "name": "아마란스",
+        "count": 1
+      },
+      {
+        "name": "케일",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "friendship",
+        "label": "거스 하트 3개 (편지)"
+      }
+    ]
+  },
+  "213": {
+    "nameKo": "생선 타코",
+    "description": "맛있는 향이 납니다.",
+    "ingredients": [
+      {
+        "name": "참치",
+        "count": 1
+      },
+      {
+        "name": "또띠아",
+        "count": 1
+      },
+      {
+        "name": "붉은 양배추",
+        "count": 1
+      },
+      {
+        "name": "마요네즈",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "friendship",
+        "label": "라이너스 하트 7개 (편지)"
+      }
+    ]
+  },
+  "214": {
+    "nameKo": "우럭 튀김",
+    "description": "와우, 브레딩이 완벽합니다.",
+    "ingredients": [
+      {
+        "name": "큰입우럭",
+        "count": 1
+      },
+      {
+        "name": "밀가루",
+        "count": 1
+      },
+      {
+        "name": "기름",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "friendship",
+        "label": "켄트 하트 3개 (편지)"
+      }
+    ]
+  },
+  "215": {
+    "nameKo": "페퍼 파퍼",
+    "description": "치즈로 채운 매콤한 피망을 브레딩 한 요리.",
+    "ingredients": [
+      {
+        "name": "매운 고추",
+        "count": 1
+      },
+      {
+        "name": "치즈",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "friendship",
+        "label": "셰인 하트 3개 (편지)"
+      }
+    ]
+  },
+  "216": {
+    "nameKo": "빵",
+    "description": "껍질이 딱딱한 바게트",
+    "ingredients": [
+      {
+        "name": "밀가루",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "tv",
+        "label": "요리 채널 '여왕의 소스' 1년 여름 28일"
+      },
+      {
+        "kind": "shop",
+        "label": "스타드롭 주점 (100골드)"
+      }
+    ]
+  },
+  "218": {
+    "nameKo": "똠카 스프",
+    "description": "믿을 수 없는 맛입니다!",
+    "ingredients": [
+      {
+        "name": "코코넛",
+        "count": 1
+      },
+      {
+        "name": "새우",
+        "count": 1
+      },
+      {
+        "name": "흔한 버섯",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "friendship",
+        "label": "샌디 하트 7개 (편지)"
+      }
+    ]
+  },
+  "219": {
+    "nameKo": "송어 스프",
+    "description": "꽤 짭니다.",
+    "ingredients": [
+      {
+        "name": "무지개송어",
+        "count": 1
+      },
+      {
+        "name": "녹조류",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "tv",
+        "label": "요리 채널 '여왕의 소스' 1년 가을 14일"
+      }
+    ]
+  },
+  "220": {
+    "nameKo": "초콜릿 케이크",
+    "description": "진하고 촉촉하고, 두꺼운 퍼지 아이싱이 올라가 있습니다.",
+    "ingredients": [
+      {
+        "name": "밀가루",
+        "count": 1
+      },
+      {
+        "name": "설탕",
+        "count": 1
+      },
+      {
+        "name": "아무 달걀",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "tv",
+        "label": "요리 채널 '여왕의 소스' 1년 겨울 14일"
+      }
+    ]
+  },
+  "221": {
+    "nameKo": "핑크 케이크",
+    "description": "작은 하트 모양 사탕이 올려져 있습니다.",
+    "ingredients": [
+      {
+        "name": "멜론",
+        "count": 1
+      },
+      {
+        "name": "밀가루",
+        "count": 1
+      },
+      {
+        "name": "설탕",
+        "count": 1
+      },
+      {
+        "name": "아무 달걀",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "tv",
+        "label": "요리 채널 '여왕의 소스' 2년 여름 21일"
+      }
+    ]
+  },
+  "222": {
+    "nameKo": "대황 파이",
+    "description": "으음, 톡 쏘는 단맛!",
+    "ingredients": [
+      {
+        "name": "대황",
+        "count": 1
+      },
+      {
+        "name": "밀가루",
+        "count": 1
+      },
+      {
+        "name": "설탕",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "friendship",
+        "label": "마니 하트 7개 (편지)"
+      }
+    ]
+  },
+  "223": {
+    "nameKo": "쿠키",
+    "description": "쫀득쫀득합니다.",
+    "ingredients": [
+      {
+        "name": "밀가루",
+        "count": 1
+      },
+      {
+        "name": "설탕",
+        "count": 1
+      },
+      {
+        "name": "아무 달걀",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "shop",
+        "label": "스타드롭 주점 (300골드)"
+      }
+    ]
+  },
+  "224": {
+    "nameKo": "스파게티",
+    "description": "예로부터 많이들 좋아한 요리.",
+    "ingredients": [
+      {
+        "name": "밀가루",
+        "count": 1
+      },
+      {
+        "name": "토마토",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "friendship",
+        "label": "루이스 하트 3개 (편지)"
+      }
+    ]
+  },
+  "225": {
+    "nameKo": "장어튀김",
+    "description": "기름지지만 향이 깊습니다.",
+    "ingredients": [
+      {
+        "name": "장어",
+        "count": 1
+      },
+      {
+        "name": "기름",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "friendship",
+        "label": "조지 하트 3개 (편지)"
+      }
+    ]
+  },
+  "226": {
+    "nameKo": "매콤한 장어",
+    "description": "정말 맵습니다! 조심하세요.",
+    "ingredients": [
+      {
+        "name": "장어",
+        "count": 1
+      },
+      {
+        "name": "매운 고추",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "friendship",
+        "label": "조지 하트 7개 (편지)"
+      }
+    ]
+  },
+  "227": {
+    "nameKo": "회",
+    "description": "얇게 뜬 날 생선.",
+    "ingredients": [
+      {
+        "name": "아무 물고기",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "friendship",
+        "label": "라이너스 하트 3개 (편지)"
+      }
+    ]
+  },
+  "228": {
+    "nameKo": "마키 롤",
+    "description": "생선과 쌀을 해초로 감싸서 만든 요리.",
+    "ingredients": [
+      {
+        "name": "아무 물고기",
+        "count": 1
+      },
+      {
+        "name": "해초",
+        "count": 1
+      },
+      {
+        "name": "쌀",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "tv",
+        "label": "요리 채널 '여왕의 소스' 1년 여름 21일"
+      },
+      {
+        "kind": "shop",
+        "label": "스타드롭 주점 (300골드)"
+      }
+    ]
+  },
+  "229": {
+    "nameKo": "또띠아",
+    "description": "다른 음식을 담거나 따로 먹을 수도 있습니다.",
+    "ingredients": [
+      {
+        "name": "옥수수",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "tv",
+        "label": "요리 채널 '여왕의 소스' 1년 가을 7일"
+      },
+      {
+        "kind": "shop",
+        "label": "스타드롭 주점 (100골드)"
+      }
+    ]
+  },
+  "230": {
+    "nameKo": "붉은 정식",
+    "description": "항산화물질이 가득합니다.",
+    "ingredients": [
+      {
+        "name": "붉은 양배추",
+        "count": 1
+      },
+      {
+        "name": "무",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "friendship",
+        "label": "에밀리 하트 7개 (편지)"
+      }
+    ]
+  },
+  "231": {
+    "nameKo": "가지 파마산",
+    "description": "톡 쏘는 치즈 향이 훌륭합니다.",
+    "ingredients": [
+      {
+        "name": "가지",
+        "count": 1
+      },
+      {
+        "name": "토마토",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "friendship",
+        "label": "루이스 하트 7개 (편지)"
+      }
+    ]
+  },
+  "232": {
+    "nameKo": "라이스 푸딩",
+    "description": "크림 같고 달달하고 먹는 재미가 있습니다.",
+    "ingredients": [
+      {
+        "name": "아무 우유",
+        "count": 1
+      },
+      {
+        "name": "설탕",
+        "count": 1
+      },
+      {
+        "name": "쌀",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "friendship",
+        "label": "에블린 하트 7개 (편지)"
+      }
+    ]
+  },
+  "233": {
+    "nameKo": "아이스크림",
+    "description": "이건 싫어하는 사람이 거의 없습니다.",
+    "ingredients": [
+      {
+        "name": "아무 우유",
+        "count": 1
+      },
+      {
+        "name": "설탕",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "friendship",
+        "label": "조디 하트 7개 (편지)"
+      }
+    ]
+  },
+  "234": {
+    "nameKo": "블루베리 타르트",
+    "description": "은은하고 상큼합니다.",
+    "ingredients": [
+      {
+        "name": "블루베리",
+        "count": 1
+      },
+      {
+        "name": "밀가루",
+        "count": 1
+      },
+      {
+        "name": "설탕",
+        "count": 1
+      },
+      {
+        "name": "아무 달걀",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "friendship",
+        "label": "피에르 하트 3개 (편지)"
+      }
+    ]
+  },
+  "235": {
+    "nameKo": "가을의 수확",
+    "description": "한 계절의 풍미.",
+    "ingredients": [
+      {
+        "name": "참마",
+        "count": 1
+      },
+      {
+        "name": "호박",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "friendship",
+        "label": "드미트리우스 하트 7개 (편지)"
+      }
+    ]
+  },
+  "236": {
+    "nameKo": "호박죽",
+    "description": "인기 있는 계절메뉴.",
+    "ingredients": [
+      {
+        "name": "호박",
+        "count": 1
+      },
+      {
+        "name": "아무 우유",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "friendship",
+        "label": "로빈 하트 7개 (편지)"
+      }
+    ]
+  },
+  "237": {
+    "nameKo": "슈퍼 건강식",
+    "description": "원기보충하기 딱 좋은 식사.",
+    "ingredients": [
+      {
+        "name": "청경채",
+        "count": 1
+      },
+      {
+        "name": "크랜베리",
+        "count": 1
+      },
+      {
+        "name": "아티초크",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "friendship",
+        "label": "켄트 하트 7개 (편지)"
+      }
+    ]
+  },
+  "238": {
+    "nameKo": "크랜베리 소스",
+    "description": "축제 기간의 별미.",
+    "ingredients": [
+      {
+        "name": "크랜베리",
+        "count": 1
+      },
+      {
+        "name": "설탕",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "friendship",
+        "label": "거스 하트 7개 (편지)"
+      }
+    ]
+  },
+  "239": {
+    "nameKo": "요리용 속",
+    "description": "아아... 따뜻한 빵과 세이지 향기.",
+    "ingredients": [
+      {
+        "name": "빵",
+        "count": 1
+      },
+      {
+        "name": "크랜베리",
+        "count": 1
+      },
+      {
+        "name": "헤이즐넛",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "friendship",
+        "label": "팸 하트 7개 (편지)"
+      }
+    ]
+  },
+  "240": {
+    "nameKo": "농부의 점심",
+    "description": "이거면 계속 일할 수 있습니다.",
+    "ingredients": [
+      {
+        "name": "오믈렛",
+        "count": 1
+      },
+      {
+        "name": "파스닙",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "농사 레벨 3"
+      }
+    ]
+  },
+  "241": {
+    "nameKo": "생존형 버거",
+    "description": "탐험가를 위한 간편한 간식.",
+    "ingredients": [
+      {
+        "name": "빵",
+        "count": 1
+      },
+      {
+        "name": "동굴 당근",
+        "count": 1
+      },
+      {
+        "name": "가지",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "채집 레벨 8"
+      }
+    ]
+  },
+  "242": {
+    "nameKo": "바다의 요리",
+    "description": "찬 바닷바람에도 당신을 따뜻하게 해줍니다.",
+    "ingredients": [
+      {
+        "name": "정어리",
+        "count": 2
+      },
+      {
+        "name": "해시브라운",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "낚시 레벨 3"
+      }
+    ]
+  },
+  "243": {
+    "nameKo": "광부의 간식",
+    "description": "이것으로 에너지를 유지할 수 있습니다.",
+    "ingredients": [
+      {
+        "name": "동굴 당근",
+        "count": 2
+      },
+      {
+        "name": "설탕",
+        "count": 1
+      },
+      {
+        "name": "아무 우유",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "채광 레벨 3"
+      }
+    ]
+  },
+  "244": {
+    "nameKo": "뿌리채소 모음",
+    "description": "더 먹기위해 땅을 파게 만드는 맛.",
+    "ingredients": [
+      {
+        "name": "동굴 당근",
+        "count": 1
+      },
+      {
+        "name": "겨울뿌리",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "전투 레벨 3"
+      }
+    ]
+  },
+  "253": {
+    "nameKo": "트리플 샷 에스프레소",
+    "description": "일반 커피보다 강력합니다!",
+    "ingredients": [
+      {
+        "name": "커피",
+        "count": 3
+      }
+    ],
+    "sources": [
+      {
+        "kind": "shop",
+        "label": "스타드롭 주점 (5,000골드)"
+      }
+    ]
+  },
+  "265": {
+    "nameKo": "바다 거품 푸딩",
+    "description": "이 거친 푸딩은 당신을 해상 사고 방식으로 이끌 것입니다!",
+    "ingredients": [
+      {
+        "name": "가자미",
+        "count": 1
+      },
+      {
+        "name": "자정 잉어",
+        "count": 1
+      },
+      {
+        "name": "오징어 먹물",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "낚시 레벨 9"
+      }
+    ]
+  },
+  "456": {
+    "nameKo": "녹조류 스프",
+    "description": "좀 끈적끈적합니다.",
+    "ingredients": [
+      {
+        "name": "녹조류",
+        "count": 4
+      }
+    ],
+    "sources": [
+      {
+        "kind": "friendship",
+        "label": "클린트 하트 3개 (편지)"
+      }
+    ]
+  },
+  "457": {
+    "nameKo": "창백한 죽",
+    "description": "유황 냄새가 살짝 나는 미묘한 죽입니다.",
+    "ingredients": [
+      {
+        "name": "흰 조류",
+        "count": 2
+      }
+    ],
+    "sources": [
+      {
+        "kind": "friendship",
+        "label": "마니 하트 3개 (편지)"
+      }
+    ]
+  },
+  "604": {
+    "nameKo": "자두 푸딩",
+    "description": "축제 기간의 전통적인 간식.",
+    "ingredients": [
+      {
+        "name": "야생 자두",
+        "count": 2
+      },
+      {
+        "name": "밀가루",
+        "count": 1
+      },
+      {
+        "name": "설탕",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "tv",
+        "label": "요리 채널 '여왕의 소스' 1년 겨울 7일"
+      }
+    ]
+  },
+  "605": {
+    "nameKo": "아티초크 소스",
+    "description": "시원하고 신선합니다.",
+    "ingredients": [
+      {
+        "name": "아티초크",
+        "count": 1
+      },
+      {
+        "name": "아무 우유",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "tv",
+        "label": "요리 채널 '여왕의 소스' 1년 가을 28일"
+      }
+    ]
+  },
+  "606": {
+    "nameKo": "야채 볶음",
+    "description": "흰쌀밥 위에 얹은 잘게 썰은 야채 모음.",
+    "ingredients": [
+      {
+        "name": "동굴 당근",
+        "count": 1
+      },
+      {
+        "name": "흔한 버섯",
+        "count": 1
+      },
+      {
+        "name": "케일",
+        "count": 1
+      },
+      {
+        "name": "기름",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "tv",
+        "label": "요리 채널 '여왕의 소스' 1년 봄 7일"
+      }
+    ]
+  },
+  "607": {
+    "nameKo": "구운 헤이즐넛",
+    "description": "굽는 과정 덕분에 진한 숲의 맛이 납니다.",
+    "ingredients": [
+      {
+        "name": "헤이즐넛",
+        "count": 3
+      }
+    ],
+    "sources": [
+      {
+        "kind": "tv",
+        "label": "요리 채널 '여왕의 소스' 2년 여름 28일"
+      }
+    ]
+  },
+  "608": {
+    "nameKo": "호박 파이",
+    "description": "쉽게 부서지는 껍질 속에 든 부드러운 호박 크림.",
+    "ingredients": [
+      {
+        "name": "호박",
+        "count": 1
+      },
+      {
+        "name": "밀가루",
+        "count": 1
+      },
+      {
+        "name": "아무 우유",
+        "count": 1
+      },
+      {
+        "name": "설탕",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "tv",
+        "label": "요리 채널 '여왕의 소스' 1년 겨울 21일"
+      }
+    ]
+  },
+  "609": {
+    "nameKo": "무 샐러드",
+    "description": "무가 무척 아삭합니다!",
+    "ingredients": [
+      {
+        "name": "기름",
+        "count": 1
+      },
+      {
+        "name": "식초",
+        "count": 1
+      },
+      {
+        "name": "무",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "tv",
+        "label": "요리 채널 '여왕의 소스' 1년 봄 21일"
+      }
+    ]
+  },
+  "610": {
+    "nameKo": "과일 샐러드",
+    "description": "여름 과일의 맛있는 조합.",
+    "ingredients": [
+      {
+        "name": "블루베리",
+        "count": 1
+      },
+      {
+        "name": "멜론",
+        "count": 1
+      },
+      {
+        "name": "살구",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "tv",
+        "label": "요리 채널 '여왕의 소스' 2년 가을 7일"
+      }
+    ]
+  },
+  "611": {
+    "nameKo": "블랙베리 코블러",
+    "description": "이거만 한 게 없습니다.",
+    "ingredients": [
+      {
+        "name": "블랙베리",
+        "count": 2
+      },
+      {
+        "name": "설탕",
+        "count": 1
+      },
+      {
+        "name": "밀가루",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "tv",
+        "label": "요리 채널 '여왕의 소스' 2년 가을 14일"
+      }
+    ]
+  },
+  "612": {
+    "nameKo": "크랜베리 캔디",
+    "description": "과일 특유의 쓴맛을 가릴 만큼 달콤합니다.",
+    "ingredients": [
+      {
+        "name": "크랜베리",
+        "count": 1
+      },
+      {
+        "name": "사과",
+        "count": 1
+      },
+      {
+        "name": "설탕",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "tv",
+        "label": "요리 채널 '여왕의 소스' 1년 겨울 28일"
+      }
+    ]
+  },
+  "618": {
+    "nameKo": "브루쉐타",
+    "description": "바삭한 흰 빵 위에 올린 익힌 토마토.",
+    "ingredients": [
+      {
+        "name": "빵",
+        "count": 1
+      },
+      {
+        "name": "기름",
+        "count": 1
+      },
+      {
+        "name": "토마토",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "tv",
+        "label": "요리 채널 '여왕의 소스' 2년 겨울 21일"
+      }
+    ]
+  },
+  "648": {
+    "nameKo": "코울슬로",
+    "description": "가볍고, 신선하고, 아주 건강한 음식.",
+    "ingredients": [
+      {
+        "name": "붉은 양배추",
+        "count": 1
+      },
+      {
+        "name": "식초",
+        "count": 1
+      },
+      {
+        "name": "마요네즈",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "tv",
+        "label": "요리 채널 '여왕의 소스' 1년 봄 14일"
+      }
+    ]
+  },
+  "649": {
+    "nameKo": "청나래고사리 리조또",
+    "description": "기름에 데친 고사리와 함께 먹는 크리미한 쌀 요리. 약간 맛이 밋밋합니다.",
+    "ingredients": [
+      {
+        "name": "기름",
+        "count": 1
+      },
+      {
+        "name": "청나래고사리",
+        "count": 1
+      },
+      {
+        "name": "마늘",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "tv",
+        "label": "요리 채널 '여왕의 소스' 2년 가을 28일"
+      }
+    ]
+  },
+  "651": {
+    "nameKo": "양귀비씨 머핀",
+    "description": "마음을 진정시키는 효과가 있습니다.",
+    "ingredients": [
+      {
+        "name": "양귀비",
+        "count": 1
+      },
+      {
+        "name": "밀가루",
+        "count": 1
+      },
+      {
+        "name": "설탕",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "tv",
+        "label": "요리 채널 '여왕의 소스' 2년 겨울 7일"
+      }
+    ]
+  },
+  "727": {
+    "nameKo": "차우더",
+    "description": "바다에서 추운 밤을 보낸 뒤 몸을 데우는 데 안성맞춤입니다.",
+    "ingredients": [
+      {
+        "name": "조개",
+        "count": 1
+      },
+      {
+        "name": "아무 우유",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "friendship",
+        "label": "윌리 하트 3개 (편지)"
+      }
+    ]
+  },
+  "728": {
+    "nameKo": "생선 스튜",
+    "description": "바다 냄새가 많이 납니다. 그래도, 냄새보단 맛있습니다.",
+    "ingredients": [
+      {
+        "name": "민물가재",
+        "count": 1
+      },
+      {
+        "name": "홍합",
+        "count": 1
+      },
+      {
+        "name": "충알고둥",
+        "count": 1
+      },
+      {
+        "name": "토마토",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "friendship",
+        "label": "윌리 하트 7개 (편지)"
+      }
+    ]
+  },
+  "729": {
+    "nameKo": "에스카르고",
+    "description": "완벽하게 조리된 버터에 절인 달팽이.",
+    "ingredients": [
+      {
+        "name": "달팽이",
+        "count": 1
+      },
+      {
+        "name": "마늘",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "friendship",
+        "label": "윌리 하트 5개 (편지)"
+      }
+    ]
+  },
+  "730": {
+    "nameKo": "가재 비스크",
+    "description": "이 우아한 스프는 윌리네 가족의 비밀 레시피입니다.",
+    "ingredients": [
+      {
+        "name": "바닷가재",
+        "count": 1
+      },
+      {
+        "name": "아무 우유",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "friendship",
+        "label": "윌리 하트 9개 (편지)"
+      },
+      {
+        "kind": "tv",
+        "label": "요리 채널 '여왕의 소스' 2년 겨울 14일"
+      }
+    ]
+  },
+  "731": {
+    "nameKo": "메이플 바",
+    "description": "두껍게 메이플을 발라서 광택이 나는 달콤한 도넛입니다.",
+    "ingredients": [
+      {
+        "name": "메이플 시럽",
+        "count": 1
+      },
+      {
+        "name": "설탕",
+        "count": 1
+      },
+      {
+        "name": "밀가루",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "tv",
+        "label": "요리 채널 '여왕의 소스' 2년 여름 14일"
+      }
+    ]
+  },
+  "732": {
+    "nameKo": "게살 케이크",
+    "description": "게살, 빵가루, 계란으로 반죽을 한 뒤 황금빛 갈색이 되도록 구워낸 요리.",
+    "ingredients": [
+      {
+        "name": "게",
+        "count": 1
+      },
+      {
+        "name": "밀가루",
+        "count": 1
+      },
+      {
+        "name": "아무 달걀",
+        "count": 1
+      },
+      {
+        "name": "기름",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "tv",
+        "label": "요리 채널 '여왕의 소스' 2년 가을 21일"
+      }
+    ]
+  },
+  "733": {
+    "nameKo": "새우 칵테일",
+    "description": "갓 잡은 새우로 만든 호화로운 전채요리.",
+    "ingredients": [
+      {
+        "name": "새우",
+        "count": 1
+      },
+      {
+        "name": "토마토",
+        "count": 1
+      },
+      {
+        "name": "야생 고추냉이",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "tv",
+        "label": "요리 채널 '여왕의 소스' 2년 겨울 28일"
+      }
+    ]
+  },
+  "903": {
+    "nameKo": "진저 에일",
+    "description": "속을 진정시키는 효과가 있는 톡 쏘는 맛의 탄산음료.",
+    "ingredients": [
+      {
+        "name": "생강",
+        "count": 3
+      },
+      {
+        "name": "설탕",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "shop",
+        "label": "화산 드워프 (1,000골드)"
+      }
+    ]
+  },
+  "904": {
+    "nameKo": "바나나 푸딩",
+    "description": "환상적인 열대의 맛을 담은 크림 디저트.",
+    "ingredients": [
+      {
+        "name": "바나나",
+        "count": 1
+      },
+      {
+        "name": "아무 우유",
+        "count": 1
+      },
+      {
+        "name": "설탕",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "shop",
+        "label": "진저 섬 상인"
+      }
+    ]
+  },
+  "905": {
+    "nameKo": "카오 니야우 마무앙",
+    "description": "달콤한 망고와 코코넛으로 맛을 낸 정말 특별한 쌀 요리.",
+    "ingredients": [
+      {
+        "name": "망고",
+        "count": 1
+      },
+      {
+        "name": "코코넛",
+        "count": 1
+      },
+      {
+        "name": "쌀",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "friendship",
+        "label": "레오 하트 7개 (편지)"
+      }
+    ]
+  },
+  "906": {
+    "nameKo": "포이",
+    "description": "갓 만들어 먹으면 우아한 단맛이 나는 전통음식.",
+    "ingredients": [
+      {
+        "name": "토란",
+        "count": 4
+      }
+    ],
+    "sources": [
+      {
+        "kind": "friendship",
+        "label": "레오 하트 3개 (편지)"
+      }
+    ]
+  },
+  "907": {
+    "nameKo": "열대 카레",
+    "description": "파인애플로 만든 접시에 담아 먹는 이국적이고 향긋한 카레.",
+    "ingredients": [
+      {
+        "name": "코코넛",
+        "count": 1
+      },
+      {
+        "name": "파인애플",
+        "count": 1
+      },
+      {
+        "name": "매운 고추",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "shop",
+        "label": "진저 섬 리조트 바 (2,000골드)"
+      }
+    ]
+  },
+  "921": {
+    "nameKo": "오징어 먹물 라비올리",
+    "description": "디버프 효과를 방지합니다.",
+    "ingredients": [
+      {
+        "name": "오징어 먹물",
+        "count": 1
+      },
+      {
+        "name": "밀가루",
+        "count": 1
+      },
+      {
+        "name": "토마토",
+        "count": 1
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "전투 레벨 9"
+      }
+    ]
+  },
+  "MossSoup": {
+    "nameKo": "이끼 스프",
+    "description": "걸쭉하고 끈적거리지만, 먹을 수 있습니다.",
+    "ingredients": [
+      {
+        "name": "이끼",
+        "count": 20
+      }
+    ],
+    "sources": [
+      {
+        "kind": "skill",
+        "label": "채집 레벨 3"
+      }
+    ]
+  }
+}

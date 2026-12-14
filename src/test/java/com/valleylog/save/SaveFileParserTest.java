@@ -36,11 +36,15 @@ class SaveFileParserTest {
         assertThat(host.friendshipPoints()).containsEntry("Abigail", 2125).containsEntry("Lewis", 999);
         assertThat(host.cookingRecipesKnown()).containsExactly("Fried Egg", "Cookies", "Salad");
         assertThat(host.recipesCooked()).isEqualTo(Map.of("194", 3, "223", 1));
+        assertThat(host.skills().farming()).isEqualTo(new FarmSnapshot.Skill(6, 4500));
+        assertThat(host.skills().mining()).isEqualTo(new FarmSnapshot.Skill(4, 1500));
+        assertThat(host.skills().foraging()).isEqualTo(new FarmSnapshot.Skill(0, 0));
 
         FarmerData farmhand = save.farmers().get(1);
         assertThat(farmhand.host()).isFalse();
         assertThat(farmhand.fishCaught()).isEqualTo(Map.of("715", 4));
         assertThat(farmhand.friendshipPoints()).isEmpty();
+        assertThat(farmhand.skills().farming()).as("missing fields read as level 0").isEqualTo(new FarmSnapshot.Skill(0, 0));
     }
 
     @Test

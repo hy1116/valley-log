@@ -38,6 +38,32 @@ export interface FarmerProgress {
   fish: CollectionProgress
   friendships: Friendship[]
   cooking: CookingProgress
+  /** Base skill levels; null when the data came from an older mod version. */
+  skills?: Skills | null
+}
+
+export interface Skill {
+  level: number
+  /** Total experience points in the skill. */
+  experience: number
+}
+
+export interface Skills {
+  farming: Skill
+  fishing: Skill
+  foraging: Skill
+  mining: Skill
+  combat: Skill
+  luck: Skill
+}
+
+export type CommentItemType = 'fish' | 'museum' | 'cooking' | 'villagers'
+
+export interface Comment {
+  id: string
+  author: string
+  body: string
+  createdAt: string
 }
 
 export interface SaveProgress {
@@ -100,11 +126,67 @@ export interface Villager {
   marriageable: boolean
 }
 
+// Details are generated from the game files (tools/CatalogGen): Korean names and how to obtain each entry.
+
+export type SeasonId = 'spring' | 'summer' | 'fall' | 'winter'
+
+export interface Source {
+  kind: 'artifactSpot' | 'geode' | 'monster' | 'default' | 'friendship' | 'skill' | 'tv' | 'shop'
+  label: string
+  /** Chance per dig or drop, 0–1. */
+  chance?: number
+}
+
+interface BaseDetails {
+  nameKo: string
+  description?: string
+}
+
+export interface FishDetails extends BaseDetails {
+  difficulty?: number
+  /** e.g. "06:00–19:00"; absent when the fish can be caught at any time. */
+  times?: string[]
+  seasons?: SeasonId[]
+  weather?: 'sunny' | 'rainy' | 'any'
+  minFishingLevel?: number
+  crabPot?: 'ocean' | 'freshwater'
+  /** Fishing spots; seasons absent means all year. */
+  locations: { name: string; seasons?: SeasonId[] }[]
+  notes?: string[]
+}
+
+export interface MuseumDetails extends BaseDetails {
+  sources: Source[]
+  notes?: string[]
+}
+
+export interface CookingDetails extends BaseDetails {
+  ingredients: { name: string; count: number }[]
+  /** How to learn the recipe. */
+  sources: Source[]
+}
+
+export interface VillagerDetails {
+  nameKo: string
+  birthday?: { season: SeasonId; day: number }
+  loves?: string[]
+  likes?: string[]
+  universalLoves?: string[]
+}
+
+export interface CatalogDetails {
+  fish: Record<string, FishDetails>
+  museum: Record<string, MuseumDetails>
+  cooking: Record<string, CookingDetails>
+  villagers: Record<string, VillagerDetails>
+}
+
 export interface Catalog {
   fish: Fish[]
   museum: MuseumItem[]
   villagers: Villager[]
   cooking: CookingRecipe[]
+  details: CatalogDetails
 }
 
 export class ApiError extends Error {
@@ -160,13 +242,33 @@ export const api = {
     return { blob: await response.blob(), installId: response.headers.get('X-Install-Id') }
   },
 
+  getComments: (type: CommentItemType, itemId: string) =>
+    request<Comment[]>(`/api/comments/${type}/${encodeURIComponent(itemId)}`),
+
+  /** Returns the comment and the token needed to delete it later. */
+  postComment: (type: CommentItemType, itemId: string, author: string, body: string) =>
+    request<{ comment: Comment; deleteToken: string }>(`/api/comments/${type}/${encodeURIComponent(itemId)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ author, body }),
+    }),
+
+  deleteComment: async (id: string, deleteToken: string) => {
+    const response = await fetch(`/api/comments/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      headers: { 'X-Delete-Token': deleteToken },
+    })
+    if (!response.ok) throw new ApiError(response.status, response.statusText)
+  },
+
   getCatalog: async (): Promise<Catalog> => {
-    const [fish, museum, villagers, cooking] = await Promise.all([
+    const [fish, museum, villagers, cooking, details] = await Promise.all([
       request<Fish[]>('/api/catalog/fish'),
       request<MuseumItem[]>('/api/catalog/museum'),
       request<Villager[]>('/api/catalog/villagers'),
       request<CookingRecipe[]>('/api/catalog/cooking'),
+      request<CatalogDetails>('/api/catalog/details'),
     ])
-    return { fish, museum, villagers, cooking }
+    return { fish, museum, villagers, cooking, details }
   },
 }

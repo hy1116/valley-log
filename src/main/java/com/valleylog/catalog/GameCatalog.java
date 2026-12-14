@@ -3,17 +3,23 @@ package com.valleylog.catalog;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 
 import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Static Stardew Valley game data loaded from {@code classpath:catalog/*.json} at startup.
  * Fails fast if a file is missing or contains duplicate ids.
+ *
+ * <p>{@code catalog/details/*.json} hold display data per entry id (Korean names, how to obtain), generated from
+ * the game files by {@code tools/CatalogGen}. The server passes them through to the frontend without reading them.
  */
 @Component
 public class GameCatalog {
@@ -22,12 +28,18 @@ public class GameCatalog {
     private final Catalog<Fish> fish;
     private final Catalog<MuseumItem> museum;
     private final Catalog<CookingRecipe> cooking;
+    private final Map<String, Map<String, JsonNode>> details;
 
     public GameCatalog(JsonMapper jsonMapper) {
         this.villagers = load(jsonMapper, "villagers", new TypeReference<>() {});
         this.fish = load(jsonMapper, "fish", new TypeReference<>() {});
         this.museum = load(jsonMapper, "museum", new TypeReference<>() {});
         this.cooking = load(jsonMapper, "cooking", new TypeReference<>() {});
+        this.details = Map.of(
+                "villagers", loadDetails(jsonMapper, "villagers"),
+                "fish", loadDetails(jsonMapper, "fish"),
+                "museum", loadDetails(jsonMapper, "museum"),
+                "cooking", loadDetails(jsonMapper, "cooking"));
     }
 
     public Catalog<Villager> villagers() {
@@ -46,12 +58,26 @@ public class GameCatalog {
         return cooking;
     }
 
+    /** Display details by catalog name ("villagers", "fish", "museum", "cooking"), then by entry id. */
+    public Map<String, Map<String, JsonNode>> details() {
+        return details;
+    }
+
     private static <T extends CatalogEntry> Catalog<T> load(JsonMapper mapper, String name, TypeReference<List<T>> type) {
         var resource = new ClassPathResource("catalog/" + name + ".json");
         try (InputStream in = resource.getInputStream()) {
             return new Catalog<>(name, mapper.readValue(in, type));
         } catch (IOException e) {
             throw new UncheckedIOException("Failed to load catalog '" + name + "'", e);
+        }
+    }
+
+    private static Map<String, JsonNode> loadDetails(JsonMapper mapper, String name) {
+        var resource = new ClassPathResource("catalog/details/" + name + ".json");
+        try (InputStream in = resource.getInputStream()) {
+            return Map.copyOf(mapper.readValue(in, new TypeReference<LinkedHashMap<String, JsonNode>>() {}));
+        } catch (IOException e) {
+            throw new UncheckedIOException("Failed to load catalog details '" + name + "'", e);
         }
     }
 }

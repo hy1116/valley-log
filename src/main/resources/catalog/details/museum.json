@@ -1,0 +1,1930 @@
+{
+  "96": {
+    "nameKo": "드워프 두루마리 I",
+    "description": "드워프어가 적혀있는 빛바랜 양피지 두루마리. 붉은 매듭으로 묶여있습니다",
+    "sources": [
+      {
+        "kind": "monster",
+        "label": "초록 슬라임",
+        "chance": 0.005
+      },
+      {
+        "kind": "monster",
+        "label": "박쥐",
+        "chance": 0.005
+      },
+      {
+        "kind": "monster",
+        "label": "돌 골렘",
+        "chance": 0.005
+      },
+      {
+        "kind": "monster",
+        "label": "유충",
+        "chance": 0.005
+      },
+      {
+        "kind": "monster",
+        "label": "파리",
+        "chance": 0.005
+      },
+      {
+        "kind": "monster",
+        "label": "더기",
+        "chance": 0.005
+      },
+      {
+        "kind": "monster",
+        "label": "돌 게",
+        "chance": 0.005
+      },
+      {
+        "kind": "monster",
+        "label": "벌레",
+        "chance": 0.005
+      }
+    ],
+    "notes": [
+      "광산 1~39층 몬스터"
+    ]
+  },
+  "97": {
+    "nameKo": "드워프 두루마리 II",
+    "description": "드워프어가 적혀있는 빛바랜 양피지 두루마리. 녹색 리본으로 묶여있습니다.",
+    "sources": [
+      {
+        "kind": "monster",
+        "label": "먼지 정령",
+        "chance": 0.005
+      },
+      {
+        "kind": "monster",
+        "label": "서리 박쥐",
+        "chance": 0.005
+      },
+      {
+        "kind": "monster",
+        "label": "서리 젤리",
+        "chance": 0.005
+      },
+      {
+        "kind": "monster",
+        "label": "유령",
+        "chance": 0.005
+      },
+      {
+        "kind": "monster",
+        "label": "해골 전사",
+        "chance": 0.005
+      }
+    ],
+    "notes": [
+      "광산 40~79층 몬스터"
+    ]
+  },
+  "98": {
+    "nameKo": "드워프 두루마리 III",
+    "description": "드워프어가 적혀있는 빛바랜 양피지 두루마리. 파란 밧줄로 묶여있습니다.",
+    "sources": [
+      {
+        "kind": "monster",
+        "label": "용암 박쥐",
+        "chance": 0.005
+      },
+      {
+        "kind": "monster",
+        "label": "서리 젤리",
+        "chance": 0.015
+      },
+      {
+        "kind": "monster",
+        "label": "슬러지",
+        "chance": 0.005
+      },
+      {
+        "kind": "monster",
+        "label": "그림자 가이",
+        "chance": 0.005
+      },
+      {
+        "kind": "monster",
+        "label": "용암 게",
+        "chance": 0.005
+      },
+      {
+        "kind": "monster",
+        "label": "오징어 꼬마",
+        "chance": 0.005
+      },
+      {
+        "kind": "monster",
+        "label": "그림자 덩치",
+        "chance": 0.005
+      },
+      {
+        "kind": "monster",
+        "label": "그림자 주술사",
+        "chance": 0.005
+      },
+      {
+        "kind": "monster",
+        "label": "메탈 헤드",
+        "chance": 0.005
+      },
+      {
+        "kind": "monster",
+        "label": "호랑 슬라임",
+        "chance": 0.005
+      },
+      {
+        "kind": "monster",
+        "label": "핫 헤드",
+        "chance": 0.005
+      },
+      {
+        "kind": "monster",
+        "label": "그림자 저격수",
+        "chance": 0.005
+      },
+      {
+        "kind": "monster",
+        "label": "거미",
+        "chance": 0.005
+      },
+      {
+        "kind": "monster",
+        "label": "푸른 오징어",
+        "chance": 0.005
+      }
+    ],
+    "notes": [
+      "광산 80~119층 몬스터"
+    ]
+  },
+  "99": {
+    "nameKo": "드워프 두루마리 IV",
+    "description": "드워프어가 적혀있는 빛바랜 양피지 두루마리. 황금 사슬로 묶여있습니다.",
+    "sources": [
+      {
+        "kind": "monster",
+        "label": "초록 슬라임",
+        "chance": 0.001
+      },
+      {
+        "kind": "monster",
+        "label": "먼지 정령",
+        "chance": 0.001
+      },
+      {
+        "kind": "monster",
+        "label": "박쥐",
+        "chance": 0.001
+      },
+      {
+        "kind": "monster",
+        "label": "서리 박쥐",
+        "chance": 0.001
+      },
+      {
+        "kind": "monster",
+        "label": "용암 박쥐",
+        "chance": 0.001
+      },
+      {
+        "kind": "monster",
+        "label": "돌 골렘",
+        "chance": 0.001
+      },
+      {
+        "kind": "monster",
+        "label": "유충",
+        "chance": 0.001
+      },
+      {
+        "kind": "monster",
+        "label": "파리",
+        "chance": 0.001
+      },
+      {
+        "kind": "monster",
+        "label": "서리 젤리",
+        "chance": 0.001
+      },
+      {
+        "kind": "monster",
+        "label": "슬러지",
+        "chance": 0.001
+      },
+      {
+        "kind": "monster",
+        "label": "그림자 가이",
+        "chance": 0.001
+      },
+      {
+        "kind": "monster",
+        "label": "유령",
+        "chance": 0.001
+      },
+      {
+        "kind": "monster",
+        "label": "더기",
+        "chance": 0.001
+      },
+      {
+        "kind": "monster",
+        "label": "돌 게",
+        "chance": 0.001
+      },
+      {
+        "kind": "monster",
+        "label": "용암 게",
+        "chance": 0.001
+      },
+      {
+        "kind": "monster",
+        "label": "오징어 꼬마",
+        "chance": 0.001
+      },
+      {
+        "kind": "monster",
+        "label": "해골 전사",
+        "chance": 0.001
+      },
+      {
+        "kind": "monster",
+        "label": "그림자 덩치",
+        "chance": 0.001
+      },
+      {
+        "kind": "monster",
+        "label": "그림자 주술사",
+        "chance": 0.001
+      },
+      {
+        "kind": "monster",
+        "label": "메탈 헤드",
+        "chance": 0.001
+      },
+      {
+        "kind": "monster",
+        "label": "벌레",
+        "chance": 0.001
+      },
+      {
+        "kind": "monster",
+        "label": "미라",
+        "chance": 0.001
+      },
+      {
+        "kind": "monster",
+        "label": "거대 슬라임",
+        "chance": 0.001
+      },
+      {
+        "kind": "monster",
+        "label": "호랑 슬라임",
+        "chance": 0.001
+      },
+      {
+        "kind": "monster",
+        "label": "핫 헤드",
+        "chance": 0.001
+      },
+      {
+        "kind": "monster",
+        "label": "그림자 저격수",
+        "chance": 0.001
+      },
+      {
+        "kind": "monster",
+        "label": "거미",
+        "chance": 0.001
+      },
+      {
+        "kind": "monster",
+        "label": "푸른 오징어",
+        "chance": 0.001
+      }
+    ],
+    "notes": [
+      "광산 몬스터 (희귀)"
+    ]
+  },
+  "100": {
+    "nameKo": "깨진 암포라",
+    "description": "고대의 도자기. 건조하거나 젖은 물품을 운반하는 데에 사용됩니다.",
+    "sources": [
+      {
+        "kind": "artifactSpot",
+        "label": "펠리컨 마을",
+        "chance": 0.04
+      },
+      {
+        "kind": "geode",
+        "label": "유물 상자"
+      }
+    ]
+  },
+  "101": {
+    "nameKo": "화살촉",
+    "description": "사냥에 사용되는 투박하고 뾰족한 조각입니다.",
+    "sources": [
+      {
+        "kind": "artifactSpot",
+        "label": "산악 호수",
+        "chance": 0.02
+      },
+      {
+        "kind": "artifactSpot",
+        "label": "잉걸불 수액 숲",
+        "chance": 0.02
+      },
+      {
+        "kind": "artifactSpot",
+        "label": "버스 정류장",
+        "chance": 0.02
+      },
+      {
+        "kind": "geode",
+        "label": "유물 상자"
+      }
+    ]
+  },
+  "103": {
+    "nameKo": "고대 인형",
+    "description": "때가 낀 고대 인형. 장난감이나 장식, 혹은 어떤 의식에서 사용되었던 것 같습니다.",
+    "sources": [
+      {
+        "kind": "artifactSpot",
+        "label": "산악 호수",
+        "chance": 0.04
+      },
+      {
+        "kind": "artifactSpot",
+        "label": "잉걸불 수액 숲",
+        "chance": 0.03
+      },
+      {
+        "kind": "artifactSpot",
+        "label": "버스 정류장",
+        "chance": 0.03
+      },
+      {
+        "kind": "artifactSpot",
+        "label": "펠리컨 마을",
+        "chance": 0.01
+      },
+      {
+        "kind": "geode",
+        "label": "유물 상자"
+      }
+    ]
+  },
+  "104": {
+    "nameKo": "엘프 장신구",
+    "description": "더러워졌지만 여전히 아름답습니다. 측면에는 고대 엘프 언어로 추정되는 흐르는 듯한 글씨가 있습니다. 엘프의 뼈는 발견된 적이 없습니다.",
+    "sources": [
+      {
+        "kind": "artifactSpot",
+        "label": "잉걸불 수액 숲",
+        "chance": 0.01
+      },
+      {
+        "kind": "geode",
+        "label": "유물 상자"
+      }
+    ]
+  },
+  "105": {
+    "nameKo": "씹는 막대",
+    "description": "고대 사람들은 이를 닦기 위해 이런 막대기를 씹었습니다.",
+    "sources": [
+      {
+        "kind": "artifactSpot",
+        "label": "산악 호수",
+        "chance": 0.02
+      },
+      {
+        "kind": "artifactSpot",
+        "label": "잉걸불 수액 숲",
+        "chance": 0.02
+      },
+      {
+        "kind": "artifactSpot",
+        "label": "펠리컨 마을",
+        "chance": 0.01
+      },
+      {
+        "kind": "geode",
+        "label": "유물 상자"
+      },
+      {
+        "kind": "monster",
+        "label": "더기",
+        "chance": 0.02
+      },
+      {
+        "kind": "monster",
+        "label": "해골 전사",
+        "chance": 0.03
+      }
+    ]
+  },
+  "106": {
+    "nameKo": "화려한 부채",
+    "description": "이 아름다운 부채는 귀족 여성의 것으로 추정됩니다. 역사학자들에 의하면 계곡은 6번째 시대 즈음에 상류층들이 자주 가는 휴양지였다고 합니다.",
+    "sources": [
+      {
+        "kind": "artifactSpot",
+        "label": "펠리컨 해변",
+        "chance": 0.02
+      },
+      {
+        "kind": "artifactSpot",
+        "label": "잉걸불 수액 숲",
+        "chance": 0.01
+      },
+      {
+        "kind": "artifactSpot",
+        "label": "펠리컨 마을",
+        "chance": 0.008
+      },
+      {
+        "kind": "geode",
+        "label": "유물 상자"
+      },
+      {
+        "kind": "monster",
+        "label": "해골 전사",
+        "chance": 0.03
+      }
+    ]
+  },
+  "107": {
+    "nameKo": "공룡알",
+    "description": "거대한 공룡알... 게다가 껍데기조차 깨지지 않았습니다!",
+    "sources": [
+      {
+        "kind": "artifactSpot",
+        "label": "광산",
+        "chance": 0.01
+      },
+      {
+        "kind": "artifactSpot",
+        "label": "산악 호수",
+        "chance": 0.008
+      }
+    ]
+  },
+  "108": {
+    "nameKo": "희귀한 원반",
+    "description": "특이한 붉은 돌이 박혀있는 무거운 검은색 원반. 들고 있으면, 두려운 기분에 휩싸입니다.",
+    "sources": [
+      {
+        "kind": "artifactSpot",
+        "label": "광산",
+        "chance": 0.01
+      },
+      {
+        "kind": "geode",
+        "label": "유물 상자"
+      },
+      {
+        "kind": "monster",
+        "label": "박쥐",
+        "chance": 0.001
+      },
+      {
+        "kind": "monster",
+        "label": "서리 박쥐",
+        "chance": 0.001
+      },
+      {
+        "kind": "monster",
+        "label": "용암 박쥐",
+        "chance": 0.001
+      },
+      {
+        "kind": "monster",
+        "label": "그림자 가이",
+        "chance": 0.003
+      },
+      {
+        "kind": "monster",
+        "label": "그림자 덩치",
+        "chance": 0.003
+      },
+      {
+        "kind": "monster",
+        "label": "그림자 주술사",
+        "chance": 0.003
+      },
+      {
+        "kind": "monster",
+        "label": "그림자 저격수",
+        "chance": 0.003
+      },
+      {
+        "kind": "monster",
+        "label": "거미",
+        "chance": 0.003
+      }
+    ]
+  },
+  "109": {
+    "nameKo": "고대 검",
+    "description": "고대 검의 잔해입니다. 날은 대부분 녹슬었지만, 손잡이 부분은 섬세하게 제작되었습니다.",
+    "sources": [
+      {
+        "kind": "artifactSpot",
+        "label": "잉걸불 수액 숲",
+        "chance": 0.01
+      },
+      {
+        "kind": "artifactSpot",
+        "label": "산악 호수",
+        "chance": 0.008
+      },
+      {
+        "kind": "geode",
+        "label": "유물 상자"
+      }
+    ]
+  },
+  "110": {
+    "nameKo": "녹슨 숟가락",
+    "description": "10년은 되어 보이는 평범한 숟가락. 그렇게 흥미롭진 않습니다.",
+    "sources": [
+      {
+        "kind": "artifactSpot",
+        "label": "펠리컨 마을",
+        "chance": 0.05
+      },
+      {
+        "kind": "geode",
+        "label": "유물 상자"
+      }
+    ]
+  },
+  "111": {
+    "nameKo": "녹슨 징",
+    "description": "한때 카우보이의 장화에 붙어 있었을 오래된 징. 이 지역 사람들은 여러 세대 동안 동물을 키워왔던 것 같습니다.",
+    "sources": [
+      {
+        "kind": "artifactSpot",
+        "label": "농장",
+        "chance": 0.1
+      },
+      {
+        "kind": "geode",
+        "label": "유물 상자"
+      }
+    ]
+  },
+  "112": {
+    "nameKo": "녹슨 톱니바퀴",
+    "description": "어떤 고대 기계의 일부로 보이는, 모양이 잘 보존된 톱니바퀴. 드워프 기술일 수도 있습니다.",
+    "sources": [
+      {
+        "kind": "artifactSpot",
+        "label": "산악 호수",
+        "chance": 0.05
+      },
+      {
+        "kind": "geode",
+        "label": "유물 상자"
+      }
+    ]
+  },
+  "113": {
+    "nameKo": "닭 동상",
+    "description": "청동 받침대 위에 있는 닭 동상입니다. 이 지역의 고대인들은 닭을 무척 좋아했던 것 같습니다.",
+    "sources": [
+      {
+        "kind": "artifactSpot",
+        "label": "농장",
+        "chance": 0.1
+      },
+      {
+        "kind": "geode",
+        "label": "유물 상자"
+      }
+    ]
+  },
+  "114": {
+    "nameKo": "고대 씨앗",
+    "description": "어떤 고대 식물의 오래되고 마른 씨앗입니다. 아무리 봐도 죽은 지 오래된 것 같습니다...",
+    "sources": [
+      {
+        "kind": "artifactSpot",
+        "label": "잉걸불 수액 숲",
+        "chance": 0.01
+      },
+      {
+        "kind": "artifactSpot",
+        "label": "산악 호수",
+        "chance": 0.01
+      },
+      {
+        "kind": "geode",
+        "label": "유물 상자"
+      },
+      {
+        "kind": "monster",
+        "label": "유충",
+        "chance": 0.005
+      },
+      {
+        "kind": "monster",
+        "label": "파리",
+        "chance": 0.005
+      },
+      {
+        "kind": "monster",
+        "label": "벌레",
+        "chance": 0.005
+      }
+    ]
+  },
+  "115": {
+    "nameKo": "선사 시대 도구",
+    "description": "엄청나고 오래된, 땅 파는 도구의 한 종류.",
+    "sources": [
+      {
+        "kind": "artifactSpot",
+        "label": "버스 정류장",
+        "chance": 0.04
+      },
+      {
+        "kind": "artifactSpot",
+        "label": "산악 호수",
+        "chance": 0.03
+      },
+      {
+        "kind": "artifactSpot",
+        "label": "잉걸불 수액 숲",
+        "chance": 0.03
+      },
+      {
+        "kind": "geode",
+        "label": "유물 상자"
+      }
+    ]
+  },
+  "116": {
+    "nameKo": "말린 불가사리",
+    "description": "태고의 바다에서 온 불가사리입니다. 유달리 상태가 매우 좋은 표본입니다!",
+    "sources": [
+      {
+        "kind": "artifactSpot",
+        "label": "펠리컨 해변",
+        "chance": 0.1
+      },
+      {
+        "kind": "geode",
+        "label": "유물 상자"
+      }
+    ]
+  },
+  "117": {
+    "nameKo": "닻",
+    "description": "고대 해적의 물건이었을 수도 있습니다.",
+    "sources": [
+      {
+        "kind": "artifactSpot",
+        "label": "펠리컨 해변",
+        "chance": 0.05
+      },
+      {
+        "kind": "geode",
+        "label": "유물 상자"
+      }
+    ]
+  },
+  "118": {
+    "nameKo": "유리 파편",
+    "description": "수 세기 동안 파도에 의해 부드럽게 마모된 유리 파편들. 고대 모자이크나 목걸이의 일부였을 수도 있습니다.",
+    "sources": [
+      {
+        "kind": "artifactSpot",
+        "label": "펠리컨 해변",
+        "chance": 0.1
+      },
+      {
+        "kind": "geode",
+        "label": "유물 상자"
+      }
+    ]
+  },
+  "119": {
+    "nameKo": "뼈피리",
+    "description": "동물의 뼈를 깎아 만든 선사 시대의 관악기. 스산한 소리를 냅니다.",
+    "sources": [
+      {
+        "kind": "artifactSpot",
+        "label": "광산",
+        "chance": 0.02
+      },
+      {
+        "kind": "artifactSpot",
+        "label": "산악 호수",
+        "chance": 0.01
+      },
+      {
+        "kind": "artifactSpot",
+        "label": "잉걸불 수액 숲",
+        "chance": 0.01
+      },
+      {
+        "kind": "artifactSpot",
+        "label": "펠리컨 마을",
+        "chance": 0.005
+      },
+      {
+        "kind": "geode",
+        "label": "유물 상자"
+      }
+    ]
+  },
+  "120": {
+    "nameKo": "선사 시대 손도끼",
+    "description": "인간들이 사용한 거의 최초의 도구. 이 \"투박한\" 도구는 돌 두개를 서로 부딪혀 날카로운 면을 만들어서 제작했습니다.",
+    "sources": [
+      {
+        "kind": "artifactSpot",
+        "label": "산악 호수",
+        "chance": 0.05
+      },
+      {
+        "kind": "artifactSpot",
+        "label": "잉걸불 수액 숲",
+        "chance": 0.05
+      },
+      {
+        "kind": "artifactSpot",
+        "label": "버스 정류장",
+        "chance": 0.05
+      },
+      {
+        "kind": "geode",
+        "label": "유물 상자"
+      }
+    ]
+  },
+  "121": {
+    "nameKo": "드워프 투구",
+    "description": "드워프들이 자주 쓰는 투구. 두꺼운 판금이 떨어지는 잔해나 종유석으로부터 착용자를 보호해 줍니다.",
+    "sources": [
+      {
+        "kind": "artifactSpot",
+        "label": "광산",
+        "chance": 0.01
+      },
+      {
+        "kind": "geode",
+        "label": "유물 상자"
+      },
+      {
+        "kind": "geode",
+        "label": "정동석"
+      },
+      {
+        "kind": "geode",
+        "label": "전 정동석"
+      }
+    ]
+  },
+  "122": {
+    "nameKo": "드워프 도구",
+    "description": "드워프들이 한때 사용하던 고도로 발전된 장비의 한 조각. 아직 빛과 소리가 나지만, 어떤 원리로 작동하는지 알 수 없습니다.",
+    "sources": [
+      {
+        "kind": "artifactSpot",
+        "label": "광산",
+        "chance": 0.001
+      },
+      {
+        "kind": "geode",
+        "label": "유물 상자"
+      },
+      {
+        "kind": "geode",
+        "label": "마그마 정동석"
+      },
+      {
+        "kind": "geode",
+        "label": "전 정동석"
+      }
+    ]
+  },
+  "123": {
+    "nameKo": "고대 북",
+    "description": "나무와 동물 가죽으로 제작된 북. 낮게 울리는 소리를 냅니다.",
+    "sources": [
+      {
+        "kind": "artifactSpot",
+        "label": "광산",
+        "chance": 0.02
+      },
+      {
+        "kind": "artifactSpot",
+        "label": "버스 정류장",
+        "chance": 0.01
+      },
+      {
+        "kind": "artifactSpot",
+        "label": "잉걸불 수액 숲",
+        "chance": 0.01
+      },
+      {
+        "kind": "artifactSpot",
+        "label": "펠리컨 마을",
+        "chance": 0.005
+      },
+      {
+        "kind": "geode",
+        "label": "유물 상자"
+      },
+      {
+        "kind": "geode",
+        "label": "얼어붙은 정동석"
+      },
+      {
+        "kind": "geode",
+        "label": "전 정동석"
+      }
+    ]
+  },
+  "124": {
+    "nameKo": "황금 가면",
+    "description": "고대 마법 의식에 사용된 것 같은 으스스한 가면. 이마에 있는 홈에 큰 보라색 보석이 있습니다.",
+    "sources": [
+      {
+        "kind": "artifactSpot",
+        "label": "칼리코 사막",
+        "chance": 0.04
+      },
+      {
+        "kind": "geode",
+        "label": "유물 상자"
+      }
+    ]
+  },
+  "125": {
+    "nameKo": "황금 유물",
+    "description": "앞면에 상형 문자와 그림이 새겨져있는 황금 판.",
+    "sources": [
+      {
+        "kind": "artifactSpot",
+        "label": "칼리코 사막",
+        "chance": 0.06
+      },
+      {
+        "kind": "geode",
+        "label": "유물 상자"
+      }
+    ]
+  },
+  "126": {
+    "nameKo": "이상한 인형",
+    "description": "???",
+    "sources": [
+      {
+        "kind": "artifactSpot",
+        "label": "농장",
+        "chance": 0.001
+      },
+      {
+        "kind": "artifactSpot",
+        "label": "펠리컨 마을",
+        "chance": 0.001
+      },
+      {
+        "kind": "artifactSpot",
+        "label": "산악 호수",
+        "chance": 0.001
+      },
+      {
+        "kind": "artifactSpot",
+        "label": "잉걸불 수액 숲",
+        "chance": 0.001
+      },
+      {
+        "kind": "artifactSpot",
+        "label": "버스 정류장",
+        "chance": 0.001
+      },
+      {
+        "kind": "artifactSpot",
+        "label": "펠리컨 해변",
+        "chance": 0.001
+      },
+      {
+        "kind": "artifactSpot",
+        "label": "광산",
+        "chance": 0.001
+      }
+    ]
+  },
+  "127": {
+    "nameKo": "이상한 인형",
+    "description": "???",
+    "sources": [
+      {
+        "kind": "artifactSpot",
+        "label": "농장",
+        "chance": 0.001
+      },
+      {
+        "kind": "artifactSpot",
+        "label": "펠리컨 마을",
+        "chance": 0.001
+      },
+      {
+        "kind": "artifactSpot",
+        "label": "산악 호수",
+        "chance": 0.001
+      },
+      {
+        "kind": "artifactSpot",
+        "label": "잉걸불 수액 숲",
+        "chance": 0.001
+      },
+      {
+        "kind": "artifactSpot",
+        "label": "버스 정류장",
+        "chance": 0.001
+      },
+      {
+        "kind": "artifactSpot",
+        "label": "펠리컨 해변",
+        "chance": 0.001
+      },
+      {
+        "kind": "artifactSpot",
+        "label": "광산",
+        "chance": 0.001
+      }
+    ]
+  },
+  "579": {
+    "nameKo": "선사 시대 견갑골",
+    "description": "흔히 \"어깨뼈\"로 알려져 있습니다... 어느 종의 뼈인지는 확실하지 않습니다.",
+    "sources": [
+      {
+        "kind": "monster",
+        "label": "해골",
+        "chance": 0.005
+      }
+    ]
+  },
+  "580": {
+    "nameKo": "선사 시대 경골",
+    "description": "두껍고 튼튼한 다리뼈.",
+    "sources": [],
+    "notes": [
+      "뼈 노드 (진저 섬·화산 던전)",
+      "낚시 보물 상자"
+    ]
+  },
+  "581": {
+    "nameKo": "선사 시대 두개골",
+    "description": "분명 포유류의 두개골입니다.",
+    "sources": [],
+    "notes": [
+      "뼈 노드 (진저 섬·화산 던전)",
+      "낚시 보물 상자"
+    ]
+  },
+  "582": {
+    "nameKo": "손 뼈",
+    "description": "고대 시대부터 이런 작은 조각들이 지금까지 유지된 것이 신기합니다.",
+    "sources": [],
+    "notes": [
+      "뼈 노드 (진저 섬·화산 던전)",
+      "낚시 보물 상자"
+    ]
+  },
+  "583": {
+    "nameKo": "선사 시대 늑골",
+    "description": "여기저기 찔린 자국이 있는것으로 보아 이 갈비뼈는 누군가의 저녁식사였던 듯합니다.",
+    "sources": [],
+    "notes": [
+      "뼈 노드 (진저 섬·화산 던전)",
+      "낚시 보물 상자"
+    ]
+  },
+  "584": {
+    "nameKo": "선사 시대 척추골",
+    "description": "어떤 선사 시대 동물의 척추의 일부분입니다.",
+    "sources": [],
+    "notes": [
+      "뼈 노드 (진저 섬·화산 던전)",
+      "낚시 보물 상자"
+    ]
+  },
+  "585": {
+    "nameKo": "꼬리 뼈",
+    "description": "꼬리치고는 좀 짧습니다.",
+    "sources": [],
+    "notes": [
+      "뼈 노드 (진저 섬·화산 던전)",
+      "낚시 보물 상자"
+    ]
+  },
+  "586": {
+    "nameKo": "앵무조개 화석",
+    "description": "고대 산호초에서 떠밀려온 것 같습니다.",
+    "sources": [
+      {
+        "kind": "artifactSpot",
+        "label": "펠리컨 해변",
+        "chance": 0.03
+      }
+    ]
+  },
+  "587": {
+    "nameKo": "양서류 화석",
+    "description": "상대적으로 짧은 뒷다리로 보아 어떤 종류의 원시 두꺼비였던 듯합니다.",
+    "sources": [
+      {
+        "kind": "artifactSpot",
+        "label": "잉걸불 수액 숲",
+        "chance": 0.01
+      },
+      {
+        "kind": "artifactSpot",
+        "label": "산악 호수",
+        "chance": 0.01
+      }
+    ]
+  },
+  "588": {
+    "nameKo": "야자 화석",
+    "description": "야자 화석은 흔하지만, 이것은 특히나 잘 보존된 표본입니다.",
+    "sources": [
+      {
+        "kind": "artifactSpot",
+        "label": "칼리코 사막",
+        "chance": 0.1
+      },
+      {
+        "kind": "artifactSpot",
+        "label": "펠리컨 해변",
+        "chance": 0.01
+      }
+    ]
+  },
+  "589": {
+    "nameKo": "삼엽충",
+    "description": "게의 먼 친척으로, 이젠 멸종한지 오래입니다.",
+    "sources": [
+      {
+        "kind": "artifactSpot",
+        "label": "산악 호수",
+        "chance": 0.03
+      },
+      {
+        "kind": "artifactSpot",
+        "label": "잉걸불 수액 숲",
+        "chance": 0.03
+      }
+    ]
+  },
+  "60": {
+    "nameKo": "에메랄드",
+    "description": "밝은 초록빛의 보석.",
+    "sources": [
+      {
+        "kind": "monster",
+        "label": "해골 전사",
+        "chance": 0.04
+      },
+      {
+        "kind": "monster",
+        "label": "드워프 보초",
+        "chance": 0.1
+      }
+    ],
+    "notes": [
+      "광산 보석 노드 (40층 이상)"
+    ]
+  },
+  "62": {
+    "nameKo": "아쿠아마린",
+    "description": "아른아른 빛나는 청록색 보석.",
+    "sources": [
+      {
+        "kind": "monster",
+        "label": "드워프 보초",
+        "chance": 0.1
+      }
+    ],
+    "notes": [
+      "광산 보석 노드 (40층 이상)"
+    ]
+  },
+  "64": {
+    "nameKo": "루비",
+    "description": "진한 색과 아름다운 광택 덕에 많은 이들이 원하는 보석.",
+    "sources": [
+      {
+        "kind": "monster",
+        "label": "드워프 보초",
+        "chance": 0.1
+      }
+    ],
+    "notes": [
+      "광산 보석 노드 (80층 이상)"
+    ]
+  },
+  "66": {
+    "nameKo": "자수정",
+    "description": "보랏빛이 나는 석영.",
+    "sources": [
+      {
+        "kind": "monster",
+        "label": "초록 슬라임",
+        "chance": 0.015
+      },
+      {
+        "kind": "monster",
+        "label": "드워프 보초",
+        "chance": 0.1
+      }
+    ],
+    "notes": [
+      "광산 보석 노드 (1층 이상)"
+    ]
+  },
+  "68": {
+    "nameKo": "토파즈",
+    "description": "흔한 편이지만 아름다워서 값어치가 있습니다.",
+    "sources": [
+      {
+        "kind": "monster",
+        "label": "드워프 보초",
+        "chance": 0.1
+      }
+    ],
+    "notes": [
+      "광산 보석 노드 (1층 이상)"
+    ]
+  },
+  "70": {
+    "nameKo": "옥",
+    "description": "연한 초록색의 장식용 돌.",
+    "sources": [
+      {
+        "kind": "monster",
+        "label": "서리 젤리",
+        "chance": 0.02
+      },
+      {
+        "kind": "monster",
+        "label": "드워프 보초",
+        "chance": 0.1
+      }
+    ],
+    "notes": [
+      "광산 보석 노드 (40층 이상)"
+    ]
+  },
+  "72": {
+    "nameKo": "다이아몬드",
+    "description": "희귀하고 값비싼 보석.",
+    "sources": [
+      {
+        "kind": "monster",
+        "label": "야생 골렘",
+        "chance": 0.001
+      },
+      {
+        "kind": "monster",
+        "label": "슬러지",
+        "chance": 0.01
+      },
+      {
+        "kind": "monster",
+        "label": "더기",
+        "chance": 0.01
+      },
+      {
+        "kind": "monster",
+        "label": "화염구",
+        "chance": 0
+      },
+      {
+        "kind": "monster",
+        "label": "해골 전사",
+        "chance": 0.03
+      },
+      {
+        "kind": "monster",
+        "label": "호랑 슬라임",
+        "chance": 0.01
+      },
+      {
+        "kind": "monster",
+        "label": "드워프 보초",
+        "chance": 0.1
+      }
+    ],
+    "notes": [
+      "광산 다이아몬드 노드 (50층 이상)·해골 동굴"
+    ]
+  },
+  "74": {
+    "nameKo": "무지갯빛 파편",
+    "description": "유래를 알 수 없는 매우 희귀하고 강력한 물질.",
+    "sources": [
+      {
+        "kind": "geode",
+        "label": "전 정동석"
+      },
+      {
+        "kind": "monster",
+        "label": "해골 전사",
+        "chance": 0.01
+      },
+      {
+        "kind": "monster",
+        "label": "그림자 덩치",
+        "chance": 0.0005
+      },
+      {
+        "kind": "monster",
+        "label": "그림자 주술사",
+        "chance": 0.0005
+      },
+      {
+        "kind": "monster",
+        "label": "미라",
+        "chance": 0.001
+      },
+      {
+        "kind": "monster",
+        "label": "용",
+        "chance": 0.001
+      },
+      {
+        "kind": "monster",
+        "label": "그림자 저격수",
+        "chance": 0.0005
+      },
+      {
+        "kind": "monster",
+        "label": "거미",
+        "chance": 0.0005
+      },
+      {
+        "kind": "monster",
+        "label": "제왕 용",
+        "chance": 0.001
+      }
+    ],
+    "notes": [
+      "광산·해골 동굴의 희귀 드롭",
+      "오색 슬라임·보물 상자"
+    ]
+  },
+  "80": {
+    "nameKo": "석영",
+    "description": "동굴이나 광산에서 주로 발견되는 투명한 수정.",
+    "sources": [
+      {
+        "kind": "monster",
+        "label": "돌 골렘",
+        "chance": 0.1
+      },
+      {
+        "kind": "monster",
+        "label": "해골 마법사",
+        "chance": 0
+      },
+      {
+        "kind": "monster",
+        "label": "페퍼 렉스",
+        "chance": 0
+      }
+    ],
+    "notes": [
+      "광산 바닥에서 줍기 (1~39층)"
+    ]
+  },
+  "82": {
+    "nameKo": "불의 석영",
+    "description": "뜨거운 용암 근처에서 발견되는 붉게 빛나는 수정.",
+    "sources": [],
+    "notes": [
+      "광산 바닥에서 줍기 (80~119층)"
+    ]
+  },
+  "84": {
+    "nameKo": "얼어붙은 눈물",
+    "description": "예티의 얼어붙은 눈물로 만들어졌다는 수정.",
+    "sources": [
+      {
+        "kind": "monster",
+        "label": "먼지 정령",
+        "chance": 0.02
+      }
+    ],
+    "notes": [
+      "광산 바닥에서 줍기 (40~79층)"
+    ]
+  },
+  "86": {
+    "nameKo": "땅의 수정",
+    "description": "지면에서 발견되는 수지성의 물질.",
+    "sources": [
+      {
+        "kind": "monster",
+        "label": "야생 골렘",
+        "chance": 0.005
+      },
+      {
+        "kind": "monster",
+        "label": "더기",
+        "chance": 0.1
+      }
+    ],
+    "notes": [
+      "광산 바닥에서 줍기 (1~39층)"
+    ]
+  },
+  "538": {
+    "nameKo": "알라마이트",
+    "description": "특유의 형광성 때문에 돌 수집가들이 선호하는 돌입니다.",
+    "sources": [
+      {
+        "kind": "geode",
+        "label": "정동석"
+      },
+      {
+        "kind": "geode",
+        "label": "전 정동석"
+      }
+    ]
+  },
+  "539": {
+    "nameKo": "빅사이트",
+    "description": "정육면체 구조 때문에 인기 있는 어두운 금속 재질의 광물.",
+    "sources": [
+      {
+        "kind": "geode",
+        "label": "마그마 정동석"
+      },
+      {
+        "kind": "geode",
+        "label": "전 정동석"
+      }
+    ]
+  },
+  "540": {
+    "nameKo": "중정석",
+    "description": "최고급 표본은 사막 장미를 닮았습니다.",
+    "sources": [
+      {
+        "kind": "geode",
+        "label": "마그마 정동석"
+      },
+      {
+        "kind": "geode",
+        "label": "전 정동석"
+      }
+    ]
+  },
+  "541": {
+    "nameKo": "에어리나이트",
+    "description": "수정이 신기할 정도로 가볍습니다.",
+    "sources": [
+      {
+        "kind": "geode",
+        "label": "얼어붙은 정동석"
+      },
+      {
+        "kind": "geode",
+        "label": "전 정동석"
+      }
+    ]
+  },
+  "542": {
+    "nameKo": "방해석",
+    "description": "이 노란 수정은 빛나는 단괴들로 얼룩덜룩합니다.",
+    "sources": [
+      {
+        "kind": "geode",
+        "label": "정동석"
+      },
+      {
+        "kind": "geode",
+        "label": "전 정동석"
+      }
+    ]
+  },
+  "543": {
+    "nameKo": "백운석",
+    "description": "산호초, 혹은 수중 화산 근처에서 발생합니다.",
+    "sources": [
+      {
+        "kind": "geode",
+        "label": "마그마 정동석"
+      },
+      {
+        "kind": "geode",
+        "label": "전 정동석"
+      }
+    ]
+  },
+  "544": {
+    "nameKo": "에스퍼라이트",
+    "description": "자극을 받으면 수정이 밝은 녹색으로 빛납니다.",
+    "sources": [
+      {
+        "kind": "geode",
+        "label": "얼어붙은 정동석"
+      },
+      {
+        "kind": "geode",
+        "label": "전 정동석"
+      }
+    ]
+  },
+  "545": {
+    "nameKo": "플루오르 인회석",
+    "description": "사람 치아에서도 소량 발견됩니다.",
+    "sources": [
+      {
+        "kind": "geode",
+        "label": "얼어붙은 정동석"
+      },
+      {
+        "kind": "geode",
+        "label": "전 정동석"
+      }
+    ]
+  },
+  "546": {
+    "nameKo": "제미나이트",
+    "description": "밝게 빛나는 무리의 형태로 발생합니다.",
+    "sources": [
+      {
+        "kind": "geode",
+        "label": "얼어붙은 정동석"
+      },
+      {
+        "kind": "geode",
+        "label": "전 정동석"
+      }
+    ]
+  },
+  "547": {
+    "nameKo": "헬바이트",
+    "description": "삼각기둥 형태로 자랍니다.",
+    "sources": [
+      {
+        "kind": "geode",
+        "label": "마그마 정동석"
+      },
+      {
+        "kind": "geode",
+        "label": "전 정동석"
+      }
+    ]
+  },
+  "548": {
+    "nameKo": "잠보라이트",
+    "description": "수정이 너무나 촘촘히 뭉쳐있어서 털이 복슬복슬하게 난 모양을 연상시킵니다.",
+    "sources": [
+      {
+        "kind": "geode",
+        "label": "정동석"
+      },
+      {
+        "kind": "geode",
+        "label": "전 정동석"
+      }
+    ]
+  },
+  "549": {
+    "nameKo": "재고아이트",
+    "description": "미세한 수정들이 큰 부피로 모여서 반짝반짝 빛납니다.",
+    "sources": [
+      {
+        "kind": "geode",
+        "label": "정동석"
+      },
+      {
+        "kind": "geode",
+        "label": "전 정동석"
+      }
+    ]
+  },
+  "550": {
+    "nameKo": "남정석",
+    "description": "기하학적인 표면들이 유리처럼 매끄럽습니다.",
+    "sources": [
+      {
+        "kind": "geode",
+        "label": "얼어붙은 정동석"
+      },
+      {
+        "kind": "geode",
+        "label": "전 정동석"
+      }
+    ]
+  },
+  "551": {
+    "nameKo": "루나라이트",
+    "description": "홈이 패인 흰 구체 여럿이 단단히 뭉쳐있습니다.",
+    "sources": [
+      {
+        "kind": "geode",
+        "label": "얼어붙은 정동석"
+      },
+      {
+        "kind": "geode",
+        "label": "전 정동석"
+      }
+    ]
+  },
+  "552": {
+    "nameKo": "공작석",
+    "description": "인기 있는 장식용 돌로, 조각품이나 녹색 페인트를 만드는 데 사용됩니다.",
+    "sources": [
+      {
+        "kind": "geode",
+        "label": "정동석"
+      },
+      {
+        "kind": "geode",
+        "label": "전 정동석"
+      }
+    ]
+  },
+  "553": {
+    "nameKo": "넵튜나이트",
+    "description": "흔치 않게 빛을 잘 반사하는 칠흑 같은 수정.",
+    "sources": [
+      {
+        "kind": "geode",
+        "label": "마그마 정동석"
+      },
+      {
+        "kind": "geode",
+        "label": "전 정동석"
+      }
+    ]
+  },
+  "554": {
+    "nameKo": "레몬 스톤",
+    "description": "몇몇에 의하면 이 수정의 가루가 드워프들에겐 별미라고 합니다.",
+    "sources": [
+      {
+        "kind": "geode",
+        "label": "마그마 정동석"
+      },
+      {
+        "kind": "geode",
+        "label": "전 정동석"
+      }
+    ]
+  },
+  "555": {
+    "nameKo": "네코아이트",
+    "description": "아주 작은 분홍색 목초지에서 온 섬세한 조각들.",
+    "sources": [
+      {
+        "kind": "geode",
+        "label": "정동석"
+      },
+      {
+        "kind": "geode",
+        "label": "전 정동석"
+      }
+    ]
+  },
+  "556": {
+    "nameKo": "석웅황",
+    "description": "독성이 강하지만, 이 광물은 여러 가지 제조업과 민간요법에 사용됩니다.",
+    "sources": [
+      {
+        "kind": "geode",
+        "label": "정동석"
+      },
+      {
+        "kind": "geode",
+        "label": "전 정동석"
+      }
+    ]
+  },
+  "557": {
+    "nameKo": "석화된 슬라임",
+    "description": "한 100,000년쯤 되어 보입니다.",
+    "sources": [
+      {
+        "kind": "geode",
+        "label": "정동석"
+      },
+      {
+        "kind": "geode",
+        "label": "전 정동석"
+      }
+    ]
+  },
+  "558": {
+    "nameKo": "둥근 옥수",
+    "description": "전설에 의하면, 화난 천둥의 정령들이 이 돌을 서로에게 던졌다고 합니다.",
+    "sources": [
+      {
+        "kind": "geode",
+        "label": "정동석"
+      },
+      {
+        "kind": "geode",
+        "label": "전 정동석"
+      }
+    ]
+  },
+  "559": {
+    "nameKo": "황철석",
+    "description": "\"바보의 황금\"이라고 흔히 알려져 있습니다.",
+    "sources": [
+      {
+        "kind": "geode",
+        "label": "얼어붙은 정동석"
+      },
+      {
+        "kind": "geode",
+        "label": "전 정동석"
+      }
+    ]
+  },
+  "560": {
+    "nameKo": "바다수정",
+    "description": "옛 전설에 의하면 고대 인어들의 모자이크라고 합니다.",
+    "sources": [
+      {
+        "kind": "geode",
+        "label": "얼어붙은 정동석"
+      },
+      {
+        "kind": "geode",
+        "label": "전 정동석"
+      }
+    ]
+  },
+  "561": {
+    "nameKo": "유령수정",
+    "description": "수정 주변에 차가운 기운이 돌고 있습니다.",
+    "sources": [
+      {
+        "kind": "geode",
+        "label": "얼어붙은 정동석"
+      },
+      {
+        "kind": "geode",
+        "label": "전 정동석"
+      }
+    ]
+  },
+  "562": {
+    "nameKo": "호안석",
+    "description": "반짝이는 금 한줄기 덕에 수정의 전반적인 광채가 따뜻합니다.",
+    "sources": [
+      {
+        "kind": "geode",
+        "label": "마그마 정동석"
+      },
+      {
+        "kind": "geode",
+        "label": "전 정동석"
+      }
+    ]
+  },
+  "563": {
+    "nameKo": "벽옥",
+    "description": "윤기가 나도록 잘 닦으면 보기 좋은 광채가 납니다. 고대 시대부터 수천 년 동안 소중한 돌로 취급받았습니다.",
+    "sources": [
+      {
+        "kind": "geode",
+        "label": "마그마 정동석"
+      },
+      {
+        "kind": "geode",
+        "label": "전 정동석"
+      }
+    ]
+  },
+  "564": {
+    "nameKo": "오팔",
+    "description": "내부 구조 덕에 반사되는 빛이 무지갯빛을 냅니다.",
+    "sources": [
+      {
+        "kind": "geode",
+        "label": "얼어붙은 정동석"
+      },
+      {
+        "kind": "geode",
+        "label": "전 정동석"
+      }
+    ]
+  },
+  "565": {
+    "nameKo": "화단백석",
+    "description": "붉은 반점 때문에 이름이 붙여진, 희귀한 종류의 오팔.",
+    "sources": [
+      {
+        "kind": "geode",
+        "label": "마그마 정동석"
+      },
+      {
+        "kind": "geode",
+        "label": "전 정동석"
+      }
+    ]
+  },
+  "566": {
+    "nameKo": "천청석",
+    "description": "몇몇 초기 생물체의 뼈가 이 광석과 같은 재질로 만들어졌습니다.",
+    "sources": [
+      {
+        "kind": "geode",
+        "label": "정동석"
+      },
+      {
+        "kind": "geode",
+        "label": "전 정동석"
+      }
+    ]
+  },
+  "567": {
+    "nameKo": "대리석",
+    "description": "조각과 건축에 자주 쓰이는 인기 있는 광물입니다.",
+    "sources": [
+      {
+        "kind": "geode",
+        "label": "얼어붙은 정동석"
+      },
+      {
+        "kind": "geode",
+        "label": "전 정동석"
+      }
+    ]
+  },
+  "568": {
+    "nameKo": "사암",
+    "description": "붉은색과 갈색 줄무늬가 있는 흔한 돌의 한 종류.",
+    "sources": [
+      {
+        "kind": "geode",
+        "label": "정동석"
+      },
+      {
+        "kind": "geode",
+        "label": "전 정동석"
+      }
+    ]
+  },
+  "569": {
+    "nameKo": "화강암",
+    "description": "건축에 자주 사용되는 얼룩덜룩한 광물.",
+    "sources": [
+      {
+        "kind": "geode",
+        "label": "정동석"
+      },
+      {
+        "kind": "geode",
+        "label": "전 정동석"
+      }
+    ]
+  },
+  "570": {
+    "nameKo": "현무암",
+    "description": "엄청나게 뜨거운 마그마 근처에서 형성됩니다.",
+    "sources": [
+      {
+        "kind": "geode",
+        "label": "마그마 정동석"
+      },
+      {
+        "kind": "geode",
+        "label": "전 정동석"
+      }
+    ]
+  },
+  "571": {
+    "nameKo": "석회석",
+    "description": "정말 흔한 종류의 돌. 큰 가치는 없습니다.",
+    "sources": [
+      {
+        "kind": "geode",
+        "label": "정동석"
+      },
+      {
+        "kind": "geode",
+        "label": "전 정동석"
+      }
+    ]
+  },
+  "572": {
+    "nameKo": "동석",
+    "description": "부드러운 재질이라 조각품을 만드는 데에 자주 사용됩니다.",
+    "sources": [
+      {
+        "kind": "geode",
+        "label": "얼어붙은 정동석"
+      },
+      {
+        "kind": "geode",
+        "label": "전 정동석"
+      }
+    ]
+  },
+  "573": {
+    "nameKo": "적철석",
+    "description": "자성이 있는 주 성분이 철인 광물.",
+    "sources": [
+      {
+        "kind": "geode",
+        "label": "얼어붙은 정동석"
+      },
+      {
+        "kind": "geode",
+        "label": "전 정동석"
+      }
+    ]
+  },
+  "574": {
+    "nameKo": "이암",
+    "description": "점토나 진흙이 오랜 시간에 걸쳐 형성된 입자가 미세한 돌.",
+    "sources": [
+      {
+        "kind": "geode",
+        "label": "정동석"
+      },
+      {
+        "kind": "geode",
+        "label": "전 정동석"
+      }
+    ]
+  },
+  "575": {
+    "nameKo": "흑요석",
+    "description": "용암이 급격하게 식으면서 형성된 유리 같은 광물.",
+    "sources": [
+      {
+        "kind": "geode",
+        "label": "마그마 정동석"
+      },
+      {
+        "kind": "geode",
+        "label": "전 정동석"
+      }
+    ]
+  },
+  "576": {
+    "nameKo": "점판암",
+    "description": "물에 대한 저항력이 많이 좋아서 지붕 소재로 많이 사용됩니다.",
+    "sources": [
+      {
+        "kind": "geode",
+        "label": "정동석"
+      },
+      {
+        "kind": "geode",
+        "label": "전 정동석"
+      }
+    ]
+  },
+  "577": {
+    "nameKo": "요정석",
+    "description": "옛 광부들의 노래를 들어보면 이 돌은 고대 요정의 뼈가 굳어 만들어졌다고 합니다.",
+    "sources": [
+      {
+        "kind": "geode",
+        "label": "얼어붙은 정동석"
+      },
+      {
+        "kind": "geode",
+        "label": "전 정동석"
+      }
+    ]
+  },
+  "578": {
+    "nameKo": "별조각",
+    "description": "아무도 이것이 어떻게 형성되었는지 모릅니다. 몇몇 과학자에 의하면 미세한 구조가 부자연스러운 규칙성을 나타낸다고 주장합니다.",
+    "sources": [
+      {
+        "kind": "geode",
+        "label": "마그마 정동석"
+      },
+      {
+        "kind": "geode",
+        "label": "전 정동석"
+      }
+    ]
+  }
+}

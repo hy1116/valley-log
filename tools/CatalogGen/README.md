@@ -1,0 +1,20 @@
+# CatalogGen
+
+Generates `src/main/resources/catalog/details/*.json` from the installed game: Korean names and
+descriptions (the game's official translation), and how each catalog entry is obtained (fishing spots,
+seasons, times and weather; artifact spots, geodes and monster drops; recipe ingredients and how to learn
+them; villager birthdays and gift tastes).
+
+Only ids already in `src/main/resources/catalog/*.json` are written: those files still decide what counts
+toward a collection. Run it again after a game update or after adding an id there.
+
+Requires the .NET SDK and Stardew Valley 1.6 (it reads the game's DLLs and `Content` folder).
+
+```sh
+dotnet run --project tools/CatalogGen
+# or, if the game is not in the default Steam folder:
+dotnet run --project tools/CatalogGen -p:GamePath="D:/Games/Stardew Valley" -- "D:/Games/Stardew Valley/Content"
+```
+
+Some sources are not in the game data (they are decided in the game's code), such as mine-floor fish,
+gem nodes and bone nodes. Those are written by hand in `Program.cs` (`FishNotes`, `MuseumNotes`).

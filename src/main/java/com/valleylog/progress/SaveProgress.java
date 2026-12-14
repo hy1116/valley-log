@@ -3,6 +3,7 @@ package com.valleylog.progress;
 import java.util.List;
 
 import com.valleylog.farm.FarmSnapshot.GameDate;
+import com.valleylog.farm.FarmSnapshot.Skills;
 
 /** Progress of a whole save. Museum donations are shared by all farmers; the rest is per farmer. */
 public record SaveProgress(
@@ -20,7 +21,9 @@ public record SaveProgress(
             long totalMoneyEarned,
             CollectionProgress fish,
             List<Friendship> friendships,
-            CookingProgress cooking) {}
+            CookingProgress cooking,
+            /** Null when the data came from an older mod version. */
+            Skills skills) {}
 
     /**
      * @param cooked   dishes cooked at least once (this is what counts for Gourmet Chef)

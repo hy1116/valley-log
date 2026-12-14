@@ -1,6 +1,17 @@
 import type { GameDate } from './api'
 
-const SEASONS: Record<string, string> = { spring: '봄', summer: '여름', fall: '가을', winter: '겨울' }
+export const SEASONS: Record<string, string> = { spring: '봄', summer: '여름', fall: '가을', winter: '겨울' }
+
+/** "봄·가을", or "사계절" for all four. */
+export function formatSeasons(seasons: string[] | undefined) {
+  if (!seasons || seasons.length === 0 || seasons.length === 4) return '사계절'
+  return seasons.map((s) => SEASONS[s] ?? s).join('·')
+}
+
+/** 0.005 -> "0.5%". */
+export function formatChance(chance: number) {
+  return `${Number((chance * 100).toFixed(2))}%`
+}
 
 export function formatGameDate(date: GameDate) {
   return `${date.year}년차 ${SEASONS[date.season] ?? date.season} ${date.day}일`

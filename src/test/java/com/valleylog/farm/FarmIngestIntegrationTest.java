@@ -77,7 +77,8 @@ class FarmIngestIntegrationTest {
                 .hasPathSatisfying("$.mods[0].version", v -> v.assertThat().isEqualTo("1.49.0"))
                 .hasPathSatisfying("$.installId", v -> v.assertThat().isEqualTo("VL-ABCD-2345"))
                 .hasPathSatisfying("$.progress.farmers[0].cooking.cooked.completed", v -> v.assertThat().isEqualTo(1))
-                .hasPathSatisfying("$.progress.farmers[0].cooking.knownIds.length()", v -> v.assertThat().isEqualTo(2));
+                .hasPathSatisfying("$.progress.farmers[0].cooking.knownIds.length()", v -> v.assertThat().isEqualTo(2))
+                .hasPathSatisfying("$.progress.farmers[0].skills.farming.level", v -> v.assertThat().isEqualTo(6));
         assertThat(recorder.events).extracting(FarmUpdatedEvent::farmId).containsExactly(farmId);
     }
 
@@ -153,7 +154,8 @@ class FarmIngestIntegrationTest {
                     "fishCaught": {%s},
                     "friendshipPoints": {"Abigail": 1000},
                     "cookingRecipesKnown": ["Fried Egg", "Omelet"],
-                    "recipesCooked": {"194": 2}
+                    "recipesCooked": {"194": 2},
+                    "skills": {"farming": {"level": 6, "experience": 4500}, "fishing": {"level": 3, "experience": 900}, "foraging": {"level": 0, "experience": 0}, "mining": {"level": 4, "experience": 1500}, "combat": {"level": 0, "experience": 0}, "luck": {"level": 0, "experience": 0}}
                   }]
                 }
                 """.formatted(capturedAt, fish);

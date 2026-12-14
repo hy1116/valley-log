@@ -48,6 +48,24 @@ class GameCatalogTest {
     }
 
     @Test
+    void everyEntryHasKoreanDetails() {
+        var catalogs = java.util.Map.of(
+                "villagers", catalog.villagers().all(),
+                "fish", catalog.fish().all(),
+                "museum", catalog.museum().all(),
+                "cooking", catalog.cooking().all());
+        catalogs.forEach((name, entries) -> {
+            var details = catalog.details().get(name);
+            assertThat(entries).as(name).allSatisfy(entry -> {
+                assertThat(details).as("%s details", name).containsKey(entry.id());
+                assertThat(details.get(entry.id()).get("nameKo").asString()).as("%s %s nameKo", name, entry.id()).isNotBlank();
+            });
+        });
+        assertThat(catalog.details().get("fish").get("128").get("nameKo").asString()).isEqualTo("복어");
+        assertThat(catalog.details().get("cooking").get("223").get("sources")).isNotEmpty();
+    }
+
+    @Test
     void rejectsDuplicateIds() {
         var duplicated = List.of(new Villager("Abigail", "Abigail", true), new Villager("Abigail", "Abby", true));
         assertThatThrownBy(() -> new Catalog<>("villagers", duplicated))

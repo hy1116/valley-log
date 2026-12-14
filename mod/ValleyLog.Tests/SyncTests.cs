@@ -293,7 +293,10 @@ namespace ValleyLog.Tests
                 FishCaught: new SortedDictionary<string, int>(StringComparer.Ordinal) { ["128"] = fish, ["Goby"] = 1 },
                 FriendshipPoints: new SortedDictionary<string, int>(StringComparer.Ordinal) { ["Abigail"] = 2125 },
                 CookingRecipesKnown: new[] { "Fried Egg", "Omelet" },
-                RecipesCooked: new SortedDictionary<string, int>(StringComparer.Ordinal) { ["194"] = 2 });
+                RecipesCooked: new SortedDictionary<string, int>(StringComparer.Ordinal) { ["194"] = 2 },
+                Skills: new Skills(
+                    Farming: new Skill(6, 4500), Fishing: new Skill(3, 900), Foraging: new Skill(2, 400),
+                    Mining: new Skill(4, 1500), Combat: new Skill(1, 150), Luck: new Skill(0, 0)));
             return new FarmSnapshot(
                 CapturedAt: new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero),
                 GameVersion: "1.6.15",

@@ -25,6 +25,7 @@ namespace ValleyLog.Sync
     /// <param name="FriendshipPoints">Villager internal name → friendship points.</param>
     /// <param name="CookingRecipesKnown">Names of learned cooking recipes.</param>
     /// <param name="RecipesCooked">Unqualified dish id → times cooked.</param>
+    /// <param name="Skills">Skill levels without food or equipment buffs.</param>
     public sealed record FarmerData(
         long UniqueId,
         string Name,
@@ -34,5 +35,12 @@ namespace ValleyLog.Sync
         IReadOnlyDictionary<string, int> FishCaught,
         IReadOnlyDictionary<string, int> FriendshipPoints,
         IReadOnlyList<string>? CookingRecipesKnown = null,
-        IReadOnlyDictionary<string, int>? RecipesCooked = null);
+        IReadOnlyDictionary<string, int>? RecipesCooked = null,
+        Skills? Skills = null);
+
+    public sealed record Skills(Skill Farming, Skill Fishing, Skill Foraging, Skill Mining, Skill Combat, Skill Luck);
+
+    /// <param name="Level">Base level (0–10).</param>
+    /// <param name="Experience">Total experience points in the skill.</param>
+    public sealed record Skill(int Level, int Experience);
 }

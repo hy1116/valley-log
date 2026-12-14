@@ -1,13 +1,15 @@
 import { ArrowRight, Coins, CookingPot, Fish, Heart, Landmark, LayoutDashboard, Puzzle, Search, Sprout, TrendingUp, type LucideIcon } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { Link, NavLink, useParams } from 'react-router'
+import { Link, NavLink, useParams, useSearchParams } from 'react-router'
 import { ApiError, api, type Catalog, type FarmerProgress, type InstalledMod, type SaveProgress } from '../api'
 import Filters from '../components/Filters'
-import { matches, type StatusFilter } from '../filters'
+import { STATUS_FILTERS, matches, type StatusFilter } from '../filters'
+import ItemDetail, { type DetailSection } from './ItemDetail'
 import FriendshipList from '../components/FriendshipList'
 import ItemGrid, { type Item } from '../components/ItemGrid'
 import LiveBadge from '../components/LiveBadge'
 import ProgressBar from '../components/ProgressBar'
+import SkillsPanel from '../components/SkillsPanel'
 import { formatAgo, formatGameDate, formatGold, percent } from '../format'
 import { isMaxed } from '../friendship'
 import { rememberFarm } from '../recentFarms'
@@ -41,13 +43,15 @@ function newlyDone(previous: SaveProgress | null, next: SaveProgress, farmerInde
 }
 
 export default function FarmPage() {
-  const { farmId = '', section = 'overview' } = useParams()
+  const { farmId = '', section = 'overview', itemId } = useParams()
   const current = (SECTIONS.some((s) => s.id === section) ? section : 'overview') as Section
   // Remount per farm so the live connection, selection and highlights start fresh.
-  return <FarmDashboard key={farmId} farmId={farmId} section={current} />
+  return <FarmDashboard key={farmId} farmId={farmId} section={current} itemId={itemId} />
 }
 
-function FarmDashboard({ farmId, section }: { farmId: string; section: Section }) {
+const DETAIL_SECTIONS: Section[] = ['fish', 'cooking', 'museum', 'friends']
+
+function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: Section; itemId?: string }) {
   const { farm, status, error } = useLiveFarm(farmId)
   const [catalog, setCatalog] = useState<Catalog | null>(null)
   const [farmerIndex, setFarmerIndex] = useState(0)
@@ -108,7 +112,7 @@ function FarmDashboard({ farmId, section }: { farmId: string; section: Section }
         <Link to="/" className="brand" aria-label="Valley Log 홈"><Sprout size={20} /><span className="brand-text">Valley Log</span></Link>
         <nav className="side-nav" aria-label="섹션">
           {SECTIONS.map(({ id, label, icon: Icon, path }) => (
-            <NavLink key={id} to={base + path} end className={({ isActive }) => (isActive ? 'nav-item active' : 'nav-item')}>
+            <NavLink key={id} to={base + path} end={id === 'overview'} className={({ isActive }) => (isActive ? 'nav-item active' : 'nav-item')}>
               <Icon size={16} />
               <span>{label}</span>
               {counts[id] && <span className="nav-count">{counts[id][0]}/{counts[id][1]}</span>}
@@ -153,10 +157,17 @@ function FarmDashboard({ farmId, section }: { farmId: string; section: Section }
           <>
             {section === 'overview' && <Overview base={base} progress={progress} farmer={farmer} />}
             {section !== 'overview' && section !== 'mods' && !catalog && <p className="empty">도감 데이터를 불러오는 중…</p>}
-            {section === 'fish' && catalog && <FishSection catalog={catalog} farmer={farmer} flash={flash} />}
-            {section === 'cooking' && catalog && <CookingSection catalog={catalog} farmer={farmer} flash={flash} />}
-            {section === 'museum' && catalog && <MuseumSection catalog={catalog} progress={progress} flash={flash} />}
-            {section === 'friends' && catalog && <FriendsSection catalog={catalog} farmer={farmer} flash={flash} />}
+            {itemId && catalog && DETAIL_SECTIONS.includes(section) ? (
+              <ItemDetail section={section as DetailSection} itemId={itemId} catalog={catalog} progress={progress}
+                farmer={farmer} backTo={`${base}/${section}`} />
+            ) : (
+              <>
+                {section === 'fish' && catalog && <FishSection base={base} catalog={catalog} farmer={farmer} flash={flash} />}
+                {section === 'cooking' && catalog && <CookingSection base={base} catalog={catalog} farmer={farmer} flash={flash} />}
+                {section === 'museum' && catalog && <MuseumSection base={base} catalog={catalog} progress={progress} flash={flash} />}
+                {section === 'friends' && catalog && <FriendsSection base={base} catalog={catalog} farmer={farmer} flash={flash} />}
+              </>
+            )}
             {section === 'mods' && <ModsSection mods={farm?.mods ?? null} />}
           </>
         )}
@@ -173,6 +184,7 @@ function Overview({ base, progress, farmer }: { base: string; progress: SaveProg
         <Stat icon={Coins} label="보유 골드" value={formatGold(farmer.money)} />
         <Stat icon={TrendingUp} label="총 수익" value={formatGold(farmer.totalMoneyEarned)} />
       </div>
+      <SkillsPanel skills={farmer.skills} />
       <div className="card-grid">
         <CollectionCard to={`${base}/fish`} icon={Fish} title="물고기" description="낚시·통발로 잡은 물고기"
           done={farmer.fish.completed} total={farmer.fish.total} />
@@ -238,90 +250,137 @@ function SectionHeader({ title, done, total, children }: { title: string; done: 
   )
 }
 
+/** Search and status filter, kept in the URL so they survive opening a detail page and coming back. */
 function useFilter() {
-  const [query, setQuery] = useState('')
-  const [status, setStatus] = useState<StatusFilter>('all')
-  return { query, setQuery, status, setStatus }
+  const [params, setParams] = useSearchParams()
+  const query = params.get('q') ?? ''
+  const statusParam = params.get('status') as StatusFilter | null
+  const status = statusParam && STATUS_FILTERS.includes(statusParam) ? statusParam : 'all'
+  const update = (key: string, value: string, fallback: string) =>
+    setParams((current) => {
+      const next = new URLSearchParams(current)
+      if (value === fallback) next.delete(key)
+      else next.set(key, value)
+      return next
+    }, { replace: true })
+  return {
+    query,
+    setQuery: (q: string) => update('q', q, ''),
+    status,
+    setStatus: (s: StatusFilter) => update('status', s, 'all'),
+  }
 }
 
-function FishSection({ catalog, farmer, flash }: { catalog: Catalog; farmer: FarmerProgress; flash: Set<string> }) {
+/** Catalog entries as grid items: Korean name, with the English one kept for search. */
+interface NamedItem extends Item {
+  englishName: string
+}
+
+function FishSection({ base, catalog, farmer, flash }: { base: string; catalog: Catalog; farmer: FarmerProgress; flash: Set<string> }) {
   const f = useFilter()
   const done = new Set(farmer.fish.completedIds)
-  const items = useMemo<Item[]>(
-    () => catalog.fish.filter((x) => x.type !== 'LEGENDARY_FAMILY').map((x) => ({ id: x.id, name: x.name, badge: FISH_TAGS[x.type] })),
+  const items = useMemo<NamedItem[]>(
+    () => catalog.fish.filter((x) => x.type !== 'LEGENDARY_FAMILY').map((x) => ({
+      id: x.id,
+      name: catalog.details.fish[x.id]?.nameKo ?? x.name,
+      englishName: x.name,
+      badge: FISH_TAGS[x.type],
+    })),
     [catalog],
   )
   return (
     <section className="stack">
       <SectionHeader title="물고기 도감" done={farmer.fish.completed} total={farmer.fish.total}>
-        <Filters query={f.query} onQuery={f.setQuery} status={f.status} onStatus={f.setStatus} placeholder="물고기 검색" />
+        <Filters query={f.query} onQuery={f.setQuery} status={f.status} onStatus={f.setStatus} placeholder="물고기 검색 (한글·영어)" />
       </SectionHeader>
-      <ItemGrid items={items.filter((i) => matches(i.name, done.has(i.id), f.query, f.status))} doneIds={done} highlightIds={flash} />
+      <ItemGrid
+        items={items.filter((i) => matches([i.name, i.englishName], done.has(i.id), f.query, f.status))}
+        doneIds={done}
+        highlightIds={flash}
+        linkTo={(id) => `${base}/fish/${id}`}
+      />
     </section>
   )
 }
 
-function CookingSection({ catalog, farmer, flash }: { catalog: Catalog; farmer: FarmerProgress; flash: Set<string> }) {
+function CookingSection({ base, catalog, farmer, flash }: { base: string; catalog: Catalog; farmer: FarmerProgress; flash: Set<string> }) {
   const f = useFilter()
   const cooked = new Set(farmer.cooking.cooked.completedIds)
   const known = new Set(farmer.cooking.knownIds)
   const learnedOnly = farmer.cooking.knownIds.filter((id) => !cooked.has(id)).length
-  const items = useMemo<Item[]>(() => catalog.cooking.map((r) => ({ id: r.id, name: r.name })), [catalog])
+  const items = useMemo<NamedItem[]>(
+    () => catalog.cooking.map((r) => ({ id: r.id, name: catalog.details.cooking[r.id]?.nameKo ?? r.name, englishName: r.name })),
+    [catalog],
+  )
   return (
     <section className="stack">
       <SectionHeader title="요리 도감" done={farmer.cooking.cooked.completed} total={farmer.cooking.cooked.total}>
         <p className="muted small">
           레시피만 알고 아직 만들지 않은 요리 {learnedOnly}개 · 모르는 레시피 {catalog.cooking.length - known.size}개
         </p>
-        <Filters query={f.query} onQuery={f.setQuery} status={f.status} onStatus={f.setStatus} placeholder="요리 검색" />
+        <Filters query={f.query} onQuery={f.setQuery} status={f.status} onStatus={f.setStatus} placeholder="요리 검색 (한글·영어)" />
       </SectionHeader>
       <ItemGrid
-        items={items.filter((i) => matches(i.name, cooked.has(i.id), f.query, f.status))}
+        items={items.filter((i) => matches([i.name, i.englishName], cooked.has(i.id), f.query, f.status))}
         doneIds={cooked}
         highlightIds={flash}
         partial={{ ids: known, label: '레시피 보유' }}
+        linkTo={(id) => `${base}/cooking/${id}`}
       />
     </section>
   )
 }
 
-function MuseumSection({ catalog, progress, flash }: { catalog: Catalog; progress: SaveProgress; flash: Set<string> }) {
+function MuseumSection({ base, catalog, progress, flash }: { base: string; catalog: Catalog; progress: SaveProgress; flash: Set<string> }) {
   const f = useFilter()
   const done = new Set(progress.museum.completedIds)
-  const groups = [
-    { title: '유물', items: catalog.museum.filter((m) => m.kind === 'ARTIFACT') },
-    { title: '광물', items: catalog.museum.filter((m) => m.kind === 'MINERAL') },
-  ]
+  const groups = useMemo(() => {
+    const named = (kind: 'ARTIFACT' | 'MINERAL'): NamedItem[] => catalog.museum
+      .filter((m) => m.kind === kind)
+      .map((m) => ({ id: m.id, name: catalog.details.museum[m.id]?.nameKo ?? m.name, englishName: m.name }))
+    return [
+      { title: '유물', items: named('ARTIFACT') },
+      { title: '광물', items: named('MINERAL') },
+    ]
+  }, [catalog])
   return (
     <section className="stack">
       <SectionHeader title="박물관 기증" done={progress.museum.completed} total={progress.museum.total}>
-        <Filters query={f.query} onQuery={f.setQuery} status={f.status} onStatus={f.setStatus} placeholder="유물·광물 검색" />
+        <Filters query={f.query} onQuery={f.setQuery} status={f.status} onStatus={f.setStatus} placeholder="유물·광물 검색 (한글·영어)" />
       </SectionHeader>
       {groups.map((g) => (
         <div key={g.title} className="stack-sm">
           <h3 className="group-title">
             {g.title} <span className="muted">{g.items.filter((i) => done.has(i.id)).length} / {g.items.length}</span>
           </h3>
-          <ItemGrid items={g.items.filter((i) => matches(i.name, done.has(i.id), f.query, f.status))} doneIds={done} highlightIds={flash} />
+          <ItemGrid
+            items={g.items.filter((i) => matches([i.name, i.englishName], done.has(i.id), f.query, f.status))}
+            doneIds={done}
+            highlightIds={flash}
+            linkTo={(id) => `${base}/museum/${id}`}
+          />
         </div>
       ))}
     </section>
   )
 }
 
-function FriendsSection({ catalog, farmer, flash }: { catalog: Catalog; farmer: FarmerProgress; flash: Set<string> }) {
+function FriendsSection({ base, catalog, farmer, flash }: { base: string; catalog: Catalog; farmer: FarmerProgress; flash: Set<string> }) {
   const f = useFilter()
   const marriageable = new Set(catalog.villagers.filter((v) => v.marriageable).map((v) => v.id))
   const maxed = farmer.friendships.filter(isMaxed).length
+  const nameOf = (x: { villagerId: string; name: string }) => catalog.details.villagers[x.villagerId]?.nameKo ?? x.name
   return (
     <section className="stack">
       <SectionHeader title="주민 호감도" done={maxed} total={farmer.friendships.length}>
-        <Filters query={f.query} onQuery={f.setQuery} status={f.status} onStatus={f.setStatus} placeholder="주민 검색" />
+        <Filters query={f.query} onQuery={f.setQuery} status={f.status} onStatus={f.setStatus} placeholder="주민 검색 (한글·영어)" />
       </SectionHeader>
       <FriendshipList
-        friendships={farmer.friendships.filter((x) => matches(x.name, isMaxed(x), f.query, f.status))}
+        friendships={farmer.friendships.filter((x) => matches([nameOf(x), x.name], isMaxed(x), f.query, f.status))}
         marriageable={marriageable}
         highlightIds={flash}
+        nameOf={nameOf}
+        linkTo={(id) => `${base}/friends/${id}`}
       />
     </section>
   )

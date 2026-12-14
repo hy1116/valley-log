@@ -1,10 +1,13 @@
 package com.valleylog.catalog;
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import tools.jackson.databind.JsonNode;
 
 /** Read-only access to static game data for the frontend. */
 @RestController
@@ -35,5 +38,11 @@ public class CatalogController {
     @GetMapping("/cooking")
     public List<CookingRecipe> cooking() {
         return catalog.cooking().all();
+    }
+
+    /** Korean names and how to obtain each entry, by catalog name then by entry id. */
+    @GetMapping("/details")
+    public Map<String, Map<String, JsonNode>> details() {
+        return catalog.details();
     }
 }

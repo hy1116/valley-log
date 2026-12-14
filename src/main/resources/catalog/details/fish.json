@@ -1,0 +1,1663 @@
+{
+  "128": {
+    "nameKo": "복어",
+    "description": "위협을 받으면 부풀어 오릅니다.",
+    "difficulty": 80,
+    "times": [
+      "12:00–16:00"
+    ],
+    "seasons": [
+      "summer"
+    ],
+    "weather": "sunny",
+    "locations": [
+      {
+        "name": "펠리컨 해변",
+        "seasons": [
+          "summer"
+        ]
+      },
+      {
+        "name": "진저 섬 남쪽"
+      },
+      {
+        "name": "진저 섬 남동쪽"
+      },
+      {
+        "name": "해적의 만"
+      },
+      {
+        "name": "진저 섬 서쪽 (바다)"
+      }
+    ]
+  },
+  "129": {
+    "nameKo": "멸치",
+    "description": "바다에서 발견되는 작은 은색 생선.",
+    "difficulty": 30,
+    "times": [
+      "06:00–02:00"
+    ],
+    "seasons": [
+      "spring",
+      "fall"
+    ],
+    "weather": "any",
+    "locations": [
+      {
+        "name": "펠리컨 해변",
+        "seasons": [
+          "spring",
+          "fall"
+        ]
+      }
+    ]
+  },
+  "130": {
+    "nameKo": "참치",
+    "description": "바다에 사는 큰 생선.",
+    "difficulty": 70,
+    "times": [
+      "06:00–19:00"
+    ],
+    "seasons": [
+      "summer",
+      "winter"
+    ],
+    "weather": "any",
+    "locations": [
+      {
+        "name": "펠리컨 해변",
+        "seasons": [
+          "summer",
+          "winter"
+        ]
+      },
+      {
+        "name": "진저 섬 남쪽"
+      },
+      {
+        "name": "진저 섬 남동쪽"
+      },
+      {
+        "name": "해적의 만"
+      },
+      {
+        "name": "진저 섬 서쪽 (바다)"
+      }
+    ]
+  },
+  "131": {
+    "nameKo": "정어리",
+    "description": "흔한 바다 생선.",
+    "difficulty": 30,
+    "times": [
+      "06:00–19:00"
+    ],
+    "seasons": [
+      "spring",
+      "fall",
+      "winter"
+    ],
+    "weather": "any",
+    "locations": [
+      {
+        "name": "펠리컨 해변",
+        "seasons": [
+          "spring",
+          "fall",
+          "winter"
+        ]
+      }
+    ]
+  },
+  "132": {
+    "nameKo": "도미",
+    "description": "흔한 강 어류. 야행성입니다.",
+    "difficulty": 35,
+    "times": [
+      "18:00–02:00"
+    ],
+    "seasons": [
+      "spring",
+      "summer",
+      "fall",
+      "winter"
+    ],
+    "weather": "any",
+    "locations": [
+      {
+        "name": "펠리컨 마을"
+      },
+      {
+        "name": "잉걸불 수액 숲 (강)"
+      }
+    ]
+  },
+  "136": {
+    "nameKo": "큰입우럭",
+    "description": "호수에 사는 인기 좋은 생선.",
+    "difficulty": 50,
+    "times": [
+      "06:00–19:00"
+    ],
+    "seasons": [
+      "spring",
+      "summer",
+      "fall",
+      "winter"
+    ],
+    "weather": "any",
+    "locations": [
+      {
+        "name": "산악 호수"
+      },
+      {
+        "name": "오솔길"
+      }
+    ]
+  },
+  "137": {
+    "nameKo": "작은입우럭",
+    "description": "오염에 굉장히 민감한 민물고기.",
+    "difficulty": 28,
+    "times": [
+      "06:00–02:00"
+    ],
+    "seasons": [
+      "spring",
+      "fall"
+    ],
+    "weather": "any",
+    "locations": [
+      {
+        "name": "펠리컨 마을",
+        "seasons": [
+          "spring",
+          "fall"
+        ]
+      },
+      {
+        "name": "잉걸불 수액 숲 (연못)",
+        "seasons": [
+          "spring",
+          "fall"
+        ]
+      }
+    ]
+  },
+  "138": {
+    "nameKo": "무지개송어",
+    "description": "무늬가 화려한 민물송어.",
+    "difficulty": 45,
+    "seasons": [
+      "summer"
+    ],
+    "weather": "any",
+    "locations": [
+      {
+        "name": "펠리컨 마을",
+        "seasons": [
+          "summer"
+        ]
+      },
+      {
+        "name": "산악 호수",
+        "seasons": [
+          "summer"
+        ]
+      },
+      {
+        "name": "잉걸불 수액 숲 (강)",
+        "seasons": [
+          "summer"
+        ]
+      },
+      {
+        "name": "오솔길",
+        "seasons": [
+          "summer"
+        ]
+      }
+    ]
+  },
+  "139": {
+    "nameKo": "연어",
+    "description": "알을 낳기 위해 상류로 헤엄칩니다.",
+    "difficulty": 50,
+    "seasons": [
+      "fall"
+    ],
+    "weather": "any",
+    "locations": [
+      {
+        "name": "펠리컨 마을",
+        "seasons": [
+          "fall"
+        ]
+      },
+      {
+        "name": "잉걸불 수액 숲",
+        "seasons": [
+          "fall"
+        ]
+      },
+      {
+        "name": "잉걸불 수액 숲 (강)",
+        "seasons": [
+          "fall"
+        ]
+      }
+    ]
+  },
+  "140": {
+    "nameKo": "월아이",
+    "description": "밤에 잡을 수 있는 민물고기.",
+    "difficulty": 45,
+    "times": [
+      "12:00–02:00"
+    ],
+    "seasons": [
+      "fall",
+      "winter"
+    ],
+    "weather": "rainy",
+    "locations": [
+      {
+        "name": "펠리컨 마을",
+        "seasons": [
+          "fall",
+          "winter"
+        ]
+      },
+      {
+        "name": "산악 호수",
+        "seasons": [
+          "fall",
+          "winter"
+        ]
+      },
+      {
+        "name": "잉걸불 수액 숲",
+        "seasons": [
+          "fall",
+          "winter"
+        ]
+      },
+      {
+        "name": "오솔길",
+        "seasons": [
+          "fall",
+          "winter"
+        ]
+      }
+    ]
+  },
+  "141": {
+    "nameKo": "농어",
+    "description": "겨울의 민물고기.",
+    "difficulty": 35,
+    "times": [
+      "06:00–02:00"
+    ],
+    "seasons": [
+      "winter"
+    ],
+    "weather": "any",
+    "locations": [
+      {
+        "name": "펠리컨 마을",
+        "seasons": [
+          "winter"
+        ]
+      },
+      {
+        "name": "산악 호수",
+        "seasons": [
+          "winter"
+        ]
+      },
+      {
+        "name": "잉걸불 수액 숲",
+        "seasons": [
+          "winter"
+        ]
+      },
+      {
+        "name": "오솔길",
+        "seasons": [
+          "winter"
+        ]
+      }
+    ]
+  },
+  "142": {
+    "nameKo": "잉어",
+    "description": "연못의 흔한 생선.",
+    "difficulty": 15,
+    "times": [
+      "06:00–02:00"
+    ],
+    "seasons": [
+      "spring",
+      "summer",
+      "fall"
+    ],
+    "weather": "any",
+    "locations": [
+      {
+        "name": "산악 호수",
+        "seasons": [
+          "spring",
+          "summer",
+          "fall"
+        ]
+      },
+      {
+        "name": "하수도",
+        "seasons": [
+          "spring",
+          "summer",
+          "fall"
+        ]
+      },
+      {
+        "name": "돌연변이 벌레 소굴",
+        "seasons": [
+          "spring",
+          "summer",
+          "fall"
+        ]
+      },
+      {
+        "name": "비밀의 숲",
+        "seasons": [
+          "spring",
+          "summer",
+          "fall"
+        ]
+      },
+      {
+        "name": "오솔길",
+        "seasons": [
+          "spring",
+          "summer",
+          "fall"
+        ]
+      }
+    ]
+  },
+  "143": {
+    "nameKo": "메기",
+    "description": "강에서 드물게 발견되는 고기",
+    "difficulty": 75,
+    "times": [
+      "06:00–00:00"
+    ],
+    "seasons": [
+      "spring",
+      "fall",
+      "winter"
+    ],
+    "weather": "rainy",
+    "locations": [
+      {
+        "name": "펠리컨 마을",
+        "seasons": [
+          "spring",
+          "fall",
+          "winter"
+        ]
+      },
+      {
+        "name": "잉걸불 수액 숲 (강)",
+        "seasons": [
+          "spring",
+          "fall",
+          "winter"
+        ]
+      },
+      {
+        "name": "비밀의 숲",
+        "seasons": [
+          "spring",
+          "fall",
+          "winter"
+        ]
+      },
+      {
+        "name": "마녀의 늪",
+        "seasons": [
+          "spring",
+          "fall",
+          "winter"
+        ]
+      }
+    ]
+  },
+  "144": {
+    "nameKo": "강꼬치고기",
+    "description": "잡기 어려운 민물고기.",
+    "difficulty": 60,
+    "times": [
+      "06:00–02:00"
+    ],
+    "seasons": [
+      "summer",
+      "winter"
+    ],
+    "weather": "any",
+    "locations": [
+      {
+        "name": "펠리컨 마을",
+        "seasons": [
+          "summer",
+          "winter"
+        ]
+      },
+      {
+        "name": "잉걸불 수액 숲",
+        "seasons": [
+          "summer",
+          "winter"
+        ]
+      }
+    ]
+  },
+  "145": {
+    "nameKo": "선피쉬",
+    "description": "강의 흔한 어류.",
+    "difficulty": 30,
+    "times": [
+      "06:00–19:00"
+    ],
+    "seasons": [
+      "spring",
+      "summer"
+    ],
+    "weather": "sunny",
+    "locations": [
+      {
+        "name": "펠리컨 마을",
+        "seasons": [
+          "spring",
+          "summer"
+        ]
+      },
+      {
+        "name": "잉걸불 수액 숲 (강)",
+        "seasons": [
+          "spring",
+          "summer"
+        ]
+      }
+    ]
+  },
+  "146": {
+    "nameKo": "숭어",
+    "description": "예전에는 애완용으로 키우기도 했습니다.",
+    "difficulty": 55,
+    "times": [
+      "06:00–19:00"
+    ],
+    "seasons": [
+      "summer",
+      "winter"
+    ],
+    "weather": "any",
+    "locations": [
+      {
+        "name": "펠리컨 해변",
+        "seasons": [
+          "summer",
+          "winter"
+        ]
+      }
+    ]
+  },
+  "147": {
+    "nameKo": "청어",
+    "description": "흔한 바다고기.",
+    "difficulty": 25,
+    "times": [
+      "06:00–02:00"
+    ],
+    "seasons": [
+      "spring",
+      "winter"
+    ],
+    "weather": "any",
+    "locations": [
+      {
+        "name": "펠리컨 해변",
+        "seasons": [
+          "spring",
+          "winter"
+        ]
+      }
+    ]
+  },
+  "148": {
+    "nameKo": "장어",
+    "description": "길고 미끌미끌한 작은 생선.",
+    "difficulty": 70,
+    "times": [
+      "16:00–02:00"
+    ],
+    "seasons": [
+      "spring",
+      "fall"
+    ],
+    "weather": "rainy",
+    "locations": [
+      {
+        "name": "펠리컨 해변",
+        "seasons": [
+          "spring",
+          "fall"
+        ]
+      }
+    ]
+  },
+  "149": {
+    "nameKo": "문어",
+    "description": "신비하고 지능적인 생물체.",
+    "difficulty": 95,
+    "times": [
+      "06:00–13:00"
+    ],
+    "seasons": [
+      "summer"
+    ],
+    "weather": "any",
+    "locations": [
+      {
+        "name": "펠리컨 해변",
+        "seasons": [
+          "summer"
+        ]
+      },
+      {
+        "name": "야시장 잠수함",
+        "seasons": [
+          "summer"
+        ]
+      },
+      {
+        "name": "진저 섬 서쪽 (바다)"
+      }
+    ]
+  },
+  "150": {
+    "nameKo": "붉은 퉁돔",
+    "description": "멋진 붉은색의 인기 많은 생선.",
+    "difficulty": 40,
+    "times": [
+      "06:00–19:00"
+    ],
+    "seasons": [
+      "summer",
+      "fall",
+      "winter"
+    ],
+    "weather": "rainy",
+    "locations": [
+      {
+        "name": "펠리컨 해변",
+        "seasons": [
+          "summer",
+          "fall",
+          "winter"
+        ]
+      }
+    ]
+  },
+  "151": {
+    "nameKo": "오징어",
+    "description": "거대한 크기로 자랄 수 있는 심해 생명체.",
+    "difficulty": 75,
+    "times": [
+      "18:00–02:00"
+    ],
+    "seasons": [
+      "winter"
+    ],
+    "weather": "any",
+    "locations": [
+      {
+        "name": "펠리컨 해변",
+        "seasons": [
+          "winter"
+        ]
+      }
+    ]
+  },
+  "154": {
+    "nameKo": "해삼",
+    "description": "해저에서 발견되는 미끈거리고 끈적이는 생명체.",
+    "difficulty": 40,
+    "times": [
+      "06:00–19:00"
+    ],
+    "seasons": [
+      "fall",
+      "winter"
+    ],
+    "weather": "any",
+    "locations": [
+      {
+        "name": "펠리컨 해변",
+        "seasons": [
+          "fall",
+          "winter"
+        ]
+      },
+      {
+        "name": "야시장 잠수함",
+        "seasons": [
+          "fall",
+          "winter"
+        ]
+      }
+    ]
+  },
+  "155": {
+    "nameKo": "슈퍼해삼",
+    "description": "희귀한 보랏빛 해삼.",
+    "difficulty": 80,
+    "times": [
+      "18:00–02:00"
+    ],
+    "seasons": [
+      "summer",
+      "winter"
+    ],
+    "weather": "any",
+    "locations": [
+      {
+        "name": "펠리컨 해변",
+        "seasons": [
+          "summer"
+        ]
+      },
+      {
+        "name": "야시장 잠수함",
+        "seasons": [
+          "summer",
+          "winter"
+        ]
+      },
+      {
+        "name": "진저 섬 남쪽"
+      },
+      {
+        "name": "진저 섬 남동쪽"
+      },
+      {
+        "name": "해적의 만"
+      },
+      {
+        "name": "진저 섬 서쪽 (바다)"
+      }
+    ]
+  },
+  "156": {
+    "nameKo": "귀신물고기",
+    "description": "지하 호수에서 발견되는 창백하고 눈먼 생선.",
+    "difficulty": 50,
+    "times": [
+      "06:00–02:00"
+    ],
+    "seasons": [
+      "spring",
+      "summer",
+      "fall",
+      "winter"
+    ],
+    "weather": "any",
+    "locations": [
+      {
+        "name": "광산"
+      }
+    ],
+    "notes": [
+      "광산 20층·60층 웅덩이",
+      "광산의 유령에게서 떨어지기도 함"
+    ]
+  },
+  "158": {
+    "nameKo": "쑥치",
+    "description": "벽돌 모양의 기이한 생선.",
+    "difficulty": 65,
+    "times": [
+      "06:00–02:00"
+    ],
+    "seasons": [
+      "spring",
+      "summer",
+      "fall",
+      "winter"
+    ],
+    "weather": "any",
+    "minFishingLevel": 3,
+    "locations": [],
+    "notes": [
+      "광산 20층 웅덩이"
+    ]
+  },
+  "161": {
+    "nameKo": "아이스핍",
+    "description": "매우 추운 환경에서 잘 자라는 희귀한 생선.",
+    "difficulty": 85,
+    "times": [
+      "06:00–02:00"
+    ],
+    "seasons": [
+      "spring",
+      "summer",
+      "fall",
+      "winter"
+    ],
+    "weather": "any",
+    "minFishingLevel": 5,
+    "locations": [],
+    "notes": [
+      "광산 60층 웅덩이"
+    ]
+  },
+  "162": {
+    "nameKo": "용암 장어",
+    "description": "놀랍게도 뜨거운 용암 속에서 살아갑니다.",
+    "difficulty": 90,
+    "times": [
+      "06:00–02:00"
+    ],
+    "seasons": [
+      "spring",
+      "summer",
+      "fall",
+      "winter"
+    ],
+    "weather": "any",
+    "minFishingLevel": 7,
+    "locations": [
+      {
+        "name": "화산 칼데라"
+      }
+    ],
+    "notes": [
+      "광산 100층 용암"
+    ]
+  },
+  "164": {
+    "nameKo": "도루묵",
+    "description": "위장색을 이용해 숨으려 합니다.",
+    "difficulty": 65,
+    "times": [
+      "06:00–20:00"
+    ],
+    "seasons": [
+      "spring",
+      "summer",
+      "fall",
+      "winter"
+    ],
+    "weather": "any",
+    "locations": [
+      {
+        "name": "칼리코 사막 (위쪽 연못)"
+      }
+    ]
+  },
+  "165": {
+    "nameKo": "전갈 잉어",
+    "description": "일반적인 잉어랑 비슷하지만, 날카로운 침이 있습니다.",
+    "difficulty": 90,
+    "times": [
+      "06:00–20:00"
+    ],
+    "seasons": [
+      "spring",
+      "summer",
+      "fall",
+      "winter"
+    ],
+    "weather": "any",
+    "minFishingLevel": 4,
+    "locations": [
+      {
+        "name": "칼리코 사막 (위쪽 연못)"
+      }
+    ]
+  },
+  "267": {
+    "nameKo": "가자미",
+    "description": "그것은 바닥에 살기 때문에 두 눈이 머리 위에 있습니다.",
+    "difficulty": 50,
+    "times": [
+      "06:00–20:00"
+    ],
+    "seasons": [
+      "spring",
+      "summer"
+    ],
+    "weather": "any",
+    "locations": [
+      {
+        "name": "펠리컨 해변",
+        "seasons": [
+          "spring",
+          "summer"
+        ]
+      },
+      {
+        "name": "진저 섬 남쪽"
+      },
+      {
+        "name": "진저 섬 남동쪽"
+      },
+      {
+        "name": "해적의 만"
+      },
+      {
+        "name": "진저 섬 서쪽 (바다)"
+      }
+    ]
+  },
+  "269": {
+    "nameKo": "자정 잉어",
+    "description": "이 수줍은 물고기는 밤에만 편안한 느낌입니다.",
+    "difficulty": 55,
+    "times": [
+      "22:00–02:00"
+    ],
+    "seasons": [
+      "fall",
+      "winter"
+    ],
+    "weather": "any",
+    "locations": [
+      {
+        "name": "산악 호수",
+        "seasons": [
+          "fall",
+          "winter"
+        ]
+      },
+      {
+        "name": "잉걸불 수액 숲 (연못)",
+        "seasons": [
+          "fall",
+          "winter"
+        ]
+      }
+    ]
+  },
+  "698": {
+    "nameKo": "철갑상어",
+    "description": "개체 수가 점점 줄어들고 있는, 호수 바닥에서 먹이를 찾는 고대 물고기. 암컷의 수명은 150년 정도 됩니다.",
+    "difficulty": 78,
+    "times": [
+      "06:00–19:00"
+    ],
+    "seasons": [
+      "summer",
+      "winter"
+    ],
+    "weather": "any",
+    "locations": [
+      {
+        "name": "산악 호수",
+        "seasons": [
+          "summer",
+          "winter"
+        ]
+      },
+      {
+        "name": "오솔길",
+        "seasons": [
+          "summer",
+          "winter"
+        ]
+      }
+    ]
+  },
+  "699": {
+    "nameKo": "타이거 송어",
+    "description": "희귀한 잡종 송어로, 새끼를 가질 수 없습니다.",
+    "difficulty": 60,
+    "times": [
+      "06:00–19:00"
+    ],
+    "seasons": [
+      "fall",
+      "winter"
+    ],
+    "weather": "any",
+    "locations": [
+      {
+        "name": "펠리컨 마을",
+        "seasons": [
+          "fall",
+          "winter"
+        ]
+      },
+      {
+        "name": "잉걸불 수액 숲 (강)",
+        "seasons": [
+          "fall",
+          "winter"
+        ]
+      }
+    ]
+  },
+  "700": {
+    "nameKo": "눈동자개",
+    "description": "메기의 먼 친척으로 호수 바닥에서 다양한 음식을 먹습니다.",
+    "difficulty": 46,
+    "times": [
+      "06:00–02:00"
+    ],
+    "seasons": [
+      "spring",
+      "summer",
+      "fall",
+      "winter"
+    ],
+    "weather": "any",
+    "locations": [
+      {
+        "name": "산악 호수"
+      },
+      {
+        "name": "오솔길"
+      }
+    ]
+  },
+  "701": {
+    "nameKo": "틸라피아",
+    "description": "따뜻한 물을 선호하며 주로 초식을 하는 생선.",
+    "difficulty": 50,
+    "times": [
+      "06:00–14:00"
+    ],
+    "seasons": [
+      "summer",
+      "fall"
+    ],
+    "weather": "any",
+    "locations": [
+      {
+        "name": "펠리컨 해변",
+        "seasons": [
+          "summer",
+          "fall"
+        ]
+      },
+      {
+        "name": "진저 섬 서쪽 (민물)"
+      },
+      {
+        "name": "진저 섬 북쪽"
+      }
+    ]
+  },
+  "702": {
+    "nameKo": "피라미",
+    "description": "식욕이 왕성한 것으로 유명한 흔한 민물고기.",
+    "difficulty": 35,
+    "times": [
+      "06:00–02:00"
+    ],
+    "seasons": [
+      "spring",
+      "summer",
+      "fall",
+      "winter"
+    ],
+    "weather": "any",
+    "locations": [
+      {
+        "name": "산악 호수"
+      },
+      {
+        "name": "잉걸불 수액 숲 (강)"
+      },
+      {
+        "name": "오솔길"
+      }
+    ]
+  },
+  "704": {
+    "nameKo": "만새기",
+    "description": "밝은 주황색 비늘이 있는 사나운 육식 생선.",
+    "difficulty": 78,
+    "times": [
+      "06:00–19:00"
+    ],
+    "seasons": [
+      "summer"
+    ],
+    "weather": "any",
+    "locations": [
+      {
+        "name": "잉걸불 수액 숲 (강)",
+        "seasons": [
+          "summer"
+        ]
+      }
+    ]
+  },
+  "705": {
+    "nameKo": "날개다랑어",
+    "description": "시원한 물과 따뜻한 물이 만나는 온도 \"변두리\"를 선호합니다.",
+    "difficulty": 60,
+    "times": [
+      "06:00–11:00",
+      "18:00–02:00"
+    ],
+    "seasons": [
+      "fall",
+      "winter"
+    ],
+    "weather": "any",
+    "locations": [
+      {
+        "name": "펠리컨 해변",
+        "seasons": [
+          "fall",
+          "winter"
+        ]
+      }
+    ]
+  },
+  "706": {
+    "nameKo": "전어",
+    "description": "바다에서 무리 지어 생활하지만, 알을 낳기 위해 강으로 돌아옵니다.",
+    "difficulty": 45,
+    "times": [
+      "09:00–02:00"
+    ],
+    "seasons": [
+      "spring",
+      "summer",
+      "fall"
+    ],
+    "weather": "rainy",
+    "locations": [
+      {
+        "name": "펠리컨 마을",
+        "seasons": [
+          "spring",
+          "summer",
+          "fall"
+        ]
+      },
+      {
+        "name": "잉걸불 수액 숲 (강)",
+        "seasons": [
+          "spring",
+          "summer",
+          "fall"
+        ]
+      }
+    ]
+  },
+  "707": {
+    "nameKo": "범노래미",
+    "description": "입에 넣을 수 있는 건 뭐든지 먹는 무시무시한 포식자.",
+    "difficulty": 85,
+    "times": [
+      "06:00–02:00"
+    ],
+    "seasons": [
+      "winter"
+    ],
+    "weather": "any",
+    "locations": [
+      {
+        "name": "펠리컨 마을",
+        "seasons": [
+          "winter"
+        ]
+      },
+      {
+        "name": "산악 호수",
+        "seasons": [
+          "winter"
+        ]
+      },
+      {
+        "name": "잉걸불 수액 숲 (강)",
+        "seasons": [
+          "winter"
+        ]
+      },
+      {
+        "name": "오솔길",
+        "seasons": [
+          "winter"
+        ]
+      }
+    ]
+  },
+  "708": {
+    "nameKo": "넙치",
+    "description": "바다 바닥에 사는 납작한 물고기.",
+    "difficulty": 50,
+    "times": [
+      "06:00–11:00",
+      "19:00–02:00"
+    ],
+    "seasons": [
+      "spring",
+      "summer",
+      "winter"
+    ],
+    "weather": "any",
+    "locations": [
+      {
+        "name": "펠리컨 해변",
+        "seasons": [
+          "spring",
+          "summer",
+          "winter"
+        ]
+      }
+    ]
+  },
+  "734": {
+    "nameKo": "숲고기",
+    "description": "깊은 숲속의 웅덩이에서만 서식하는 예민한 물고기.",
+    "difficulty": 50,
+    "times": [
+      "06:00–02:00"
+    ],
+    "seasons": [
+      "spring",
+      "summer",
+      "fall",
+      "winter"
+    ],
+    "weather": "any",
+    "locations": [
+      {
+        "name": "비밀의 숲"
+      }
+    ]
+  },
+  "795": {
+    "nameKo": "공허의 연어",
+    "description": "공허 에너지로 뒤틀린 연어. 신선한 고기는 칠흑 같은 검은색이지만, 공기 중에 노출되면 급속도로 분홍색으로 변합니다.",
+    "difficulty": 80,
+    "times": [
+      "06:00–02:00"
+    ],
+    "seasons": [
+      "spring",
+      "summer",
+      "fall",
+      "winter"
+    ],
+    "weather": "any",
+    "locations": [
+      {
+        "name": "마녀의 늪"
+      }
+    ]
+  },
+  "796": {
+    "nameKo": "슬라임잭",
+    "description": "슬라임으로 뒤덮여있습니다. 자꾸 손에서 놓치게 됩니다!",
+    "difficulty": 55,
+    "times": [
+      "06:00–02:00"
+    ],
+    "seasons": [
+      "spring",
+      "summer",
+      "fall",
+      "winter"
+    ],
+    "weather": "any",
+    "locations": [
+      {
+        "name": "돌연변이 벌레 소굴"
+      }
+    ]
+  },
+  "798": {
+    "nameKo": "자정오징어",
+    "description": "황혼 바다의 깊은 곳에 서식하는 이상하고 신비한 생명체.",
+    "difficulty": 55,
+    "times": [
+      "06:00–02:00"
+    ],
+    "seasons": [
+      "spring",
+      "summer",
+      "fall",
+      "winter"
+    ],
+    "weather": "any",
+    "locations": [
+      {
+        "name": "펠리컨 해변"
+      },
+      {
+        "name": "야시장 잠수함"
+      }
+    ],
+    "notes": [
+      "겨울 15~17일 야시장의 심해 잠수함",
+      "펠리컨 해변에서는 마법 미끼가 필요함"
+    ]
+  },
+  "799": {
+    "nameKo": "통안어",
+    "description": "큰 눈으로 먹이의 희미한 실루엣도 감지해냅니다.",
+    "difficulty": 60,
+    "times": [
+      "06:00–02:00"
+    ],
+    "seasons": [
+      "spring",
+      "summer",
+      "fall",
+      "winter"
+    ],
+    "weather": "any",
+    "locations": [
+      {
+        "name": "펠리컨 해변"
+      },
+      {
+        "name": "야시장 잠수함"
+      }
+    ],
+    "notes": [
+      "겨울 15~17일 야시장의 심해 잠수함",
+      "펠리컨 해변에서는 마법 미끼가 필요함"
+    ]
+  },
+  "800": {
+    "nameKo": "블롭피쉬",
+    "description": "이 이상한 생명체는 해저에 둥둥 떠다니며 먹을 수 있는 것은 전부 먹어치웁니다.",
+    "difficulty": 75,
+    "times": [
+      "06:00–02:00"
+    ],
+    "seasons": [
+      "spring",
+      "summer",
+      "fall",
+      "winter"
+    ],
+    "weather": "any",
+    "locations": [
+      {
+        "name": "펠리컨 해변"
+      },
+      {
+        "name": "야시장 잠수함"
+      }
+    ],
+    "notes": [
+      "겨울 15~17일 야시장의 심해 잠수함",
+      "펠리컨 해변에서는 마법 미끼가 필요함"
+    ]
+  },
+  "836": {
+    "nameKo": "가오리",
+    "description": "독침이 있지만, 겁이 많아 사람을 피합니다.",
+    "difficulty": 80,
+    "times": [
+      "06:00–02:00"
+    ],
+    "seasons": [
+      "spring",
+      "summer",
+      "fall",
+      "winter"
+    ],
+    "weather": "any",
+    "locations": [
+      {
+        "name": "해적의 만"
+      }
+    ]
+  },
+  "837": {
+    "nameKo": "쏠배감펭",
+    "description": "등지느러미에 독을 품은 공격적인 포식자.",
+    "difficulty": 50,
+    "times": [
+      "06:00–02:00"
+    ],
+    "seasons": [
+      "spring",
+      "summer",
+      "fall",
+      "winter"
+    ],
+    "weather": "any",
+    "locations": [
+      {
+        "name": "진저 섬 남쪽"
+      },
+      {
+        "name": "진저 섬 남동쪽"
+      },
+      {
+        "name": "진저 섬 서쪽 (바다)"
+      }
+    ]
+  },
+  "838": {
+    "nameKo": "블루 디스커스",
+    "description": "색이 밝은 열대어. 수족관에서 인기가 많습니다.",
+    "difficulty": 60,
+    "times": [
+      "06:00–02:00"
+    ],
+    "seasons": [
+      "spring",
+      "summer",
+      "fall",
+      "winter"
+    ],
+    "weather": "any",
+    "locations": [
+      {
+        "name": "진저 섬 서쪽 (민물)"
+      },
+      {
+        "name": "진저 섬 북쪽"
+      }
+    ]
+  },
+  "Goby": {
+    "nameKo": "망둑어",
+    "description": "몇 가지 망둑어는 폭포를 거슬러올라갈 수 있습니다.",
+    "difficulty": 55,
+    "times": [
+      "08:00–18:00"
+    ],
+    "seasons": [
+      "spring",
+      "summer",
+      "fall"
+    ],
+    "weather": "any",
+    "locations": [
+      {
+        "name": "잉걸불 수액 숲",
+        "seasons": [
+          "spring",
+          "summer",
+          "fall"
+        ]
+      }
+    ]
+  },
+  "715": {
+    "nameKo": "바닷가재",
+    "description": "바다에 서식하는 강한 꼬리가 있는 갑각류.",
+    "crabPot": "ocean",
+    "locations": []
+  },
+  "716": {
+    "nameKo": "민물가재",
+    "description": "바닷가재보다 작고 민물에 삽니다.",
+    "crabPot": "freshwater",
+    "locations": []
+  },
+  "717": {
+    "nameKo": "게",
+    "description": "두 개의 강한 집게발이 있는 바다에 서식하는 갑각류.",
+    "crabPot": "ocean",
+    "locations": []
+  },
+  "718": {
+    "nameKo": "새조개",
+    "description": "바다에 서식하는 흔한 조개.",
+    "crabPot": "ocean",
+    "locations": []
+  },
+  "719": {
+    "nameKo": "홍합",
+    "description": "무리 지어 지내는 쌍각류 조개.",
+    "crabPot": "ocean",
+    "locations": []
+  },
+  "720": {
+    "nameKo": "새우",
+    "description": "해저에서 죽은 동물을 먹는 생명체. 육질 때문에 가치가 높습니다.",
+    "crabPot": "ocean",
+    "locations": []
+  },
+  "721": {
+    "nameKo": "달팽이",
+    "description": "서식지가 다양한, 나선형 껍데기 속에 사는 연체동물.",
+    "crabPot": "freshwater",
+    "locations": []
+  },
+  "722": {
+    "nameKo": "충알고둥",
+    "description": "푸른 껍데기 속에 사는 작은 민물 달팽이.",
+    "crabPot": "freshwater",
+    "locations": []
+  },
+  "723": {
+    "nameKo": "굴",
+    "description": "먹거리를 찾기 위해 꾸준히 물을 여과시킵니다. 이 과정에서 주변의 위험한 독소를 제거합니다.",
+    "crabPot": "ocean",
+    "locations": []
+  },
+  "159": {
+    "nameKo": "크림슨피쉬",
+    "description": "심해에 살지만, 따뜻한 여름철에 알을 낳는 것을 선호합니다.",
+    "difficulty": 95,
+    "seasons": [
+      "summer"
+    ],
+    "weather": "any",
+    "minFishingLevel": 5,
+    "locations": [
+      {
+        "name": "펠리컨 해변",
+        "seasons": [
+          "summer"
+        ]
+      }
+    ],
+    "notes": [
+      "펠리컨 해변 동쪽 끝 부두 (낚시 레벨 5 이상)"
+    ]
+  },
+  "160": {
+    "nameKo": "아귀",
+    "description": "생물발광을 이용해서 먹이를 유인합니다.",
+    "difficulty": 85,
+    "seasons": [
+      "fall"
+    ],
+    "weather": "any",
+    "minFishingLevel": 3,
+    "locations": [
+      {
+        "name": "펠리컨 마을",
+        "seasons": [
+          "fall"
+        ]
+      }
+    ],
+    "notes": [
+      "펠리컨 마을 북쪽 다리 아래 강 (낚시 레벨 3 이상)"
+    ]
+  },
+  "163": {
+    "nameKo": "전설의 물고기",
+    "description": "모든 물고기의 왕! 한 번도 잡힌 적이 없다고 합니다.",
+    "difficulty": 110,
+    "seasons": [
+      "spring"
+    ],
+    "weather": "rainy",
+    "minFishingLevel": 10,
+    "locations": [
+      {
+        "name": "산악 호수",
+        "seasons": [
+          "spring"
+        ]
+      },
+      {
+        "name": "오솔길",
+        "seasons": [
+          "spring"
+        ]
+      }
+    ],
+    "notes": [
+      "산악 호수 통나무 근처 (낚시 레벨 10 이상, 비 오는 날)"
+    ]
+  },
+  "682": {
+    "nameKo": "돌연변이 잉어",
+    "description": "하수구의 이상한 물 때문에 잉어가 괴상하게 변했습니다.",
+    "difficulty": 80,
+    "times": [
+      "06:00–02:00"
+    ],
+    "seasons": [
+      "spring",
+      "summer",
+      "fall",
+      "winter"
+    ],
+    "weather": "any",
+    "locations": [
+      {
+        "name": "하수도"
+      }
+    ],
+    "notes": [
+      "하수도 (크로버스에게 녹슨 열쇠 필요)"
+    ]
+  },
+  "775": {
+    "nameKo": "빙하고기",
+    "description": "빙하 아랫면에 둥지를 틉니다.",
+    "difficulty": 100,
+    "seasons": [
+      "winter"
+    ],
+    "weather": "any",
+    "minFishingLevel": 7,
+    "locations": [
+      {
+        "name": "잉걸불 수액 숲",
+        "seasons": [
+          "winter"
+        ]
+      }
+    ],
+    "notes": [
+      "잉걸불 수액 숲 남쪽 폭포 아래 (낚시 레벨 6 이상)"
+    ]
+  },
+  "898": {
+    "nameKo": "크림슨피쉬의 아들",
+    "description": "따스한 여름날 물에서 부화해, 아버지 가신 길 따라서 흐르다.",
+    "difficulty": 95,
+    "times": [
+      "06:00–20:00"
+    ],
+    "seasons": [
+      "winter"
+    ],
+    "weather": "any",
+    "minFishingLevel": 5,
+    "locations": [],
+    "notes": [
+      "'확장된 가족' 퀘스트 기간에만 잡힘"
+    ]
+  },
+  "899": {
+    "nameKo": "아귀 아씨",
+    "description": "생체발광기관으로 먹이를 유인합니다.",
+    "difficulty": 85,
+    "times": [
+      "06:00–02:00"
+    ],
+    "seasons": [
+      "spring",
+      "summer",
+      "fall",
+      "winter"
+    ],
+    "weather": "any",
+    "minFishingLevel": 3,
+    "locations": [],
+    "notes": [
+      "'확장된 가족' 퀘스트 기간에만 잡힘"
+    ]
+  },
+  "900": {
+    "nameKo": "전설의 물고기 II",
+    "description": "초대 전설의 물고기의 계승자입니다.",
+    "difficulty": 110,
+    "times": [
+      "06:00–20:00"
+    ],
+    "seasons": [
+      "spring",
+      "summer",
+      "fall",
+      "winter"
+    ],
+    "weather": "rainy",
+    "minFishingLevel": 10,
+    "locations": [],
+    "notes": [
+      "'확장된 가족' 퀘스트 기간에만 잡힘"
+    ]
+  },
+  "901": {
+    "nameKo": "방사능 잉어",
+    "description": "독성 물질에서 너무 오래 헤엄쳤던 걸까요.",
+    "difficulty": 80,
+    "times": [
+      "06:00–02:00"
+    ],
+    "seasons": [
+      "spring",
+      "summer",
+      "fall",
+      "winter"
+    ],
+    "weather": "any",
+    "locations": [],
+    "notes": [
+      "'확장된 가족' 퀘스트 기간에만 잡힘"
+    ]
+  },
+  "902": {
+    "nameKo": "빙하고기 주니어",
+    "description": "빙하고기에겐 아들이 있었는데...",
+    "difficulty": 100,
+    "times": [
+      "06:00–20:00"
+    ],
+    "seasons": [
+      "winter"
+    ],
+    "weather": "sunny",
+    "minFishingLevel": 7,
+    "locations": [],
+    "notes": [
+      "'확장된 가족' 퀘스트 기간에만 잡힘"
+    ]
+  }
+}

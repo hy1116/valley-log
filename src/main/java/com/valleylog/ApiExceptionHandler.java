@@ -5,6 +5,9 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import com.valleylog.comment.CommentForbiddenException;
+import com.valleylog.comment.CommentNotFoundException;
+import com.valleylog.comment.CommentRateLimitedException;
 import com.valleylog.farm.FarmNotFoundException;
 import com.valleylog.farm.InvalidIngestTokenException;
 import com.valleylog.mod.ModPackageUnavailableException;
@@ -26,6 +29,21 @@ class ApiExceptionHandler {
     @ExceptionHandler(ModPackageUnavailableException.class)
     ProblemDetail modUnavailable(ModPackageUnavailableException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, e.getMessage());
+    }
+
+    @ExceptionHandler(CommentNotFoundException.class)
+    ProblemDetail commentNotFound(CommentNotFoundException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
+    }
+
+    @ExceptionHandler(CommentForbiddenException.class)
+    ProblemDetail commentForbidden(CommentForbiddenException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, e.getMessage());
+    }
+
+    @ExceptionHandler(CommentRateLimitedException.class)
+    ProblemDetail commentRateLimited(CommentRateLimitedException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.TOO_MANY_REQUESTS, e.getMessage());
     }
 
     @ExceptionHandler(FarmNotFoundException.class)

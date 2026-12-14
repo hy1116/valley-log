@@ -39,3 +39,7 @@ out/
 ### Mod (.NET) ###
 mod/**/bin/
 mod/**/obj/
+
+### Catalog generator (.NET) ###
+tools/**/bin/
+tools/**/obj/

@@ -78,7 +78,23 @@ namespace ValleyLog
                 FishCaught: fish,
                 FriendshipPoints: friendships,
                 CookingRecipesKnown: knownRecipes,
-                RecipesCooked: cooked);
+                RecipesCooked: cooked,
+                Skills: ReadSkills(farmer));
+        }
+
+        /// <summary>Base levels (the net fields, not the buffed FarmingLevel etc. properties).</summary>
+        private static Skills ReadSkills(Farmer farmer)
+        {
+            Skill Read(int level, int skill) =>
+                new(level, skill < farmer.experiencePoints.Length ? farmer.experiencePoints[skill] : 0);
+
+            return new Skills(
+                Farming: Read(farmer.farmingLevel.Value, Farmer.farmingSkill),
+                Fishing: Read(farmer.fishingLevel.Value, Farmer.fishingSkill),
+                Foraging: Read(farmer.foragingLevel.Value, Farmer.foragingSkill),
+                Mining: Read(farmer.miningLevel.Value, Farmer.miningSkill),
+                Combat: Read(farmer.combatLevel.Value, Farmer.combatSkill),
+                Luck: Read(farmer.luckLevel.Value, Farmer.luckSkill));
         }
 
         private static IReadOnlyList<string> ReadMuseumDonations()

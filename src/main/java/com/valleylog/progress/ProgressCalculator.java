@@ -48,7 +48,8 @@ public class ProgressCalculator {
                 data.totalMoneyEarned(),
                 fish(data.fishCaught()),
                 friendships(data.friendshipPoints()),
-                cooking(data.cookingRecipesKnown(), data.recipesCooked()));
+                cooking(data.cookingRecipesKnown(), data.recipesCooked()),
+                data.skills());
     }
 
     private CookingProgress cooking(List<String> knownRecipeNames, Map<String, Integer> cooked) {

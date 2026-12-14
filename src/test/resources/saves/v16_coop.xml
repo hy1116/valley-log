@@ -4,6 +4,10 @@
     <name>Hana</name>
     <farmName>Moonlight</farmName>
     <money>12500</money>
+    <farmingLevel>6</farmingLevel>
+    <fishingLevel>3</fishingLevel>
+    <miningLevel>4</miningLevel>
+    <experiencePoints><int>4500</int><int>900</int><int>0</int><int>1500</int><int>0</int><int>0</int></experiencePoints>
     <totalMoneyEarned>480000</totalMoneyEarned>
     <UniqueMultiplayerID>-6029473862117289401</UniqueMultiplayerID>
     <items><Item xsi:type="Object"><name>Parsnip</name></Item></items>
