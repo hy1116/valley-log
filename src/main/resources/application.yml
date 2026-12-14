@@ -26,3 +26,9 @@ management:
     web:
       exposure:
         include: health,info
+
+valleylog:
+  live:
+    allowed-origins:
+      - https://valleylog.hypepia.com
+      - http://localhost:*
