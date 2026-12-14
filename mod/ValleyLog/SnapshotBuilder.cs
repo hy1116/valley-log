@@ -1,0 +1,71 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using StardewValley;
+using StardewValley.Locations;
+using ValleyLog.Sync;
+
+namespace ValleyLog
+{
+    /// <summary>Reads the current game state. Must run on the game thread.</summary>
+    internal static class SnapshotBuilder
+    {
+        private const string MuseumLocation = "ArchaeologyHouse";
+
+        public static FarmSnapshot Build()
+        {
+            // Includes offline farmhands; unclaimed cabins have a farmhand without a name.
+            List<FarmerData> farmers = Game1.getAllFarmers()
+                .Where(f => !string.IsNullOrWhiteSpace(f.Name))
+                .OrderByDescending(f => f.IsMainPlayer)
+                .ThenBy(f => f.UniqueMultiplayerID)
+                .Select(ToFarmerData)
+                .ToList();
+
+            return new FarmSnapshot(
+                CapturedAt: DateTimeOffset.UtcNow,
+                GameVersion: Game1.version,
+                FarmName: Game1.player.farmName.Value,
+                Date: new GameDate(Game1.year, Game1.currentSeason, Game1.dayOfMonth),
+                Farmers: farmers,
+                MuseumDonations: ReadMuseumDonations());
+        }
+
+        private static FarmerData ToFarmerData(Farmer farmer)
+        {
+            // Sorted so that equal state always serializes (and fingerprints) the same.
+            var fish = new SortedDictionary<string, int>(StringComparer.Ordinal);
+            foreach (KeyValuePair<string, int[]> pair in farmer.fishCaught.Pairs)
+            {
+                fish[ItemIds.Unqualify(pair.Key)] = pair.Value.Length > 0 ? pair.Value[0] : 0;
+            }
+
+            var friendships = new SortedDictionary<string, int>(StringComparer.Ordinal);
+            foreach (KeyValuePair<string, Friendship> pair in farmer.friendshipData.Pairs)
+            {
+                friendships[pair.Key] = pair.Value.Points;
+            }
+
+            return new FarmerData(
+                UniqueId: farmer.UniqueMultiplayerID,
+                Name: farmer.Name,
+                Host: farmer.IsMainPlayer,
+                Money: farmer.Money,
+                TotalMoneyEarned: farmer.totalMoneyEarned,
+                FishCaught: fish,
+                FriendshipPoints: friendships);
+        }
+
+        private static IReadOnlyList<string> ReadMuseumDonations()
+        {
+            if (Game1.getLocationFromName(MuseumLocation) is not LibraryMuseum museum)
+                return Array.Empty<string>();
+
+            return museum.museumPieces.Values
+                .Select(ItemIds.Unqualify)
+                .Distinct(StringComparer.Ordinal)
+                .OrderBy(id => id, StringComparer.Ordinal)
+                .ToList();
+        }
+    }
+}

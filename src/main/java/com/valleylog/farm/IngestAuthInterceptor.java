@@ -17,6 +17,7 @@ import jakarta.servlet.http.HttpServletResponse;
 public class IngestAuthInterceptor implements HandlerInterceptor {
 
     public static final String FARM_ID_ATTRIBUTE = "valleylog.ingest.farmId";
+    public static final String TOKEN_ATTRIBUTE = "valleylog.ingest.token";
 
     private static final String BEARER = "Bearer ";
 
@@ -34,6 +35,7 @@ public class IngestAuthInterceptor implements HandlerInterceptor {
                 : null;
         UUID farmId = service.authenticate(token); // throws InvalidIngestTokenException → 401
         request.setAttribute(FARM_ID_ATTRIBUTE, farmId);
+        request.setAttribute(TOKEN_ATTRIBUTE, token);
         return true;
     }
 }

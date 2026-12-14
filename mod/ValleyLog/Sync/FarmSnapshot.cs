@@ -1,0 +1,28 @@
+using System;
+using System.Collections.Generic;
+
+namespace ValleyLog.Sync
+{
+    // Wire format of PUT /api/ingest/snapshot (com.valleylog.farm.FarmSnapshot on the server).
+
+    public sealed record FarmSnapshot(
+        DateTimeOffset? CapturedAt,
+        string? GameVersion,
+        string? FarmName,
+        GameDate Date,
+        IReadOnlyList<FarmerData> Farmers,
+        IReadOnlyList<string> MuseumDonations);
+
+    public sealed record GameDate(int Year, string Season, int Day);
+
+    /// <param name="FishCaught">Unqualified item id → number caught.</param>
+    /// <param name="FriendshipPoints">Villager internal name → friendship points.</param>
+    public sealed record FarmerData(
+        long UniqueId,
+        string Name,
+        bool Host,
+        long Money,
+        long TotalMoneyEarned,
+        IReadOnlyDictionary<string, int> FishCaught,
+        IReadOnlyDictionary<string, int> FriendshipPoints);
+}

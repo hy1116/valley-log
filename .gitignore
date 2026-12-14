@@ -35,3 +35,7 @@ out/
 
 ### VS Code ###
 .vscode/
+
+### Mod (.NET) ###
+mod/**/bin/
+mod/**/obj/

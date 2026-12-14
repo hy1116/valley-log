@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>ValleyLog</AssemblyName>
+    <RootNamespace>ValleyLog</RootNamespace>
+    <Version>1.0.0</Version>
+    <TargetFramework>net6.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <!-- ModBuildConfig: needs Stardew Valley + SMAPI installed (or GamePath set). -->
+    <EnableHarmony>false</EnableHarmony>
+    <EnableModZip>true</EnableModZip>
+    <ModZipPath>$(MSBuildProjectDirectory)/../dist</ModZipPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Pathoschild.Stardew.ModBuildConfig" Version="4.4.0" />
+  </ItemGroup>
+
+</Project>

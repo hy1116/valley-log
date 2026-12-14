@@ -1,0 +1,117 @@
+package com.valleylog.mod;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.stream.Stream;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
+import java.util.zip.ZipOutputStream;
+
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.stereotype.Service;
+
+import tools.jackson.databind.json.JsonMapper;
+
+/**
+ * Builds a mod download that works without setup: the built mod zip plus a config.json holding the
+ * server URL and the farm's ingest token. The token is never stored, so packages are built on request
+ * by a caller that presents the token.
+ */
+@Service
+@EnableConfigurationProperties(ModProperties.class)
+public class ModPackageService {
+
+    private static final String MANIFEST = "manifest.json";
+    private static final String CONFIG = "config.json";
+
+    private final ModProperties properties;
+    private final JsonMapper jsonMapper;
+
+    public ModPackageService(ModProperties properties, JsonMapper jsonMapper) {
+        this.properties = properties;
+        this.jsonMapper = jsonMapper;
+    }
+
+    public byte[] build(String serverUrl, String ingestToken) {
+        Path template = findTemplate();
+        var buffer = new ByteArrayOutputStream();
+        try (InputStream file = Files.newInputStream(template);
+             var in = new ZipInputStream(file);
+             var out = new ZipOutputStream(buffer)) {
+            String modFolder = null;
+            for (ZipEntry entry; (entry = in.getNextEntry()) != null; ) {
+                String name = entry.getName();
+                if (fileName(name).equals(CONFIG)) {
+                    continue; // replaced by the personalized config below
+                }
+                if (fileName(name).equals(MANIFEST)) {
+                    modFolder = name.substring(0, name.length() - MANIFEST.length());
+                }
+                out.putNextEntry(new ZipEntry(name));
+                in.transferTo(out);
+                out.closeEntry();
+            }
+            if (modFolder == null) {
+                throw new ModPackageUnavailableException("The mod template " + template.getFileName() + " has no manifest.json");
+            }
+            out.putNextEntry(new ZipEntry(modFolder + CONFIG));
+            out.write(jsonMapper.writerWithDefaultPrettyPrinter().writeValueAsBytes(config(serverUrl, ingestToken)));
+            out.closeEntry();
+        } catch (IOException e) {
+            throw new UncheckedIOException("Failed to build mod package from " + template, e);
+        }
+        return buffer.toByteArray();
+    }
+
+    /** Server URL to write into the package: the configured public URL, else the given fallback. */
+    public String serverUrl(String requestBaseUrl) {
+        String configured = properties.publicUrl();
+        return configured == null || configured.isBlank() ? requestBaseUrl : configured;
+    }
+
+    private static Map<String, Object> config(String serverUrl, String ingestToken) {
+        // Property names match ModConfig in the mod (SMAPI reads them case-insensitively).
+        Map<String, Object> config = new LinkedHashMap<>();
+        config.put("Enabled", true);
+        config.put("ServerUrl", serverUrl);
+        config.put("IngestToken", ingestToken);
+        config.put("SyncIntervalSeconds", 5);
+        return config;
+    }
+
+    private Path findTemplate() {
+        Path dir = properties.distDir();
+        if (!Files.isDirectory(dir)) {
+            throw new ModPackageUnavailableException("The mod has not been built on this server yet");
+        }
+        try (Stream<Path> files = Files.list(dir)) {
+            return files
+                    .filter(p -> fileName(p.toString()).startsWith("ValleyLog") && p.toString().endsWith(".zip"))
+                    .max(Comparator.comparing(ModPackageService::lastModified))
+                    .orElseThrow(() -> new ModPackageUnavailableException("The mod has not been built on this server yet"));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    private static FileTime lastModified(Path path) {
+        try {
+            return Files.getLastModifiedTime(path);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    private static String fileName(String path) {
+        int slash = Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\'));
+        return path.substring(slash + 1);
+    }
+}

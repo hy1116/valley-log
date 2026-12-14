@@ -1,5 +1,7 @@
 server:
   port: ${PORT:18080}
+  # Honour X-Forwarded-* from the Cloudflare tunnel when building absolute URLs.
+  forward-headers-strategy: framework
 
 spring:
   application:
@@ -28,6 +30,9 @@ management:
         include: health,info
 
 valleylog:
+  mod:
+    dist-dir: mod/dist
+    public-url: ${PUBLIC_URL:}
   live:
     allowed-origins:
       - https://valleylog.hypepia.com

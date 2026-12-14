@@ -1,7 +1,7 @@
-import { ArrowRight, Check, Copy, Fish, Heart, Landmark, Radio, Sprout } from 'lucide-react'
+import { ArrowRight, Check, Copy, Download, Fish, Heart, Landmark, Radio, Sprout } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { api, type CreatedFarm } from '../api'
+import { ApiError, api, type CreatedFarm } from '../api'
 import { loadRecentFarms } from '../recentFarms'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -115,12 +115,33 @@ export default function HomePage() {
 function RegisteredFarm({ created }: { created: CreatedFarm }) {
   const [copied, setCopied] = useState(false)
   const [importState, setImportState] = useState<string | null>(null)
+  const [downloadState, setDownloadState] = useState<string | null>(null)
   const configJson = JSON.stringify({ ServerUrl: window.location.origin, IngestToken: created.ingestToken }, null, 2)
 
   async function copy() {
     await navigator.clipboard.writeText(created.ingestToken)
     setCopied(true)
     setTimeout(() => setCopied(false), 2000)
+  }
+
+  async function downloadMod() {
+    setDownloadState(null)
+    try {
+      const blob = await api.downloadModPackage(created.ingestToken)
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = 'ValleyLog.zip'
+      link.click()
+      URL.revokeObjectURL(url)
+      setDownloadState('받은 ZIP을 게임의 Mods 폴더에 압축 해제하고 SMAPI로 게임을 실행하세요.')
+    } catch (err) {
+      setDownloadState(
+        err instanceof ApiError && err.status === 503
+          ? '서버에 모드 빌드가 아직 없어요. 아래 설정 예시로 직접 설정해 주세요.'
+          : `다운로드 실패: ${(err as Error).message}`,
+      )
+    }
   }
 
   async function importSave(file: File | undefined) {
@@ -136,7 +157,16 @@ function RegisteredFarm({ created }: { created: CreatedFarm }) {
 
   return (
     <div className="stack">
-      <p className="alert warning">이 토큰은 지금 한 번만 표시돼요. 모드 설정에 넣을 때까지 안전하게 보관하세요.</p>
+      <p className="alert warning">
+        토큰은 지금 한 번만 표시돼요. 모드 ZIP에도 토큰이 들어 있으니 다른 사람과 공유하지 마세요.
+      </p>
+      <div className="stack-sm">
+        <button type="button" className="btn primary" onClick={downloadMod}>
+          <Download size={16} /> 내 농장 전용 모드 다운로드
+        </button>
+        {downloadState && <p className="muted small">{downloadState}</p>}
+      </div>
+      <span className="label">직접 설정하려면</span>
       <div className="token-row">
         <code className="code-inline token">{created.ingestToken}</code>
         <button type="button" className="btn icon" onClick={copy} aria-label="토큰 복사">
@@ -152,7 +182,7 @@ function RegisteredFarm({ created }: { created: CreatedFarm }) {
         <input type="file" onChange={(e) => importSave(e.target.files?.[0])} />
       </label>
       {importState && <p className="muted small">{importState}</p>}
-      <Link to={`/farms/${created.farmId}`} className="btn primary">대시보드 열기 <ArrowRight size={16} /></Link>
+      <Link to={`/farms/${created.farmId}`} className="btn">대시보드 열기 <ArrowRight size={16} /></Link>
     </div>
   )
 }

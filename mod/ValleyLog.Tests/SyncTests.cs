@@ -1,0 +1,228 @@
+using System;
+using System.Collections.Generic;
+using System.Net;
+using System.Net.Http;
+using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
+using ValleyLog.Sync;
+using Xunit;
+
+namespace ValleyLog.Tests
+{
+    public class SnapshotJsonTests
+    {
+        [Fact]
+        public void SerializesInServerWireFormat()
+        {
+            using JsonDocument doc = JsonDocument.Parse(SnapshotJson.Serialize(Snapshots.Sample(fish: 3)));
+            JsonElement root = doc.RootElement;
+
+            Assert.Equal("2026-12-14T10:00:00+00:00", root.GetProperty("capturedAt").GetString());
+            Assert.Equal("fall", root.GetProperty("date").GetProperty("season").GetString());
+            JsonElement farmer = root.GetProperty("farmers")[0];
+            Assert.Equal(-6029473862117289401L, farmer.GetProperty("uniqueId").GetInt64());
+            Assert.True(farmer.GetProperty("host").GetBoolean());
+            Assert.Equal(3, farmer.GetProperty("fishCaught").GetProperty("128").GetInt32());
+            // Dictionary keys are not camel-cased.
+            Assert.Equal(2125, farmer.GetProperty("friendshipPoints").GetProperty("Abigail").GetInt32());
+            Assert.Equal("96", root.GetProperty("museumDonations")[0].GetString());
+        }
+
+        [Fact]
+        public void FingerprintIgnoresCaptureTimeButNotState()
+        {
+            FarmSnapshot a = Snapshots.Sample(fish: 1);
+            FarmSnapshot later = a with { CapturedAt = a.CapturedAt!.Value.AddMinutes(5) };
+            FarmSnapshot changed = Snapshots.Sample(fish: 2);
+
+            Assert.Equal(SnapshotJson.Fingerprint(a), SnapshotJson.Fingerprint(later));
+            Assert.NotEqual(SnapshotJson.Fingerprint(a), SnapshotJson.Fingerprint(changed));
+        }
+
+        [Theory]
+        [InlineData("(O)128", "128")]
+        [InlineData("128", "128")]
+        [InlineData("Goby", "Goby")]
+        [InlineData("(O)Goby", "Goby")]
+        [InlineData("(BC)12", "(BC)12")]
+        public void UnqualifiesObjectIds(string input, string expected)
+        {
+            Assert.Equal(expected, ItemIds.Unqualify(input));
+        }
+    }
+
+    public class SynchronizerTests
+    {
+        private static readonly DateTime Now = new(2026, 12, 14, 10, 0, 0, DateTimeKind.Utc);
+
+        [Fact]
+        public async Task SkipsUnchangedStateUnlessForced()
+        {
+            var sender = new FakeSender();
+            var sync = new Synchronizer(sender);
+
+            await sync.TrySync(Snapshots.Sample(fish: 1), force: false, Now)!;
+            Assert.Null(sync.TrySync(Snapshots.Sample(fish: 1), force: false, Now));
+            await sync.TrySync(Snapshots.Sample(fish: 2), force: false, Now)!;
+            await sync.TrySync(Snapshots.Sample(fish: 2), force: true, Now)!;
+
+            Assert.Equal(3, sender.Calls);
+        }
+
+        [Fact]
+        public async Task AllowsOnlyOneRequestInFlight()
+        {
+            var sender = new FakeSender { Gate = new TaskCompletionSource<bool>() };
+            var sync = new Synchronizer(sender);
+
+            Task first = sync.TrySync(Snapshots.Sample(fish: 1), force: true, Now)!;
+            Assert.Null(sync.TrySync(Snapshots.Sample(fish: 2), force: true, Now));
+
+            sender.Gate.SetResult(true);
+            await first;
+            Assert.Equal(1, sender.Calls);
+        }
+
+        [Fact]
+        public async Task BacksOffAfterTransientFailureButForceStillSends()
+        {
+            var sender = new FakeSender { Failure = SyncFailure.Transient };
+            var sync = new Synchronizer(sender);
+            SyncResult? result = null;
+            sync.Completed += r => result = r;
+
+            await sync.TrySync(Snapshots.Sample(fish: 1), force: false, Now)!;
+            Assert.False(result!.Success);
+            Assert.Null(sync.TrySync(Snapshots.Sample(fish: 2), force: false, DateTime.UtcNow));
+
+            sender.Failure = null;
+            await sync.TrySync(Snapshots.Sample(fish: 2), force: true, DateTime.UtcNow)!;
+            Assert.True(result!.Success);
+            Assert.NotNull(sync.LastSuccessUtc);
+        }
+
+        [Fact]
+        public async Task PausesWhenTokenIsRejectedUntilResumed()
+        {
+            var sender = new FakeSender { Failure = SyncFailure.Unauthorized };
+            var sync = new Synchronizer(sender);
+
+            await sync.TrySync(Snapshots.Sample(fish: 1), force: true, Now)!;
+            Assert.True(sync.Paused);
+            Assert.Null(sync.TrySync(Snapshots.Sample(fish: 1), force: true, Now));
+
+            sync.Resume();
+            sender.Failure = null;
+            await sync.TrySync(Snapshots.Sample(fish: 1), force: true, Now)!;
+            Assert.Equal(2, sender.Calls);
+        }
+
+        private sealed class FakeSender : ISnapshotSender
+        {
+            private int calls;
+            public int Calls => calls;
+            public SyncFailure? Failure { get; set; }
+            public TaskCompletionSource<bool>? Gate { get; set; }
+
+            public async Task<bool> SendAsync(string snapshotJson)
+            {
+                Interlocked.Increment(ref calls);
+                if (Gate != null) await Gate.Task;
+                if (Failure is SyncFailure f) throw new SyncException(f, f.ToString());
+                return true;
+            }
+        }
+    }
+
+    public class SyncClientTests
+    {
+        [Fact]
+        public async Task SendsBearerTokenToSnapshotEndpoint()
+        {
+            HttpRequestMessage? seen = null;
+            var handler = new StubHandler(req =>
+            {
+                seen = req;
+                return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{\"applied\":true}") };
+            });
+            var client = new SyncClient("https://example.test/", "vl_abc", handler);
+
+            Assert.True(await client.SendAsync("{}"));
+            Assert.Equal(HttpMethod.Put, seen!.Method);
+            Assert.Equal("https://example.test/api/ingest/snapshot", seen.RequestUri!.ToString());
+            Assert.Equal("Bearer vl_abc", seen.Headers.Authorization!.ToString());
+        }
+
+        [Theory]
+        [InlineData(HttpStatusCode.Unauthorized, SyncFailure.Unauthorized)]
+        [InlineData(HttpStatusCode.BadRequest, SyncFailure.Rejected)]
+        [InlineData(HttpStatusCode.BadGateway, SyncFailure.Transient)]
+        public async Task MapsErrorStatuses(HttpStatusCode status, SyncFailure expected)
+        {
+            var client = new SyncClient("https://example.test", "vl_abc", new StubHandler(_ => new HttpResponseMessage(status)));
+            var e = await Assert.ThrowsAsync<SyncException>(() => client.SendAsync("{}"));
+            Assert.Equal(expected, e.Failure);
+        }
+
+        [Fact]
+        public async Task NetworkErrorsAreTransient()
+        {
+            var client = new SyncClient("https://example.test", "vl_abc", new StubHandler(_ => throw new HttpRequestException("down")));
+            var e = await Assert.ThrowsAsync<SyncException>(() => client.SendAsync("{}"));
+            Assert.Equal(SyncFailure.Transient, e.Failure);
+        }
+
+        [Theory]
+        [InlineData("")]
+        [InlineData("not a url")]
+        [InlineData("ftp://example.test")]
+        public void RejectsInvalidServerUrl(string url)
+        {
+            Assert.Throws<ArgumentException>(() => new SyncClient(url, "vl_abc"));
+        }
+
+        /// <summary>Runs against a real server when VALLEYLOG_IT_URL and VALLEYLOG_IT_TOKEN are set.</summary>
+        [Fact]
+        public async Task LiveServerAcceptsSnapshot()
+        {
+            string? url = Environment.GetEnvironmentVariable("VALLEYLOG_IT_URL");
+            string? token = Environment.GetEnvironmentVariable("VALLEYLOG_IT_TOKEN");
+            if (url == null || token == null) return;
+
+            var client = new SyncClient(url, token);
+            Assert.True(await client.SendAsync(SnapshotJson.Serialize(Snapshots.Sample(fish: 4) with { CapturedAt = DateTimeOffset.UtcNow })));
+        }
+
+        private sealed class StubHandler : HttpMessageHandler
+        {
+            private readonly Func<HttpRequestMessage, HttpResponseMessage> respond;
+            public StubHandler(Func<HttpRequestMessage, HttpResponseMessage> respond) => this.respond = respond;
+
+            protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+                => Task.FromResult(respond(request));
+        }
+    }
+
+    internal static class Snapshots
+    {
+        public static FarmSnapshot Sample(int fish)
+        {
+            var farmer = new FarmerData(
+                UniqueId: -6029473862117289401L,
+                Name: "Hana",
+                Host: true,
+                Money: 12500,
+                TotalMoneyEarned: 480000,
+                FishCaught: new SortedDictionary<string, int>(StringComparer.Ordinal) { ["128"] = fish, ["Goby"] = 1 },
+                FriendshipPoints: new SortedDictionary<string, int>(StringComparer.Ordinal) { ["Abigail"] = 2125 });
+            return new FarmSnapshot(
+                CapturedAt: new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero),
+                GameVersion: "1.6.15",
+                FarmName: "Moonlight",
+                Date: new GameDate(2, "fall", 17),
+                Farmers: new[] { farmer },
+                MuseumDonations: new[] { "96", "578" });
+        }
+    }
+}

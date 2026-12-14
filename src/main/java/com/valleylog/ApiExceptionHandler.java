@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import com.valleylog.farm.FarmNotFoundException;
 import com.valleylog.farm.InvalidIngestTokenException;
+import com.valleylog.mod.ModPackageUnavailableException;
 import com.valleylog.save.SaveParseException;
 
 @RestControllerAdvice
@@ -20,6 +21,11 @@ class ApiExceptionHandler {
     @ExceptionHandler(InvalidIngestTokenException.class)
     ProblemDetail invalidToken(InvalidIngestTokenException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, e.getMessage());
+    }
+
+    @ExceptionHandler(ModPackageUnavailableException.class)
+    ProblemDetail modUnavailable(ModPackageUnavailableException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, e.getMessage());
     }
 
     @ExceptionHandler(FarmNotFoundException.class)

@@ -122,6 +122,16 @@ export const api = {
     })
   },
 
+  /** The mod zip preconfigured with this farm's token. */
+  downloadModPackage: async (token: string): Promise<Blob> => {
+    const response = await fetch('/api/ingest/mod-package', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+    })
+    if (!response.ok) throw new ApiError(response.status, response.statusText)
+    return response.blob()
+  },
+
   getCatalog: async (): Promise<Catalog> => {
     const [fish, museum, villagers] = await Promise.all([
       request<Fish[]>('/api/catalog/fish'),
