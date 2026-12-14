@@ -309,6 +309,7 @@ a.today-card:hover { border-color: var(--fg); }
 .goal.done { background: var(--success-bg); border-color: var(--success-border); }
 
 /* Mod update */
+.mod-current { display: inline-flex; align-items: center; gap: 0.35rem; margin: 0 0 0.75rem; }
 .mod-update { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.9rem 1rem; margin-bottom: 1rem; }
 .mod-update.outdated { background: var(--success-bg); border-color: var(--success-border); }
 .mod-update-text { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
