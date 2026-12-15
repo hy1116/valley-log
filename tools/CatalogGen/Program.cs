@@ -159,12 +159,31 @@ sealed class Game
         return table.TryGetValue(key, out var value) ? value : null;
     }
 
+    /// <summary>
+    /// Items named after what they were made from (e.g. "말린 사과"). Their Korean display name is only the prefix
+    /// ("말린") and their description has a "{0}" for the ingredient, so the generic item gets a name of its own.
+    /// </summary>
+    private static readonly Dictionary<string, (string Name, string Ingredient)> FlavoredItems = new()
+    {
+        ["DriedFruit"] = ("말린 과일", "과일"),
+        ["DriedMushrooms"] = ("말린 버섯", "버섯"),
+        ["SmokedFish"] = ("훈제 생선", "생선"),
+    };
+
     /// <summary>Korean display name of an unqualified or qualified object id, or null for other item types.</summary>
     public string? ObjectName(string id)
     {
         if (id.StartsWith("(O)")) id = id[3..];
         else if (id.StartsWith('(')) return null;
+        if (FlavoredItems.TryGetValue(id, out var flavored)) return flavored.Name;
         return Objects.TryGetValue(id, out var data) ? Text(data.DisplayName) : null;
+    }
+
+    /// <summary>Korean description of an unqualified object id, with the ingredient of flavored items filled in.</summary>
+    public string ObjectDescription(string id)
+    {
+        var text = Objects.TryGetValue(id, out var data) ? Text(data.Description) : "";
+        return FlavoredItems.TryGetValue(id, out var flavored) ? text.Replace("{0}", flavored.Ingredient) : text;
     }
 
     public string NpcName(string id) =>
@@ -347,8 +366,7 @@ static class Generators
         var result = new JsonObject();
         foreach (var id in ids)
         {
-            var obj = game.Objects[id];
-            var entry = Base(game, obj);
+            var entry = Base(game, id);
             var fields = game.Fish.TryGetValue(id, out var raw) ? raw.Split('/') : System.Array.Empty<string>();
             string[]? fishSeasons = null;
             if (fields.Length > 1 && fields[1] == "trap")
@@ -437,7 +455,7 @@ static class Generators
         var result = new JsonObject();
         foreach (var id in ids)
         {
-            var entry = Base(game, game.Objects[id]);
+            var entry = Base(game, id);
             entry["sources"] = sources[id];
             if (MuseumNotes.TryGetValue(id, out var notes)) entry["notes"] = Array(notes);
             result[id] = entry;
@@ -468,7 +486,7 @@ static class Generators
         var result = new JsonObject();
         foreach (var id in ids)
         {
-            var entry = Base(game, game.Objects[id]);
+            var entry = Base(game, id);
             var (recipeName, fields) = byYield[id];
 
             var ingredients = new JsonArray();
@@ -545,7 +563,7 @@ static class Generators
         var result = new JsonObject();
         foreach (var id in ids)
         {
-            var entry = Base(game, game.Objects[id]);
+            var entry = Base(game, id);
             if (game.Objects[id].Price > 0) entry["price"] = game.Objects[id].Price;
             result[id] = entry;
         }
@@ -742,9 +760,9 @@ static class Generators
     public static JsonObject ItemNames(Game game)
     {
         var result = new JsonObject();
-        foreach (var (id, obj) in game.Objects.OrderBy(o => o.Key, StringComparer.Ordinal))
+        foreach (var (id, _) in game.Objects.OrderBy(o => o.Key, StringComparer.Ordinal))
         {
-            var name = game.Text(obj.DisplayName);
+            var name = game.ObjectName(id) ?? "";
             if (name.Length > 0 && !name.StartsWith("[")) result[id] = name;
         }
         return result;
@@ -770,10 +788,10 @@ static class Generators
         return result;
     }
 
-    private static JsonObject Base(Game game, ObjectData obj) => new()
+    private static JsonObject Base(Game game, string id) => new()
     {
-        ["nameKo"] = game.Text(obj.DisplayName),
-        ["description"] = game.Text(obj.Description),
+        ["nameKo"] = game.ObjectName(id),
+        ["description"] = game.ObjectDescription(id),
     };
 
     private static JsonObject Source(string kind, string label, double? chance)

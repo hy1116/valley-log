@@ -730,12 +730,12 @@
     "price": 35
   },
   "DriedFruit": {
-    "nameKo": "말린",
-    "description": "식감이 쫄깃한 말린 {0}.",
+    "nameKo": "말린 과일",
+    "description": "식감이 쫄깃한 말린 과일.",
     "price": 25
   },
   "DriedMushrooms": {
-    "nameKo": "말린",
+    "nameKo": "말린 버섯",
     "description": "미식가를 위한 버섯 한 묶음.",
     "price": 25
   },
@@ -760,8 +760,8 @@
     "price": 600
   },
   "SmokedFish": {
-    "nameKo": "훈제",
-    "description": "완벽하게 통으로 훈제시킨 {0}.",
+    "nameKo": "훈제 생선",
+    "description": "완벽하게 통으로 훈제시킨 생선.",
     "price": 25
   },
   "SummerSquash": {
