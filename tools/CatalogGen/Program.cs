@@ -867,9 +867,9 @@ static partial class Generators
         [-22] = "낚시 도구", [-28] = "몬스터 전리품", [-25] = "재료", [0] = "기타",
     };
 
-    /// <summary>Farm buildings Robin builds, in the game's order, with costs and what each upgrades.</summary>
+    /// <summary>Farm buildings Robin builds, each followed by its upgrades, with costs and what each upgrades.</summary>
     public static IEnumerable<JsonObject> BuildingList(Game game) =>
-        game.FarmBuildings.Where(b => b.Value.Builder == "Robin").Select(b => new JsonObject
+        WithUpgrades(game, null).Select(b => new JsonObject
         {
             ["id"] = b.Key,
             ["name"] = b.Key,
@@ -881,6 +881,10 @@ static partial class Generators
                 ["count"] = m.Amount,
             }).ToArray()),
         });
+
+    private static IEnumerable<KeyValuePair<string, BuildingData>> WithUpgrades(Game game, string? from) =>
+        game.FarmBuildings.Where(b => b.Value.Builder == "Robin" && (b.Value.BuildingToUpgrade is { Length: > 0 } upgraded ? upgraded : null) == from)
+            .SelectMany(b => WithUpgrades(game, b.Key).Prepend(b));
 
     public static JsonObject Buildings(Game game, List<string> ids)
     {
