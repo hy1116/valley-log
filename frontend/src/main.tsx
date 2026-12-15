@@ -6,6 +6,7 @@ import FarmPage from './pages/FarmPage'
 import FeedbackPage from './pages/FeedbackPage'
 import GuidesPage from './pages/GuidesPage'
 import HomePage from './pages/HomePage'
+import InstallPage from './pages/InstallPage'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -14,6 +15,7 @@ createRoot(document.getElementById('root')!).render(
         <Route path="/" element={<HomePage />} />
         <Route path="/guides" element={<GuidesPage />} />
         <Route path="/guides/:guideId" element={<GuidesPage />} />
+        <Route path="/install" element={<InstallPage />} />
         <Route path="/feedback" element={<FeedbackPage />} />
         <Route path="/farms/:farmId" element={<FarmPage />} />
         <Route path="/farms/:farmId/:section" element={<FarmPage />} />

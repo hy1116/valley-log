@@ -56,6 +56,7 @@ export default function HomePage() {
       <header className="home-nav">
         <Link to="/" className="brand"><Sprout size={20} /> Valley Log</Link>
         <nav className="home-nav-links">
+          <Link to="/install" className="home-nav-link">설치 가이드</Link>
           <Link to="/guides" className="home-nav-link">공략 게시판</Link>
           <Link to="/feedback" state={{ from: '/' }} className="home-nav-link">피드백</Link>
         </nav>
@@ -119,7 +120,7 @@ export default function HomePage() {
         </section>
       </div>
       <p className="muted small home-hint">
-        농장 주소를 잊으셨나요? 게임을 켜면 SMAPI 콘솔의 <strong>Valley Log dashboard</strong> 옆에 나와요.
+        농장 주소를 잊으셨나요? 게임을 켜면 SMAPI 콘솔의 <strong>Valley Log dashboard</strong> 옆에 나와요. <Link to="/install">설치 가이드</Link>
       </p>
     </div>
   )
