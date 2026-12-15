@@ -187,6 +187,24 @@ button, input, select { font: inherit; color: inherit; }
 .sidebar-top { display: flex; align-items: center; gap: 0.6rem; }
 .side-menu { display: contents; }
 .mobile-section, .menu-toggle, .menu-backdrop { display: none; }
+.collapse-toggle {
+  display: inline-grid; place-items: center; width: 1.75rem; height: 1.75rem; margin-left: auto; padding: 0;
+  border: 0; border-radius: var(--radius-sm); background: none; color: var(--muted); cursor: pointer;
+}
+.collapse-toggle:hover { background: var(--hover); color: var(--fg); }
+
+/* Collapsed sidebar (wide screens only): icons, with the label as a tooltip. */
+@media (min-width: 861px) {
+  .layout.collapsed { grid-template-columns: 60px minmax(0, 1fr); }
+  .collapsed .sidebar { padding: 1.25rem 0.5rem; align-items: center; }
+  .collapsed .sidebar-top { flex-direction: column; gap: 0.75rem; }
+  .collapsed .sidebar .brand { padding: 0; }
+  .collapsed .brand-text, .collapsed .nav-item span, .collapsed .side-footer .small { display: none; }
+  .collapsed .collapse-toggle { margin-left: 0; }
+  .collapsed .nav-item { justify-content: center; width: 2.5rem; padding: 0; }
+  .collapsed .side-footer { align-items: center; padding: 0.75rem 0 0; }
+  .collapsed .live-badge { font-size: 0; gap: 0; }
+}
 .side-nav { display: flex; flex-direction: column; gap: 2px; }
 .nav-item {
   display: flex; align-items: center; gap: 0.6rem;
@@ -464,6 +482,7 @@ a.bundle-item:hover { background: var(--hover); }
   .sidebar .brand { padding: 0; }
   .mobile-section { display: inline; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
   .mobile-section::before { content: "/"; margin-right: 0.6rem; color: var(--border); font-weight: 400; }
+  .collapse-toggle { display: none; }
   .menu-toggle { display: inline-flex; margin-left: auto; margin-right: -0.5rem; border: 0; background: none; box-shadow: none; color: var(--fg); }
   .menu-toggle:hover { background: var(--hover); }
   .side-menu { display: none; }

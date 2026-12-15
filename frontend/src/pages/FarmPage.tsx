@@ -1,4 +1,4 @@
-import { ArrowRight, Cake, Check, Clock, Coins, CookingPot, Download, Fish, Gift, Hammer, Heart, Backpack, Landmark, LayoutDashboard, Menu, Nut, Package, Puzzle, Search, Sprout, Swords, TrendingUp, Truck, Wheat, X, type LucideIcon } from 'lucide-react'
+import { ArrowRight, Cake, Check, ChevronLeft, ChevronRight, Clock, Coins, CookingPot, Download, Fish, Gift, Hammer, Heart, Backpack, Landmark, LayoutDashboard, Menu, Nut, Package, Puzzle, Search, Sprout, Swords, TrendingUp, Truck, Wheat, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, useParams, useSearchParams } from 'react-router'
 import { ApiError, MOD_UPDATE_URL, api, type Catalog, type FarmerProgress, type InstalledMod, type SaveProgress } from '../api'
@@ -41,6 +41,8 @@ const SECTIONS: { id: Section; label: string; icon: LucideIcon; path: string }[]
   { id: 'mods', label: '모드', icon: Puzzle, path: '/mods' },
 ]
 
+const SIDEBAR_KEY = 'valleylog.sidebarCollapsed'
+
 const FISH_TAGS: Record<string, string> = { CRAB_POT: '통발', LEGENDARY: '전설' }
 const FLASH_MS = 4000
 
@@ -77,6 +79,12 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
   const previous = useRef<SaveProgress | null>(null)
   const latestMod = useLatestModVersion()
   const [menuOpen, setMenuOpen] = useState(false)
+  // Wide screens: the sidebar can shrink to its icons. Remembered in this browser.
+  const [collapsed, setCollapsed] = useState(() => localStorage.getItem(SIDEBAR_KEY) === '1')
+  const toggleCollapsed = () => setCollapsed((c) => {
+    localStorage.setItem(SIDEBAR_KEY, c ? '0' : '1')
+    return !c
+  })
 
   useEffect(() => {
     if (!menuOpen) return
@@ -141,10 +149,14 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
   const base = `/farms/${farmId}`
 
   return (
-    <div className="layout">
+    <div className={`layout${collapsed ? ' collapsed' : ''}`}>
       <aside className={`sidebar${menuOpen ? ' menu-open' : ''}`}>
         <div className="sidebar-top">
           <Link to="/" className="brand" aria-label="Valley Log 홈"><Sprout size={20} /><span className="brand-text">Valley Log</span></Link>
+          <button type="button" className="collapse-toggle" onClick={toggleCollapsed}
+            aria-label={collapsed ? '사이드바 펼치기' : '사이드바 접기'} title={collapsed ? '사이드바 펼치기' : '사이드바 접기'}>
+            {collapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
+          </button>
           {/* Phones: the current section and a menu button instead of the sidebar. */}
           <span className="mobile-section">{SECTIONS.find((s) => s.id === section)?.label}</span>
           <button type="button" className="btn icon menu-toggle" aria-expanded={menuOpen} aria-controls="side-menu"
@@ -156,6 +168,7 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
           <nav className="side-nav" aria-label="섹션">
             {SECTIONS.map(({ id, label, icon: Icon, path }) => (
               <NavLink key={id} to={base + path} end={id === 'overview'} onClick={() => setMenuOpen(false)}
+                title={collapsed ? label : undefined}
                 className={({ isActive }) => (isActive ? 'nav-item active' : 'nav-item')}>
                 <Icon size={16} />
                 <span>{label}</span>
