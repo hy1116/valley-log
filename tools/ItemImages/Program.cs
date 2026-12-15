@@ -34,7 +34,7 @@ var sheets = new Dictionary<string, Sheet>();
 var missing = new List<string>();
 var written = 0;
 
-foreach (var id in new[] { "fish", "museum", "cooking", "shipping" }.SelectMany(CatalogIds).Distinct())
+foreach (var id in new[] { "fish", "museum", "cooking", "shipping" }.SelectMany(CatalogIds).Concat(BundleItemIds()).Distinct())
     Save($"{id}.png", () => ObjectImage(id));
 
 foreach (var id in CatalogIds("crafting"))
@@ -86,6 +86,13 @@ List<string> CatalogIds(string name)
 {
     var path = Path.Combine(repoRoot, "src", "main", "resources", "catalog", name + ".json");
     return JsonNode.Parse(File.ReadAllText(path))!.AsArray().Select(e => (string)e!["id"]!).ToList();
+}
+
+// Negative ids stand for a whole category ("any egg"), which has no image.
+List<string> BundleItemIds()
+{
+    var path = Path.Combine(repoRoot, "src", "main", "resources", "catalog", "details", "bundleItems.json");
+    return JsonNode.Parse(File.ReadAllText(path))!.AsObject().Select(e => e.Key).Where(id => !id.StartsWith('-')).ToList();
 }
 
 // Recipe names have characters that file names cannot ("Warp Totem: Farm"). Same rule as frontend/src/itemImages.ts.

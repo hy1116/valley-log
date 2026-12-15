@@ -58,7 +58,7 @@ export default function FarmPage() {
   return <FarmDashboard key={farmId} farmId={farmId} section={current} itemId={itemId} />
 }
 
-const DETAIL_SECTIONS: Section[] = ['fish', 'cooking', 'museum', 'friends', 'shipping', 'crafting']
+const DETAIL_SECTIONS: Section[] = ['fish', 'cooking', 'museum', 'friends', 'shipping', 'crafting', 'bundles']
 
 function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: Section; itemId?: string }) {
   const { pathname } = useLocation()

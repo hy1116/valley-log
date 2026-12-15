@@ -9,6 +9,9 @@ and `Data/Shops`), and the farm buildings Robin builds (`catalog/buildings.json`
 
 It also writes `catalog/prices.json`: every object's sell price and the shops that sell it, for the price search.
 
+For the bundle pages it writes `catalog/details/bundleItems.json` (`BundleItems.cs`): where and in which seasons to
+get everything standard and remixed community center bundles can ask for, other than fish, dishes and museum items.
+
 Only ids already in `src/main/resources/catalog/*.json` are written: those files still decide what counts
 toward a collection. Run it again after a game update or after adding an id there.
 
@@ -21,4 +24,4 @@ dotnet run --project tools/CatalogGen -p:GamePath="D:/Games/Stardew Valley" -- "
 ```
 
 Some sources are not in the game data (they are decided in the game's code), such as mine-floor fish,
-gem nodes and bone nodes. Those are written by hand in `Program.cs` (`FishNotes`, `MuseumNotes`).
+gem nodes and bone nodes. Those are written by hand in `Program.cs` (`FishNotes`, `MuseumNotes`) and `BundleItems.cs` (`BundleNotes`).

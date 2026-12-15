@@ -50,6 +50,8 @@ Write("villagers", Generators.Villagers(game, CatalogIds("villagers")));
 // For community center bundles, whose items and names come from each save (they can be remixed or modded).
 Write("items", Generators.ItemNames(game));
 Write("bundles", Generators.BundleNames(game));
+Write("bundleItems", Generators.BundleItems(game, Generators.BundleItemIds(game)
+    .Except(new[] { "fish", "museum", "cooking" }.SelectMany(CatalogIds)).ToList()));
 return;
 
 List<string> CatalogIds(string name)
@@ -157,6 +159,8 @@ sealed class Game
     public string Text(string? text) =>
         text == null ? "" : LocalizedText.Replace(text, m => String(m.Groups[1].Value, m.Groups[2].Value) ?? m.Value).Replace("^", "\n").Trim();
 
+    public T Load<T>(string asset) => content.Load<T>(asset);
+
     /// <summary>Standard bundle definitions ("Room/index" → "name/reward/items/..."), English or Korean.</summary>
     public Dictionary<string, string> Bundles(bool localized) =>
         content.Load<Dictionary<string, string>>(localized ? "Data/Bundles.ko-KR" : "Data/Bundles");
@@ -213,7 +217,7 @@ sealed class Game
     }
 }
 
-static class Generators
+static partial class Generators
 {
     private static readonly string[] Seasons = { "spring", "summer", "fall", "winter" };
 
@@ -281,6 +285,9 @@ static class Generators
         ["798"] = DeepSeaNotes,
         ["799"] = DeepSeaNotes,
         ["800"] = DeepSeaNotes,
+        ["718"] = new[] { "펠리컨 해변에서 줍기 (사계절, 드묾)" },
+        ["719"] = new[] { "펠리컨 해변에서 줍기 (사계절)" },
+        ["723"] = new[] { "펠리컨 해변에서 줍기 (사계절)" },
         ["898"] = new[] { "'확장된 가족' 퀘스트 기간에만 잡힘" },
         ["899"] = new[] { "'확장된 가족' 퀘스트 기간에만 잡힘" },
         ["900"] = new[] { "'확장된 가족' 퀘스트 기간에만 잡힘" },
@@ -707,7 +714,7 @@ static class Generators
                 var id = item.ItemId[3..];
                 if (!game.Crops.ContainsKey(id) || !game.Objects.TryGetValue(id, out var seed)) continue;
                 var price = item.Price >= 0 ? item.Price : seed.Price * 2;
-                price = (int)ApplyModifiers(ApplyModifiers(price, item.PriceModifiers), shop.PriceModifiers);
+                price = ShopPrice(shop, item, price);
                 var byShop = prices.TryGetValue(id, out var p) ? p : prices[id] = new JsonObject();
                 if (!byShop.ContainsKey(shopKey) || (int)byShop[shopKey]! > price) byShop[shopKey] = price;
             }
@@ -738,12 +745,19 @@ static class Generators
         }
     }
 
-    /// <summary>Applies the modifiers that have no condition (conditional ones depend on the save).</summary>
+    /// <summary>What the shop asks for an item, to someone without a Joja membership.</summary>
+    private static int ShopPrice(ShopData shop, ShopItemData item, int price)
+    {
+        var own = ApplyModifiers(price, item.PriceModifiers);
+        return (int)(item.IgnoreShopPriceModifiers ? own : ApplyModifiers(own, shop.PriceModifiers));
+    }
+
+    /// <summary>Applies the modifiers that have no condition (conditional ones depend on the save), and Joja's markup.</summary>
     private static float ApplyModifiers(float value, List<QuantityModifier>? modifiers)
     {
         foreach (var modifier in modifiers ?? new())
         {
-            if (!string.IsNullOrWhiteSpace(modifier.Condition)) continue;
+            if (!string.IsNullOrWhiteSpace(modifier.Condition) && modifier.Id != "NonMemberMarkup") continue;
             value = modifier.Modification switch
             {
                 QuantityModifier.ModificationType.Add => value + modifier.Amount,
@@ -794,6 +808,23 @@ static class Generators
     /// </summary>
     public static JsonObject Prices(Game game)
     {
+        var shops = ShopOffers(game);
+        var result = new JsonObject();
+        foreach (var (id, obj) in game.Objects.OrderBy(o => o.Key, StringComparer.Ordinal))
+        {
+            var name = game.ObjectName(id) ?? "";
+            if (name.Length == 0 || name.StartsWith("[") || obj.Price <= 0 && !shops.ContainsKey(id)) continue;
+            var entry = new JsonObject { ["nameKo"] = name, ["name"] = obj.Name, ["price"] = obj.Price };
+            if (CategoryLabels.TryGetValue(obj.Category, out var category)) entry["category"] = category;
+            if (shops.TryGetValue(id, out var offers)) entry["shops"] = new JsonArray(offers.Select(o => (JsonNode)o).ToArray());
+            result[id] = entry;
+        }
+        return result;
+    }
+
+    /// <summary>The shops that sell each object, by unqualified id.</summary>
+    private static Dictionary<string, List<JsonObject>> ShopOffers(Game game)
+    {
         var shops = new Dictionary<string, List<JsonObject>>();
         foreach (var (shopId, shop) in game.Shops)
         {
@@ -807,6 +838,7 @@ static class Generators
                 var id = item.ItemId.StartsWith("(O)") ? item.ItemId[3..] : item.ItemId;
                 if (!game.Objects.TryGetValue(id, out var obj)) continue;
                 var offer = new JsonObject { ["shop"] = shopName };
+                if (item.Condition?.Contains("YEAR 2") == true) offer["fromYear"] = 2;
                 if (!string.IsNullOrEmpty(item.TradeItemId))
                 {
                     offer["trade"] = game.ItemName(item.TradeItemId) ?? item.TradeItemId;
@@ -815,24 +847,16 @@ static class Generators
                 else
                 {
                     var price = item.Price >= 0 ? item.Price : obj.Price * 2;
-                    offer["price"] = (int)ApplyModifiers(ApplyModifiers(price, item.PriceModifiers), shop.PriceModifiers);
+                    // The traveling cart picks some prices at random: those offers have none.
+                    if (item.PriceModifiers?.Any(m => m.RandomAmount is { Count: > 0 }) != true)
+                        offer["price"] = ShopPrice(shop, item, price);
                 }
                 var list = shops.TryGetValue(id, out var l) ? l : shops[id] = new();
                 if (!list.Any(o => o.ToJsonString() == offer.ToJsonString())) list.Add(offer);
             }
         }
 
-        var result = new JsonObject();
-        foreach (var (id, obj) in game.Objects.OrderBy(o => o.Key, StringComparer.Ordinal))
-        {
-            var name = game.ObjectName(id) ?? "";
-            if (name.Length == 0 || name.StartsWith("[") || obj.Price <= 0 && !shops.ContainsKey(id)) continue;
-            var entry = new JsonObject { ["nameKo"] = name, ["name"] = obj.Name, ["price"] = obj.Price };
-            if (CategoryLabels.TryGetValue(obj.Category, out var category)) entry["category"] = category;
-            if (shops.TryGetValue(id, out var offers)) entry["shops"] = new JsonArray(offers.Select(o => (JsonNode)o).ToArray());
-            result[id] = entry;
-        }
-        return result;
+        return shops;
     }
 
     private static readonly Dictionary<int, string> CategoryLabels = new()

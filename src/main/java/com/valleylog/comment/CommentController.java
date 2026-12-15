@@ -24,7 +24,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 /**
- * Comments on catalog entries ({@code itemType} is "fish", "museum", "cooking", "villagers", "shipping" or "crafting") and on
+ * Comments on catalog entries ({@code itemType} is "fish", "museum", "cooking", "villagers", "shipping", "crafting" or "bundleItems") and on
  * guides ("guides", by guide id), shared by all farms.
  * Anyone can post; a comment can be deleted only with the token returned when it was posted.
  */

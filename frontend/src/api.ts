@@ -75,7 +75,7 @@ export interface MonsterGoalProgress {
 /** Valley weather, as the mod reports it. */
 export type Weather = 'sunny' | 'rainy' | 'greenRain' | 'stormy' | 'snowy' | 'windy'
 
-export type CommentItemType = 'fish' | 'museum' | 'cooking' | 'villagers' | 'shipping' | 'crafting' | 'guides'
+export type CommentItemType = 'fish' | 'museum' | 'cooking' | 'villagers' | 'shipping' | 'crafting' | 'bundleItems' | 'guides'
 
 export interface Comment {
   id: string
@@ -296,6 +296,25 @@ export interface CookingDetails extends BaseDetails {
   sources: Source[]
 }
 
+/** A way to get an item that bundles ask for. */
+export interface BundleItemSource {
+  kind: 'any' | 'crop' | 'tree' | 'forage' | 'artifactSpot' | 'tap' | 'animal' | 'machine' | 'craft' | 'other' | 'monster' | 'shop' | 'seedShop'
+  label: string
+  /** Absent when it works all year. */
+  seasons?: SeasonId[]
+  /** Chance per drop, 0–1. */
+  chance?: number
+}
+
+export interface BundleItemDetails extends BaseDetails {
+  /** English name; absent for categories such as "any egg". */
+  name?: string
+  price?: number
+  /** Seasons it is grown or found in; absent when all year. */
+  seasons?: SeasonId[]
+  sources: BundleItemSource[]
+}
+
 export interface VillagerDetails {
   nameKo: string
   birthday?: { season: SeasonId; day: number }
@@ -369,6 +388,8 @@ export interface CatalogDetails {
   items: Record<string, string>
   /** Korean bundle names by internal (English) name. */
   bundles: Record<string, string>
+  /** What bundles ask for other than fish, dishes and museum items, by item id. */
+  bundleItems: Record<string, BundleItemDetails>
 }
 
 export interface Catalog {

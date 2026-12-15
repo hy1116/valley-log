@@ -1,14 +1,16 @@
 import { ArrowLeft, Check } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
-import type { Catalog, CommentItemType, FarmerProgress, SaveProgress, Source } from '../api'
+import type { BundleItemSource, Catalog, CommentItemType, FarmerProgress, SaveProgress, Source } from '../api'
+import { QUALITY, ROOM_NAMES, bundleName } from '../bundles'
 import Comments from '../components/Comments'
 import { Hearts } from '../components/FriendshipList'
 import { SEASONS, formatChance, formatSeasons } from '../format'
 import { isMaxed } from '../friendship'
 import { craftingImage, itemImage, villagerImage } from '../itemImages'
+import { ownedCount } from '../owned'
 
-export type DetailSection = 'fish' | 'cooking' | 'museum' | 'friends' | 'shipping' | 'crafting'
+export type DetailSection = 'fish' | 'cooking' | 'museum' | 'friends' | 'shipping' | 'crafting' | 'bundles'
 
 const SECTION_TITLES: Record<DetailSection, string> = {
   fish: '물고기 도감',
@@ -17,6 +19,7 @@ const SECTION_TITLES: Record<DetailSection, string> = {
   friends: '주민 호감도',
   shipping: '출하 도감',
   crafting: '제작 도감',
+  bundles: '마을회관 꾸러미',
 }
 
 const COMMENT_TYPES: Record<DetailSection, CommentItemType> = {
@@ -26,7 +29,25 @@ const COMMENT_TYPES: Record<DetailSection, CommentItemType> = {
   friends: 'villagers',
   shipping: 'shipping',
   crafting: 'crafting',
+  bundles: 'bundleItems',
 }
+
+/** How to get a bundle item, most useful first. */
+const SOURCE_GROUPS: [BundleItemSource['kind'], string][] = [
+  ['any', '넣을 수 있는 것'],
+  ['crop', '재배'],
+  ['tree', '과일나무'],
+  ['forage', '채집 장소'],
+  ['artifactSpot', '땅 파기'],
+  ['animal', '동물'],
+  ['tap', '수액 채취'],
+  ['other', '얻는 방법'],
+  ['machine', '기계로 만들기'],
+  ['craft', '제작'],
+  ['monster', '몬스터 드롭'],
+  ['shop', '파는 곳'],
+  ['seedShop', '씨앗·묘목 파는 곳'],
+]
 
 const WEATHER: Record<string, string> = { sunny: '맑은 날', rainy: '비 오는 날', any: '상관없음' }
 const ALL_DAY = '06:00–02:00'
@@ -50,6 +71,8 @@ export default function ItemDetail({ section, itemId, catalog, progress, farmer,
   // Go back in history when we came from the list, so its search and filter are kept.
   const back = () => ((window.history.state?.idx ?? 0) > 0 ? navigate(-1) : navigate(backTo))
 
+  // Items also in the shipping collection share its comments.
+  const commentType = section === 'bundles' && catalog.details.shipping[itemId] ? 'shipping' : COMMENT_TYPES[section]
   const content = renderDetail(section, itemId, catalog, progress, farmer)
   return (
     <section className="stack-lg detail">
@@ -57,7 +80,8 @@ export default function ItemDetail({ section, itemId, catalog, progress, farmer,
         <ArrowLeft size={16} /> {SECTION_TITLES[section]}
       </button>
       {content ?? <p className="empty">항목을 찾을 수 없어요.</p>}
-      {content && <Comments key={`${section}/${itemId}`} itemType={COMMENT_TYPES[section]} itemId={itemId} />}
+      {content && section !== 'friends' && section !== 'crafting' && <BundleNeeds catalog={catalog} progress={progress} itemId={itemId} />}
+      {content && <Comments key={`${section}/${itemId}`} itemType={commentType} itemId={itemId} />}
     </section>
   )
 }
@@ -175,6 +199,31 @@ function renderDetail(section: DetailSection, id: string, catalog: Catalog, prog
       )
     }
 
+    case 'bundles': {
+      const d = catalog.details.bundleItems[id]
+      if (!d) return null
+      const isCategory = id.startsWith('-')
+      const owned = progress.itemsOwned && !isCategory ? ownedCount(progress.itemsOwned, id) : null
+      const growsIndoors = d.seasons && d.sources.some((s) => s.kind === 'crop' || s.kind === 'tree')
+      return (
+        <>
+          <DetailHeader image={isCategory ? undefined : itemImage(id)} name={d.nameKo} englishName={d.name ?? d.nameKo} description={d.description} />
+          {!isCategory && (
+            <Facts facts={[
+              ['계절', formatSeasons(d.seasons)],
+              ['기본 판매가', d.price ? `${d.price.toLocaleString('ko-KR')}골드` : '—'],
+              ...(owned != null ? [['소지품·상자', `${owned.toLocaleString('ko-KR')}개`] as [string, string]] : []),
+            ]} />
+          )}
+          {growsIndoors && <p className="muted small">온실에서는 계절과 상관없이 키울 수 있어요.</p>}
+          {SOURCE_GROUPS.map(([kind, title]) => {
+            const sources = d.sources.filter((s) => s.kind === kind)
+            return sources.length > 0 && <Block key={kind} title={title}><SourceList sources={sources} /></Block>
+          })}
+        </>
+      )
+    }
+
     case 'crafting': {
       const recipe = catalog.crafting.find((r) => r.id === id)
       const d = catalog.details.crafting[id]
@@ -233,7 +282,7 @@ function renderDetail(section: DetailSection, id: string, catalog: Catalog, prog
 
 interface HeaderProps {
   /** Path of the image, shown if the server has it. */
-  image: string
+  image?: string
   name: string
   englishName: string
   description?: string
@@ -246,11 +295,13 @@ function DetailHeader({ image, name, englishName, description, status, tag }: He
   const [shown, setShown] = useState(false)
   return (
     <div className="detail-head">
-      <figure className="item-image" hidden={!shown}>
-        <img key={image} src={image} alt={name} width={64} height={64}
-          onLoad={() => setShown(true)} onError={() => setShown(false)} />
-        <figcaption className="muted">이미지 © ConcernedApe</figcaption>
-      </figure>
+      {image && (
+        <figure className="item-image" hidden={!shown}>
+          <img key={image} src={image} alt={name} width={64} height={64}
+            onLoad={() => setShown(true)} onError={() => setShown(false)} />
+          <figcaption className="muted">이미지 © ConcernedApe</figcaption>
+        </figure>
+      )}
       <div className="detail-title">
         <h2 className="title">{name}</h2>
         {tag && <span className="tag">{tag}</span>}
@@ -288,12 +339,35 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
   )
 }
 
-function SourceList({ sources }: { sources: Source[] }) {
+/** The farm's bundles that ask for the item. */
+function BundleNeeds({ catalog, progress, itemId }: { catalog: Catalog; progress: SaveProgress; itemId: string }) {
+  const needs = (progress.communityCenter?.rooms ?? []).flatMap((room) => room.bundles.flatMap((bundle) =>
+    bundle.items.filter((item) => item.id === itemId).map((item) => ({ room, bundle, item }))))
+  if (needs.length === 0) return null
+  return (
+    <Block title="필요한 꾸러미">
+      <ul className="info-list">
+        {needs.map(({ room, bundle, item }, i) => (
+          <li key={`${bundle.index}-${i}`}>
+            <span>
+              {ROOM_NAMES[room.id] ?? room.id} · {bundleName(catalog, bundle)} ×{item.count}
+              {QUALITY[item.quality] && ` (${QUALITY[item.quality]} 품질 이상)`}
+            </span>
+            <span className="muted">{item.donated ? '넣음' : bundle.complete ? '꾸러미 완료' : '아직 안 넣음'}</span>
+          </li>
+        ))}
+      </ul>
+    </Block>
+  )
+}
+
+function SourceList({ sources }: { sources: (Source | BundleItemSource)[] }) {
   return (
     <ul className="info-list">
       {sources.map((s, i) => (
         <li key={`${s.label}-${i}`}>
           <span>{s.label}</span>
+          {'seasons' in s && s.seasons && <span className="muted">{formatSeasons(s.seasons)}</span>}
           {s.chance != null && s.chance > 0 && <span className="muted">{formatChance(s.chance)}</span>}
         </li>
       ))}

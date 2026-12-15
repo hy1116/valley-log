@@ -76,6 +76,17 @@ class GameCatalogTest {
     }
 
     @Test
+    void bundleItemsSayWhereAndWhenToGetThem() {
+        var items = catalog.details().get("bundleItems");
+        assertThat(items).allSatisfy((id, item) -> {
+            assertThat(item.get("nameKo").asString()).as(id).isNotBlank();
+            assertThat(item.get("sources")).as(id).isNotEmpty();
+        });
+        assertThat(items.get("24").get("seasons")).extracting(s -> s.asString()).containsExactly("spring");
+        assertThat(items.get("388").has("seasons")).isFalse();
+    }
+
+    @Test
     void cropsHaveGrowthAndPrices() {
         assertThat(catalog.crops().find("472")).get()
                 .returns("24", Crop::harvestId)

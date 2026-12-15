@@ -21,7 +21,7 @@ public class CommentService {
     static final int PAGE_SIZE = 200;
 
     /** Catalogs whose entries have a detail page with comments. */
-    static final Set<String> ITEM_TYPES = Set.of("fish", "museum", "cooking", "villagers", "shipping", "crafting");
+    static final Set<String> ITEM_TYPES = Set.of("fish", "museum", "cooking", "villagers", "shipping", "crafting", "bundleItems");
 
     /** Comments on a guide use this type, with the guide's id. */
     public static final String GUIDES = "guides";

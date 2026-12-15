@@ -60,7 +60,9 @@ public class GameCatalog {
                 Map.entry("buildings", loadDetails(jsonMapper, "buildings")),
                 // Names for community center bundles, which come from each save: by item id, and by bundle name.
                 Map.entry("items", loadDetails(jsonMapper, "items")),
-                Map.entry("bundles", loadDetails(jsonMapper, "bundles")));
+                Map.entry("bundles", loadDetails(jsonMapper, "bundles")),
+                // How to obtain what bundles ask for, other than fish, dishes and museum items.
+                Map.entry("bundleItems", loadDetails(jsonMapper, "bundleItems")));
     }
 
     public Catalog<Villager> villagers() {
@@ -101,7 +103,8 @@ public class GameCatalog {
 
     /**
      * Display details by catalog name ("villagers", "fish", "museum", "cooking", "shipping", "crafting", "monsters", "crops", "buildings"), then by entry id; plus Korean
-     * names under "items" (by item id) and "bundles" (by bundle name).
+     * names under "items" (by item id) and "bundles" (by bundle name), and the other items bundles ask for under
+     * "bundleItems" (by item id).
      */
     public Map<String, Map<String, JsonNode>> details() {
         return details;

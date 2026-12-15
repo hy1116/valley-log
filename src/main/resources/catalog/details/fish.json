@@ -1422,13 +1422,19 @@
     "nameKo": "새조개",
     "description": "바다에 서식하는 흔한 조개.",
     "crabPot": "ocean",
-    "locations": []
+    "locations": [],
+    "notes": [
+      "펠리컨 해변에서 줍기 (사계절, 드묾)"
+    ]
   },
   "719": {
     "nameKo": "홍합",
     "description": "무리 지어 지내는 쌍각류 조개.",
     "crabPot": "ocean",
-    "locations": []
+    "locations": [],
+    "notes": [
+      "펠리컨 해변에서 줍기 (사계절)"
+    ]
   },
   "720": {
     "nameKo": "새우",
@@ -1452,7 +1458,10 @@
     "nameKo": "굴",
     "description": "먹거리를 찾기 위해 꾸준히 물을 여과시킵니다. 이 과정에서 주변의 위험한 독소를 제거합니다.",
     "crabPot": "ocean",
-    "locations": []
+    "locations": [],
+    "notes": [
+      "펠리컨 해변에서 줍기 (사계절)"
+    ]
   },
   "159": {
     "nameKo": "크림슨피쉬",

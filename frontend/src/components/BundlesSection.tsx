@@ -2,24 +2,13 @@ import { Backpack, Check, Download, Gift, Package } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { MOD_UPDATE_URL, type Bundle, type BundleItem, type Catalog, type CommunityCenterProgress } from '../api'
+import { QUALITY, ROOM_NAMES, bundleName } from '../bundles'
 import { matches, type StatusFilter } from '../filters'
 import { canFillBundleSlot, type ItemsOwned } from '../owned'
 import Filters from './Filters'
 import ProgressBar from './ProgressBar'
 
-/** The game's Korean room names (Strings/Locations CommunityCenter_AreaName_*). */
-const ROOM_NAMES: Record<string, string> = {
-  Pantry: '식료품 저장실',
-  'Crafts Room': '공예실',
-  'Fish Tank': '어항',
-  'Boiler Room': '보일러실',
-  'Bulletin Board': '게시판',
-  Vault: '금고',
-  'Abandoned Joja Mart': '버려진 조자마트',
-}
 const BONUS_ROOM = 'Abandoned Joja Mart'
-
-const QUALITY: Record<number, string> = { 1: '은', 2: '금', 4: '이리듐' }
 
 interface Props {
   base: string
@@ -37,11 +26,7 @@ interface Props {
 /** Korean name of a bundle item: the game's translation for vanilla items, else the name the mod sent. */
 function itemName(catalog: Catalog, item: BundleItem) {
   if (item.id === '-1') return `${item.count.toLocaleString('ko-KR')}골드`
-  return catalog.details.items[item.id] ?? item.name ?? item.id
-}
-
-function bundleName(catalog: Catalog, bundle: Bundle) {
-  return catalog.details.bundles[bundle.name] ?? bundle.displayName
+  return catalog.details.items[item.id] ?? catalog.details.bundleItems[item.id]?.nameKo ?? item.name ?? item.id
 }
 
 /** Items with a detail page link to it. */
@@ -49,6 +34,7 @@ function itemLink(base: string, catalog: Catalog, id: string) {
   if (catalog.details.fish[id]) return `${base}/fish/${id}`
   if (catalog.details.cooking[id]) return `${base}/cooking/${id}`
   if (catalog.details.museum[id]) return `${base}/museum/${id}`
+  if (catalog.details.bundleItems[id]) return `${base}/bundles/${id}`
   return null
 }
 

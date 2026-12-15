@@ -1,0 +1,3303 @@
+{
+  "-5": {
+    "nameKo": "아무 달걀",
+    "description": "어떤 달걀이든 넣을 수 있어요.",
+    "sources": [
+      {
+        "kind": "any",
+        "label": "달걀"
+      },
+      {
+        "kind": "any",
+        "label": "큰 달걀"
+      },
+      {
+        "kind": "any",
+        "label": "오리알"
+      },
+      {
+        "kind": "any",
+        "label": "공허의 달걀"
+      }
+    ]
+  },
+  "-6": {
+    "nameKo": "아무 우유",
+    "description": "어떤 우유든 넣을 수 있어요.",
+    "sources": [
+      {
+        "kind": "any",
+        "label": "우유"
+      },
+      {
+        "kind": "any",
+        "label": "큰 우유"
+      },
+      {
+        "kind": "any",
+        "label": "염소젖"
+      },
+      {
+        "kind": "any",
+        "label": "큰 염소젖"
+      }
+    ]
+  },
+  "157": {
+    "nameKo": "흰 조류",
+    "description": "무척 미끈미끈합니다.",
+    "name": "White Algae",
+    "price": 25,
+    "sources": [
+      {
+        "kind": "other",
+        "label": "광산·하수도·마녀의 늪·돌연변이 벌레 소굴에서 낚시"
+      },
+      {
+        "kind": "monster",
+        "label": "슬러지",
+        "chance": 0.1
+      },
+      {
+        "kind": "monster",
+        "label": "호랑 슬라임",
+        "chance": 0.1
+      },
+      {
+        "kind": "monster",
+        "label": "유충",
+        "chance": 0.02
+      },
+      {
+        "kind": "monster",
+        "label": "파리",
+        "chance": 0.02
+      },
+      {
+        "kind": "monster",
+        "label": "벌레",
+        "chance": 0.02
+      }
+    ]
+  },
+  "16": {
+    "nameKo": "야생 고추냉이",
+    "description": "봄에 볼 수 있는 매콤한 식물 뿌리",
+    "name": "Wild Horseradish",
+    "price": 50,
+    "seasons": [
+      "spring"
+    ],
+    "sources": [
+      {
+        "kind": "crop",
+        "label": "봄 씨앗 모음 심기",
+        "seasons": [
+          "spring"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "산악 호수",
+        "seasons": [
+          "spring"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "잉걸불 수액 숲",
+        "seasons": [
+          "spring"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "비밀의 숲",
+        "seasons": [
+          "spring"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "오솔길",
+        "seasons": [
+          "spring"
+        ]
+      }
+    ]
+  },
+  "174": {
+    "nameKo": "큰 달걀",
+    "description": "흔치 않은 크기의 흰 달걀입니다!",
+    "name": "Large Egg",
+    "price": 95,
+    "sources": [
+      {
+        "kind": "animal",
+        "label": "닭 (친해지면)"
+      },
+      {
+        "kind": "animal",
+        "label": "파란 닭 (친해지면)"
+      }
+    ]
+  },
+  "178": {
+    "nameKo": "건초",
+    "description": "동물 사료로 사용되는 말린 잔디.",
+    "name": "Hay",
+    "sources": [
+      {
+        "kind": "other",
+        "label": "사일로를 짓고 낫으로 풀 베기"
+      },
+      {
+        "kind": "other",
+        "label": "밀 수확 때 가끔 나옴"
+      },
+      {
+        "kind": "shop",
+        "label": "마니의 목장 (50골드)"
+      },
+      {
+        "kind": "shop",
+        "label": "사막 상인 (전 정동석 1개와 교환)"
+      },
+      {
+        "kind": "shop",
+        "label": "축제 상점 (500골드)"
+      }
+    ]
+  },
+  "18": {
+    "nameKo": "수선화",
+    "description": "전형적인 봄꽃으로, 선물로도 좋습니다.",
+    "name": "Daffodil",
+    "price": 30,
+    "seasons": [
+      "spring"
+    ],
+    "sources": [
+      {
+        "kind": "crop",
+        "label": "봄 씨앗 모음 심기",
+        "seasons": [
+          "spring"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "펠리컨 마을",
+        "seasons": [
+          "spring"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "버스 정류장",
+        "seasons": [
+          "spring"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "철로",
+        "seasons": [
+          "spring"
+        ]
+      },
+      {
+        "kind": "shop",
+        "label": "축제 상점 (50골드)"
+      }
+    ]
+  },
+  "182": {
+    "nameKo": "큰 달걀",
+    "description": "흔치 않은 크기의 갈색 달걀입니다!",
+    "name": "Large Egg",
+    "price": 95,
+    "sources": [
+      {
+        "kind": "animal",
+        "label": "갈색 닭 (친해지면)"
+      }
+    ]
+  },
+  "186": {
+    "nameKo": "큰 우유",
+    "description": "우유가 가득한 큰 통.",
+    "name": "Large Milk",
+    "price": 190,
+    "sources": [
+      {
+        "kind": "animal",
+        "label": "젖소 (친해지면)"
+      },
+      {
+        "kind": "animal",
+        "label": "갈색 소 (친해지면)"
+      }
+    ]
+  },
+  "188": {
+    "nameKo": "완두콩",
+    "description": "시원하고 바삭한 맛이 있는 통통한 콩.",
+    "name": "Green Bean",
+    "price": 40,
+    "seasons": [
+      "spring"
+    ],
+    "sources": [
+      {
+        "kind": "crop",
+        "label": "콩 종자 · 10일, 이후 3일마다",
+        "seasons": [
+          "spring"
+        ]
+      },
+      {
+        "kind": "seedShop",
+        "label": "조자마트 (75골드)"
+      },
+      {
+        "kind": "seedShop",
+        "label": "피에르네 잡화점 (60골드)"
+      },
+      {
+        "kind": "seedShop",
+        "label": "축제 상점 (60골드)"
+      }
+    ]
+  },
+  "190": {
+    "nameKo": "콜리플라워",
+    "description": "값이 비싸지만, 천천히 자랍니다. 창백한 색과는 다르게, 꽃 부분에 영양소가 풍부합니다.",
+    "name": "Cauliflower",
+    "price": 175,
+    "seasons": [
+      "spring"
+    ],
+    "sources": [
+      {
+        "kind": "crop",
+        "label": "콜리플라워 씨앗 · 12일",
+        "seasons": [
+          "spring"
+        ]
+      },
+      {
+        "kind": "seedShop",
+        "label": "조자마트 (100골드)"
+      },
+      {
+        "kind": "seedShop",
+        "label": "피에르네 잡화점 (80골드)"
+      },
+      {
+        "kind": "seedShop",
+        "label": "축제 상점 (80골드)"
+      }
+    ]
+  },
+  "192": {
+    "nameKo": "감자",
+    "description": "널리 재배되는 덩이줄기 식물.",
+    "name": "Potato",
+    "price": 80,
+    "seasons": [
+      "spring"
+    ],
+    "sources": [
+      {
+        "kind": "crop",
+        "label": "감자 씨앗 · 6일",
+        "seasons": [
+          "spring"
+        ]
+      },
+      {
+        "kind": "seedShop",
+        "label": "조자마트 (62골드)"
+      },
+      {
+        "kind": "seedShop",
+        "label": "피에르네 잡화점 (50골드)"
+      },
+      {
+        "kind": "seedShop",
+        "label": "축제 상점 (50골드)"
+      }
+    ]
+  },
+  "20": {
+    "nameKo": "리크",
+    "description": "양파의 맛있는 친척.",
+    "name": "Leek",
+    "price": 60,
+    "seasons": [
+      "spring"
+    ],
+    "sources": [
+      {
+        "kind": "crop",
+        "label": "봄 씨앗 모음 심기",
+        "seasons": [
+          "spring"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "산악 호수",
+        "seasons": [
+          "spring"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "버스 정류장",
+        "seasons": [
+          "spring"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "철로",
+        "seasons": [
+          "spring"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "오솔길",
+        "seasons": [
+          "spring"
+        ]
+      }
+    ]
+  },
+  "22": {
+    "nameKo": "민들레",
+    "description": "가장 예쁜 꽃은 아니지만, 잎으로 맛있는 샐러드를 만들 수 있습니다.",
+    "name": "Dandelion",
+    "price": 40,
+    "seasons": [
+      "spring"
+    ],
+    "sources": [
+      {
+        "kind": "crop",
+        "label": "봄 씨앗 모음 심기",
+        "seasons": [
+          "spring"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "잉걸불 수액 숲",
+        "seasons": [
+          "spring"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "버스 정류장",
+        "seasons": [
+          "spring"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "철로",
+        "seasons": [
+          "spring"
+        ]
+      },
+      {
+        "kind": "shop",
+        "label": "축제 상점 (50골드)"
+      }
+    ]
+  },
+  "24": {
+    "nameKo": "파스닙",
+    "description": "당근과 비슷한, 봄철 덩이줄기 식물. 대지의 맛이 나고 영양분이 듬뿍 들어있습니다.",
+    "name": "Parsnip",
+    "price": 35,
+    "seasons": [
+      "spring"
+    ],
+    "sources": [
+      {
+        "kind": "crop",
+        "label": "파스닙 씨앗 · 4일",
+        "seasons": [
+          "spring"
+        ]
+      },
+      {
+        "kind": "seedShop",
+        "label": "조자마트 (25골드)"
+      },
+      {
+        "kind": "seedShop",
+        "label": "피에르네 잡화점 (20골드)"
+      },
+      {
+        "kind": "seedShop",
+        "label": "축제 상점 (20골드)"
+      }
+    ]
+  },
+  "246": {
+    "nameKo": "밀가루",
+    "description": "밀 씨앗을 으깨서 만든 흔한 요리 재료.",
+    "name": "Wheat Flour",
+    "price": 50,
+    "sources": [
+      {
+        "kind": "other",
+        "label": "제분기에 밀 넣기 (다음 날)"
+      },
+      {
+        "kind": "shop",
+        "label": "조자마트 (125골드)"
+      },
+      {
+        "kind": "shop",
+        "label": "피에르네 잡화점 (100골드)"
+      }
+    ]
+  },
+  "250": {
+    "nameKo": "케일",
+    "description": "스프나 볶음요리에 알맞은 잎사귀.",
+    "name": "Kale",
+    "price": 110,
+    "seasons": [
+      "spring"
+    ],
+    "sources": [
+      {
+        "kind": "crop",
+        "label": "케일 씨앗 · 6일",
+        "seasons": [
+          "spring"
+        ]
+      },
+      {
+        "kind": "seedShop",
+        "label": "조자마트 (87골드)"
+      },
+      {
+        "kind": "seedShop",
+        "label": "피에르네 잡화점 (70골드)"
+      },
+      {
+        "kind": "seedShop",
+        "label": "축제 상점 (70골드)"
+      }
+    ]
+  },
+  "254": {
+    "nameKo": "멜론",
+    "description": "시원 달달한 여름철 별미.",
+    "name": "Melon",
+    "price": 250,
+    "seasons": [
+      "summer"
+    ],
+    "sources": [
+      {
+        "kind": "crop",
+        "label": "멜론 씨앗 · 12일",
+        "seasons": [
+          "summer"
+        ]
+      },
+      {
+        "kind": "seedShop",
+        "label": "조자마트 (100골드)"
+      },
+      {
+        "kind": "seedShop",
+        "label": "피에르네 잡화점 (80골드)"
+      },
+      {
+        "kind": "seedShop",
+        "label": "축제 상점 (80골드)"
+      }
+    ]
+  },
+  "256": {
+    "nameKo": "토마토",
+    "description": "약간 시큼하고 진한 맛이 있는 토마토는 다양한 요리에 사용됩니다.",
+    "name": "Tomato",
+    "price": 60,
+    "seasons": [
+      "summer"
+    ],
+    "sources": [
+      {
+        "kind": "crop",
+        "label": "토마토 씨앗 · 11일, 이후 4일마다",
+        "seasons": [
+          "summer"
+        ]
+      },
+      {
+        "kind": "seedShop",
+        "label": "조자마트 (62골드)"
+      },
+      {
+        "kind": "seedShop",
+        "label": "피에르네 잡화점 (50골드)"
+      },
+      {
+        "kind": "seedShop",
+        "label": "축제 상점 (50골드)"
+      }
+    ]
+  },
+  "257": {
+    "nameKo": "곰보버섯",
+    "description": "견과류 향 때문에 인기가 좋은 버섯.",
+    "name": "Morel",
+    "price": 150,
+    "seasons": [
+      "spring"
+    ],
+    "sources": [
+      {
+        "kind": "forage",
+        "label": "비밀의 숲",
+        "seasons": [
+          "spring"
+        ]
+      },
+      {
+        "kind": "machine",
+        "label": "버섯 상자 (매일 확률로)"
+      }
+    ]
+  },
+  "258": {
+    "nameKo": "블루베리",
+    "description": "건강에 이로운 영향이 많다고 알려진 베리. 푸른 껍질 부분이 영양분 농도가 제일 높습니다.",
+    "name": "Blueberry",
+    "price": 50,
+    "seasons": [
+      "summer"
+    ],
+    "sources": [
+      {
+        "kind": "crop",
+        "label": "블루베리 씨앗 · 13일, 이후 4일마다",
+        "seasons": [
+          "summer"
+        ]
+      },
+      {
+        "kind": "seedShop",
+        "label": "피에르네 잡화점 (80골드)"
+      },
+      {
+        "kind": "seedShop",
+        "label": "축제 상점 (80골드)"
+      }
+    ]
+  },
+  "259": {
+    "nameKo": "청나래고사리",
+    "description": "어린 새싹은 식용가능한 별미입니다.",
+    "name": "Fiddlehead Fern",
+    "price": 90,
+    "seasons": [
+      "summer"
+    ],
+    "sources": [
+      {
+        "kind": "forage",
+        "label": "비밀의 숲",
+        "seasons": [
+          "summer"
+        ]
+      }
+    ]
+  },
+  "260": {
+    "nameKo": "매운 고추",
+    "description": "매운 와중에 살짝 달콤한 맛도 납니다.",
+    "name": "Hot Pepper",
+    "price": 40,
+    "seasons": [
+      "summer"
+    ],
+    "sources": [
+      {
+        "kind": "crop",
+        "label": "고추 씨앗 · 5일, 이후 3일마다",
+        "seasons": [
+          "summer"
+        ]
+      },
+      {
+        "kind": "seedShop",
+        "label": "조자마트 (50골드)"
+      },
+      {
+        "kind": "seedShop",
+        "label": "피에르네 잡화점 (40골드)"
+      },
+      {
+        "kind": "seedShop",
+        "label": "축제 상점 (40골드)"
+      }
+    ]
+  },
+  "262": {
+    "nameKo": "밀",
+    "description": "가장 널리 재배되는 곡물 중 하나. 빵이나 케이크 요리에 적합한 가루를 만들 수 있습니다.",
+    "name": "Wheat",
+    "price": 25,
+    "seasons": [
+      "summer",
+      "fall"
+    ],
+    "sources": [
+      {
+        "kind": "crop",
+        "label": "밀 씨앗 · 4일",
+        "seasons": [
+          "summer",
+          "fall"
+        ]
+      },
+      {
+        "kind": "seedShop",
+        "label": "조자마트 (12골드)"
+      },
+      {
+        "kind": "seedShop",
+        "label": "피에르네 잡화점 (10골드)"
+      },
+      {
+        "kind": "seedShop",
+        "label": "축제 상점 (10골드)"
+      }
+    ]
+  },
+  "266": {
+    "nameKo": "붉은 양배추",
+    "description": "샐러드나 코울슬로를 만들 때 자주 쓰이는 채소. 토양 환경에 따라 색이 보라색, 푸른색, 연두색으로 다양합니다.",
+    "name": "Red Cabbage",
+    "price": 260,
+    "seasons": [
+      "summer"
+    ],
+    "sources": [
+      {
+        "kind": "crop",
+        "label": "붉은 양배추 씨앗 · 9일",
+        "seasons": [
+          "summer"
+        ]
+      },
+      {
+        "kind": "seedShop",
+        "label": "피에르네 잡화점 (100골드, 2년차부터)"
+      },
+      {
+        "kind": "seedShop",
+        "label": "떠돌이 상인 (가끔, 가격은 그때그때 다름)"
+      },
+      {
+        "kind": "seedShop",
+        "label": "축제 상점 (100골드, 2년차부터)"
+      }
+    ]
+  },
+  "268": {
+    "nameKo": "스타프루트",
+    "description": "덥고 습한 환경에서 자라는 즙이 많은 과일. 새콤달콤한 맛이 납니다.",
+    "name": "Starfruit",
+    "price": 750,
+    "seasons": [
+      "summer"
+    ],
+    "sources": [
+      {
+        "kind": "crop",
+        "label": "스타프루트 씨앗 · 13일",
+        "seasons": [
+          "summer"
+        ]
+      },
+      {
+        "kind": "shop",
+        "label": "축제 상점 (3,000골드)"
+      },
+      {
+        "kind": "seedShop",
+        "label": "오아시스 (400골드)"
+      }
+    ]
+  },
+  "270": {
+    "nameKo": "옥수수",
+    "description": "제일 인기가 많은 곡물 중 하나. 달콤하고 신선한 옥수수는 여름철에 특히 인기가 많습니다.",
+    "name": "Corn",
+    "price": 50,
+    "seasons": [
+      "summer",
+      "fall"
+    ],
+    "sources": [
+      {
+        "kind": "crop",
+        "label": "옥수수 씨앗 · 14일, 이후 4일마다",
+        "seasons": [
+          "summer",
+          "fall"
+        ]
+      },
+      {
+        "kind": "seedShop",
+        "label": "조자마트 (187골드)"
+      },
+      {
+        "kind": "seedShop",
+        "label": "피에르네 잡화점 (150골드)"
+      },
+      {
+        "kind": "seedShop",
+        "label": "축제 상점 (150골드)"
+      }
+    ]
+  },
+  "272": {
+    "nameKo": "가지",
+    "description": "맛이 깊고 몸에 좋은 토마토의 사촌. 튀김이나 스튜가 정말 맛있습니다.",
+    "name": "Eggplant",
+    "price": 60,
+    "seasons": [
+      "fall"
+    ],
+    "sources": [
+      {
+        "kind": "crop",
+        "label": "가지 씨앗 · 5일, 이후 5일마다",
+        "seasons": [
+          "fall"
+        ]
+      },
+      {
+        "kind": "seedShop",
+        "label": "조자마트 (25골드)"
+      },
+      {
+        "kind": "seedShop",
+        "label": "피에르네 잡화점 (20골드)"
+      },
+      {
+        "kind": "seedShop",
+        "label": "축제 상점 (20골드)"
+      }
+    ]
+  },
+  "276": {
+    "nameKo": "호박",
+    "description": "가을철을 대표하는 작물로, 바삭한 씨앗과 미묘한 맛의 과육이 인기 있습니다. 추가로, 비워낸 껍질로 축제 분위기의 장식을 만들 수 있습니다.",
+    "name": "Pumpkin",
+    "price": 320,
+    "seasons": [
+      "fall"
+    ],
+    "sources": [
+      {
+        "kind": "crop",
+        "label": "호박 씨앗 · 13일",
+        "seasons": [
+          "fall"
+        ]
+      },
+      {
+        "kind": "seedShop",
+        "label": "조자마트 (125골드)"
+      },
+      {
+        "kind": "seedShop",
+        "label": "피에르네 잡화점 (100골드)"
+      },
+      {
+        "kind": "seedShop",
+        "label": "축제 상점 (100골드)"
+      }
+    ]
+  },
+  "280": {
+    "nameKo": "참마",
+    "description": "다양한 요리에 사용될 수 있는 탄수화물이 많은 덩이줄기.",
+    "name": "Yam",
+    "price": 160,
+    "seasons": [
+      "fall"
+    ],
+    "sources": [
+      {
+        "kind": "crop",
+        "label": "참마 씨앗 · 10일",
+        "seasons": [
+          "fall"
+        ]
+      },
+      {
+        "kind": "monster",
+        "label": "더기",
+        "chance": 0.03
+      },
+      {
+        "kind": "seedShop",
+        "label": "조자마트 (75골드)"
+      },
+      {
+        "kind": "seedShop",
+        "label": "피에르네 잡화점 (60골드)"
+      },
+      {
+        "kind": "seedShop",
+        "label": "축제 상점 (60골드)"
+      }
+    ]
+  },
+  "283": {
+    "nameKo": "호랑가시나무 열매",
+    "description": "잎사귀와 밝은 붉은색 베리는 겨울철 장식으로 유명합니다.",
+    "name": "Holly",
+    "price": 80,
+    "seasons": [
+      "winter"
+    ],
+    "sources": [
+      {
+        "kind": "forage",
+        "label": "펠리컨 마을",
+        "seasons": [
+          "winter"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "산악 호수",
+        "seasons": [
+          "winter"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "잉걸불 수액 숲",
+        "seasons": [
+          "winter"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "버스 정류장",
+        "seasons": [
+          "winter"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "비밀의 숲",
+        "seasons": [
+          "winter"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "오솔길",
+        "seasons": [
+          "winter"
+        ]
+      }
+    ]
+  },
+  "284": {
+    "nameKo": "사탕무",
+    "description": "달콤하고 대지의 향이 나는 뿌리채소. 보너스로, 잎사귀로 만든 샐러드도 맛있습니다.",
+    "name": "Beet",
+    "price": 100,
+    "seasons": [
+      "fall"
+    ],
+    "sources": [
+      {
+        "kind": "crop",
+        "label": "사탕무 씨앗 · 6일",
+        "seasons": [
+          "fall"
+        ]
+      },
+      {
+        "kind": "seedShop",
+        "label": "오아시스 (20골드)"
+      }
+    ]
+  },
+  "296": {
+    "nameKo": "새먼베리",
+    "description": "숲의 풍미가 나는 봄철 베리.",
+    "name": "Salmonberry",
+    "price": 5,
+    "seasons": [
+      "spring"
+    ],
+    "sources": [
+      {
+        "kind": "other",
+        "label": "농장 동굴 (과일박쥐를 골랐을 때)"
+      },
+      {
+        "kind": "other",
+        "label": "덤불 흔들기 (봄 15~18일)",
+        "seasons": [
+          "spring"
+        ]
+      }
+    ]
+  },
+  "300": {
+    "nameKo": "아마란스",
+    "description": "고대 문명이 재배하던 보라색 곡물.",
+    "name": "Amaranth",
+    "price": 150,
+    "seasons": [
+      "fall"
+    ],
+    "sources": [
+      {
+        "kind": "crop",
+        "label": "아마란스 씨앗 · 7일",
+        "seasons": [
+          "fall"
+        ]
+      },
+      {
+        "kind": "seedShop",
+        "label": "조자마트 (87골드)"
+      },
+      {
+        "kind": "seedShop",
+        "label": "피에르네 잡화점 (70골드)"
+      },
+      {
+        "kind": "seedShop",
+        "label": "축제 상점 (70골드)"
+      }
+    ]
+  },
+  "303": {
+    "nameKo": "페일 에일",
+    "description": "음주는 적당히.",
+    "name": "Pale Ale",
+    "price": 300,
+    "sources": [
+      {
+        "kind": "machine",
+        "label": "술통: 홉 (약 2일)"
+      },
+      {
+        "kind": "shop",
+        "label": "진저 섬 리조트 바 (1,000골드)"
+      }
+    ]
+  },
+  "304": {
+    "nameKo": "홉",
+    "description": "맥주 향을 만드는 씁쓸하고 신맛이 나는 꽃.",
+    "name": "Hops",
+    "price": 25,
+    "seasons": [
+      "summer"
+    ],
+    "sources": [
+      {
+        "kind": "crop",
+        "label": "홉 종자 · 11일, 이후 1일마다",
+        "seasons": [
+          "summer"
+        ]
+      },
+      {
+        "kind": "seedShop",
+        "label": "조자마트 (75골드)"
+      },
+      {
+        "kind": "seedShop",
+        "label": "피에르네 잡화점 (60골드)"
+      },
+      {
+        "kind": "seedShop",
+        "label": "축제 상점 (60골드)"
+      }
+    ]
+  },
+  "309": {
+    "nameKo": "도토리",
+    "description": "심으면 참나무가 자랍니다.",
+    "name": "Acorn",
+    "price": 20,
+    "sources": [
+      {
+        "kind": "other",
+        "label": "참나무를 흔들거나 베기"
+      }
+    ]
+  },
+  "310": {
+    "nameKo": "단풍 씨앗",
+    "description": "심으면 단풍나무가 자랍니다.",
+    "name": "Maple Seed",
+    "price": 5,
+    "sources": [
+      {
+        "kind": "other",
+        "label": "단풍나무를 흔들거나 베기"
+      }
+    ]
+  },
+  "334": {
+    "nameKo": "구리 주괴",
+    "description": "순수한 구리 주괴 하나.",
+    "name": "Copper Bar",
+    "price": 60,
+    "sources": [
+      {
+        "kind": "machine",
+        "label": "용광로: 구리광석 5개 (30분)"
+      },
+      {
+        "kind": "machine",
+        "label": "중형 용광로: 구리광석 25개 (30분)"
+      },
+      {
+        "kind": "monster",
+        "label": "그림자 가이",
+        "chance": 0.04
+      },
+      {
+        "kind": "monster",
+        "label": "그림자 덩치",
+        "chance": 0.04
+      },
+      {
+        "kind": "monster",
+        "label": "그림자 주술사",
+        "chance": 0.04
+      },
+      {
+        "kind": "monster",
+        "label": "그림자 저격수",
+        "chance": 0.04
+      },
+      {
+        "kind": "monster",
+        "label": "거미",
+        "chance": 0.04
+      }
+    ]
+  },
+  "335": {
+    "nameKo": "철 주괴",
+    "description": "순수한 철 주괴 하나.",
+    "name": "Iron Bar",
+    "price": 120,
+    "sources": [
+      {
+        "kind": "machine",
+        "label": "용광로: 철광석 5개 (2시간)"
+      },
+      {
+        "kind": "machine",
+        "label": "중형 용광로: 철광석 25개 (2시간)"
+      },
+      {
+        "kind": "craft",
+        "label": "구리 주괴 3개"
+      },
+      {
+        "kind": "monster",
+        "label": "그림자 가이",
+        "chance": 0.02
+      },
+      {
+        "kind": "monster",
+        "label": "그림자 덩치",
+        "chance": 0.02
+      },
+      {
+        "kind": "monster",
+        "label": "그림자 주술사",
+        "chance": 0.02
+      },
+      {
+        "kind": "monster",
+        "label": "그림자 저격수",
+        "chance": 0.02
+      },
+      {
+        "kind": "monster",
+        "label": "거미",
+        "chance": 0.02
+      }
+    ]
+  },
+  "336": {
+    "nameKo": "금 주괴",
+    "description": "순수한 금 주괴 하나.",
+    "name": "Gold Bar",
+    "price": 250,
+    "sources": [
+      {
+        "kind": "machine",
+        "label": "용광로: 금광석 5개 (5시간)"
+      },
+      {
+        "kind": "machine",
+        "label": "중형 용광로: 금광석 25개 (5시간)"
+      },
+      {
+        "kind": "craft",
+        "label": "철 주괴 2개"
+      },
+      {
+        "kind": "monster",
+        "label": "오징어 꼬마",
+        "chance": 0.05
+      },
+      {
+        "kind": "monster",
+        "label": "푸른 오징어",
+        "chance": 0.05
+      },
+      {
+        "kind": "monster",
+        "label": "그림자 가이",
+        "chance": 0.01
+      },
+      {
+        "kind": "monster",
+        "label": "그림자 덩치",
+        "chance": 0.01
+      },
+      {
+        "kind": "monster",
+        "label": "그림자 주술사",
+        "chance": 0.01
+      },
+      {
+        "kind": "monster",
+        "label": "그림자 저격수",
+        "chance": 0.01
+      }
+    ]
+  },
+  "337": {
+    "nameKo": "이리듐 주괴",
+    "description": "순수한 이리듐 주괴 하나.",
+    "name": "Iridium Bar",
+    "price": 1000,
+    "sources": [
+      {
+        "kind": "machine",
+        "label": "용광로: 이리듐광석 5개 (8시간)"
+      },
+      {
+        "kind": "machine",
+        "label": "중형 용광로: 이리듐광석 25개 (8시간)"
+      },
+      {
+        "kind": "monster",
+        "label": "이리듐 박쥐",
+        "chance": 0.008
+      },
+      {
+        "kind": "monster",
+        "label": "그림자 가이",
+        "chance": 0.002
+      },
+      {
+        "kind": "monster",
+        "label": "그림자 덩치",
+        "chance": 0.002
+      },
+      {
+        "kind": "monster",
+        "label": "그림자 주술사",
+        "chance": 0.002
+      },
+      {
+        "kind": "monster",
+        "label": "그림자 저격수",
+        "chance": 0.002
+      },
+      {
+        "kind": "monster",
+        "label": "거미",
+        "chance": 0.002
+      }
+    ]
+  },
+  "338": {
+    "nameKo": "정제된 석영",
+    "description": "좀 더 순수한 석영의 형태.",
+    "name": "Refined Quartz",
+    "price": 50,
+    "sources": [
+      {
+        "kind": "machine",
+        "label": "용광로: 석영 또는 불의 석영 (1시간 30분)"
+      },
+      {
+        "kind": "machine",
+        "label": "재활용 기계: 깨진 안경 또는 깨진 CD (1시간)"
+      },
+      {
+        "kind": "machine",
+        "label": "중형 용광로: 석영 5개 또는 불의 석영 5개 (1시간 30분)"
+      },
+      {
+        "kind": "monster",
+        "label": "탄소 유령",
+        "chance": 0.1
+      },
+      {
+        "kind": "monster",
+        "label": "유령",
+        "chance": 0.08
+      }
+    ]
+  },
+  "340": {
+    "nameKo": "벌꿀",
+    "description": "벌이 생산한 달콤한 시럽.",
+    "name": "Honey",
+    "price": 100,
+    "seasons": [
+      "spring",
+      "summer",
+      "fall"
+    ],
+    "sources": [
+      {
+        "kind": "other",
+        "label": "양봉장에서 약 4일마다 (겨울에는 쉼)",
+        "seasons": [
+          "spring",
+          "summer",
+          "fall"
+        ]
+      },
+      {
+        "kind": "shop",
+        "label": "오아시스 (200골드)"
+      }
+    ]
+  },
+  "344": {
+    "nameKo": "젤리",
+    "description": "끈적입니다.",
+    "name": "Jelly",
+    "price": 160,
+    "sources": [
+      {
+        "kind": "other",
+        "label": "절임통에 과일 넣기 (약 3일)"
+      }
+    ]
+  },
+  "348": {
+    "nameKo": "와인",
+    "description": "음주는 절제해서.",
+    "name": "Wine",
+    "price": 400,
+    "sources": [
+      {
+        "kind": "other",
+        "label": "술통에 과일 넣기 (약 7일)"
+      }
+    ]
+  },
+  "350": {
+    "nameKo": "주스",
+    "description": "달콤하고 영양가 높은 음료.",
+    "name": "Juice",
+    "price": 150,
+    "sources": [
+      {
+        "kind": "other",
+        "label": "술통에 채소 넣기 (약 4일)"
+      }
+    ]
+  },
+  "372": {
+    "nameKo": "조개",
+    "description": "한때 누군가 여기 살았습니다.",
+    "name": "Clam",
+    "price": 50,
+    "sources": [
+      {
+        "kind": "forage",
+        "label": "펠리컨 해변"
+      }
+    ]
+  },
+  "376": {
+    "nameKo": "양귀비",
+    "description": "색이 화려한 꽃 외에도, 요리 혹은 약재로도 사용됩니다.",
+    "name": "Poppy",
+    "price": 140,
+    "seasons": [
+      "summer"
+    ],
+    "sources": [
+      {
+        "kind": "crop",
+        "label": "양귀비 씨앗 · 7일",
+        "seasons": [
+          "summer"
+        ]
+      },
+      {
+        "kind": "seedShop",
+        "label": "조자마트 (125골드)"
+      },
+      {
+        "kind": "seedShop",
+        "label": "피에르네 잡화점 (100골드)"
+      },
+      {
+        "kind": "seedShop",
+        "label": "축제 상점 (100골드)"
+      }
+    ]
+  },
+  "386": {
+    "nameKo": "이리듐광석",
+    "description": "진기한 특성이 많은 이국적인 광석. 주괴로 제련할 수 있습니다.",
+    "name": "Iridium Ore",
+    "price": 100,
+    "sources": [
+      {
+        "kind": "machine",
+        "label": "완벽함의 조각상 (매일 확률로)"
+      },
+      {
+        "kind": "other",
+        "label": "해골 동굴·화산 던전의 이리듐 노드"
+      },
+      {
+        "kind": "monster",
+        "label": "이리듐 박쥐",
+        "chance": 0.9
+      },
+      {
+        "kind": "monster",
+        "label": "이리듐 게",
+        "chance": 0.5
+      }
+    ]
+  },
+  "388": {
+    "nameKo": "나무",
+    "description": "사용 용도가 다양한 유연하면서 견고한 식물 재료.",
+    "name": "Wood",
+    "price": 2,
+    "sources": [
+      {
+        "kind": "machine",
+        "label": "재활용 기계: 유목 (1시간)"
+      },
+      {
+        "kind": "machine",
+        "label": "목재파쇄기: 단단한 나무 또는 유목 (3시간)"
+      },
+      {
+        "kind": "other",
+        "label": "나무 베기"
+      },
+      {
+        "kind": "shop",
+        "label": "로빈의 목공소 (4골드)"
+      }
+    ]
+  },
+  "390": {
+    "nameKo": "돌",
+    "description": "제작과 건설에 많이 사용되는 흔한 재료.",
+    "name": "Stone",
+    "price": 2,
+    "sources": [
+      {
+        "kind": "machine",
+        "label": "재활용 기계: 쓰레기 (1시간)"
+      },
+      {
+        "kind": "other",
+        "label": "농장·광산의 돌 캐기"
+      },
+      {
+        "kind": "monster",
+        "label": "돌 골렘",
+        "chance": 0.9
+      },
+      {
+        "kind": "shop",
+        "label": "로빈의 목공소 (4골드)"
+      }
+    ]
+  },
+  "392": {
+    "nameKo": "앵무조개 껍데기",
+    "description": "고대 껍데기.",
+    "name": "Nautilus Shell",
+    "price": 120,
+    "seasons": [
+      "winter"
+    ],
+    "sources": [
+      {
+        "kind": "forage",
+        "label": "펠리컨 해변",
+        "seasons": [
+          "winter"
+        ]
+      }
+    ]
+  },
+  "396": {
+    "nameKo": "백량금",
+    "description": "톡 쏘는 향이 납니다.",
+    "name": "Spice Berry",
+    "price": 80,
+    "seasons": [
+      "summer"
+    ],
+    "sources": [
+      {
+        "kind": "crop",
+        "label": "여름 씨앗 모음 심기",
+        "seasons": [
+          "summer"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "산악 호수",
+        "seasons": [
+          "summer"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "잉걸불 수액 숲",
+        "seasons": [
+          "summer"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "버스 정류장",
+        "seasons": [
+          "summer"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "철로",
+        "seasons": [
+          "summer"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "오솔길",
+        "seasons": [
+          "summer"
+        ]
+      },
+      {
+        "kind": "other",
+        "label": "농장 동굴 (과일박쥐를 골랐을 때)"
+      }
+    ]
+  },
+  "397": {
+    "nameKo": "성게",
+    "description": "천천히 움직이는 가시 돋친 생물체로, 몇몇 사람들은 진미로 취급합니다.",
+    "name": "Sea Urchin",
+    "price": 160,
+    "sources": [
+      {
+        "kind": "other",
+        "label": "펠리컨 해변 동쪽 조수 웅덩이 (나무 300개로 다리 수리)"
+      }
+    ]
+  },
+  "398": {
+    "nameKo": "포도",
+    "description": "달콤한 과일 한 송이.",
+    "name": "Grape",
+    "price": 80,
+    "seasons": [
+      "summer",
+      "fall"
+    ],
+    "sources": [
+      {
+        "kind": "crop",
+        "label": "포도 종자 · 10일, 이후 3일마다",
+        "seasons": [
+          "fall"
+        ]
+      },
+      {
+        "kind": "crop",
+        "label": "여름 씨앗 모음 심기",
+        "seasons": [
+          "summer"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "산악 호수",
+        "seasons": [
+          "summer"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "버스 정류장",
+        "seasons": [
+          "summer"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "철로",
+        "seasons": [
+          "summer"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "오솔길",
+        "seasons": [
+          "summer"
+        ]
+      },
+      {
+        "kind": "seedShop",
+        "label": "조자마트 (75골드)"
+      },
+      {
+        "kind": "seedShop",
+        "label": "피에르네 잡화점 (60골드)"
+      },
+      {
+        "kind": "seedShop",
+        "label": "축제 상점 (60골드)"
+      }
+    ]
+  },
+  "399": {
+    "nameKo": "파",
+    "description": "봄에 야생에서 자랍니다.",
+    "name": "Spring Onion",
+    "price": 8,
+    "seasons": [
+      "spring"
+    ],
+    "sources": [
+      {
+        "kind": "other",
+        "label": "잉걸불 수액 숲 남쪽 (하수도 입구 근처)",
+        "seasons": [
+          "spring"
+        ]
+      }
+    ]
+  },
+  "402": {
+    "nameKo": "스위트피",
+    "description": "향긋한 여름철 꽃.",
+    "name": "Sweet Pea",
+    "price": 50,
+    "seasons": [
+      "summer"
+    ],
+    "sources": [
+      {
+        "kind": "crop",
+        "label": "여름 씨앗 모음 심기",
+        "seasons": [
+          "summer"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "펠리컨 마을",
+        "seasons": [
+          "summer"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "잉걸불 수액 숲",
+        "seasons": [
+          "summer"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "버스 정류장",
+        "seasons": [
+          "summer"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "철로",
+        "seasons": [
+          "summer"
+        ]
+      }
+    ]
+  },
+  "404": {
+    "nameKo": "흔한 버섯",
+    "description": "살짝 견과 향이 나고 질감이 좋습니다.",
+    "name": "Common Mushroom",
+    "price": 40,
+    "seasons": [
+      "spring",
+      "fall"
+    ],
+    "sources": [
+      {
+        "kind": "crop",
+        "label": "가을 씨앗 모음 심기",
+        "seasons": [
+          "fall"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "산악 호수",
+        "seasons": [
+          "fall"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "잉걸불 수액 숲",
+        "seasons": [
+          "fall"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "비밀의 숲",
+        "seasons": [
+          "spring",
+          "fall"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "오솔길",
+        "seasons": [
+          "fall"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "진저 섬 북쪽 동굴"
+      },
+      {
+        "kind": "tap",
+        "label": "버섯나무에 수액 채취기 설치"
+      },
+      {
+        "kind": "machine",
+        "label": "버섯 상자 (매일 확률로)"
+      }
+    ]
+  },
+  "406": {
+    "nameKo": "야생 자두",
+    "description": "톡 쏘는 향과 맛이 나고, 과즙이 많습니다.",
+    "name": "Wild Plum",
+    "price": 80,
+    "seasons": [
+      "fall"
+    ],
+    "sources": [
+      {
+        "kind": "crop",
+        "label": "가을 씨앗 모음 심기",
+        "seasons": [
+          "fall"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "산악 호수",
+        "seasons": [
+          "fall"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "버스 정류장",
+        "seasons": [
+          "fall"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "철로",
+        "seasons": [
+          "fall"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "오솔길",
+        "seasons": [
+          "fall"
+        ]
+      },
+      {
+        "kind": "other",
+        "label": "농장 동굴 (과일박쥐를 골랐을 때)"
+      }
+    ]
+  },
+  "408": {
+    "nameKo": "헤이즐넛",
+    "description": "정말 큰 헤이즐넛입니다!",
+    "name": "Hazelnut",
+    "price": 90,
+    "seasons": [
+      "fall"
+    ],
+    "sources": [
+      {
+        "kind": "crop",
+        "label": "가을 씨앗 모음 심기",
+        "seasons": [
+          "fall"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "산악 호수",
+        "seasons": [
+          "fall"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "버스 정류장",
+        "seasons": [
+          "fall"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "철로",
+        "seasons": [
+          "fall"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "오솔길",
+        "seasons": [
+          "fall"
+        ]
+      }
+    ]
+  },
+  "410": {
+    "nameKo": "블랙베리",
+    "description": "초가을 별미.",
+    "name": "Blackberry",
+    "price": 20,
+    "seasons": [
+      "fall"
+    ],
+    "sources": [
+      {
+        "kind": "crop",
+        "label": "가을 씨앗 모음 심기",
+        "seasons": [
+          "fall"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "펠리컨 마을",
+        "seasons": [
+          "fall"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "잉걸불 수액 숲",
+        "seasons": [
+          "fall"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "철로",
+        "seasons": [
+          "fall"
+        ]
+      },
+      {
+        "kind": "other",
+        "label": "농장 동굴 (과일박쥐를 골랐을 때)"
+      },
+      {
+        "kind": "other",
+        "label": "덤불 흔들기 (가을 8~11일)",
+        "seasons": [
+          "fall"
+        ]
+      }
+    ]
+  },
+  "412": {
+    "nameKo": "겨울뿌리",
+    "description": "탄수화물이 가득한 덩이줄기 식물.",
+    "name": "Winter Root",
+    "price": 70,
+    "seasons": [
+      "winter"
+    ],
+    "sources": [
+      {
+        "kind": "crop",
+        "label": "겨울 씨앗 모음 심기",
+        "seasons": [
+          "winter"
+        ]
+      },
+      {
+        "kind": "artifactSpot",
+        "label": "야외의 유물 발굴 지점",
+        "seasons": [
+          "winter"
+        ]
+      },
+      {
+        "kind": "monster",
+        "label": "서리 젤리",
+        "chance": 0.08
+      }
+    ]
+  },
+  "414": {
+    "nameKo": "수정 과일",
+    "description": "눈에서 솟아나는 여린 과일.",
+    "name": "Crystal Fruit",
+    "price": 150,
+    "seasons": [
+      "winter"
+    ],
+    "sources": [
+      {
+        "kind": "crop",
+        "label": "겨울 씨앗 모음 심기",
+        "seasons": [
+          "winter"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "펠리컨 마을",
+        "seasons": [
+          "winter"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "산악 호수",
+        "seasons": [
+          "winter"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "잉걸불 수액 숲",
+        "seasons": [
+          "winter"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "버스 정류장",
+        "seasons": [
+          "winter"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "철로",
+        "seasons": [
+          "winter"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "오솔길",
+        "seasons": [
+          "winter"
+        ]
+      },
+      {
+        "kind": "monster",
+        "label": "먼지 정령",
+        "chance": 0.02
+      }
+    ]
+  },
+  "416": {
+    "nameKo": "눈마",
+    "description": "눈 밑에 숨어있던 작은 마.",
+    "name": "Snow Yam",
+    "price": 100,
+    "seasons": [
+      "winter"
+    ],
+    "sources": [
+      {
+        "kind": "crop",
+        "label": "겨울 씨앗 모음 심기",
+        "seasons": [
+          "winter"
+        ]
+      },
+      {
+        "kind": "artifactSpot",
+        "label": "야외의 유물 발굴 지점",
+        "seasons": [
+          "winter"
+        ]
+      }
+    ]
+  },
+  "417": {
+    "nameKo": "달콤보석베리",
+    "description": "지금껏 맡아본 향 중 제일 달콤합니다.",
+    "name": "Sweet Gem Berry",
+    "price": 3000,
+    "seasons": [
+      "fall"
+    ],
+    "sources": [
+      {
+        "kind": "crop",
+        "label": "희귀한 씨앗 · 24일",
+        "seasons": [
+          "fall"
+        ]
+      },
+      {
+        "kind": "seedShop",
+        "label": "떠돌이 상인 (1,000골드)"
+      }
+    ]
+  },
+  "418": {
+    "nameKo": "크로커스",
+    "description": "겨울에 피는 꽃.",
+    "name": "Crocus",
+    "price": 60,
+    "seasons": [
+      "winter"
+    ],
+    "sources": [
+      {
+        "kind": "crop",
+        "label": "겨울 씨앗 모음 심기",
+        "seasons": [
+          "winter"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "펠리컨 마을",
+        "seasons": [
+          "winter"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "산악 호수",
+        "seasons": [
+          "winter"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "잉걸불 수액 숲",
+        "seasons": [
+          "winter"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "버스 정류장",
+        "seasons": [
+          "winter"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "철로",
+        "seasons": [
+          "winter"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "오솔길",
+        "seasons": [
+          "winter"
+        ]
+      }
+    ]
+  },
+  "420": {
+    "nameKo": "붉은 버섯",
+    "description": "동굴에서 발견되는 얼룩무늬 버섯.",
+    "name": "Red Mushroom",
+    "price": 75,
+    "seasons": [
+      "summer",
+      "fall"
+    ],
+    "sources": [
+      {
+        "kind": "forage",
+        "label": "비밀의 숲",
+        "seasons": [
+          "summer",
+          "fall"
+        ]
+      },
+      {
+        "kind": "forage",
+        "label": "진저 섬 북쪽 동굴"
+      },
+      {
+        "kind": "tap",
+        "label": "버섯나무에 수액 채취기 설치"
+      },
+      {
+        "kind": "machine",
+        "label": "버섯 상자 (매일 확률로)"
+      },
+      {
+        "kind": "other",
+        "label": "광산 바닥에서 줍기"
+      }
+    ]
+  },
+  "421": {
+    "nameKo": "해바라기",
+    "description": "이 꽃이 항상 태양을 보기위해 돌아간다는 오해가 있습니다.",
+    "name": "Sunflower",
+    "price": 80,
+    "seasons": [
+      "summer",
+      "fall"
+    ],
+    "sources": [
+      {
+        "kind": "crop",
+        "label": "해바라기 씨앗 · 8일",
+        "seasons": [
+          "summer",
+          "fall"
+        ]
+      },
+      {
+        "kind": "seedShop",
+        "label": "조자마트 (125골드)"
+      },
+      {
+        "kind": "seedShop",
+        "label": "피에르네 잡화점 (200골드)"
+      },
+      {
+        "kind": "seedShop",
+        "label": "축제 상점 (200골드)"
+      }
+    ]
+  },
+  "422": {
+    "nameKo": "보라색 버섯",
+    "description": "동굴 깊은 곳에서 발견되는 희귀한 버섯.",
+    "name": "Purple Mushroom",
+    "price": 250,
+    "sources": [
+      {
+        "kind": "forage",
+        "label": "진저 섬 북쪽 동굴"
+      },
+      {
+        "kind": "tap",
+        "label": "버섯나무에 수액 채취기 설치"
+      },
+      {
+        "kind": "machine",
+        "label": "버섯 상자 (매일 확률로)"
+      },
+      {
+        "kind": "other",
+        "label": "광산 깊은 층(81층 이상) 바닥에서 줍기"
+      }
+    ]
+  },
+  "424": {
+    "nameKo": "치즈",
+    "description": "기본적인 치즈.",
+    "name": "Cheese",
+    "price": 230,
+    "sources": [
+      {
+        "kind": "machine",
+        "label": "치즈 착제기: 우유 또는 큰 우유 (3시간 20분)"
+      },
+      {
+        "kind": "shop",
+        "label": "사막 상인 (에메랄드 1개와 교환)"
+      }
+    ]
+  },
+  "426": {
+    "nameKo": "염소 치즈",
+    "description": "염소 우유로 만든 부드러운 치즈.",
+    "name": "Goat Cheese",
+    "price": 400,
+    "sources": [
+      {
+        "kind": "machine",
+        "label": "치즈 착제기: 염소젖 또는 큰 염소젖 (3시간 20분)"
+      }
+    ]
+  },
+  "428": {
+    "nameKo": "옷감",
+    "description": "질 좋은 털 모직 한 필.",
+    "name": "Cloth",
+    "price": 470,
+    "sources": [
+      {
+        "kind": "machine",
+        "label": "물레: 털 (4시간)"
+      },
+      {
+        "kind": "machine",
+        "label": "재활용 기계: 젖은 신문지 (1시간)"
+      },
+      {
+        "kind": "monster",
+        "label": "미라",
+        "chance": 0.2
+      },
+      {
+        "kind": "shop",
+        "label": "사막 상인 (아쿠아마린 3개와 교환)"
+      }
+    ]
+  },
+  "430": {
+    "nameKo": "송로버섯",
+    "description": "미식가를 위한 독특한 맛이 나는 버섯.",
+    "name": "Truffle",
+    "price": 625,
+    "seasons": [
+      "spring",
+      "summer",
+      "fall"
+    ],
+    "sources": [
+      {
+        "kind": "animal",
+        "label": "돼지",
+        "seasons": [
+          "spring",
+          "summer",
+          "fall"
+        ]
+      }
+    ]
+  },
+  "432": {
+    "nameKo": "송로버섯 오일",
+    "description": "고급스러운 요리 재료.",
+    "name": "Truffle Oil",
+    "price": 1065,
+    "sources": [
+      {
+        "kind": "machine",
+        "label": "착유기: 송로버섯 (6시간)"
+      }
+    ]
+  },
+  "438": {
+    "nameKo": "큰 염소젖",
+    "description": "크림 같은 염소젖 한 갤런.",
+    "name": "L. Goat Milk",
+    "price": 345,
+    "sources": [
+      {
+        "kind": "animal",
+        "label": "염소 (친해지면)"
+      }
+    ]
+  },
+  "440": {
+    "nameKo": "털",
+    "description": "부드럽고 푹신푹신한 털.",
+    "name": "Wool",
+    "price": 340,
+    "sources": [
+      {
+        "kind": "animal",
+        "label": "토끼"
+      },
+      {
+        "kind": "animal",
+        "label": "양"
+      }
+    ]
+  },
+  "442": {
+    "nameKo": "오리알",
+    "description": "아직 따뜻합니다.",
+    "name": "Duck Egg",
+    "price": 95,
+    "sources": [
+      {
+        "kind": "animal",
+        "label": "오리"
+      }
+    ]
+  },
+  "444": {
+    "nameKo": "오리깃털",
+    "description": "색이 다채롭습니다.",
+    "name": "Duck Feather",
+    "price": 250,
+    "sources": [
+      {
+        "kind": "animal",
+        "label": "오리 (친해지면)"
+      }
+    ]
+  },
+  "445": {
+    "nameKo": "캐비아",
+    "description": "소금에 절인 철갑상어의 알. 호화로운 진미로 알려져 있습니다!",
+    "name": "Caviar",
+    "price": 500,
+    "sources": [
+      {
+        "kind": "machine",
+        "label": "절임통: 철갑상어 어란 (약 4일)"
+      }
+    ]
+  },
+  "446": {
+    "nameKo": "토끼발",
+    "description": "행운을 가져다준다고 하는 사람들도 있습니다.",
+    "name": "Rabbit's Foot",
+    "price": 565,
+    "sources": [
+      {
+        "kind": "animal",
+        "label": "토끼 (친해지면)"
+      },
+      {
+        "kind": "monster",
+        "label": "용",
+        "chance": 0.008
+      },
+      {
+        "kind": "monster",
+        "label": "제왕 용",
+        "chance": 0.008
+      }
+    ]
+  },
+  "447": {
+    "nameKo": "숙성된 어란",
+    "description": "소금과 숙성시켜 풍미가 깊어진 생선 알.",
+    "name": "Aged Roe",
+    "price": 100,
+    "sources": [
+      {
+        "kind": "other",
+        "label": "절임통에 알 넣기 (철갑상어 알은 캐비어가 됨)"
+      }
+    ]
+  },
+  "454": {
+    "nameKo": "고대 과일",
+    "description": "아주 오랜 시간 동안 아무 활동이 없었습니다.",
+    "name": "Ancient Fruit",
+    "price": 550,
+    "seasons": [
+      "spring",
+      "summer",
+      "fall"
+    ],
+    "sources": [
+      {
+        "kind": "crop",
+        "label": "고대 씨앗 · 28일, 이후 7일마다",
+        "seasons": [
+          "spring",
+          "summer",
+          "fall"
+        ]
+      },
+      {
+        "kind": "other",
+        "label": "유물 '고대 씨앗'을 박물관에 기증하면 심을 수 있는 씨앗을 받음"
+      }
+    ]
+  },
+  "459": {
+    "nameKo": "벌꿀 술",
+    "description": "벌꿀을 발효시켜 만든 술. 음주는 절제해서.",
+    "name": "Mead",
+    "price": 300,
+    "sources": [
+      {
+        "kind": "machine",
+        "label": "술통: 벌꿀 (10시간)"
+      },
+      {
+        "kind": "shop",
+        "label": "진저 섬 리조트 바 (800골드)"
+      }
+    ]
+  },
+  "536": {
+    "nameKo": "얼어붙은 정동석",
+    "description": "대장장이가 깨서 열어줄 수 있습니다.",
+    "name": "Frozen Geode",
+    "price": 100,
+    "sources": [
+      {
+        "kind": "other",
+        "label": "광산 40~79층의 돌 캐기"
+      }
+    ]
+  },
+  "591": {
+    "nameKo": "튤립",
+    "description": "가장 인기 있는 봄철 꽃. 은은하게 달콤한 향이 납니다.",
+    "name": "Tulip",
+    "price": 30,
+    "seasons": [
+      "spring"
+    ],
+    "sources": [
+      {
+        "kind": "crop",
+        "label": "튤립 구근 · 6일",
+        "seasons": [
+          "spring"
+        ]
+      },
+      {
+        "kind": "seedShop",
+        "label": "조자마트 (25골드)"
+      },
+      {
+        "kind": "seedShop",
+        "label": "피에르네 잡화점 (20골드)"
+      },
+      {
+        "kind": "seedShop",
+        "label": "축제 상점 (20골드)"
+      }
+    ]
+  },
+  "593": {
+    "nameKo": "여름별꽃",
+    "description": "여름의 습한 기후에서 잘 자라는 열대지방의 꽃. 달콤하고 톡 쏘는 향이 납니다.",
+    "name": "Summer Spangle",
+    "price": 90,
+    "seasons": [
+      "summer"
+    ],
+    "sources": [
+      {
+        "kind": "crop",
+        "label": "여름별꽃 씨앗 · 8일",
+        "seasons": [
+          "summer"
+        ]
+      },
+      {
+        "kind": "seedShop",
+        "label": "조자마트 (62골드)"
+      },
+      {
+        "kind": "seedShop",
+        "label": "피에르네 잡화점 (50골드)"
+      },
+      {
+        "kind": "seedShop",
+        "label": "축제 상점 (50골드)"
+      }
+    ]
+  },
+  "595": {
+    "nameKo": "요정장미",
+    "description": "전설에 의하면 이 꽃의 달콤한 향이 요정들을 끌어들인다고 합니다.",
+    "name": "Fairy Rose",
+    "price": 290,
+    "seasons": [
+      "fall"
+    ],
+    "sources": [
+      {
+        "kind": "crop",
+        "label": "요정장미 씨앗 · 12일",
+        "seasons": [
+          "fall"
+        ]
+      },
+      {
+        "kind": "seedShop",
+        "label": "조자마트 (250골드)"
+      },
+      {
+        "kind": "seedShop",
+        "label": "피에르네 잡화점 (200골드)"
+      },
+      {
+        "kind": "seedShop",
+        "label": "축제 상점 (200골드)"
+      }
+    ]
+  },
+  "597": {
+    "nameKo": "푸른 재즈",
+    "description": "최대한 많은 수의 나비를 받아들이기 위해 꽃이 구형으로 자랍니다.",
+    "name": "Blue Jazz",
+    "price": 50,
+    "seasons": [
+      "spring"
+    ],
+    "sources": [
+      {
+        "kind": "crop",
+        "label": "재즈 씨앗 · 7일",
+        "seasons": [
+          "spring"
+        ]
+      },
+      {
+        "kind": "seedShop",
+        "label": "조자마트 (37골드)"
+      },
+      {
+        "kind": "seedShop",
+        "label": "피에르네 잡화점 (30골드)"
+      },
+      {
+        "kind": "seedShop",
+        "label": "축제 상점 (30골드)"
+      }
+    ]
+  },
+  "613": {
+    "nameKo": "사과",
+    "description": "주스 혹은 과일주를 담그는 데 쓰는 아삭한 과일.",
+    "name": "Apple",
+    "price": 100,
+    "seasons": [
+      "fall"
+    ],
+    "sources": [
+      {
+        "kind": "tree",
+        "label": "사과나무 묘목 심기 (28일 뒤부터 매일)",
+        "seasons": [
+          "fall"
+        ]
+      },
+      {
+        "kind": "other",
+        "label": "농장 동굴 (과일박쥐를 골랐을 때)"
+      },
+      {
+        "kind": "seedShop",
+        "label": "피에르네 잡화점 (4,000골드)"
+      }
+    ]
+  },
+  "614": {
+    "nameKo": "녹차",
+    "description": "찻잎을 약간 가공하여 만든 기운을 북돋아주는 상쾌한 음료.",
+    "name": "Green Tea",
+    "price": 100,
+    "sources": [
+      {
+        "kind": "machine",
+        "label": "술통: 찻잎 (3시간)"
+      }
+    ]
+  },
+  "634": {
+    "nameKo": "살구",
+    "description": "돌처럼 단단한 씨가 있는 부드럽고 작은 열매.",
+    "name": "Apricot",
+    "price": 50,
+    "seasons": [
+      "spring"
+    ],
+    "sources": [
+      {
+        "kind": "tree",
+        "label": "살구나무 묘목 심기 (28일 뒤부터 매일)",
+        "seasons": [
+          "spring"
+        ]
+      },
+      {
+        "kind": "other",
+        "label": "농장 동굴 (과일박쥐를 골랐을 때)"
+      },
+      {
+        "kind": "seedShop",
+        "label": "피에르네 잡화점 (2,000골드)"
+      }
+    ]
+  },
+  "635": {
+    "nameKo": "오렌지",
+    "description": "즙이 많고, 시큼한 맛이 나는 여름의 향이 물씬 나는 과일.",
+    "name": "Orange",
+    "price": 100,
+    "seasons": [
+      "summer"
+    ],
+    "sources": [
+      {
+        "kind": "tree",
+        "label": "오렌지나무 묘목 심기 (28일 뒤부터 매일)",
+        "seasons": [
+          "summer"
+        ]
+      },
+      {
+        "kind": "other",
+        "label": "농장 동굴 (과일박쥐를 골랐을 때)"
+      },
+      {
+        "kind": "seedShop",
+        "label": "피에르네 잡화점 (4,000골드)"
+      }
+    ]
+  },
+  "636": {
+    "nameKo": "복숭아",
+    "description": "만져보면 보송보송합니다.",
+    "name": "Peach",
+    "price": 140,
+    "seasons": [
+      "summer"
+    ],
+    "sources": [
+      {
+        "kind": "tree",
+        "label": "복숭아나무 묘목 심기 (28일 뒤부터 매일)",
+        "seasons": [
+          "summer"
+        ]
+      },
+      {
+        "kind": "other",
+        "label": "농장 동굴 (과일박쥐를 골랐을 때)"
+      },
+      {
+        "kind": "seedShop",
+        "label": "피에르네 잡화점 (6,000골드)"
+      }
+    ]
+  },
+  "637": {
+    "nameKo": "석류",
+    "description": "과일 안에 즙 많은 씨앗이 뭉쳐있습니다.",
+    "name": "Pomegranate",
+    "price": 140,
+    "seasons": [
+      "fall"
+    ],
+    "sources": [
+      {
+        "kind": "tree",
+        "label": "석류나무 묘목 심기 (28일 뒤부터 매일)",
+        "seasons": [
+          "fall"
+        ]
+      },
+      {
+        "kind": "other",
+        "label": "농장 동굴 (과일박쥐를 골랐을 때)"
+      },
+      {
+        "kind": "seedShop",
+        "label": "피에르네 잡화점 (6,000골드)"
+      }
+    ]
+  },
+  "638": {
+    "nameKo": "체리",
+    "description": "인기가 좋고, 다른 과일보다 일찍 익습니다.",
+    "name": "Cherry",
+    "price": 80,
+    "seasons": [
+      "spring"
+    ],
+    "sources": [
+      {
+        "kind": "tree",
+        "label": "체리나무 묘목 심기 (28일 뒤부터 매일)",
+        "seasons": [
+          "spring"
+        ]
+      },
+      {
+        "kind": "other",
+        "label": "농장 동굴 (과일박쥐를 골랐을 때)"
+      },
+      {
+        "kind": "seedShop",
+        "label": "피에르네 잡화점 (3,400골드)"
+      }
+    ]
+  },
+  "709": {
+    "nameKo": "단단한 나무",
+    "description": "우수한 내구성과 아름다움을 갖춘 특별한 목재.",
+    "name": "Hardwood",
+    "price": 15,
+    "sources": [
+      {
+        "kind": "other",
+        "label": "비밀의 숲·농장의 큰 그루터기 (구리 도끼 이상)"
+      },
+      {
+        "kind": "other",
+        "label": "큰 통나무 (강철 도끼 이상)"
+      },
+      {
+        "kind": "other",
+        "label": "마호가니 나무 베기"
+      }
+    ]
+  },
+  "724": {
+    "nameKo": "메이플 시럽",
+    "description": "독특한 맛이 나는 달콤한 시럽.",
+    "name": "Maple Syrup",
+    "price": 200,
+    "sources": [
+      {
+        "kind": "tap",
+        "label": "단풍나무에 수액 채취기 설치 (약 9일마다)"
+      }
+    ]
+  },
+  "725": {
+    "nameKo": "참나무 수지",
+    "description": "참나무 수액에서 얻은 끈적이고 향긋한 물질.",
+    "name": "Oak Resin",
+    "price": 150,
+    "sources": [
+      {
+        "kind": "tap",
+        "label": "참나무에 수액 채취기 설치 (약 7일마다)"
+      }
+    ]
+  },
+  "726": {
+    "nameKo": "소나무 타르",
+    "description": "소나무 수액에서 얻은 향이 강한 물질.",
+    "name": "Pine Tar",
+    "price": 100,
+    "sources": [
+      {
+        "kind": "tap",
+        "label": "소나무에 수액 채취기 설치 (약 5일마다)"
+      }
+    ]
+  },
+  "746": {
+    "nameKo": "호박등",
+    "description": "기발한 가을 장식.",
+    "name": "Jack-O-Lantern",
+    "sources": [
+      {
+        "kind": "craft",
+        "label": "호박 1개 + 횃불 1개"
+      },
+      {
+        "kind": "shop",
+        "label": "축제 상점 (750골드)"
+      }
+    ]
+  },
+  "766": {
+    "nameKo": "슬라임",
+    "description": "냄새가 나지 않고 희미하게 빛나는 젤리 같은 점액 한 방울.",
+    "name": "Slime",
+    "price": 5,
+    "sources": [
+      {
+        "kind": "monster",
+        "label": "거대 슬라임",
+        "chance": 0.99
+      },
+      {
+        "kind": "monster",
+        "label": "슬러지",
+        "chance": 0.8
+      },
+      {
+        "kind": "monster",
+        "label": "호랑 슬라임",
+        "chance": 0.8
+      },
+      {
+        "kind": "monster",
+        "label": "초록 슬라임",
+        "chance": 0.75
+      },
+      {
+        "kind": "monster",
+        "label": "서리 젤리",
+        "chance": 0.75
+      },
+      {
+        "kind": "shop",
+        "label": "크로버스 (10골드)"
+      }
+    ]
+  },
+  "767": {
+    "nameKo": "박쥐 날개",
+    "description": "놀라울 만큼 연약합니다.",
+    "name": "Bat Wing",
+    "price": 15,
+    "sources": [
+      {
+        "kind": "monster",
+        "label": "박쥐",
+        "chance": 0.9
+      },
+      {
+        "kind": "monster",
+        "label": "서리 박쥐",
+        "chance": 0.9
+      },
+      {
+        "kind": "monster",
+        "label": "용암 박쥐",
+        "chance": 0.9
+      },
+      {
+        "kind": "shop",
+        "label": "크로버스 (30골드)"
+      }
+    ]
+  },
+  "768": {
+    "nameKo": "태양 정수",
+    "description": "빛나는 면에 손을 대보면 따뜻합니다.",
+    "name": "Solar Essence",
+    "price": 40,
+    "sources": [
+      {
+        "kind": "monster",
+        "label": "미라",
+        "chance": 0.99
+      },
+      {
+        "kind": "monster",
+        "label": "유령",
+        "chance": 0.95
+      },
+      {
+        "kind": "monster",
+        "label": "오징어 꼬마",
+        "chance": 0.75
+      },
+      {
+        "kind": "monster",
+        "label": "푸른 오징어",
+        "chance": 0.75
+      },
+      {
+        "kind": "monster",
+        "label": "메탈 헤드",
+        "chance": 0.65
+      },
+      {
+        "kind": "monster",
+        "label": "핫 헤드",
+        "chance": 0.65
+      },
+      {
+        "kind": "shop",
+        "label": "크로버스 (80골드)"
+      }
+    ]
+  },
+  "769": {
+    "nameKo": "공허 정수",
+    "description": "어두운 에너지로 떨리고 있습니다.",
+    "name": "Void Essence",
+    "price": 50,
+    "sources": [
+      {
+        "kind": "monster",
+        "label": "용",
+        "chance": 0.99
+      },
+      {
+        "kind": "monster",
+        "label": "제왕 용",
+        "chance": 0.99
+      },
+      {
+        "kind": "monster",
+        "label": "그림자 가이",
+        "chance": 0.75
+      },
+      {
+        "kind": "monster",
+        "label": "그림자 덩치",
+        "chance": 0.75
+      },
+      {
+        "kind": "monster",
+        "label": "그림자 주술사",
+        "chance": 0.75
+      },
+      {
+        "kind": "monster",
+        "label": "그림자 저격수",
+        "chance": 0.75
+      },
+      {
+        "kind": "shop",
+        "label": "크로버스 (100골드)"
+      }
+    ]
+  },
+  "771": {
+    "nameKo": "섬유",
+    "description": "식물에서 나온 원자재.",
+    "name": "Fiber",
+    "price": 1,
+    "sources": [
+      {
+        "kind": "crop",
+        "label": "섬유 씨앗 · 7일"
+      },
+      {
+        "kind": "other",
+        "label": "잡초 베기"
+      },
+      {
+        "kind": "monster",
+        "label": "야생 골렘",
+        "chance": 0.9
+      },
+      {
+        "kind": "shop",
+        "label": "사막 상인 (돌 5개와 교환)"
+      }
+    ]
+  },
+  "78": {
+    "nameKo": "동굴 당근",
+    "description": "동굴에서 발견되는 전분이 많은 간식. 광부들이 일을 더 오래할 수 있게 해줍니다.",
+    "name": "Cave Carrot",
+    "price": 25,
+    "sources": [
+      {
+        "kind": "other",
+        "label": "광산에서 괭이로 땅 파기"
+      },
+      {
+        "kind": "other",
+        "label": "광산의 상자·나무통 부수기"
+      }
+    ]
+  },
+  "787": {
+    "nameKo": "배터리 팩",
+    "description": "귀중한 에너지가 충전되어 있습니다.",
+    "name": "Battery Pack",
+    "price": 500,
+    "sources": [
+      {
+        "kind": "other",
+        "label": "폭풍우 치는 날 피뢰침에 번개가 떨어지면 다음 날"
+      },
+      {
+        "kind": "other",
+        "label": "태양광 패널에서 맑은 날 7일마다"
+      },
+      {
+        "kind": "monster",
+        "label": "이리듐 박쥐",
+        "chance": 0.05
+      }
+    ]
+  },
+  "807": {
+    "nameKo": "공룡 마요네즈",
+    "description": "두터운 크림 같은 촉감에 강렬한 초록색입니다. 잔디와 가죽 냄새가 납니다.",
+    "name": "Dinosaur Mayonnaise",
+    "price": 800,
+    "sources": [
+      {
+        "kind": "machine",
+        "label": "마요네즈 기계: 공룡알 (3시간)"
+      }
+    ]
+  },
+  "812": {
+    "nameKo": "어란",
+    "description": "싱선한 생선 알. 절임통에 담아서 더 깊은 맛이 나도록 숙성시킬 수 있습니다.",
+    "name": "Roe",
+    "price": 30,
+    "sources": [
+      {
+        "kind": "other",
+        "label": "양어장에서 물고기 기르기"
+      }
+    ]
+  },
+  "814": {
+    "nameKo": "오징어 먹물",
+    "description": "포식자에게 혼란을 주기 위해 오징어가 사용합니다.",
+    "name": "Squid Ink",
+    "price": 110,
+    "sources": [
+      {
+        "kind": "other",
+        "label": "양어장에서 오징어 기르기"
+      },
+      {
+        "kind": "monster",
+        "label": "오징어 꼬마",
+        "chance": 0.2
+      },
+      {
+        "kind": "monster",
+        "label": "푸른 오징어",
+        "chance": 0.2
+      }
+    ]
+  },
+  "88": {
+    "nameKo": "코코넛",
+    "description": "코코넛 야자수의 씨앗. 식용으로 다양하게 사용됩니다.",
+    "name": "Coconut",
+    "price": 100,
+    "sources": [
+      {
+        "kind": "forage",
+        "label": "칼리코 사막"
+      },
+      {
+        "kind": "other",
+        "label": "진저 섬의 야자나무"
+      },
+      {
+        "kind": "shop",
+        "label": "오아시스 (200골드)"
+      }
+    ]
+  },
+  "881": {
+    "nameKo": "뼛조각",
+    "description": "작은 뼈 조각.",
+    "name": "Bone Fragment",
+    "price": 12,
+    "sources": [
+      {
+        "kind": "artifactSpot",
+        "label": "야외의 유물 발굴 지점"
+      },
+      {
+        "kind": "artifactSpot",
+        "label": "진저 섬 북쪽"
+      },
+      {
+        "kind": "other",
+        "label": "진저 섬의 뼈 노드"
+      },
+      {
+        "kind": "monster",
+        "label": "해골",
+        "chance": 0.5
+      },
+      {
+        "kind": "monster",
+        "label": "용암 어슬렁이",
+        "chance": 0.5
+      }
+    ]
+  },
+  "90": {
+    "nameKo": "선인장 열매",
+    "description": "부채선인장의 달콤한 열매.",
+    "name": "Cactus Fruit",
+    "price": 75,
+    "sources": [
+      {
+        "kind": "crop",
+        "label": "선인장 씨앗 · 12일, 이후 3일마다 (실내 화분에서만)"
+      },
+      {
+        "kind": "forage",
+        "label": "칼리코 사막"
+      },
+      {
+        "kind": "shop",
+        "label": "오아시스 (150골드)"
+      },
+      {
+        "kind": "seedShop",
+        "label": "오아시스 (150골드)"
+      }
+    ]
+  },
+  "92": {
+    "nameKo": "수액",
+    "description": "나무에서 채취한 액체.",
+    "name": "Sap",
+    "price": 2,
+    "sources": [
+      {
+        "kind": "tap",
+        "label": "마호가니 나무에 수액 채취기 설치 (약 1일마다)"
+      },
+      {
+        "kind": "other",
+        "label": "나무 베기"
+      },
+      {
+        "kind": "monster",
+        "label": "서리 젤리",
+        "chance": 0.5
+      },
+      {
+        "kind": "monster",
+        "label": "슬러지",
+        "chance": 0.5
+      },
+      {
+        "kind": "monster",
+        "label": "호랑 슬라임",
+        "chance": 0.5
+      },
+      {
+        "kind": "monster",
+        "label": "초록 슬라임",
+        "chance": 0.15
+      }
+    ]
+  },
+  "Broccoli": {
+    "nameKo": "브로콜리",
+    "description": "브로콜리 식물의 꽃봉오리. 작은 봉오리 덕분에 식감이 독특합니다.",
+    "name": "Broccoli",
+    "price": 70,
+    "seasons": [
+      "fall"
+    ],
+    "sources": [
+      {
+        "kind": "crop",
+        "label": "브로콜리 씨앗 · 8일, 이후 4일마다",
+        "seasons": [
+          "fall"
+        ]
+      },
+      {
+        "kind": "other",
+        "label": "씨앗은 가을의 씨앗 발굴 지점에서 땅 파기",
+        "seasons": [
+          "fall"
+        ]
+      },
+      {
+        "kind": "seedShop",
+        "label": "너구리 가족 (이끼 5개와 교환)"
+      }
+    ]
+  },
+  "Carrot": {
+    "nameKo": "당근",
+    "description": "빠르게 자라는 간식으로 적합한 알록달록한 덩이줄기.",
+    "name": "Carrot",
+    "price": 35,
+    "seasons": [
+      "spring"
+    ],
+    "sources": [
+      {
+        "kind": "crop",
+        "label": "당근 씨앗 · 3일",
+        "seasons": [
+          "spring"
+        ]
+      },
+      {
+        "kind": "other",
+        "label": "씨앗은 봄의 씨앗 발굴 지점에서 땅 파기",
+        "seasons": [
+          "spring"
+        ]
+      },
+      {
+        "kind": "seedShop",
+        "label": "너구리 가족 (단풍 씨앗 1개와 교환)"
+      }
+    ]
+  },
+  "Moss": {
+    "nameKo": "이끼",
+    "description": "그늘에서만 자라는 특별한 종류의 식물.",
+    "name": "Moss",
+    "price": 5,
+    "seasons": [
+      "summer"
+    ],
+    "sources": [
+      {
+        "kind": "other",
+        "label": "녹색 비가 온 날 생기는 이끼 낀 나무 베기",
+        "seasons": [
+          "summer"
+        ]
+      }
+    ]
+  },
+  "MysteryBox": {
+    "nameKo": "미스테리 박스",
+    "description": "대장장이가 열어줄 수 있습니다. 안에 뭐가 들었을까요?",
+    "name": "Mystery Box",
+    "sources": [
+      {
+        "kind": "other",
+        "label": "돌 캐기·나무 베기·낚시·몬스터 처치 때 드물게 나옴"
+      }
+    ]
+  },
+  "Powdermelon": {
+    "nameKo": "파우더멜론",
+    "description": "표면에 형성되는 가루 같은 코팅이 있는 멜론. 아삭한 식감에 달콤하고 섬세한 풍미가 있습니다.",
+    "name": "Powdermelon",
+    "price": 60,
+    "seasons": [
+      "winter"
+    ],
+    "sources": [
+      {
+        "kind": "crop",
+        "label": "파우더멜론 씨앗 · 7일",
+        "seasons": [
+          "winter"
+        ]
+      },
+      {
+        "kind": "other",
+        "label": "씨앗은 겨울의 씨앗 발굴 지점에서 땅 파기",
+        "seasons": [
+          "winter"
+        ]
+      },
+      {
+        "kind": "seedShop",
+        "label": "너구리 가족 (솔방울 2개와 교환)"
+      }
+    ]
+  },
+  "PrizeTicket": {
+    "nameKo": "경품 티켓",
+    "description": "루이스의 집에 있는 경품 기계에 제출해서 특별한 보상을 받으세요.",
+    "name": "Prize Ticket",
+    "price": 1,
+    "sources": [
+      {
+        "kind": "other",
+        "label": "마을 게시판 의뢰와 특별 주문 보상"
+      },
+      {
+        "kind": "shop",
+        "label": "축제 상점 (1,000골드)"
+      }
+    ]
+  },
+  "SummerSquash": {
+    "nameKo": "여름호박",
+    "description": "아직 어리고 부드러울 때 수확한 휘어있는 노란색 호박.",
+    "name": "Summer Squash",
+    "price": 45,
+    "seasons": [
+      "summer"
+    ],
+    "sources": [
+      {
+        "kind": "crop",
+        "label": "여름호박 씨앗 · 6일, 이후 3일마다",
+        "seasons": [
+          "summer"
+        ]
+      },
+      {
+        "kind": "other",
+        "label": "씨앗은 여름의 씨앗 발굴 지점에서 땅 파기",
+        "seasons": [
+          "summer"
+        ]
+      },
+      {
+        "kind": "seedShop",
+        "label": "너구리 가족 (수액 15개와 교환)"
+      }
+    ]
+  }
+}
