@@ -1,7 +1,8 @@
 import { Search } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
-import { api, type PriceEntry } from '../api'
-import { formatGold } from '../format'
+import { api, type Catalog, type PriceEntry, type SeasonId } from '../api'
+import { SEASONS, formatGold, formatSeasons } from '../format'
+import { itemSeasons } from '../seasons'
 import { ownedCount, type ItemsOwned } from '../owned'
 
 /** Categories whose items come in silver, gold and iridium quality. */
@@ -11,13 +12,22 @@ const PAGE = 60
 /** The generated list has every object (over 800); the hand-made starter list has only shipping items and seeds. */
 const PARTIAL_BELOW = 400
 
-export default function PricesSection({ owned }: { owned: ItemsOwned | null | undefined }) {
+const SEASON_FILTERS: SeasonId[] = ['spring', 'summer', 'fall', 'winter']
+
+export default function PricesSection({ owned, catalog, currentSeason }: {
+  owned: ItemsOwned | null | undefined
+  catalog: Catalog | null
+  /** The farm's season, marked on its filter. */
+  currentSeason?: string
+}) {
   const [prices, setPrices] = useState<Record<string, PriceEntry> | null>(null)
   const [failed, setFailed] = useState(false)
   const [query, setQuery] = useState('')
   const [buyableOnly, setBuyableOnly] = useState(false)
   const [heldOnly, setHeldOnly] = useState(false)
+  const [season, setSeason] = useState<SeasonId | ''>('')
   const [shown, setShown] = useState(PAGE)
+  const seasons = useMemo(() => (catalog ? itemSeasons(catalog) : new Map<string, SeasonId[]>()), [catalog])
 
   useEffect(() => {
     api.getPrices().then(setPrices, () => setFailed(true))
@@ -29,10 +39,11 @@ export default function PricesSection({ owned }: { owned: ItemsOwned | null | un
     return Object.entries(prices)
       .filter(([id, p]) => (!q || p.nameKo.toLowerCase().includes(q) || p.name.toLowerCase().includes(q))
         && (!buyableOnly || (p.shops?.length ?? 0) > 0)
-        && (!heldOnly || (owned != null && ownedCount(owned, id) > 0)))
+        && (!heldOnly || (owned != null && ownedCount(owned, id) > 0))
+        && (!season || (seasons.get(id)?.includes(season) ?? false)))
       // Names that start with the query first, then by name.
       .sort(([, a], [, b]) => Number(!a.nameKo.startsWith(q)) - Number(!b.nameKo.startsWith(q)) || a.nameKo.localeCompare(b.nameKo, 'ko'))
-  }, [prices, query, buyableOnly, heldOnly, owned])
+  }, [prices, query, buyableOnly, heldOnly, owned, season, seasons])
 
   return (
     <section className="stack">
@@ -46,6 +57,14 @@ export default function PricesSection({ owned }: { owned: ItemsOwned | null | un
           <input type="search" value={query} placeholder="아이템 검색 (한글·영어)" onChange={(e) => { setQuery(e.target.value); setShown(PAGE) }} />
         </label>
         <div className="now-filter">
+          {(['', ...SEASON_FILTERS] as const).map((id) => (
+            <button key={id} type="button" className={`chip-toggle${season === id ? ' active' : ''}`} aria-pressed={season === id}
+              onClick={() => { setSeason(id); setShown(PAGE) }}>
+              {id ? SEASONS[id] : '모든 계절'}{id && id === currentSeason && <span className="chip-note"> · 지금</span>}
+            </button>
+          ))}
+        </div>
+        <div className="now-filter">
           <button type="button" className={`chip-toggle${buyableOnly ? ' active' : ''}`} aria-pressed={buyableOnly}
             onClick={() => setBuyableOnly(!buyableOnly)}>살 수 있는 것만</button>
           {owned && (
@@ -54,7 +73,7 @@ export default function PricesSection({ owned }: { owned: ItemsOwned | null | un
           )}
         </div>
         <p className="muted small">
-          판매가는 출하 상자·상점에 팔 때의 기본 가격이에요(직업 보너스 제외). 판매처는 그 아이템을 파는 상점이고, 날마다 물건이 바뀌는 상점은 팔 수 있는 목록 기준이에요.
+          판매가는 출하 상자·상점에 팔 때의 기본 가격이에요(직업 보너스 제외). 판매처는 그 아이템을 파는 상점이고, 날마다 물건이 바뀌는 상점은 팔 수 있는 목록 기준이에요. 계절은 작물(씨앗 포함)·물고기·채집물을 얻을 수 있는 계절이에요(온실·진저섬 제외).
         </p>
       </div>
 
@@ -75,6 +94,7 @@ export default function PricesSection({ owned }: { owned: ItemsOwned | null | un
                 <div className="price-name">
                   <span className="calc-crop">{p.nameKo}</span>
                   {p.category && <span className="tag">{p.category}</span>}
+                  {seasons.has(id) && <span className="muted small">{seasons.get(id)!.length === 4 ? '사계절' : formatSeasons(seasons.get(id))}</span>}
                   <span className="muted small price-english">{p.name}</span>
                   {held > 0 && <span className="owned-note small">보유 {held.toLocaleString('ko-KR')}개</span>}
                 </div>
