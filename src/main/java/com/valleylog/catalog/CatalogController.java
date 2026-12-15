@@ -55,6 +55,12 @@ public class CatalogController {
         return catalog.monsterGoals().all();
     }
 
+    /** Crops planted from seeds, for the profit calculator. */
+    @GetMapping("/crops")
+    public List<Crop> crops() {
+        return catalog.crops().all();
+    }
+
     /** Korean names and how to obtain each entry, by catalog name then by entry id. */
     @GetMapping("/details")
     public Map<String, Map<String, JsonNode>> details() {

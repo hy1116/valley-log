@@ -3,7 +3,9 @@
 Generates `src/main/resources/catalog/details/*.json` from the installed game: Korean names and
 descriptions (the game's official translation), and how each catalog entry is obtained (fishing spots,
 seasons, times and weather; artifact spots, geodes and monster drops; recipe ingredients and how to learn
-them; villager birthdays and gift tastes).
+them; villager birthdays and gift tastes). It also writes the crop list for the profit calculator
+(`catalog/crops.json`: growth days, harvest counts, sell and seed prices, from `Data/Crops`, `Data/Objects`
+and `Data/Shops`).
 
 Only ids already in `src/main/resources/catalog/*.json` are written: those files still decide what counts
 toward a collection. Run it again after a game update or after adding an id there.

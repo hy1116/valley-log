@@ -16,6 +16,7 @@ using Microsoft.Xna.Framework.Content;
 using StardewValley.GameData;
 using StardewValley.GameData.BigCraftables;
 using StardewValley.GameData.Characters;
+using StardewValley.GameData.Crops;
 using StardewValley.GameData.Weapons;
 using StardewValley.GameData.Locations;
 using StardewValley.GameData.Objects;
@@ -32,9 +33,11 @@ var game = new Game(new ContentManager(new GameServiceContainer(), contentDir));
 WriteList("shipping", Generators.ShippingList(game));
 WriteList("crafting", Generators.CraftingList(game));
 WriteList("monsters", Generators.MonsterGoalList(game));
+WriteList("crops", Generators.CropList(game));
 Write("shipping", Generators.Shipping(game, CatalogIds("shipping")));
 Write("crafting", Generators.Crafting(game, CatalogIds("crafting")));
 Write("monsters", Generators.MonsterGoals(game, CatalogIds("monsters")));
+Write("crops", Generators.Crops(game, CatalogIds("crops")));
 Write("fish", Generators.Fish(game, CatalogIds("fish")));
 Write("museum", Generators.Museum(game, CatalogIds("museum")));
 Write("cooking", Generators.Cooking(game, CatalogIds("cooking")));
@@ -96,7 +99,10 @@ sealed class Game
         MonsterSlayerQuests = content.Load<Dictionary<string, MonsterSlayerQuestData>>("Data/MonsterSlayerQuests");
         Weapons = content.Load<Dictionary<string, WeaponData>>("Data/Weapons");
         Hats = LoadLocalized("Data/hats");
+        Crops = content.Load<Dictionary<string, CropData>>("Data/Crops");
     }
+
+    public Dictionary<string, CropData> Crops { get; }
 
     public Dictionary<string, BigCraftableData> BigCraftables { get; }
     public Dictionary<string, string> CraftingRecipes { get; }
@@ -640,6 +646,94 @@ static class Generators
             if (quest.RewardItemId is { Length: > 0 } reward && game.ItemName(reward) is { Length: > 0 } rewardName)
                 entry["reward"] = rewardName;
             result[id] = entry;
+        }
+        return result;
+    }
+
+    /// <summary>Shops whose seed prices the profit calculator offers, by the id the server uses.</summary>
+    private static readonly Dictionary<string, string> SeedShops = new()
+    {
+        ["SeedShop"] = "SeedShop", ["Joja"] = "Joja", ["Sandy"] = "Sandy", ["Festival_EggFestival_Pierre"] = "EggFestival",
+    };
+
+    /// <summary>
+    /// Crops planted from seeds (Data/Crops), skipping those that only grow in garden pots or have no sell price
+    /// (Cactus, Fiber, Qi Beans and the like), with seed prices from the shops in <see cref="SeedShops"/>.
+    /// </summary>
+    public static IEnumerable<JsonObject> CropList(Game game)
+    {
+        var prices = new Dictionary<string, JsonObject>();
+        foreach (var (shopId, shopKey) in SeedShops)
+        {
+            if (!game.Shops.TryGetValue(shopId, out var shop)) continue;
+            foreach (var item in shop.Items ?? new())
+            {
+                if (item.ItemId?.StartsWith("(O)") != true || item.IsRecipe) continue;
+                var id = item.ItemId[3..];
+                if (!game.Crops.ContainsKey(id) || !game.Objects.TryGetValue(id, out var seed)) continue;
+                var price = item.Price >= 0 ? item.Price : seed.Price * 2;
+                price = (int)ApplyModifiers(ApplyModifiers(price, item.PriceModifiers), shop.PriceModifiers);
+                var byShop = prices.TryGetValue(id, out var p) ? p : prices[id] = new JsonObject();
+                if (!byShop.ContainsKey(shopKey) || (int)byShop[shopKey]! > price) byShop[shopKey] = price;
+            }
+        }
+
+        foreach (var (seedId, crop) in game.Crops.OrderBy(c => c.Value.Seasons.Count == 0 ? 9 : (int)c.Value.Seasons.Min()))
+        {
+            var harvestId = crop.HarvestItemId?.StartsWith("(O)") == true ? crop.HarvestItemId[3..] : crop.HarvestItemId;
+            if (harvestId == null || !game.Objects.TryGetValue(harvestId, out var harvest) || harvest.Price <= 1) continue;
+            if (crop.Seasons.Count == 0 || seedId == "QiBean") continue;
+            yield return new JsonObject
+            {
+                ["id"] = seedId,
+                ["name"] = harvest.Name,
+                ["harvestId"] = harvestId,
+                ["seasons"] = Array(crop.Seasons.Select(s => Seasons[(int)s])),
+                ["phaseDays"] = new JsonArray(crop.DaysInPhase.Select(d => (JsonNode)d).ToArray()),
+                ["regrowDays"] = Math.Max(0, crop.RegrowDays),
+                ["harvestMin"] = Math.Max(1, crop.HarvestMinStack),
+                ["harvestMax"] = Math.Max(Math.Max(1, crop.HarvestMinStack), crop.HarvestMaxStack),
+                ["extraHarvestChance"] = Math.Round(crop.ExtraHarvestChance, 4),
+                ["price"] = harvest.Price,
+                ["category"] = harvest.Category switch { -75 => "vegetable", -79 => "fruit", -80 => "flower", _ => "other" },
+                ["trellis"] = crop.IsRaised,
+                ["paddy"] = crop.IsPaddyCrop,
+                ["seedPrices"] = prices.TryGetValue(seedId, out var p) ? p : new JsonObject(),
+            };
+        }
+    }
+
+    /// <summary>Applies the modifiers that have no condition (conditional ones depend on the save).</summary>
+    private static float ApplyModifiers(float value, List<QuantityModifier>? modifiers)
+    {
+        foreach (var modifier in modifiers ?? new())
+        {
+            if (!string.IsNullOrWhiteSpace(modifier.Condition)) continue;
+            value = modifier.Modification switch
+            {
+                QuantityModifier.ModificationType.Add => value + modifier.Amount,
+                QuantityModifier.ModificationType.Subtract => value - modifier.Amount,
+                QuantityModifier.ModificationType.Multiply => value * modifier.Amount,
+                QuantityModifier.ModificationType.Divide => value / modifier.Amount,
+                QuantityModifier.ModificationType.Set => modifier.Amount,
+                _ => value,
+            };
+        }
+        return value;
+    }
+
+    public static JsonObject Crops(Game game, List<string> ids)
+    {
+        var result = new JsonObject();
+        foreach (var id in ids)
+        {
+            var crop = game.Crops[id];
+            var harvestId = crop.HarvestItemId.StartsWith("(O)") ? crop.HarvestItemId[3..] : crop.HarvestItemId;
+            result[id] = new JsonObject
+            {
+                ["nameKo"] = game.ObjectName(harvestId) ?? harvestId,
+                ["seedNameKo"] = game.ObjectName(id) ?? id,
+            };
         }
         return result;
     }

@@ -31,6 +31,7 @@ public class GameCatalog {
     private final Catalog<ShippingItem> shipping;
     private final Catalog<CraftingRecipe> crafting;
     private final Catalog<MonsterGoal> monsterGoals;
+    private final Catalog<Crop> crops;
     private final Map<String, Map<String, JsonNode>> details;
 
     public GameCatalog(JsonMapper jsonMapper) {
@@ -41,6 +42,7 @@ public class GameCatalog {
         this.shipping = load(jsonMapper, "shipping", new TypeReference<>() {});
         this.crafting = load(jsonMapper, "crafting", new TypeReference<>() {});
         this.monsterGoals = load(jsonMapper, "monsters", new TypeReference<>() {});
+        this.crops = load(jsonMapper, "crops", new TypeReference<>() {});
         this.details = Map.of(
                 "villagers", loadDetails(jsonMapper, "villagers"),
                 "fish", loadDetails(jsonMapper, "fish"),
@@ -49,6 +51,7 @@ public class GameCatalog {
                 "shipping", loadDetails(jsonMapper, "shipping"),
                 "crafting", loadDetails(jsonMapper, "crafting"),
                 "monsters", loadDetails(jsonMapper, "monsters"),
+                "crops", loadDetails(jsonMapper, "crops"),
                 // Names for community center bundles, which come from each save: by item id, and by bundle name.
                 "items", loadDetails(jsonMapper, "items"),
                 "bundles", loadDetails(jsonMapper, "bundles"));
@@ -82,8 +85,12 @@ public class GameCatalog {
         return monsterGoals;
     }
 
+    public Catalog<Crop> crops() {
+        return crops;
+    }
+
     /**
-     * Display details by catalog name ("villagers", "fish", "museum", "cooking", "shipping", "crafting", "monsters"), then by entry id; plus Korean
+     * Display details by catalog name ("villagers", "fish", "museum", "cooking", "shipping", "crafting", "monsters", "crops"), then by entry id; plus Korean
      * names under "items" (by item id) and "bundles" (by bundle name).
      */
     public Map<String, Map<String, JsonNode>> details() {

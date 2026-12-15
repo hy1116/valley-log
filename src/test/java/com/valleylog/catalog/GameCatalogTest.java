@@ -56,7 +56,8 @@ class GameCatalogTest {
                 "cooking", catalog.cooking().all(),
                 "shipping", catalog.shipping().all(),
                 "crafting", catalog.crafting().all(),
-                "monsters", catalog.monsterGoals().all());
+                "monsters", catalog.monsterGoals().all(),
+                "crops", catalog.crops().all());
         catalogs.forEach((name, entries) -> {
             var details = catalog.details().get(name);
             assertThat(entries).as(name).allSatisfy(entry -> {
@@ -71,6 +72,23 @@ class GameCatalogTest {
         assertThat(catalog.shipping().contains("128")).as("fish have their own collection").isFalse();
         assertThat(catalog.crafting().contains("Wedding Ring")).isFalse();
         assertThat(catalog.monsterGoals().find("Slimes").orElseThrow().targets()).contains("Green Slime");
+    }
+
+    @Test
+    void cropsHaveGrowthAndPrices() {
+        assertThat(catalog.crops().find("472")).get()
+                .returns("24", Crop::harvestId)
+                .returns(List.of("spring"), Crop::seasons)
+                .returns(35, Crop::price)
+                .returns(20, c -> c.seedPrices().get("SeedShop"));
+        assertThat(catalog.crops().all()).allSatisfy(crop -> {
+            assertThat(crop.phaseDays()).as(crop.id()).isNotEmpty().allMatch(days -> days > 0);
+            assertThat(crop.seasons()).as(crop.id()).isNotEmpty();
+            assertThat(crop.price()).as(crop.id()).isPositive();
+            assertThat(crop.harvestMax()).as(crop.id()).isGreaterThanOrEqualTo(crop.harvestMin());
+            assertThat(catalog.details().get("items")).as(crop.id()).containsKey(crop.harvestId());
+        });
+        assertThat(catalog.crops().find("473").orElseThrow().regrowDays()).as("green beans regrow").isEqualTo(3);
     }
 
     @Test
