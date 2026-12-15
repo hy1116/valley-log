@@ -51,6 +51,22 @@ class FarmIngestIntegrationTest {
     }
 
     @Test
+    void farmCreatedWithoutNameGoesByItsNameInTheGame() {
+        var created = mvc.post().uri("/api/farms").exchange();
+        assertThat(created).hasStatus(HttpStatus.CREATED);
+        JsonNode body = json.readTree(created.getResponse().getContentAsByteArray());
+        String url = "/api/farms/" + body.get("farmId").asString();
+        assertThat(mvc.get().uri(url)).hasStatusOk().bodyJson()
+                .hasPathSatisfying("$.name", v -> v.assertThat().isNull());
+
+        assertThat(mvc.put().uri("/api/ingest/snapshot").contentType(MediaType.APPLICATION_JSON)
+                .header("Authorization", "Bearer " + body.get("ingestToken").asString())
+                .content(snapshot("2026-07-14T10:00:00Z", ""))).hasStatusOk();
+        assertThat(mvc.get().uri(url)).bodyJson()
+                .hasPathSatisfying("$.name", v -> v.assertThat().isEqualTo("Moonlight"));
+    }
+
+    @Test
     void farmHasNoProgressUntilFirstSnapshot() {
         assertThat(mvc.get().uri("/api/farms/{id}", farmId))
                 .hasStatusOk()

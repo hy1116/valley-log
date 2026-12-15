@@ -460,12 +460,8 @@ export const MOD_UPDATE_URL = '/api/mod/update'
 export const api = {
   getFarm: (farmId: string) => request<FarmView>(`/api/farms/${encodeURIComponent(farmId)}`),
 
-  createFarm: (name: string) =>
-    request<CreatedFarm>('/api/farms', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: name || null }),
-    }),
+  /** Registers a farm. It goes by its name in the game. */
+  createFarm: () => request<CreatedFarm>('/api/farms', { method: 'POST' }),
 
   importSave: (token: string, file: File) => {
     const body = new FormData()

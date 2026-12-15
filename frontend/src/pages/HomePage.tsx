@@ -1,9 +1,10 @@
-import { ArrowRight, Check, CookingPot, Copy, Download, Fish, Heart, Landmark, Radio, Sprout } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { ArrowRight, Check, Copy, Download, Radio, Sprout } from 'lucide-react'
+import { useState } from 'react'
 import { Link } from 'react-router'
 import { ApiError, api, type CreatedFarm } from '../api'
 import InstallSteps from '../components/InstallSteps'
 import { loadRecentFarms } from '../recentFarms'
+import { SECTIONS } from '../sections'
 
 interface Registration {
   farm: CreatedFarm
@@ -24,18 +25,16 @@ async function downloadMod(token: string): Promise<string | null> {
 }
 
 export default function HomePage() {
-  const [name, setName] = useState('')
   const [registration, setRegistration] = useState<Registration | null>(null)
   const [working, setWorking] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const recent = loadRecentFarms()
 
-  async function register(e: FormEvent) {
-    e.preventDefault()
+  async function register() {
     setWorking(true)
     setError(null)
     try {
-      const farm = await api.createFarm(name.trim())
+      const farm = await api.createFarm()
       let installId: string | null = null
       try {
         installId = await downloadMod(farm.ingestToken)
@@ -66,14 +65,13 @@ export default function HomePage() {
         <span className="pill"><Radio size={14} /> 모드 연동 실시간 트래커</span>
         <h1>스타듀밸리 진행도를<br />플레이하면서 바로 확인하세요</h1>
         <p className="muted">
-          모드를 받아 Mods 폴더에 넣기만 하면 물고기·요리 도감, 박물관 기증, 주민 호감도가 실시간으로 반영돼요.
+          모드를 받아 Mods 폴더에 넣기만 하면 도감과 마을회관, 호감도, 농사까지 진행도가 실시간으로 반영돼요.
           설정할 것도, 세이브 파일을 올릴 필요도 없어요.
         </p>
         <ul className="feature-row">
-          <li><Fish size={16} /> 물고기</li>
-          <li><CookingPot size={16} /> 요리</li>
-          <li><Landmark size={16} /> 박물관</li>
-          <li><Heart size={16} /> 호감도</li>
+          {SECTIONS.filter((section) => section.id !== 'overview').map(({ id, label, icon: Icon, beta }) => (
+            <li key={id}><Icon size={16} /> {label}{beta && <span className="beta-tag">beta</span>}</li>
+          ))}
         </ul>
       </section>
 
@@ -86,15 +84,9 @@ export default function HomePage() {
             <p className="muted small">내 농장 전용 모드를 받아요. 연동 설정이 미리 들어 있어요.</p>
           </div>
           {!registration ? (
-            <form onSubmit={register} className="stack">
-              <label className="field">
-                <span>농장 이름 <span className="muted">(선택)</span></span>
-                <input value={name} maxLength={100} placeholder="달빛 농장" onChange={(e) => setName(e.target.value)} />
-              </label>
-              <button type="submit" className="btn primary" disabled={working}>
-                <Download size={16} /> {working ? '준비 중…' : '모드 다운로드'}
-              </button>
-            </form>
+            <button type="button" className="btn primary" disabled={working} onClick={register}>
+              <Download size={16} /> {working ? '준비 중…' : '모드 다운로드'}
+            </button>
           ) : (
             <Registered registration={registration} />
           )}

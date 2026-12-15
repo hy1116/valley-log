@@ -1,0 +1,45 @@
+import { BookOpen, CookingPot, Fish, Hammer, Heart, House, Landmark, LayoutDashboard, Nut, Package, Puzzle, Store, Swords, Truck, Wheat, type LucideIcon } from 'lucide-react'
+
+export type Section = 'overview' | 'farming' | 'fish' | 'cooking' | 'crafting' | 'shipping' | 'museum' | 'bundles' | 'walnuts' | 'buildings' | 'prices' | 'guides' | 'friends' | 'monsters' | 'mods'
+
+/** beta: not yet checked against a real game (needs mod 1.5.0 or generated game data). */
+interface SectionInfo { id: Section; label: string; icon: LucideIcon; path: string; beta?: boolean }
+
+/** The farm page's tabs, as the sidebar groups them. The home page lists them too. */
+export const SECTION_GROUPS: { title?: string; sections: SectionInfo[] }[] = [
+  {
+    sections: [
+      { id: 'overview', label: '개요', icon: LayoutDashboard, path: '' },
+    ],
+  },
+  {
+    title: '진행도',
+    sections: [
+      { id: 'fish', label: '물고기', icon: Fish, path: '/fish' },
+      { id: 'cooking', label: '요리', icon: CookingPot, path: '/cooking' },
+      { id: 'crafting', label: '제작', icon: Hammer, path: '/crafting' },
+      { id: 'shipping', label: '출하', icon: Truck, path: '/shipping' },
+      { id: 'museum', label: '박물관', icon: Landmark, path: '/museum' },
+      { id: 'bundles', label: '마을회관', icon: Package, path: '/bundles' },
+      { id: 'walnuts', label: '황금 호두', icon: Nut, path: '/walnuts', beta: true },
+      { id: 'monsters', label: '몬스터', icon: Swords, path: '/monsters' },
+      { id: 'friends', label: '호감도', icon: Heart, path: '/friends' },
+    ],
+  },
+  {
+    title: '농장',
+    sections: [
+      { id: 'farming', label: '농사', icon: Wheat, path: '/farming', beta: true },
+      { id: 'buildings', label: '건축물', icon: House, path: '/buildings', beta: true },
+    ],
+  },
+  {
+    title: '도구',
+    sections: [
+      { id: 'prices', label: '가격', icon: Store, path: '/prices', beta: true },
+      { id: 'guides', label: '공략', icon: BookOpen, path: '/guides' },
+      { id: 'mods', label: '모드', icon: Puzzle, path: '/mods' },
+    ],
+  },
+]
+export const SECTIONS = SECTION_GROUPS.flatMap((g) => g.sections)

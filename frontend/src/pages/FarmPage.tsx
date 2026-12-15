@@ -1,4 +1,4 @@
-import { ArrowRight, Cake, Check, ChevronLeft, ChevronRight, Clock, Coins, CookingPot, Download, ExternalLink, Fish, Gift, Hammer, Heart, House, Backpack, BookOpen, Landmark, LayoutDashboard, Menu, MessageSquare, Nut, Package, Puzzle, Search, Sprout, Store, Swords, TrendingUp, Truck, Wheat, X, type LucideIcon } from 'lucide-react'
+import { ArrowRight, Cake, Check, ChevronLeft, ChevronRight, Clock, Coins, CookingPot, Download, ExternalLink, Fish, Gift, Hammer, Heart, House, Backpack, Landmark, Menu, MessageSquare, Nut, Package, Puzzle, Search, Sprout, Swords, TrendingUp, Truck, Wheat, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation, useParams, useSearchParams } from 'react-router'
 import { ApiError, MOD_UPDATE_URL, api, type Catalog, type FarmerProgress, type InstalledMod, type SaveProgress } from '../api'
@@ -27,50 +27,8 @@ import { defaultSettings, forecast } from '../crops'
 import { WEATHER_LABELS, catchableNow, conditionsOf, formatGameTime, upcomingBirthdays } from '../today'
 import { isMaxed } from '../friendship'
 import { rememberFarm } from '../recentFarms'
+import { SECTIONS, SECTION_GROUPS, type Section } from '../sections'
 import { useLiveFarm } from '../useLiveFarm'
-
-type Section = 'overview' | 'farming' | 'fish' | 'cooking' | 'crafting' | 'shipping' | 'museum' | 'bundles' | 'walnuts' | 'buildings' | 'prices' | 'guides' | 'friends' | 'monsters' | 'mods'
-
-/** beta: not yet checked against a real game (needs mod 1.5.0 or generated game data). */
-interface SectionInfo { id: Section; label: string; icon: LucideIcon; path: string; beta?: boolean }
-
-const SECTION_GROUPS: { title?: string; sections: SectionInfo[] }[] = [
-  {
-    sections: [
-      { id: 'overview', label: '개요', icon: LayoutDashboard, path: '' },
-    ],
-  },
-  {
-    title: '진행도',
-    sections: [
-      { id: 'fish', label: '물고기', icon: Fish, path: '/fish' },
-      { id: 'cooking', label: '요리', icon: CookingPot, path: '/cooking' },
-      { id: 'crafting', label: '제작', icon: Hammer, path: '/crafting' },
-      { id: 'shipping', label: '출하', icon: Truck, path: '/shipping' },
-      { id: 'museum', label: '박물관', icon: Landmark, path: '/museum' },
-      { id: 'bundles', label: '마을회관', icon: Package, path: '/bundles' },
-      { id: 'walnuts', label: '황금 호두', icon: Nut, path: '/walnuts', beta: true },
-      { id: 'monsters', label: '몬스터', icon: Swords, path: '/monsters' },
-      { id: 'friends', label: '호감도', icon: Heart, path: '/friends' },
-    ],
-  },
-  {
-    title: '농장',
-    sections: [
-      { id: 'farming', label: '농사', icon: Wheat, path: '/farming', beta: true },
-      { id: 'buildings', label: '건축물', icon: House, path: '/buildings', beta: true },
-    ],
-  },
-  {
-    title: '도구',
-    sections: [
-      { id: 'prices', label: '가격', icon: Store, path: '/prices', beta: true },
-      { id: 'guides', label: '공략', icon: BookOpen, path: '/guides' },
-      { id: 'mods', label: '모드', icon: Puzzle, path: '/mods' },
-    ],
-  },
-]
-const SECTIONS = SECTION_GROUPS.flatMap((g) => g.sections)
 
 const SIDEBAR_KEY = 'valleylog.sidebarCollapsed'
 
@@ -134,7 +92,7 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
   }, [])
 
   const progress = farm?.progress ?? null
-  const farmName = farm?.name ?? progress?.farmName ?? '이름 없는 농장'
+  const farmName = farm?.name ?? progress?.farmName ?? (progress ? '이름 없는 농장' : '새 농장')
 
   useEffect(() => {
     if (farm) rememberFarm({ id: farm.id, name: farmName })
