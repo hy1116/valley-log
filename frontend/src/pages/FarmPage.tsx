@@ -1,4 +1,4 @@
-import { ArrowRight, Cake, Check, ChevronLeft, ChevronRight, Clock, Coins, CookingPot, Download, ExternalLink, Fish, Gift, Hammer, Heart, House, Backpack, Landmark, Menu, MessageSquare, Nut, Package, Puzzle, Search, Sprout, Swords, TrendingUp, Truck, Wheat, X, type LucideIcon } from 'lucide-react'
+import { ArrowRight, Cake, Check, ChevronLeft, ChevronRight, Clock, Coins, CookingPot, Download, ExternalLink, Fish, Gift, Hammer, Heart, House, Backpack, Landmark, Megaphone, Menu, MessageSquare, Nut, Package, Puzzle, Search, Sprout, Swords, TrendingUp, Truck, Wheat, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation, useParams, useSearchParams } from 'react-router'
 import { ApiError, MOD_UPDATE_URL, api, type Catalog, type FarmerProgress, type InstalledMod, type SaveProgress } from '../api'
@@ -175,6 +175,9 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
             ))}
           </nav>
           <div className="side-footer">
+            <Link to="/notices" state={{ from: pathname }} className="nav-item side-notices" title={collapsed ? '공지' : undefined}>
+              <Megaphone size={16} /><span>공지</span>
+            </Link>
             <Link to="/feedback" state={{ from: pathname }} className="nav-item side-feedback" title={collapsed ? '피드백 보내기' : undefined}>
               <MessageSquare size={16} /><span>피드백 보내기</span>
             </Link>

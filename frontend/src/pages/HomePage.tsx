@@ -44,7 +44,9 @@ export default function HomePage() {
       }
       setRegistration({ farm, installId })
     } catch (err) {
-      setError((err as Error).message)
+      setError(err instanceof ApiError && err.status === 429
+        ? '농장을 너무 많이 만들었어요. 1시간 뒤에 다시 시도해 주세요.'
+        : (err as Error).message)
     } finally {
       setWorking(false)
     }
@@ -55,6 +57,7 @@ export default function HomePage() {
       <header className="home-nav">
         <Link to="/" className="brand"><Sprout size={20} /> Valley Log</Link>
         <nav className="home-nav-links">
+          <Link to="/notices" className="home-nav-link">공지</Link>
           <Link to="/install" className="home-nav-link">설치 가이드</Link>
           <Link to="/guides" className="home-nav-link">공략 게시판</Link>
           <Link to="/feedback" state={{ from: '/' }} className="home-nav-link">피드백</Link>
@@ -151,7 +154,10 @@ function Registered({ registration }: { registration: Registration }) {
       await api.importSave(farm.ingestToken, file)
       setImportState('가져왔어요. 대시보드에서 확인하세요.')
     } catch (err) {
-      setImportState(`실패: ${(err as Error).message}`)
+      const status = err instanceof ApiError ? err.status : 0
+      setImportState(status === 429 ? '너무 많이 올렸어요. 1시간 뒤에 다시 시도해 주세요.'
+        : status === 413 ? '파일이 너무 커요. 50MB까지 올릴 수 있어요.'
+        : `실패: ${(err as Error).message}`)
     }
   }
 
