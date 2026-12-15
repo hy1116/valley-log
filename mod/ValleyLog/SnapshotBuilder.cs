@@ -155,7 +155,7 @@ namespace ValleyLog
         {
             return registry.GetAll()
                 .Select(mod => mod.Manifest)
-                .Select(m => new InstalledMod(m.UniqueID, m.Name, m.Version.ToString(), m.Author))
+                .Select(m => new InstalledMod(m.UniqueID, m.Name, m.Version.ToString(), m.Author, UpdateKeys.NexusId(m.UpdateKeys)))
                 .OrderBy(m => m.Name, StringComparer.OrdinalIgnoreCase)
                 .ThenBy(m => m.Id, StringComparer.Ordinal)
                 .ToList();

@@ -1,4 +1,4 @@
-import { ArrowRight, Cake, Check, ChevronLeft, ChevronRight, Clock, Coins, CookingPot, Download, Fish, Gift, Hammer, Heart, House, Backpack, BookOpen, Landmark, LayoutDashboard, Menu, MessageSquare, Nut, Package, Puzzle, Search, Sprout, Store, Swords, TrendingUp, Truck, Wheat, X, type LucideIcon } from 'lucide-react'
+import { ArrowRight, Cake, Check, ChevronLeft, ChevronRight, Clock, Coins, CookingPot, Download, ExternalLink, Fish, Gift, Hammer, Heart, House, Backpack, BookOpen, Landmark, LayoutDashboard, Menu, MessageSquare, Nut, Package, Puzzle, Search, Sprout, Store, Swords, TrendingUp, Truck, Wheat, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation, useParams, useSearchParams } from 'react-router'
 import { ApiError, MOD_UPDATE_URL, api, type Catalog, type FarmerProgress, type InstalledMod, type SaveProgress } from '../api'
@@ -824,7 +824,7 @@ function ModsSection({ mods }: { mods: InstalledMod[] | null }) {
       <div className="section-head">
         <div className="section-title">
           <h2 className="title-sm">설치된 모드</h2>
-          <span className="muted small">호스트 기준 {mods.length}개</span>
+          <span className="muted small">호스트 기준 {mods.length}개 · 이름을 누르면 Nexus Mods로 이동해요</span>
         </div>
         <label className="search">
           <Search size={16} aria-hidden />
@@ -838,7 +838,12 @@ function ModsSection({ mods }: { mods: InstalledMod[] | null }) {
           {visible.map((m) => (
             <li key={m.id} className="mod">
               <div className="mod-main">
-                <span className="mod-name">{m.name ?? m.id}</span>
+                {m.nexusId ? (
+                  <a className="mod-name mod-link" href={`https://www.nexusmods.com/stardewvalley/mods/${m.nexusId}`}
+                    target="_blank" rel="noopener noreferrer" title="Nexus Mods에서 보기">
+                    {m.name ?? m.id} <ExternalLink size={13} aria-label="Nexus Mods에서 보기" />
+                  </a>
+                ) : <span className="mod-name">{m.name ?? m.id}</span>}
                 <span className="mod-id">{m.id}</span>
               </div>
               <span className="muted">{m.author ?? ''}</span>

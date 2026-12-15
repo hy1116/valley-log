@@ -291,7 +291,7 @@ namespace ValleyLog.Tests
                 MuseumDonations = new[] { "96", longId, " " },
                 Mods = new[]
                 {
-                    new InstalledMod("A.Mod", new string('n', 300), new string('1', 80), null),
+                    new InstalledMod("A.Mod", new string('n', 300), new string('1', 80), null, 1915),
                     new InstalledMod(new string('i', 201), "Too long id", "1.0.0", null),
                 },
             });
@@ -305,6 +305,7 @@ namespace ValleyLog.Tests
             InstalledMod mod = Assert.Single(limited.Mods!);
             Assert.Equal(SnapshotLimits.MaxModTextLength, mod.Name.Length);
             Assert.Equal(SnapshotLimits.MaxModVersionLength, mod.Version.Length);
+            Assert.Equal(1915, mod.NexusId);
         }
 
         [Fact]

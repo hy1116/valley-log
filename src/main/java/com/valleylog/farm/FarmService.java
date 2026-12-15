@@ -2,12 +2,15 @@ package com.valleylog.farm;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.valleylog.catalog.NexusMods;
+import com.valleylog.farm.FarmSnapshot.InstalledMod;
 import com.valleylog.progress.ProgressCalculator;
 
 import tools.jackson.databind.json.JsonMapper;
@@ -17,14 +20,16 @@ public class FarmService {
 
     private final FarmRepository farms;
     private final ProgressCalculator calculator;
+    private final NexusMods nexusMods;
     private final JsonMapper jsonMapper;
     private final ApplicationEventPublisher events;
     private final Clock clock;
 
-    public FarmService(FarmRepository farms, ProgressCalculator calculator, JsonMapper jsonMapper,
+    public FarmService(FarmRepository farms, ProgressCalculator calculator, NexusMods nexusMods, JsonMapper jsonMapper,
                        ApplicationEventPublisher events, Clock clock) {
         this.farms = farms;
         this.calculator = calculator;
+        this.nexusMods = nexusMods;
         this.jsonMapper = jsonMapper;
         this.events = events;
         this.clock = clock;
@@ -82,7 +87,14 @@ public class FarmService {
                 farm.getSnapshotReceivedAt(),
                 snapshot == null ? null : calculator.calculate(snapshot),
                 snapshot == null ? null : snapshot.smapiVersion(),
-                snapshot == null ? null : snapshot.mods(),
+                snapshot == null ? null : withNexusIds(snapshot.mods()),
                 snapshot == null ? null : snapshot.installId());
+    }
+
+    /** Fills in the Nexus page numbers the mod did not send, for those that are known. */
+    private List<InstalledMod> withNexusIds(List<InstalledMod> mods) {
+        return mods == null ? null : mods.stream()
+                .map(m -> m.nexusId() != null ? m : m.withNexusId(nexusMods.find(m.id())))
+                .toList();
     }
 }

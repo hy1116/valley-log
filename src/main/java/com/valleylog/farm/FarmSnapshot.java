@@ -129,11 +129,18 @@ public record FarmSnapshot(
             @Size(max = 1000) Map<@Size(max = 100) String, @Size(max = 100) String> itemNames,
             boolean joja) {}
 
+    /** @param nexusId number of its Nexus Mods page; null when unknown or sent by a mod before 1.5.0 */
     public record InstalledMod(
             @NotBlank @Size(max = 200) String id,
             @Size(max = 200) String name,
             @Size(max = 50) String version,
-            @Size(max = 200) String author) {}
+            @Size(max = 200) String author,
+            @Min(1) Integer nexusId) {
+
+        InstalledMod withNexusId(Integer nexusId) {
+            return new InstalledMod(id, name, version, author, nexusId);
+        }
+    }
 
     public record GameDate(@Min(1) int year, @NotBlank @Size(max = 16) String season, @Min(1) @Max(28) int day) {}
 

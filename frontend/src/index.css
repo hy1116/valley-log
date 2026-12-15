@@ -336,6 +336,9 @@ a.friend.done:hover { background: var(--success-bg); }
 .mod:hover { background: var(--bg-subtle); }
 .mod-main { display: flex; flex-direction: column; min-width: 0; }
 .mod-name { font-weight: 500; }
+.mod-link { align-self: flex-start; }
+.mod-link:hover { text-decoration: underline; }
+.mod-link svg { vertical-align: -0.1em; color: var(--muted); }
 .mod-id { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.786rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mod > .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 

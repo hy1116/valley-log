@@ -207,6 +207,8 @@ export interface InstalledMod {
   name: string | null
   version: string | null
   author: string | null
+  /** Number of its Nexus Mods page; null when unknown. */
+  nexusId: number | null
 }
 
 export interface FarmView {

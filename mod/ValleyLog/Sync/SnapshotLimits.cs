@@ -42,7 +42,8 @@ namespace ValleyLog.Sync
                         m.Id,
                         Truncate(m.Name, MaxModTextLength) ?? m.Id,
                         Truncate(m.Version, MaxModVersionLength) ?? "",
-                        Truncate(m.Author, MaxModTextLength)))
+                        Truncate(m.Author, MaxModTextLength),
+                        m.NexusId))
                     .ToList(),
                 InstallId = Truncate(snapshot.InstallId, MaxShortTextLength),
                 Weather = Truncate(snapshot.Weather, 16),

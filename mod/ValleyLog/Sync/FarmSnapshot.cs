@@ -88,7 +88,8 @@ namespace ValleyLog.Sync
         bool Joja);
 
     /// <summary>A SMAPI mod installed on the sending (host) player's game.</summary>
-    public sealed record InstalledMod(string Id, string Name, string Version, string? Author);
+    /// <param name="NexusId">Number of its Nexus Mods page, or null if its manifest names none.</param>
+    public sealed record InstalledMod(string Id, string Name, string Version, string? Author, int? NexusId = null);
 
     public sealed record GameDate(int Year, string Season, int Day);
 

@@ -75,6 +75,10 @@ class FarmIngestIntegrationTest {
                 .hasPathSatisfying("$.smapiVersion", v -> v.assertThat().isEqualTo("4.3.2"))
                 .hasPathSatisfying("$.mods[0].id", v -> v.assertThat().isEqualTo("Pathoschild.LookupAnything"))
                 .hasPathSatisfying("$.mods[0].version", v -> v.assertThat().isEqualTo("1.49.0"))
+                // Known from catalog/nexus-mods.json, sent by the mod, and neither.
+                .hasPathSatisfying("$.mods[0].nexusId", v -> v.assertThat().isEqualTo(541))
+                .hasPathSatisfying("$.mods[1].nexusId", v -> v.assertThat().isEqualTo(12345))
+                .hasPathSatisfying("$.mods[2].nexusId", v -> v.assertThat().isNull())
                 .hasPathSatisfying("$.installId", v -> v.assertThat().isEqualTo("VL-ABCD-2345"))
                 .hasPathSatisfying("$.progress.farmers[0].cooking.cooked.completed", v -> v.assertThat().isEqualTo(1))
                 .hasPathSatisfying("$.progress.farmers[0].cooking.knownIds.length()", v -> v.assertThat().isEqualTo(2))
@@ -164,7 +168,9 @@ class FarmIngestIntegrationTest {
                   "crops": [{"location": "Farm", "seedId": "472", "harvestId": "24", "name": "파스닙", "price": 35, "tiles": 12,
                              "daysToHarvest": 2, "regrowDays": 0, "fertilizer": "368", "watered": true, "dead": false}],
                   "buildings": {"houseUpgradeLevel": 1, "farm": [{"type": "Coop"}], "pamHouse": false, "shortcuts": false},
-                  "mods": [{"id": "Pathoschild.LookupAnything", "name": "Lookup Anything", "version": "1.49.0", "author": "Pathoschild"}],
+                  "mods": [{"id": "Pathoschild.LookupAnything", "name": "Lookup Anything", "version": "1.49.0", "author": "Pathoschild"},
+                           {"id": "Some.ContentPack", "name": "Some Pack", "version": "1.0.0", "nexusId": 12345},
+                           {"id": "Some.UnknownMod", "name": "Unknown", "version": "1.0.0"}],
                   "farmers": [{
                     "uniqueId": 42, "name": "Hana", "host": true, "money": 100, "totalMoneyEarned": 1000,
                     "fishCaught": {%s},
