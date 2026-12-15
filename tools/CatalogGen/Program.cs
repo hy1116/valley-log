@@ -52,6 +52,8 @@ Write("items", Generators.ItemNames(game));
 Write("bundles", Generators.BundleNames(game));
 Write("bundleItems", Generators.BundleItems(game, Generators.BundleItemIds(game)
     .Except(new[] { "fish", "museum", "cooking" }.SelectMany(CatalogIds)).ToList()));
+Write("bundleRewards", Generators.BundleRewards(game,
+    new[] { "fish", "museum", "cooking", "shipping" }.SelectMany(CatalogIds).Concat(Generators.BundleItemIds(game))));
 return;
 
 List<string> CatalogIds(string name)

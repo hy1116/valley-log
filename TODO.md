@@ -9,8 +9,9 @@
 게임 이미지는 저작권이 ConcernedApe에 있어서 이 공개 저장소에 올리지 않고, 사이트를 돌리는 Mac에만 둔다.
 
 - [x] **이미지 뽑기:** `dotnet run --project tools/ItemImages`. 게임을 켜지 않고 원본 파일에서 바로 잘라서, 설치된 모드가 바꾼 그림이 섞이지 않는다.
-- [ ] **옮기기:** 사용자 폴더에 생긴 `valley-log-item-images` 안의 내용(`crafting`, `villagers` 폴더 포함)을 Mac의 `~/Library/Application Support/valley-log/item-images/`로 옮긴다(push하지 않기). 다시 배포할 필요는 없다.
+- [x] **옮기기:** 사용자 폴더에 생긴 `valley-log-item-images` 안의 내용(`crafting`, `villagers` 폴더 포함)을 Mac의 `~/Library/Application Support/valley-log/item-images/`로 옮긴다(push하지 않기). 다시 배포할 필요는 없다.
 - [ ] **확인:** 사이트의 도감 목록과 상세 페이지에 이미지가 나오는지 본다.
+- [ ] **꾸러미 보상 이미지 옮기기:** 새로 뽑은 5장(`517`, `518`, `749`, `StardropTea`, `big/104`)도 같은 곳에 옮긴다.
 - [x] **도감 목록:** 상세 페이지뿐 아니라 도감 목록의 항목에도 이미지를 넣는다.
 - [x] **제작·주민:** 제작 도감(큰 제작품은 다른 이미지 파일)과 주민 초상화도 넣는다.
 

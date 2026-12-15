@@ -62,7 +62,9 @@ public class GameCatalog {
                 Map.entry("items", loadDetails(jsonMapper, "items")),
                 Map.entry("bundles", loadDetails(jsonMapper, "bundles")),
                 // How to obtain what bundles ask for, other than fish, dishes and museum items.
-                Map.entry("bundleItems", loadDetails(jsonMapper, "bundleItems")));
+                Map.entry("bundleItems", loadDetails(jsonMapper, "bundleItems")),
+                // What bundles give, by type and id ("BO 12", "O 621").
+                Map.entry("bundleRewards", loadDetails(jsonMapper, "bundleRewards")));
     }
 
     public Catalog<Villager> villagers() {
@@ -104,7 +106,7 @@ public class GameCatalog {
     /**
      * Display details by catalog name ("villagers", "fish", "museum", "cooking", "shipping", "crafting", "monsters", "crops", "buildings"), then by entry id; plus Korean
      * names under "items" (by item id) and "bundles" (by bundle name), and the other items bundles ask for under
-     * "bundleItems" (by item id).
+     * "bundleItems" (by item id) and what bundles give under "bundleRewards" (by type and id, e.g. "BO 12").
      */
     public Map<String, Map<String, JsonNode>> details() {
         return details;

@@ -11,6 +11,7 @@ It also writes `catalog/prices.json`: every object's sell price and the shops th
 
 For the bundle pages it writes `catalog/details/bundleItems.json` (`BundleItems.cs`): where and in which seasons to
 get everything standard and remixed community center bundles can ask for, other than fish, dishes and museum items.
+`catalog/details/bundleRewards.json` (`BundleRewards.cs`) names what they give, and the recipe whose image shows it.
 
 Only ids already in `src/main/resources/catalog/*.json` are written: those files still decide what counts
 toward a collection. Run it again after a game update or after adding an id there.

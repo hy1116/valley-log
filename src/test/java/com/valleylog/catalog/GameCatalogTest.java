@@ -87,6 +87,19 @@ class GameCatalogTest {
     }
 
     @Test
+    void bundleRewardsHaveNames() {
+        var rewards = catalog.details().get("bundleRewards");
+        assertThat(rewards).isNotEmpty().allSatisfy((key, reward) -> {
+            assertThat(key).matches("(O|BO) \\w+");
+            assertThat(reward.get("nameKo").asString()).as(key).isNotBlank().doesNotContain("[");
+            if (reward.has("recipe")) {
+                assertThat(catalog.crafting().contains(reward.get("recipe").asString())).as(key).isTrue();
+            }
+        });
+        assertThat(rewards.get("BO 12").get("recipe").asString()).isEqualTo("Keg");
+    }
+
+    @Test
     void cropsHaveGrowthAndPrices() {
         assertThat(catalog.crops().find("472")).get()
                 .returns("24", Crop::harvestId)

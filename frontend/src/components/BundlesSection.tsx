@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 import { MOD_UPDATE_URL, type Bundle, type BundleItem, type Catalog, type CommunityCenterProgress } from '../api'
 import { QUALITY, ROOM_NAMES, bundleName } from '../bundles'
 import { matches, type StatusFilter } from '../filters'
-import { itemImage } from '../itemImages'
+import { bigCraftableImage, craftingImage, itemImage } from '../itemImages'
 import { canFillBundleSlot, type ItemsOwned } from '../owned'
 import Filters from './Filters'
 import ListImage, { ImageCredit } from './ListImage'
@@ -38,6 +38,16 @@ function itemLink(base: string, catalog: Catalog, id: string) {
   if (catalog.details.museum[id]) return `${base}/museum/${id}`
   if (catalog.details.bundleItems[id]) return `${base}/bundles/${id}`
   return null
+}
+
+/** Types: O object, BO big craftable, R ring (also an object); others only come from mods. */
+function rewardDetails(catalog: Catalog, { type, id }: NonNullable<Bundle['reward']>) {
+  const isObject = type === 'O' || type === 'R'
+  const known = catalog.details.bundleRewards[`${isObject ? 'O' : type} ${id}`]
+  return {
+    name: known?.nameKo ?? (isObject ? catalog.details.items[id] : null) ?? '아이템',
+    image: known?.recipe ? craftingImage(known.recipe) : isObject ? itemImage(id) : type === 'BO' ? bigCraftableImage(id) : null,
+  }
 }
 
 export default function BundlesSection({ base, catalog, progress, filter: f, owned, ownedOnly = false, toolbar }: Props) {
@@ -111,7 +121,7 @@ function BundleCard({ base, catalog, bundle, owned, onImage }: {
   const donated = Math.min(bundle.donated, bundle.required)
   const fillable = (item: BundleItem) => !bundle.complete && canFillBundleSlot(owned, item)
   const fillableCount = bundle.items.filter(fillable).length
-  const rewardName = bundle.reward?.type === 'O' ? catalog.details.items[bundle.reward.id] : null
+  const reward = bundle.reward && rewardDetails(catalog, bundle.reward)
   return (
     <div className={`card bundle${bundle.complete ? ' done' : ''}`}>
       <div className="bundle-head">
@@ -151,9 +161,11 @@ function BundleCard({ base, catalog, bundle, owned, onImage }: {
           )
         })}
       </ul>
-      {bundle.reward && (
+      {bundle.reward && reward && (
         <p className="muted small bundle-reward">
-          <Gift size={13} /> 보상: {rewardName ?? '아이템'}{bundle.reward.count > 1 ? ` ×${bundle.reward.count}` : ''}
+          <Gift size={13} /> 보상
+          {reward.image && <ListImage src={reward.image} onLoad={onImage} />}
+          <span>{reward.name}{bundle.reward.count > 1 ? ` ×${bundle.reward.count}` : ''}</span>
         </p>
       )}
     </div>

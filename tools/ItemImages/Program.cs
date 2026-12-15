@@ -2,7 +2,7 @@
 //
 //   dotnet run --project tools/ItemImages -- [<output folder>] [<game Content folder>]
 //
-// Writes <item id>.png, crafting/<recipe>.png and villagers/<name>.png. The images are ConcernedApe's, so the
+// Writes <item id>.png, crafting/<recipe>.png, big/<big craftable id>.png and villagers/<name>.png. The images are ConcernedApe's, so the
 // output must stay out of this public repository: copy it to the server's item-images folder (see README.md).
 
 using System.Buffers.Binary;
@@ -34,7 +34,7 @@ var sheets = new Dictionary<string, Sheet>();
 var missing = new List<string>();
 var written = 0;
 
-foreach (var id in new[] { "fish", "museum", "cooking", "shipping" }.SelectMany(CatalogIds).Concat(BundleItemIds()).Distinct())
+foreach (var id in new[] { "fish", "museum", "cooking", "shipping" }.SelectMany(CatalogIds).Concat(BundleItemIds()).Concat(BundleRewardIds("O")).Distinct())
     Save($"{id}.png", () => ObjectImage(id));
 
 foreach (var id in CatalogIds("crafting"))
@@ -43,9 +43,11 @@ foreach (var id in CatalogIds("crafting"))
         var fields = recipes[id].Split('/');
         var made = fields[2].Split(' ')[0];
         if (fields.Length <= 3 || fields[3] != "true") return ObjectImage(made);
-        var data = bigCraftables[made];
-        return Sprite(data.Texture ?? "TileSheets/Craftables", data.SpriteIndex, 16, 32);
+        return BigCraftableImage(made);
     });
+
+foreach (var id in BundleRewardIds("BO"))
+    Save($"big/{id}.png", () => BigCraftableImage(id));
 
 foreach (var id in CatalogIds("villagers"))
     Save($"villagers/{FileName(id)}.png", () => Sprite("Portraits/" + (characters[id].TextureName ?? id), 0, 64, 64));
@@ -56,6 +58,8 @@ Console.WriteLine("Missing:\n  " + string.Join("\n  ", missing));
 return 1;
 
 Sheet ObjectImage(string id) => Sprite(objects[id].Texture ?? "Maps/springobjects", objects[id].SpriteIndex, 16, 16);
+
+Sheet BigCraftableImage(string id) => Sprite(bigCraftables[id].Texture ?? "TileSheets/Craftables", bigCraftables[id].SpriteIndex, 16, 32);
 
 Sheet Sprite(string asset, int index, int width, int height)
 {
@@ -93,6 +97,14 @@ List<string> BundleItemIds()
 {
     var path = Path.Combine(repoRoot, "src", "main", "resources", "catalog", "details", "bundleItems.json");
     return JsonNode.Parse(File.ReadAllText(path))!.AsObject().Select(e => e.Key).Where(id => !id.StartsWith('-')).ToList();
+}
+
+// Rewards of a type ("O" object, "BO" big craftable) that no crafting recipe makes; the others show the recipe's image.
+List<string> BundleRewardIds(string type)
+{
+    var path = Path.Combine(repoRoot, "src", "main", "resources", "catalog", "details", "bundleRewards.json");
+    return JsonNode.Parse(File.ReadAllText(path))!.AsObject()
+        .Where(e => e.Key.StartsWith(type + " ") && e.Value!["recipe"] == null).Select(e => e.Key[(type.Length + 1)..]).ToList();
 }
 
 // Recipe names have characters that file names cannot ("Warp Totem: Farm"). Same rule as frontend/src/itemImages.ts.

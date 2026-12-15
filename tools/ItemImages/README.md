@@ -14,5 +14,5 @@ dotnet run --project tools/ItemImages
 dotnet run --project tools/ItemImages -p:GamePath="D:/Games/Stardew Valley" -- "D:/images" "D:/Games/Stardew Valley/Content"
 ```
 
-Then copy what is inside that folder, with its `crafting` and `villagers` folders, to the Mac that runs the site:
+Then copy what is inside that folder, with its `crafting`, `big` and `villagers` folders, to the Mac that runs the site:
 `~/Library/Application Support/valley-log/item-images/`. No deploy is needed. Until then the site shows no images.

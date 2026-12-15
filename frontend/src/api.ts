@@ -390,6 +390,8 @@ export interface CatalogDetails {
   bundles: Record<string, string>
   /** What bundles ask for other than fish, dishes and museum items, by item id. */
   bundleItems: Record<string, BundleItemDetails>
+  /** What bundles give, by type and id ("BO 12", "O 621"), with the recipe whose image shows it, if any. */
+  bundleRewards: Record<string, { nameKo: string; recipe?: string }>
 }
 
 export interface Catalog {

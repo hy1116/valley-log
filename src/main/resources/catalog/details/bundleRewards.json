@@ -1,0 +1,140 @@
+{
+  "BO 10": {
+    "nameKo": "양봉장",
+    "recipe": "Bee House"
+  },
+  "BO 104": {
+    "nameKo": "히터"
+  },
+  "BO 105": {
+    "nameKo": "수액 채취기",
+    "recipe": "Tapper"
+  },
+  "BO 114": {
+    "nameKo": "숯 가마",
+    "recipe": "Charcoal Kiln"
+  },
+  "BO 12": {
+    "nameKo": "술통",
+    "recipe": "Keg"
+  },
+  "BO 13": {
+    "nameKo": "용광로",
+    "recipe": "Furnace"
+  },
+  "BO 15": {
+    "nameKo": "절임통",
+    "recipe": "Preserves Jar"
+  },
+  "BO 154": {
+    "nameKo": "지렁이 통",
+    "recipe": "Worm Bin"
+  },
+  "BO 16": {
+    "nameKo": "치즈 착제기",
+    "recipe": "Cheese Press"
+  },
+  "BO 20": {
+    "nameKo": "재활용 기계",
+    "recipe": "Recycling Machine"
+  },
+  "BO 21": {
+    "nameKo": "결정생성기",
+    "recipe": "Crystalarium"
+  },
+  "BO 25": {
+    "nameKo": "씨앗 생성기",
+    "recipe": "Seed Maker"
+  },
+  "BO 9": {
+    "nameKo": "피뢰침",
+    "recipe": "Lightning Rod"
+  },
+  "O 201": {
+    "nameKo": "완벽한 아침"
+  },
+  "O 204": {
+    "nameKo": "행운의 점심"
+  },
+  "O 220": {
+    "nameKo": "초콜릿 케이크"
+  },
+  "O 221": {
+    "nameKo": "핑크 케이크"
+  },
+  "O 235": {
+    "nameKo": "가을의 수확"
+  },
+  "O 242": {
+    "nameKo": "바다의 요리"
+  },
+  "O 336": {
+    "nameKo": "금 주괴"
+  },
+  "O 369": {
+    "nameKo": "고급 비료",
+    "recipe": "Quality Fertilizer"
+  },
+  "O 465": {
+    "nameKo": "성장 촉진제",
+    "recipe": "Speed-Gro"
+  },
+  "O 495": {
+    "nameKo": "봄 씨앗 모음",
+    "recipe": "Wild Seeds (Sp)"
+  },
+  "O 496": {
+    "nameKo": "여름 씨앗 모음",
+    "recipe": "Wild Seeds (Su)"
+  },
+  "O 497": {
+    "nameKo": "가을 씨앗 모음",
+    "recipe": "Wild Seeds (Fa)"
+  },
+  "O 498": {
+    "nameKo": "겨울 씨앗 모음",
+    "recipe": "Wild Seeds (Wi)"
+  },
+  "O 517": {
+    "nameKo": "빛 반지"
+  },
+  "O 518": {
+    "nameKo": "작은자석 반지"
+  },
+  "O 621": {
+    "nameKo": "고급 스프링클러",
+    "recipe": "Quality Sprinkler"
+  },
+  "O 687": {
+    "nameKo": "꾸며진 회전식 미끼",
+    "recipe": "Dressed Spinner"
+  },
+  "O 690": {
+    "nameKo": "워프 토템: 해변",
+    "recipe": "Warp Totem: Beach"
+  },
+  "O 710": {
+    "nameKo": "게잡이 통발",
+    "recipe": "Crab Pot"
+  },
+  "O 749": {
+    "nameKo": "전 정동석"
+  },
+  "O 787": {
+    "nameKo": "배터리 팩"
+  },
+  "O 926": {
+    "nameKo": "야외 요리 키트",
+    "recipe": "Cookout Kit"
+  },
+  "O DeluxeBait": {
+    "nameKo": "디럭스 미끼",
+    "recipe": "Deluxe Bait"
+  },
+  "O MysteryBox": {
+    "nameKo": "미스테리 박스"
+  },
+  "O StardropTea": {
+    "nameKo": "별방울차"
+  }
+}
