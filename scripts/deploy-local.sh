@@ -78,6 +78,7 @@ cat > "$PLIST" <<PLIST
       <string>--server.port=$PORT</string>
       <string>--valleylog.mod.dist-dir=$REPO/mod/dist</string>
       <string>--valleylog.deploy.dir=$APP_DIR</string>
+      <string>--valleylog.item-images.dir=$APP_DIR/item-images</string>
       <string>--info.commit=$COMMIT</string>
     </array>
     <key>WorkingDirectory</key>

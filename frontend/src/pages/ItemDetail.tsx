@@ -1,5 +1,5 @@
 import { ArrowLeft, Check } from 'lucide-react'
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import type { Catalog, CommentItemType, FarmerProgress, SaveProgress, Source } from '../api'
 import Comments from '../components/Comments'
@@ -70,7 +70,7 @@ function renderDetail(section: DetailSection, id: string, catalog: Catalog, prog
       const caught = farmer.fish.completedIds.includes(id)
       return (
         <>
-          <DetailHeader name={d.nameKo} englishName={fish.name} description={d.description}
+          <DetailHeader imageId={id} name={d.nameKo} englishName={fish.name} description={d.description}
             status={caught ? { done: true, label: '잡은 적 있음' } : { done: false, label: '아직 못 잡음' }}
             tag={fish.type === 'LEGENDARY' || fish.type === 'LEGENDARY_FAMILY' ? '전설' : undefined} />
           {d.crabPot ? (
@@ -117,7 +117,7 @@ function renderDetail(section: DetailSection, id: string, catalog: Catalog, prog
       ]
       return (
         <>
-          <DetailHeader name={d.nameKo} englishName={item.name} description={d.description}
+          <DetailHeader imageId={id} name={d.nameKo} englishName={item.name} description={d.description}
             status={donated ? { done: true, label: '기증 완료' } : { done: false, label: '아직 기증 안 함' }}
             tag={item.kind === 'ARTIFACT' ? '유물' : '광물'} />
           {groups.filter(([, sources]) => sources.length > 0).map(([title, sources]) => (
@@ -138,7 +138,7 @@ function renderDetail(section: DetailSection, id: string, catalog: Catalog, prog
       const known = farmer.cooking.knownIds.includes(id)
       return (
         <>
-          <DetailHeader name={d.nameKo} englishName={recipe.name} description={d.description}
+          <DetailHeader imageId={id} name={d.nameKo} englishName={recipe.name} description={d.description}
             status={cooked ? { done: true, label: '만들어 봄' } : { done: false, label: known ? '레시피 보유 · 아직 안 만듦' : '레시피 없음' }} />
           <Block title="재료">
             <ul className="info-list">
@@ -164,7 +164,7 @@ function renderDetail(section: DetailSection, id: string, catalog: Catalog, prog
       const shipped = farmer.shipping?.completedIds.includes(id) ?? false
       return (
         <>
-          <DetailHeader name={d.nameKo} englishName={item.name} description={d.description}
+          <DetailHeader imageId={id} name={d.nameKo} englishName={item.name} description={d.description}
             status={farmer.shipping ? (shipped ? { done: true, label: '출하함' } : { done: false, label: '아직 출하 안 함' }) : undefined} />
           <Facts facts={[
             ['기본 판매가', d.price ? `${d.price.toLocaleString('ko-KR')}골드` : '—'],
@@ -231,6 +231,8 @@ function renderDetail(section: DetailSection, id: string, catalog: Catalog, prog
 }
 
 interface HeaderProps {
+  /** Item id whose image to show, if the server has one. */
+  imageId?: string
   name: string
   englishName: string
   description?: string
@@ -238,9 +240,18 @@ interface HeaderProps {
   tag?: string
 }
 
-function DetailHeader({ name, englishName, description, status, tag }: HeaderProps) {
+function DetailHeader({ imageId, name, englishName, description, status, tag }: HeaderProps) {
+  // Hidden until it loads: the server may not have the images.
+  const [shown, setShown] = useState(false)
   return (
     <div className="detail-head">
+      {imageId && (
+        <figure className="item-image" hidden={!shown}>
+          <img key={imageId} src={`/api/item-images/${encodeURIComponent(imageId)}.png`} alt={name} width={64} height={64}
+            onLoad={() => setShown(true)} onError={() => setShown(false)} />
+          <figcaption className="muted">이미지 © ConcernedApe</figcaption>
+        </figure>
+      )}
       <div className="detail-title">
         <h2 className="title">{name}</h2>
         {tag && <span className="tag">{tag}</span>}

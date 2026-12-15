@@ -438,6 +438,10 @@ a.bundle-item:hover { background: var(--hover); }
 }
 .back-link:hover { color: var(--fg); }
 .detail-head { display: flex; flex-direction: column; gap: 0.35rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--border); }
+.item-image { display: flex; align-items: flex-end; gap: 0.6rem; margin: 0 0 0.6rem; }
+.item-image[hidden] { display: none; }
+.item-image img { width: 64px; height: 64px; image-rendering: pixelated; }
+.item-image figcaption { font-size: 0.714rem; }
 .detail-title { display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem; }
 .detail-description { margin-top: 0.4rem; max-width: 640px; white-space: pre-line; }
 .status-pill {

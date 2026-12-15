@@ -43,3 +43,9 @@ mod/**/obj/
 ### Catalog generator (.NET) ###
 tools/**/bin/
 tools/**/obj/
+
+### Game art: ConcernedApe's, so kept out of this public repository (tools/item-images.py) ###
+patch export/
+*springobjects*.png
+*Objects_2*.png
+*Data_Objects*.json
