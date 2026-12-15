@@ -105,6 +105,14 @@ class GameCatalogTest {
     }
 
     @Test
+    void pricesHaveNamesAndShops() {
+        assertThat(catalog.prices()).isNotEmpty().allSatisfy((id, entry) ->
+                assertThat(entry.get("nameKo").asString()).as(id).isNotBlank());
+        assertThat(catalog.prices().get("24").get("price").asInt()).isEqualTo(35);
+        assertThat(catalog.prices().get("472").get("shops")).isNotEmpty();
+    }
+
+    @Test
     void rejectsDuplicateIds() {
         var duplicated = List.of(new Villager("Abigail", "Abigail", true), new Villager("Abigail", "Abby", true));
         assertThatThrownBy(() -> new Catalog<>("villagers", duplicated))

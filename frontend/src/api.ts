@@ -390,6 +390,16 @@ export interface MonsterGoal {
   count: number
 }
 
+/** An object's base sell price and where to buy it. */
+export interface PriceEntry {
+  nameKo: string
+  name: string
+  /** Base sell price; absent when unknown. */
+  price?: number
+  category?: string
+  shops?: { shop: string; price?: number; trade?: string; tradeCount?: number }[]
+}
+
 export class ApiError extends Error {
   readonly status: number
 
@@ -467,6 +477,9 @@ export const api = {
     })
     if (!response.ok) throw new ApiError(response.status, response.statusText)
   },
+
+  /** Prices by unqualified item id; only the price search needs them. */
+  getPrices: () => request<Record<string, PriceEntry>>('/api/catalog/prices'),
 
   getCatalog: async (): Promise<Catalog> => {
     const [fish, museum, villagers, cooking, shipping, crafting, monsters, crops, buildings, details] = await Promise.all([

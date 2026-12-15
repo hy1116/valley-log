@@ -7,6 +7,8 @@ them; villager birthdays and gift tastes). It also writes the crop list for the 
 (`catalog/crops.json`: growth days, harvest counts, sell and seed prices, from `Data/Crops`, `Data/Objects`
 and `Data/Shops`), and the farm buildings Robin builds (`catalog/buildings.json`, from `Data/Buildings`).
 
+It also writes `catalog/prices.json`: every object's sell price and the shops that sell it, for the price search.
+
 Only ids already in `src/main/resources/catalog/*.json` are written: those files still decide what counts
 toward a collection. Run it again after a game update or after adding an id there.
 

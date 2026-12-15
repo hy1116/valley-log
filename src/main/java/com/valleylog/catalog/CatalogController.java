@@ -67,6 +67,12 @@ public class CatalogController {
         return catalog.buildings().all();
     }
 
+    /** Every object's sell price and the shops that sell it, for the price search. */
+    @GetMapping("/prices")
+    public Map<String, JsonNode> prices() {
+        return catalog.prices();
+    }
+
     /** Korean names and how to obtain each entry, by catalog name then by entry id. */
     @GetMapping("/details")
     public Map<String, Map<String, JsonNode>> details() {

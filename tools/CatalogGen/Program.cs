@@ -41,6 +41,8 @@ Write("crafting", Generators.Crafting(game, CatalogIds("crafting")));
 Write("monsters", Generators.MonsterGoals(game, CatalogIds("monsters")));
 Write("crops", Generators.Crops(game, CatalogIds("crops")));
 Write("buildings", Generators.Buildings(game, CatalogIds("buildings")));
+// Not a collection: every object's price and where to buy it, for the price search.
+WriteTo(Path.Combine(catalogDir, "prices.json"), Generators.Prices(game));
 Write("fish", Generators.Fish(game, CatalogIds("fish")));
 Write("museum", Generators.Museum(game, CatalogIds("museum")));
 Write("cooking", Generators.Cooking(game, CatalogIds("cooking")));
@@ -61,6 +63,15 @@ void Write(string name, JsonObject details)
     var options = new JsonSerializerOptions { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
     File.WriteAllText(Path.Combine(outDir, name + ".json"), details.ToJsonString(options) + "\n");
     Console.WriteLine($"{name}: {details.Count} entries");
+}
+
+void WriteTo(string path, JsonObject data)
+{
+    var options = new JsonSerializerOptions { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+    // One item per line: small enough to diff, without the size of an indented file.
+    var lines = data.Select(p => $"  {JsonSerializer.Serialize(p.Key)}: {p.Value!.ToJsonString(options)}");
+    File.WriteAllText(path, "{\n" + string.Join(",\n", lines) + "\n}\n");
+    Console.WriteLine($"{Path.GetFileName(path)}: {data.Count} entries");
 }
 
 void WriteList(string name, IEnumerable<JsonObject> entries)
@@ -761,6 +772,76 @@ static class Generators
         }
         return result;
     }
+
+    /// <summary>Shop ids that aren't in <see cref="ShopNames"/>, for the price search.</summary>
+    private static readonly Dictionary<string, string> MoreShopNames = new()
+    {
+        ["Sandy"] = "오아시스",
+        ["Carpenter"] = "로빈의 목공소",
+        ["Blacksmith"] = "클린트의 대장간",
+        ["AnimalShop"] = "마니의 목장",
+        ["Hospital"] = "하비의 병원",
+        ["AdventureShop"] = "모험가 길드",
+        ["Casino"] = "카지노",
+        ["IceCreamStand"] = "아이스크림 가판대",
+        ["Raccoon"] = "너구리 가족",
+        ["Bookseller"] = "책 판매상",
+    };
+
+    /// <summary>
+    /// Every object with a name: its base sell price and the shops that sell it (for gold, or traded for another
+    /// item). Shops whose stock depends on the day show what they can sell, not what they sell today.
+    /// </summary>
+    public static JsonObject Prices(Game game)
+    {
+        var shops = new Dictionary<string, List<JsonObject>>();
+        foreach (var (shopId, shop) in game.Shops)
+        {
+            var shopName = ShopNames.TryGetValue(shopId, out var n) ? n
+                : MoreShopNames.TryGetValue(shopId, out n) ? n
+                : shopId.StartsWith("Festival_") ? "축제 상점" : null;
+            if (shopName == null) continue;
+            foreach (var item in shop.Items ?? new())
+            {
+                if (item.IsRecipe || item.ItemId == null || item.ItemId.StartsWith("(") && !item.ItemId.StartsWith("(O)")) continue;
+                var id = item.ItemId.StartsWith("(O)") ? item.ItemId[3..] : item.ItemId;
+                if (!game.Objects.TryGetValue(id, out var obj)) continue;
+                var offer = new JsonObject { ["shop"] = shopName };
+                if (!string.IsNullOrEmpty(item.TradeItemId))
+                {
+                    offer["trade"] = game.ItemName(item.TradeItemId) ?? item.TradeItemId;
+                    offer["tradeCount"] = item.TradeItemAmount;
+                }
+                else
+                {
+                    var price = item.Price >= 0 ? item.Price : obj.Price * 2;
+                    offer["price"] = (int)ApplyModifiers(ApplyModifiers(price, item.PriceModifiers), shop.PriceModifiers);
+                }
+                var list = shops.TryGetValue(id, out var l) ? l : shops[id] = new();
+                if (!list.Any(o => o.ToJsonString() == offer.ToJsonString())) list.Add(offer);
+            }
+        }
+
+        var result = new JsonObject();
+        foreach (var (id, obj) in game.Objects.OrderBy(o => o.Key, StringComparer.Ordinal))
+        {
+            var name = game.ObjectName(id) ?? "";
+            if (name.Length == 0 || name.StartsWith("[") || obj.Price <= 0 && !shops.ContainsKey(id)) continue;
+            var entry = new JsonObject { ["nameKo"] = name, ["name"] = obj.Name, ["price"] = obj.Price };
+            if (CategoryLabels.TryGetValue(obj.Category, out var category)) entry["category"] = category;
+            if (shops.TryGetValue(id, out var offers)) entry["shops"] = new JsonArray(offers.Select(o => (JsonNode)o).ToArray());
+            result[id] = entry;
+        }
+        return result;
+    }
+
+    private static readonly Dictionary<int, string> CategoryLabels = new()
+    {
+        [-75] = "채소", [-79] = "과일", [-80] = "꽃", [-81] = "채집물", [-4] = "물고기", [-23] = "조개류",
+        [-5] = "달걀", [-6] = "우유", [-18] = "동물 생산품", [-26] = "장인 제품", [-27] = "시럽", [-7] = "요리",
+        [-2] = "광물", [-12] = "광물", [-15] = "금속", [-16] = "자원", [-74] = "씨앗", [-19] = "비료", [-21] = "미끼",
+        [-22] = "낚시 도구", [-28] = "몬스터 전리품", [-25] = "재료", [0] = "기타",
+    };
 
     /// <summary>Farm buildings Robin builds, in the game's order, with costs and what each upgrades.</summary>
     public static IEnumerable<JsonObject> BuildingList(Game game) =>

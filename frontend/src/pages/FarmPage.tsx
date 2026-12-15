@@ -1,4 +1,4 @@
-import { ArrowRight, Cake, Check, ChevronLeft, ChevronRight, Clock, Coins, CookingPot, Download, Fish, Gift, Hammer, Heart, House, Backpack, Landmark, LayoutDashboard, Menu, Nut, Package, Puzzle, Search, Sprout, Swords, TrendingUp, Truck, Wheat, X, type LucideIcon } from 'lucide-react'
+import { ArrowRight, Cake, Check, ChevronLeft, ChevronRight, Clock, Coins, CookingPot, Download, Fish, Gift, Hammer, Heart, House, Backpack, Landmark, LayoutDashboard, Menu, Nut, Package, Puzzle, Search, Sprout, Store, Swords, TrendingUp, Truck, Wheat, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, useParams, useSearchParams } from 'react-router'
 import { ApiError, MOD_UPDATE_URL, api, type Catalog, type FarmerProgress, type InstalledMod, type SaveProgress } from '../api'
@@ -8,6 +8,7 @@ import ItemDetail, { type DetailSection } from './ItemDetail'
 import BuildingsSection from '../components/BuildingsSection'
 import { buildingStatuses } from '../buildings'
 import FarmingSection from '../components/FarmingSection'
+import PricesSection from '../components/PricesSection'
 import FriendshipList from '../components/FriendshipList'
 import WalnutsSection, { TOTAL_WALNUTS } from '../components/WalnutsSection'
 import ItemGrid, { type Item } from '../components/ItemGrid'
@@ -26,19 +27,21 @@ import { isMaxed } from '../friendship'
 import { rememberFarm } from '../recentFarms'
 import { useLiveFarm } from '../useLiveFarm'
 
-type Section = 'overview' | 'farming' | 'fish' | 'cooking' | 'crafting' | 'shipping' | 'museum' | 'bundles' | 'walnuts' | 'buildings' | 'friends' | 'monsters' | 'mods'
+type Section = 'overview' | 'farming' | 'fish' | 'cooking' | 'crafting' | 'shipping' | 'museum' | 'bundles' | 'walnuts' | 'buildings' | 'prices' | 'friends' | 'monsters' | 'mods'
 
-const SECTIONS: { id: Section; label: string; icon: LucideIcon; path: string }[] = [
+/** beta: not yet checked against a real game (needs mod 1.5.0 or generated game data). */
+const SECTIONS: { id: Section; label: string; icon: LucideIcon; path: string; beta?: boolean }[] = [
   { id: 'overview', label: '개요', icon: LayoutDashboard, path: '' },
-  { id: 'farming', label: '농사', icon: Wheat, path: '/farming' },
+  { id: 'farming', label: '농사', icon: Wheat, path: '/farming', beta: true },
   { id: 'fish', label: '물고기', icon: Fish, path: '/fish' },
   { id: 'cooking', label: '요리', icon: CookingPot, path: '/cooking' },
   { id: 'crafting', label: '제작', icon: Hammer, path: '/crafting' },
   { id: 'shipping', label: '출하', icon: Truck, path: '/shipping' },
   { id: 'museum', label: '박물관', icon: Landmark, path: '/museum' },
   { id: 'bundles', label: '마을회관', icon: Package, path: '/bundles' },
-  { id: 'walnuts', label: '황금 호두', icon: Nut, path: '/walnuts' },
-  { id: 'buildings', label: '건축물', icon: House, path: '/buildings' },
+  { id: 'walnuts', label: '황금 호두', icon: Nut, path: '/walnuts', beta: true },
+  { id: 'buildings', label: '건축물', icon: House, path: '/buildings', beta: true },
+  { id: 'prices', label: '가격', icon: Store, path: '/prices', beta: true },
   { id: 'friends', label: '호감도', icon: Heart, path: '/friends' },
   { id: 'monsters', label: '몬스터', icon: Swords, path: '/monsters' },
   { id: 'mods', label: '모드', icon: Puzzle, path: '/mods' },
@@ -162,7 +165,7 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
             {collapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
           </button>
           {/* Phones: the current section and a menu button instead of the sidebar. */}
-          <span className="mobile-section">{SECTIONS.find((s) => s.id === section)?.label}</span>
+          <span className="mobile-section">{SECTIONS.find((s) => s.id === section)?.label}{SECTIONS.find((s) => s.id === section)?.beta && <span className="beta-tag">beta</span>}</span>
           <button type="button" className="btn icon menu-toggle" aria-expanded={menuOpen} aria-controls="side-menu"
             aria-label={menuOpen ? '메뉴 닫기' : '메뉴 열기'} onClick={() => setMenuOpen((open) => !open)}>
             {menuOpen ? <X size={18} /> : <Menu size={18} />}
@@ -170,12 +173,13 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
         </div>
         <div id="side-menu" className="side-menu">
           <nav className="side-nav" aria-label="섹션">
-            {SECTIONS.map(({ id, label, icon: Icon, path }) => (
+            {SECTIONS.map(({ id, label, icon: Icon, path, beta }) => (
               <NavLink key={id} to={base + path} end={id === 'overview'} onClick={() => setMenuOpen(false)}
                 title={collapsed ? label : undefined}
                 className={({ isActive }) => (isActive ? 'nav-item active' : 'nav-item')}>
                 <Icon size={16} />
                 <span>{label}</span>
+                {beta && <span className="beta-tag" title="실제 게임에서 아직 확인하지 않은 기능이에요">beta</span>}
                 {counts[id] && <span className="nav-count">{counts[id][0]}/{counts[id][1]}</span>}
                 {id === 'mods' && modCount != null && <span className="nav-count">{modCount}</span>}
               </NavLink>
@@ -238,6 +242,7 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
                 {section === 'crafting' && catalog && <CraftingSection base={base} catalog={catalog} farmer={farmer} flash={flash} />}
                 {section === 'shipping' && catalog && <ShippingSection base={base} catalog={catalog} farmer={farmer} owned={progress.itemsOwned} flash={flash} />}
                 {section === 'monsters' && catalog && <MonstersSection catalog={catalog} farmer={farmer} />}
+                {section === 'prices' && <PricesSection owned={progress.itemsOwned} />}
                 {section === 'buildings' && catalog && <BuildingsSection catalog={catalog} data={progress.buildings} />}
                 {section === 'walnuts' && <WalnutsSection walnuts={progress.goldenWalnuts} />}
                 {section === 'farming' && catalog && <FarmingSection catalog={catalog} progress={progress} farmer={farmer} />}
