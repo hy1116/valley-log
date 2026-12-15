@@ -11,11 +11,11 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.stereotype.Component;
 
 /**
- * Limits how many comments one client (by IP address) can post in a time window, so anonymous posting
- * cannot flood the pages. In memory: limits reset when the server restarts, which is fine for this purpose.
+ * Limits how many comments and guides one client (by IP address) can post in a time window, so anonymous
+ * posting cannot flood the pages. In memory: limits reset when the server restarts, which is fine for this purpose.
  */
 @Component
-class CommentRateLimiter {
+public class CommentRateLimiter {
 
     static final int MAX_PER_WINDOW = 5;
     static final Duration WINDOW = Duration.ofMinutes(1);
@@ -28,7 +28,7 @@ class CommentRateLimiter {
     }
 
     /** Records a post by this client, or returns false (recording nothing) if it is over the limit. */
-    boolean tryAcquire(String client) {
+    public boolean tryAcquire(String client) {
         Instant now = clock.instant();
         Instant cutoff = now.minus(WINDOW);
         boolean[] allowed = {false};

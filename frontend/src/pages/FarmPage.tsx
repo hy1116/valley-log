@@ -1,4 +1,4 @@
-import { ArrowRight, Cake, Check, ChevronLeft, ChevronRight, Clock, Coins, CookingPot, Download, Fish, Gift, Hammer, Heart, House, Backpack, Landmark, LayoutDashboard, Menu, Nut, Package, Puzzle, Search, Sprout, Store, Swords, TrendingUp, Truck, Wheat, X, type LucideIcon } from 'lucide-react'
+import { ArrowRight, Cake, Check, ChevronLeft, ChevronRight, Clock, Coins, CookingPot, Download, Fish, Gift, Hammer, Heart, House, Backpack, BookOpen, Landmark, LayoutDashboard, Menu, Nut, Package, Puzzle, Search, Sprout, Store, Swords, TrendingUp, Truck, Wheat, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, useParams, useSearchParams } from 'react-router'
 import { ApiError, MOD_UPDATE_URL, api, type Catalog, type FarmerProgress, type InstalledMod, type SaveProgress } from '../api'
@@ -8,6 +8,7 @@ import ItemDetail, { type DetailSection } from './ItemDetail'
 import BuildingsSection from '../components/BuildingsSection'
 import { buildingStatuses } from '../buildings'
 import FarmingSection from '../components/FarmingSection'
+import GuideBoard from '../components/GuideBoard'
 import PricesSection from '../components/PricesSection'
 import FriendshipList from '../components/FriendshipList'
 import WalnutsSection, { TOTAL_WALNUTS } from '../components/WalnutsSection'
@@ -27,7 +28,7 @@ import { isMaxed } from '../friendship'
 import { rememberFarm } from '../recentFarms'
 import { useLiveFarm } from '../useLiveFarm'
 
-type Section = 'overview' | 'farming' | 'fish' | 'cooking' | 'crafting' | 'shipping' | 'museum' | 'bundles' | 'walnuts' | 'buildings' | 'prices' | 'friends' | 'monsters' | 'mods'
+type Section = 'overview' | 'farming' | 'fish' | 'cooking' | 'crafting' | 'shipping' | 'museum' | 'bundles' | 'walnuts' | 'buildings' | 'prices' | 'guides' | 'friends' | 'monsters' | 'mods'
 
 /** beta: not yet checked against a real game (needs mod 1.5.0 or generated game data). */
 const SECTIONS: { id: Section; label: string; icon: LucideIcon; path: string; beta?: boolean }[] = [
@@ -42,6 +43,7 @@ const SECTIONS: { id: Section; label: string; icon: LucideIcon; path: string; be
   { id: 'walnuts', label: '황금 호두', icon: Nut, path: '/walnuts', beta: true },
   { id: 'buildings', label: '건축물', icon: House, path: '/buildings', beta: true },
   { id: 'prices', label: '가격', icon: Store, path: '/prices', beta: true },
+  { id: 'guides', label: '공략', icon: BookOpen, path: '/guides' },
   { id: 'friends', label: '호감도', icon: Heart, path: '/friends' },
   { id: 'monsters', label: '몬스터', icon: Swords, path: '/monsters' },
   { id: 'mods', label: '모드', icon: Puzzle, path: '/mods' },
@@ -196,7 +198,7 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
 
       <div className="main">
         {/* A detail page is a narrower column: the header (and its share button) lines up with it. */}
-        <header className={`page-header${itemId && DETAIL_SECTIONS.includes(section) ? ' detail' : ''}`}>
+        <header className={`page-header${itemId && (DETAIL_SECTIONS.includes(section) || section === 'guides') ? ' detail' : ''}`}>
           <div>
             <h1 className="title">{farm ? farmName : '불러오는 중…'}</h1>
             {progress && (
@@ -242,6 +244,7 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
                 {section === 'crafting' && catalog && <CraftingSection base={base} catalog={catalog} farmer={farmer} flash={flash} />}
                 {section === 'shipping' && catalog && <ShippingSection base={base} catalog={catalog} farmer={farmer} owned={progress.itemsOwned} flash={flash} />}
                 {section === 'monsters' && catalog && <MonstersSection catalog={catalog} farmer={farmer} />}
+                {section === 'guides' && <GuideBoard base={`${base}/guides`} guideId={itemId} />}
                 {section === 'prices' && <PricesSection owned={progress.itemsOwned} />}
                 {section === 'buildings' && catalog && <BuildingsSection catalog={catalog} data={progress.buildings} />}
                 {section === 'walnuts' && <WalnutsSection walnuts={progress.goldenWalnuts} />}

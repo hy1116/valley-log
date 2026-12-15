@@ -75,7 +75,7 @@ export interface MonsterGoalProgress {
 /** Valley weather, as the mod reports it. */
 export type Weather = 'sunny' | 'rainy' | 'greenRain' | 'stormy' | 'snowy' | 'windy'
 
-export type CommentItemType = 'fish' | 'museum' | 'cooking' | 'villagers' | 'shipping' | 'crafting'
+export type CommentItemType = 'fish' | 'museum' | 'cooking' | 'villagers' | 'shipping' | 'crafting' | 'guides'
 
 export interface Comment {
   id: string
@@ -400,6 +400,33 @@ export interface PriceEntry {
   shops?: { shop: string; price?: number; trade?: string; tradeCount?: number }[]
 }
 
+export interface GuideSummary {
+  id: string
+  category: string
+  title: string
+  author: string
+  createdAt: string
+  updatedAt: string
+  comments: number
+}
+
+export interface Guide {
+  id: string
+  category: string
+  title: string
+  author: string
+  body: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface GuidePage {
+  items: GuideSummary[]
+  page: number
+  pageSize: number
+  total: number
+}
+
 export class ApiError extends Error {
   readonly status: number
 
@@ -474,6 +501,38 @@ export const api = {
     const response = await fetch(`/api/comments/${encodeURIComponent(id)}`, {
       method: 'DELETE',
       headers: { 'X-Delete-Token': deleteToken },
+    })
+    if (!response.ok) throw new ApiError(response.status, response.statusText)
+  },
+
+  listGuides: (category: string, q: string, page: number) => {
+    const params = new URLSearchParams({ page: String(page) })
+    if (category) params.set('category', category)
+    if (q) params.set('q', q)
+    return request<GuidePage>(`/api/guides?${params}`)
+  },
+
+  getGuide: (id: string) => request<Guide>(`/api/guides/${encodeURIComponent(id)}`),
+
+  /** Returns the guide and the token needed to edit or delete it later. */
+  createGuide: (guide: { category: string; title: string; author: string; body: string }) =>
+    request<{ guide: Guide; editToken: string }>('/api/guides', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(guide),
+    }),
+
+  updateGuide: (id: string, editToken: string, change: { category: string; title: string; body: string }) =>
+    request<Guide>(`/api/guides/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'X-Edit-Token': editToken },
+      body: JSON.stringify(change),
+    }),
+
+  deleteGuide: async (id: string, editToken: string) => {
+    const response = await fetch(`/api/guides/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      headers: { 'X-Edit-Token': editToken },
     })
     if (!response.ok) throw new ApiError(response.status, response.statusText)
   },

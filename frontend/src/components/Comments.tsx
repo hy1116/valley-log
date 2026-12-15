@@ -2,8 +2,8 @@ import { MessageSquare, Trash2 } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { ApiError, api, type Comment, type CommentItemType } from '../api'
 import { formatAgo } from '../format'
+import { AUTHOR_KEY } from '../guides'
 
-const AUTHOR_KEY = 'valleylog.commentAuthor'
 const TOKENS_KEY = 'valleylog.commentTokens'
 const MAX_AUTHOR = 30
 const MAX_BODY = 1000
@@ -31,7 +31,11 @@ function errorMessage(e: unknown) {
 }
 
 /** Comments on a catalog entry, shared by every farm. */
-export default function Comments({ itemType, itemId }: { itemType: CommentItemType; itemId: string }) {
+export default function Comments({ itemType, itemId, placeholder = '잡는 팁, 얻는 곳, 메모를 남겨 보세요' }: {
+  itemType: CommentItemType
+  itemId: string
+  placeholder?: string
+}) {
   const [comments, setComments] = useState<Comment[] | null>(null)
   const [loadError, setLoadError] = useState(false)
   const [author, setAuthor] = useState(() => localStorage.getItem(AUTHOR_KEY) ?? '')
@@ -111,7 +115,7 @@ export default function Comments({ itemType, itemId }: { itemType: CommentItemTy
           value={body}
           maxLength={MAX_BODY}
           rows={3}
-          placeholder="잡는 팁, 얻는 곳, 메모를 남겨 보세요"
+          placeholder={placeholder}
           aria-label="댓글 내용"
           onChange={(e) => setBody(e.target.value)}
         />

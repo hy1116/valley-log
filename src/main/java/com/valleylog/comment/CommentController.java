@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.valleylog.ClientAddress;
 import com.valleylog.comment.CommentService.CommentView;
 import com.valleylog.comment.CommentService.CreatedComment;
 
@@ -23,7 +24,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 /**
- * Comments on catalog entries ({@code itemType} is "fish", "museum", "cooking", "villagers", "shipping" or "crafting"), shared by all farms.
+ * Comments on catalog entries ({@code itemType} is "fish", "museum", "cooking", "villagers", "shipping" or "crafting") and on
+ * guides ("guides", by guide id), shared by all farms.
  * Anyone can post; a comment can be deleted only with the token returned when it was posted.
  */
 @RestController
@@ -49,26 +51,12 @@ public class CommentController {
     @ResponseStatus(HttpStatus.CREATED)
     public CreatedComment create(@PathVariable String itemType, @PathVariable String itemId,
                                  @Valid @RequestBody NewComment comment, HttpServletRequest request) {
-        return service.create(itemType, itemId, comment.author(), comment.body(), client(request));
+        return service.create(itemType, itemId, comment.author(), comment.body(), ClientAddress.of(request));
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable UUID id, @RequestHeader(name = DELETE_TOKEN_HEADER, required = false) String token) {
         service.delete(id, token);
-    }
-
-    /** The visitor's address; behind the local Cloudflare tunnel, the one Cloudflare reports. */
-    private static String client(HttpServletRequest request) {
-        String remote = request.getRemoteAddr();
-        String viaCloudflare = request.getHeader("CF-Connecting-IP");
-        if (viaCloudflare != null && !viaCloudflare.isBlank() && isLoopback(remote)) {
-            return viaCloudflare.strip();
-        }
-        return remote;
-    }
-
-    private static boolean isLoopback(String address) {
-        return address != null && (address.startsWith("127.") || address.equals("::1") || address.equals("0:0:0:0:0:0:0:1"));
     }
 }

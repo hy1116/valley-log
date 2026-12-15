@@ -1,13 +1,7 @@
 package com.valleylog.comment;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.security.SecureRandom;
 import java.time.Clock;
 import java.time.Instant;
-import java.util.Base64;
-import java.util.HexFormat;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -16,7 +10,9 @@ import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.valleylog.SecretTokens;
 import com.valleylog.catalog.GameCatalog;
+import com.valleylog.guide.GuideRepository;
 
 @Service
 public class CommentService {
@@ -27,16 +23,20 @@ public class CommentService {
     /** Catalogs whose entries have a detail page with comments. */
     static final Set<String> ITEM_TYPES = Set.of("fish", "museum", "cooking", "villagers", "shipping", "crafting");
 
-    private static final SecureRandom RANDOM = new SecureRandom();
+    /** Comments on a guide use this type, with the guide's id. */
+    public static final String GUIDES = "guides";
 
     private final CommentRepository comments;
     private final GameCatalog catalog;
     private final CommentRateLimiter rateLimiter;
     private final Clock clock;
+    private final GuideRepository guides;
 
-    public CommentService(CommentRepository comments, GameCatalog catalog, CommentRateLimiter rateLimiter, Clock clock) {
+    public CommentService(CommentRepository comments, GameCatalog catalog, CommentRateLimiter rateLimiter, Clock clock,
+                          GuideRepository guides) {
         this.comments = comments;
         this.catalog = catalog;
+        this.guides = guides;
         this.rateLimiter = rateLimiter;
         this.clock = clock;
     }
@@ -63,9 +63,9 @@ public class CommentService {
         if (!rateLimiter.tryAcquire(client)) {
             throw new CommentRateLimitedException();
         }
-        String token = newToken();
+        String token = SecretTokens.newToken();
         var comment = new Comment(UUID.randomUUID(), itemType, itemId, author.strip(), body.strip(),
-                clock.instant(), hash(token));
+                clock.instant(), SecretTokens.hash(token));
         comments.save(comment);
         return new CreatedComment(CommentView.of(comment), token);
     }
@@ -73,9 +73,7 @@ public class CommentService {
     @Transactional
     public void delete(UUID id, String deleteToken) {
         Comment comment = comments.findById(id).orElseThrow(CommentNotFoundException::new);
-        if (deleteToken == null || !MessageDigest.isEqual(
-                hash(deleteToken).getBytes(StandardCharsets.US_ASCII),
-                comment.getDeleteTokenHash().getBytes(StandardCharsets.US_ASCII))) {
+        if (!SecretTokens.matches(deleteToken, comment.getDeleteTokenHash())) {
             throw new CommentForbiddenException();
         }
         comments.delete(comment);
@@ -83,24 +81,23 @@ public class CommentService {
 
     /** Only entries the site shows can have comments, so the table cannot fill with arbitrary keys. */
     private void requireItem(String itemType, String itemId) {
+        if (GUIDES.equals(itemType)) {
+            if (!guides.existsById(parseUuid(itemId))) {
+                throw new CommentNotFoundException();
+            }
+            return;
+        }
         var details = ITEM_TYPES.contains(itemType) ? catalog.details().get(itemType) : null;
         if (details == null || !details.containsKey(itemId)) {
             throw new CommentNotFoundException();
         }
     }
 
-    private static String newToken() {
-        byte[] bytes = new byte[24];
-        RANDOM.nextBytes(bytes);
-        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
-    }
-
-    private static String hash(String token) {
+    private static UUID parseUuid(String id) {
         try {
-            byte[] digest = MessageDigest.getInstance("SHA-256").digest(token.getBytes(StandardCharsets.UTF_8));
-            return HexFormat.of().formatHex(digest);
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException(e);
+            return UUID.fromString(id);
+        } catch (IllegalArgumentException e) {
+            throw new CommentNotFoundException();
         }
     }
 }

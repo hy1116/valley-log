@@ -483,6 +483,38 @@ a.bundle-item:hover { background: var(--hover); }
 .price-sell, .price-shops { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }
 .price-shops .tag { font-size: 0.786rem; }
 
+/* Guide board */
+.home-nav-link { margin-left: auto; color: var(--muted); font-size: 0.929rem; font-weight: 500; }
+.home-nav-link:hover { color: var(--fg); }
+.guide-page { max-width: 760px; margin: 0 auto; }
+.guide-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.guide-list li + li { border-top: 1px solid var(--border); }
+.guide-row { display: flex; flex-direction: column; gap: 0.25rem; padding: 0.75rem 1rem; color: var(--fg); }
+.guide-row:hover { background: var(--hover); }
+.guide-row-title { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+.guide-title-text { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.guide-comments { display: inline-flex; align-items: center; gap: 0.2rem; flex: none; color: var(--muted); font-size: 0.857rem; }
+.pager { display: flex; justify-content: center; align-items: center; gap: 0.75rem; }
+.back-link { display: inline-flex; align-items: center; gap: 0.3rem; align-self: flex-start; }
+.back-link:hover { color: var(--fg); }
+.guide-detail { max-width: 760px; }
+.guide-head { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
+.guide-title { font-size: 1.43rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.35; overflow-wrap: anywhere; }
+.guide-meta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; width: 100%; }
+.guide-actions { display: flex; gap: 0.4rem; }
+.guide-body { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7; }
+.guide-body a { text-decoration: underline; }
+.guide-form { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.75rem; }
+.guide-form-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.guide-form input, .guide-form textarea {
+  font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.5rem 0.65rem;
+}
+.guide-form textarea { resize: vertical; line-height: 1.6; }
+.guide-form input:focus, .guide-form textarea:focus { outline: none; border-color: var(--fg); }
+.guide-form .guide-author { flex: 1; max-width: 220px; }
+.guide-form .select select { height: 100%; }
+.guide-form input:disabled { color: var(--muted); }
+
 /* ---------- Responsive ---------- */
 @media (max-width: 860px) {
   .layout { grid-template-columns: minmax(0, 1fr); }

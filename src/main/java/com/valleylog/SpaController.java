@@ -11,4 +11,9 @@ class SpaController {
     String farm() {
         return "forward:/index.html";
     }
+
+    @GetMapping({"/guides", "/guides/{guideId}"})
+    String guides() {
+        return "forward:/index.html";
+    }
 }

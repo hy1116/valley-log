@@ -9,6 +9,9 @@ import com.valleylog.comment.CommentForbiddenException;
 import com.valleylog.comment.CommentNotFoundException;
 import com.valleylog.comment.CommentRateLimitedException;
 import com.valleylog.farm.FarmNotFoundException;
+import com.valleylog.guide.GuideForbiddenException;
+import com.valleylog.guide.GuideNotFoundException;
+import com.valleylog.guide.InvalidGuideCategoryException;
 import com.valleylog.farm.InvalidIngestTokenException;
 import com.valleylog.mod.ModPackageUnavailableException;
 import com.valleylog.save.SaveParseException;
@@ -44,6 +47,21 @@ class ApiExceptionHandler {
     @ExceptionHandler(CommentRateLimitedException.class)
     ProblemDetail commentRateLimited(CommentRateLimitedException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.TOO_MANY_REQUESTS, e.getMessage());
+    }
+
+    @ExceptionHandler(GuideNotFoundException.class)
+    ProblemDetail guideNotFound(GuideNotFoundException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
+    }
+
+    @ExceptionHandler(GuideForbiddenException.class)
+    ProblemDetail guideForbidden(GuideForbiddenException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, e.getMessage());
+    }
+
+    @ExceptionHandler(InvalidGuideCategoryException.class)
+    ProblemDetail guideCategory(InvalidGuideCategoryException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, e.getMessage());
     }
 
     @ExceptionHandler(FarmNotFoundException.class)
