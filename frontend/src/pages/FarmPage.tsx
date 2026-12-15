@@ -127,7 +127,7 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
         fish: [farmer.fish.completed, farmer.fish.total],
         cooking: [farmer.cooking.cooked.completed, farmer.cooking.cooked.total],
         museum: [progress.museum.completed, progress.museum.total],
-        friends: [farmer.friendships.filter(isMaxed).length, farmer.friendships.length],
+        friends: heartTotals(farmer.friendships),
         ...(farmer.crafting ? { crafting: [farmer.crafting.crafted.completed, farmer.crafting.crafted.total] as [number, number] } : {}),
         ...(farmer.shipping ? { shipping: [farmer.shipping.completed, farmer.shipping.total] as [number, number] } : {}),
         ...(farmer.monsterGoals ? { monsters: [farmer.monsterGoals.filter((g) => g.complete).length, farmer.monsterGoals.length] as [number, number] } : {}),
@@ -441,12 +441,12 @@ function CollectionCard({ to, icon: Icon, title, description, done, total }: Col
   )
 }
 
-function SectionHeader({ title, done, total, children }: { title: string; done: number; total: number; children: ReactNode }) {
+function SectionHeader({ title, done, total, unit = '완료', children }: { title: string; done: number; total: number; unit?: string; children: ReactNode }) {
   return (
     <div className="section-head">
       <div className="section-title">
         <h2 className="title-sm">{title}</h2>
-        <span className="muted small">{done} / {total} 완료 · {percent(done, total)}%</span>
+        <span className="muted small">{done} / {total} {unit} · {percent(done, total)}%</span>
       </div>
       <ProgressBar done={done} total={total} />
       {children}
@@ -628,11 +628,13 @@ function MuseumSection({ base, catalog, progress, flash }: { base: string; catal
 function FriendsSection({ base, catalog, farmer, flash }: { base: string; catalog: Catalog; farmer: FarmerProgress; flash: Set<string> }) {
   const f = useFilter()
   const marriageable = new Set(catalog.villagers.filter((v) => v.marriageable).map((v) => v.id))
+  const [hearts, totalHearts] = heartTotals(farmer.friendships)
   const maxed = farmer.friendships.filter(isMaxed).length
   const nameOf = (x: { villagerId: string; name: string }) => catalog.details.villagers[x.villagerId]?.nameKo ?? x.name
   return (
     <section className="stack">
-      <SectionHeader title="주민 호감도" done={maxed} total={farmer.friendships.length}>
+      <SectionHeader title="주민 호감도" done={hearts} total={totalHearts} unit="하트">
+        <p className="muted small">최고 하트에 도달한 주민 {maxed} / {farmer.friendships.length}명</p>
         <Filters query={f.query} onQuery={f.setQuery} status={f.status} onStatus={f.setStatus} placeholder="주민 검색 (한글·영어)" />
       </SectionHeader>
       <FriendshipList
