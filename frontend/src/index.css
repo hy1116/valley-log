@@ -255,6 +255,9 @@ button, input, select { font: inherit; color: inherit; }
   display: inline-grid; place-items: center; width: 2.25rem; height: 2.25rem;
   border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg);
 }
+/* On the overview cards the icon stands alone, lined up with the text below it. */
+.collection-card .icon-box { width: auto; height: auto; border: 0; background: none; }
+.collection-card .icon-box svg { width: 20px; height: 20px; }
 .collection-numbers { display: flex; justify-content: space-between; align-items: baseline; }
 .big { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .big .muted { font-size: 1rem; font-weight: 500; }
@@ -262,8 +265,7 @@ button, input, select { font: inherit; color: inherit; }
 @media (max-width: 640px) {
   .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
   .collection-card { gap: 0.55rem; padding: 0.85rem 0.9rem; }
-  .collection-card .icon-box { width: 1.9rem; height: 1.9rem; }
-  .collection-card .icon-box svg { width: 16px; height: 16px; }
+  .collection-card .icon-box svg { width: 18px; height: 18px; }
   .collection-card .title-sm { font-size: 0.95rem; }
   .collection-card .small { font-size: 0.75rem; line-height: 1.35; }
   .collection-card .big { font-size: 1.3rem; }
