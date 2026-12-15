@@ -1,11 +1,13 @@
 import { Backpack, Check, Download, Gift, Package } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { MOD_UPDATE_URL, type Bundle, type BundleItem, type Catalog, type CommunityCenterProgress } from '../api'
 import { QUALITY, ROOM_NAMES, bundleName } from '../bundles'
 import { matches, type StatusFilter } from '../filters'
+import { itemImage } from '../itemImages'
 import { canFillBundleSlot, type ItemsOwned } from '../owned'
 import Filters from './Filters'
+import ListImage, { ImageCredit } from './ListImage'
 import ProgressBar from './ProgressBar'
 
 const BONUS_ROOM = 'Abandoned Joja Mart'
@@ -39,6 +41,7 @@ function itemLink(base: string, catalog: Catalog, id: string) {
 }
 
 export default function BundlesSection({ base, catalog, progress, filter: f, owned, ownedOnly = false, toolbar }: Props) {
+  const [hasImages, setHasImages] = useState(false)
   if (!progress) {
     return (
       <div className="card empty-state">
@@ -83,7 +86,8 @@ export default function BundlesSection({ base, catalog, progress, filter: f, own
               {room.id === BONUS_ROOM && <span className="tag">복구 후</span>}
             </h3>
             <div className="bundle-grid">
-              {bundles.map((bundle) => <BundleCard key={bundle.index} base={base} catalog={catalog} bundle={bundle} owned={owned} />)}
+              {bundles.map((bundle) => <BundleCard key={bundle.index} base={base} catalog={catalog} bundle={bundle} owned={owned}
+                onImage={() => setHasImages(true)} />)}
             </div>
           </div>
         )
@@ -91,11 +95,18 @@ export default function BundlesSection({ base, catalog, progress, filter: f, own
       {progress.rooms.every((room) => room.bundles.filter(visible).length === 0) && (
         <p className="empty">조건에 맞는 꾸러미가 없어요.</p>
       )}
+      {hasImages && <ImageCredit />}
     </section>
   )
 }
 
-function BundleCard({ base, catalog, bundle, owned }: { base: string; catalog: Catalog; bundle: Bundle; owned?: ItemsOwned | null }) {
+function BundleCard({ base, catalog, bundle, owned, onImage }: {
+  base: string
+  catalog: Catalog
+  bundle: Bundle
+  owned?: ItemsOwned | null
+  onImage: () => void
+}) {
   // A completed bundle can have more slots marked than it needed.
   const donated = Math.min(bundle.donated, bundle.required)
   const fillable = (item: BundleItem) => !bundle.complete && canFillBundleSlot(owned, item)
@@ -125,6 +136,8 @@ function BundleCard({ base, catalog, bundle, owned }: { base: string; catalog: C
               <span className="item-check" aria-label={item.donated ? '기부함' : '아직'}>
                 {item.donated && <Check size={12} strokeWidth={3} />}
               </span>
+              {/* Negative ids are gold and categories ("any egg"), which have no image. */}
+              {!item.id.startsWith('-') && <ListImage src={itemImage(item.id)} onLoad={onImage} />}
               <span className="bundle-item-name">{name}</span>
               {item.id !== '-1' && item.count > 1 && <span className="muted small">×{item.count}</span>}
               {QUALITY[item.quality] && <span className="tag">{QUALITY[item.quality]} 품질</span>}
