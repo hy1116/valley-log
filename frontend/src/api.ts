@@ -420,7 +420,8 @@ export interface PriceEntry {
   /** Base sell price; absent when unknown. */
   price?: number
   category?: string
-  shops?: { shop: string; price?: number; trade?: string; tradeCount?: number }[]
+  /** No price and no trade: the price is random. fromYear: sold from that year on. */
+  shops?: { shop: string; price?: number; trade?: string; tradeCount?: number; fromYear?: number }[]
 }
 
 export interface GuideSummary {

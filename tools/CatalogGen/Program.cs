@@ -700,7 +700,7 @@ static partial class Generators
 
     /// <summary>
     /// Crops planted from seeds (Data/Crops), skipping those that only grow in garden pots or have no sell price
-    /// (Cactus, Fiber, Qi Beans and the like), with seed prices from the shops in <see cref="SeedShops"/>.
+    /// (Cactus, Fiber, Qi Beans and the like) and wild seeds, which grow into random forage, with seed prices from the shops in <see cref="SeedShops"/>.
     /// </summary>
     public static IEnumerable<JsonObject> CropList(Game game)
     {
@@ -724,7 +724,7 @@ static partial class Generators
         {
             var harvestId = crop.HarvestItemId?.StartsWith("(O)") == true ? crop.HarvestItemId[3..] : crop.HarvestItemId;
             if (harvestId == null || !game.Objects.TryGetValue(harvestId, out var harvest) || harvest.Price <= 1) continue;
-            if (crop.Seasons.Count == 0 || seedId == "QiBean") continue;
+            if (crop.Seasons.Count == 0 || seedId is "QiBean" or "802" || WildSeeds.ContainsKey(seedId)) continue; // 802: Cactus
             yield return new JsonObject
             {
                 ["id"] = seedId,

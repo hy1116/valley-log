@@ -19,6 +19,10 @@
     "nameKo": "마늘",
     "seedNameKo": "마늘 씨앗"
   },
+  "273": {
+    "nameKo": "벼",
+    "seedNameKo": "쌀 새싹"
+  },
   "477": {
     "nameKo": "케일",
     "seedNameKo": "케일 씨앗"
@@ -31,6 +35,14 @@
     "nameKo": "딸기",
     "seedNameKo": "딸기 씨앗"
   },
+  "433": {
+    "nameKo": "커피콩",
+    "seedNameKo": "커피콩"
+  },
+  "499": {
+    "nameKo": "고대 과일",
+    "seedNameKo": "고대 씨앗"
+  },
   "427": {
     "nameKo": "튤립",
     "seedNameKo": "튤립 구근"
@@ -39,17 +51,13 @@
     "nameKo": "푸른 재즈",
     "seedNameKo": "재즈 씨앗"
   },
-  "273": {
-    "nameKo": "벼",
-    "seedNameKo": "쌀 새싹"
-  },
   "CarrotSeeds": {
     "nameKo": "당근",
     "seedNameKo": "당근 씨앗"
   },
-  "433": {
-    "nameKo": "커피콩",
-    "seedNameKo": "커피콩"
+  "831": {
+    "nameKo": "토란",
+    "seedNameKo": "토란 줄기"
   },
   "479": {
     "nameKo": "멜론",
@@ -83,6 +91,10 @@
     "nameKo": "스타프루트",
     "seedNameKo": "스타프루트 씨앗"
   },
+  "833": {
+    "nameKo": "파인애플",
+    "seedNameKo": "파인애플 씨앗"
+  },
   "487": {
     "nameKo": "옥수수",
     "seedNameKo": "옥수수 씨앗"
@@ -107,17 +119,21 @@
     "nameKo": "여름호박",
     "seedNameKo": "여름호박 씨앗"
   },
-  "833": {
-    "nameKo": "파인애플",
-    "seedNameKo": "파인애플 씨앗"
+  "301": {
+    "nameKo": "포도",
+    "seedNameKo": "포도 종자"
   },
-  "831": {
-    "nameKo": "토란",
-    "seedNameKo": "토란 줄기"
+  "299": {
+    "nameKo": "아마란스",
+    "seedNameKo": "아마란스 씨앗"
   },
   "488": {
     "nameKo": "가지",
     "seedNameKo": "가지 씨앗"
+  },
+  "489": {
+    "nameKo": "아티초크",
+    "seedNameKo": "아티초크 씨앗"
   },
   "490": {
     "nameKo": "호박",
@@ -139,36 +155,20 @@
     "nameKo": "사탕무",
     "seedNameKo": "사탕무 씨앗"
   },
-  "299": {
-    "nameKo": "아마란스",
-    "seedNameKo": "아마란스 씨앗"
-  },
-  "489": {
-    "nameKo": "아티초크",
-    "seedNameKo": "아티초크 씨앗"
-  },
   "425": {
     "nameKo": "요정장미",
     "seedNameKo": "요정장미 씨앗"
-  },
-  "301": {
-    "nameKo": "포도",
-    "seedNameKo": "포도 종자"
-  },
-  "BroccoliSeeds": {
-    "nameKo": "브로콜리",
-    "seedNameKo": "브로콜리 씨앗"
   },
   "347": {
     "nameKo": "달콤보석베리",
     "seedNameKo": "희귀한 씨앗"
   },
+  "BroccoliSeeds": {
+    "nameKo": "브로콜리",
+    "seedNameKo": "브로콜리 씨앗"
+  },
   "PowdermelonSeeds": {
     "nameKo": "파우더멜론",
     "seedNameKo": "파우더멜론 씨앗"
-  },
-  "499": {
-    "nameKo": "고대 과일",
-    "seedNameKo": "고대 씨앗"
   }
 }

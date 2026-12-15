@@ -115,7 +115,7 @@ export default function PricesSection({ owned, catalog, currentSeason }: {
                     <ul className="chip-list">
                       {p.shops.map((s) => (
                         <li key={`${s.shop}-${s.price}-${s.trade}`} className="tag">
-                          {s.shop} {s.trade ? `(${s.trade} ${s.tradeCount ?? 1}개와 교환)` : s.price != null ? formatGold(s.price) : ''}
+                          {s.shop} {s.trade ? `(${s.trade} ${s.tradeCount ?? 1}개와 교환)` : s.price != null ? formatGold(s.price) : '(가격 변동)'}{s.fromYear && ` · ${s.fromYear}년차부터`}
                         </li>
                       ))}
                     </ul>
