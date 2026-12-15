@@ -1,6 +1,6 @@
-import { BookOpen, CookingPot, Fish, Hammer, Heart, House, Landmark, LayoutDashboard, Nut, Package, Puzzle, Store, Swords, Truck, Wheat, type LucideIcon } from 'lucide-react'
+import { BookOpen, ChartLine, CookingPot, Fish, Hammer, Heart, House, Landmark, LayoutDashboard, Nut, Package, Puzzle, Store, Swords, Truck, Wheat, type LucideIcon } from 'lucide-react'
 
-export type Section = 'overview' | 'farming' | 'fish' | 'cooking' | 'crafting' | 'shipping' | 'museum' | 'bundles' | 'walnuts' | 'buildings' | 'prices' | 'guides' | 'friends' | 'monsters' | 'mods'
+export type Section = 'overview' | 'growth' | 'farming' | 'fish' | 'cooking' | 'crafting' | 'shipping' | 'museum' | 'bundles' | 'walnuts' | 'buildings' | 'prices' | 'guides' | 'friends' | 'monsters' | 'mods'
 
 /** beta: not yet checked against a real game (needs mod 1.5.0 or generated game data). */
 interface SectionInfo { id: Section; label: string; icon: LucideIcon; path: string; beta?: boolean }
@@ -10,6 +10,7 @@ export const SECTION_GROUPS: { title?: string; sections: SectionInfo[] }[] = [
   {
     sections: [
       { id: 'overview', label: '개요', icon: LayoutDashboard, path: '' },
+      { id: 'growth', label: '성장', icon: ChartLine, path: '/growth', beta: true },
     ],
   },
   {

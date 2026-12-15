@@ -20,15 +20,17 @@ public class FarmService {
 
     private final FarmRepository farms;
     private final ProgressCalculator calculator;
+    private final FarmHistory history;
     private final NexusMods nexusMods;
     private final JsonMapper jsonMapper;
     private final ApplicationEventPublisher events;
     private final Clock clock;
 
-    public FarmService(FarmRepository farms, ProgressCalculator calculator, NexusMods nexusMods, JsonMapper jsonMapper,
-                       ApplicationEventPublisher events, Clock clock) {
+    public FarmService(FarmRepository farms, ProgressCalculator calculator, FarmHistory history, NexusMods nexusMods,
+                       JsonMapper jsonMapper, ApplicationEventPublisher events, Clock clock) {
         this.farms = farms;
         this.calculator = calculator;
+        this.history = history;
         this.nexusMods = nexusMods;
         this.jsonMapper = jsonMapper;
         this.events = events;
@@ -66,19 +68,34 @@ public class FarmService {
     public boolean applySnapshot(UUID farmId, FarmSnapshot snapshot) {
         Instant now = clock.instant();
         FarmSnapshot stamped = snapshot.capturedAt() == null ? snapshot.withCapturedAt(now) : snapshot;
+        FarmSnapshot previous = storedSnapshot(farmId);
         int updated = farms.applySnapshot(farmId, jsonMapper.writeValueAsString(stamped), stamped.capturedAt(), now);
         if (updated == 1) {
+            history.record(farmId, previous, stamped);
             events.publishEvent(new FarmUpdatedEvent(farmId, stamped.capturedAt()));
         }
         return updated == 1;
     }
 
+    /** How the farm grew, by in-game day. */
+    @Transactional(readOnly = true)
+    public HistoryView history(UUID farmId) {
+        FarmSnapshot current = storedSnapshot(farmId);
+        return current == null ? new HistoryView(List.of()) : history.view(farmId, current);
+    }
+
+    private FarmSnapshot storedSnapshot(UUID farmId) {
+        return snapshot(farms.findById(farmId).orElseThrow(() -> new FarmNotFoundException(farmId)));
+    }
+
+    private FarmSnapshot snapshot(Farm farm) {
+        return farm.getSnapshot() == null ? null : jsonMapper.readValue(farm.getSnapshot(), FarmSnapshot.class);
+    }
+
     @Transactional(readOnly = true)
     public FarmView view(UUID farmId) {
         Farm farm = farms.findById(farmId).orElseThrow(() -> new FarmNotFoundException(farmId));
-        FarmSnapshot snapshot = farm.getSnapshot() == null
-                ? null
-                : jsonMapper.readValue(farm.getSnapshot(), FarmSnapshot.class);
+        FarmSnapshot snapshot = snapshot(farm);
         String name = farm.getName() != null ? farm.getName() : snapshot != null ? snapshot.farmName() : null;
         return new FarmView(
                 farm.getId(),

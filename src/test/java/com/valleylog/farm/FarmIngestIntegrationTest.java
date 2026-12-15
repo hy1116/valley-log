@@ -18,6 +18,7 @@ import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
@@ -34,6 +35,7 @@ class FarmIngestIntegrationTest {
     @Autowired MockMvcTester mvc;
     @Autowired JsonMapper json;
     @Autowired EventRecorder recorder;
+    @Autowired JdbcClient jdbc;
 
     private UUID farmId;
     private String token;
@@ -112,6 +114,50 @@ class FarmIngestIntegrationTest {
     }
 
     @Test
+    void recordsTheFarmsGrowthByDay() {
+        String url = "/api/farms/" + farmId + "/history";
+        assertThat(mvc.get().uri(url)).hasStatusOk().bodyJson()
+                .hasPathSatisfying("$.days.length()", v -> v.assertThat().isEqualTo(0));
+
+        putSnapshot(token, onDay(3, 600, 1000, snapshot("2026-12-14T10:00:00Z", "128")));
+        putSnapshot(token, onDay(3, 1400, 1200, snapshot("2026-12-14T10:10:00Z", "128")));
+        putSnapshot(token, onDay(4, 600, 5000, snapshot("2026-12-14T10:20:00Z", "128", "129")));
+        assertThat(mvc.get().uri(url)).hasStatusOk().bodyJson()
+                .hasPathSatisfying("$.days.length()", v -> v.assertThat().isEqualTo(2))
+                .hasPathSatisfying("$.days[0].day", v -> v.assertThat().isEqualTo(2))
+                .hasPathSatisfying("$.days[0].income", v -> v.assertThat().isEqualTo(4000))
+                .hasPathSatisfying("$.days[1].farmers[0].newFish[0]", v -> v.assertThat().isEqualTo("129"))
+                .hasPathSatisfying("$.days[1].farmers[0].hearts", v -> v.assertThat().isEqualTo(4));
+
+        // Back to an earlier day: the later one is not shown, until the farm gets there again.
+        putSnapshot(token, onDay(3, 600, 1000, snapshot("2026-12-14T10:30:00Z", "128")));
+        assertThat(mvc.get().uri(url)).bodyJson()
+                .hasPathSatisfying("$.days.length()", v -> v.assertThat().isEqualTo(1));
+
+        // Another save has a history of its own.
+        putSnapshot(token, onDay(9, 600, 10, snapshot("2026-12-14T10:40:00Z")).replace("\"uniqueId\": 42", "\"uniqueId\": 77"));
+        assertThat(mvc.get().uri(url)).bodyJson()
+                .hasPathSatisfying("$.days.length()", v -> v.assertThat().isEqualTo(1))
+                .hasPathSatisfying("$.days[0].day", v -> v.assertThat().isEqualTo(8));
+        assertThat(mvc.get().uri("/api/farms/{id}/history", UUID.randomUUID())).hasStatus(HttpStatus.NOT_FOUND);
+    }
+
+    @Test
+    void farmsFromBeforeDaysWereRecordedStartWithWhatTheyHad() {
+        putSnapshot(token, onDay(3, 600, 1000, snapshot("2026-12-14T10:00:00Z", "128")));
+        jdbc.sql("DELETE FROM farm_days WHERE farm_id = ?").param(farmId).update();
+        String url = "/api/farms/" + farmId + "/history";
+        assertThat(mvc.get().uri(url)).bodyJson()
+                .hasPathSatisfying("$.days.length()", v -> v.assertThat().isEqualTo(1));
+
+        putSnapshot(token, onDay(5, 600, 3000, snapshot("2026-12-14T11:00:00Z", "128", "129")));
+        assertThat(mvc.get().uri(url)).bodyJson()
+                .hasPathSatisfying("$.days.length()", v -> v.assertThat().isEqualTo(2))
+                .hasPathSatisfying("$.days[0].incomeDays", v -> v.assertThat().isEqualTo(2))
+                .hasPathSatisfying("$.days[0].income", v -> v.assertThat().isEqualTo(2000));
+    }
+
+    @Test
     void ignoresSnapshotsOlderThanTheStoredOne() {
         putSnapshot(token, snapshot("2026-12-14T10:00:05Z", "128", "129", "130"));
         assertThat(putSnapshot(token, snapshot("2026-12-14T10:00:00Z", "128")))
@@ -161,6 +207,11 @@ class FarmIngestIntegrationTest {
 
     private org.springframework.test.web.servlet.assertj.MvcTestResult putSnapshot(String bearer, String body) {
         return putSnapshotRequest(bearer, body).exchange();
+    }
+
+    private static String onDay(int day, int time, long earned, String snapshot) {
+        return snapshot.replace("\"day\": 3", "\"day\": " + day).replace("\"timeOfDay\": 1400", "\"timeOfDay\": " + time)
+                .replace("\"totalMoneyEarned\": 1000", "\"totalMoneyEarned\": " + earned);
     }
 
     private static String snapshot(String capturedAt, String... fishIds) {

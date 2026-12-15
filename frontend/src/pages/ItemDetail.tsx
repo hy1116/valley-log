@@ -5,6 +5,7 @@ import type { BundleItemSource, Catalog, CommentItemType, FarmerProgress, SavePr
 import { QUALITY, ROOM_NAMES, bundleName } from '../bundles'
 import Comments from '../components/Comments'
 import { Hearts } from '../components/FriendshipList'
+import VillagerGrowth from '../components/VillagerGrowth'
 import { SEASONS, formatChance, formatSeasons } from '../format'
 import { isMaxed } from '../friendship'
 import { craftingImage, itemImage, villagerImage } from '../itemImages'
@@ -53,6 +54,7 @@ const WEATHER: Record<string, string> = { sunny: '맑은 날', rainy: '비 오�
 const ALL_DAY = '06:00–02:00'
 
 interface Props {
+  farmId: string
   section: DetailSection
   itemId: string
   catalog: Catalog
@@ -62,7 +64,7 @@ interface Props {
   backTo: string
 }
 
-export default function ItemDetail({ section, itemId, catalog, progress, farmer, backTo }: Props) {
+export default function ItemDetail({ farmId, section, itemId, catalog, progress, farmer, backTo }: Props) {
   const navigate = useNavigate()
   // Block body: newer browsers return a Promise from scrollTo, and an effect must not return one.
   useEffect(() => {
@@ -73,7 +75,7 @@ export default function ItemDetail({ section, itemId, catalog, progress, farmer,
 
   // Items also in the shipping collection share its comments.
   const commentType = section === 'bundles' && catalog.details.shipping[itemId] ? 'shipping' : COMMENT_TYPES[section]
-  const content = renderDetail(section, itemId, catalog, progress, farmer)
+  const content = renderDetail(farmId, section, itemId, catalog, progress, farmer)
   return (
     <section className="stack-lg detail">
       <button type="button" className="back-link" onClick={back}>
@@ -86,7 +88,7 @@ export default function ItemDetail({ section, itemId, catalog, progress, farmer,
   )
 }
 
-function renderDetail(section: DetailSection, id: string, catalog: Catalog, progress: SaveProgress, farmer: FarmerProgress) {
+function renderDetail(farmId: string, section: DetailSection, id: string, catalog: Catalog, progress: SaveProgress, farmer: FarmerProgress) {
   switch (section) {
     case 'fish': {
       const fish = catalog.fish.find((f) => f.id === id)
@@ -268,6 +270,7 @@ function renderDetail(section: DetailSection, id: string, catalog: Catalog, prog
             ['호감도', friendship ? `${friendship.hearts} / ${friendship.maxHearts} 하트 · ${friendship.points.toLocaleString('ko-KR')}pt` : '아직 만나지 않음'],
           ]} />
           {friendship && <Hearts hearts={friendship.hearts} maxHearts={friendship.maxHearts} />}
+          <VillagerGrowth key={id} farmId={farmId} villagerId={id} progress={progress} farmer={farmer} />
           {d.loves && d.loves.length > 0 && <Block title="정말 좋아하는 선물"><Chips items={d.loves} /></Block>}
           {d.likes && d.likes.length > 0 && <Block title="좋아하는 선물"><Chips items={d.likes} /></Block>}
           {d.universalLoves && d.universalLoves.length > 0 && (

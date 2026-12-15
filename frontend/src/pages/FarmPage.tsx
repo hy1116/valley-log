@@ -8,12 +8,14 @@ import ItemDetail, { type DetailSection } from './ItemDetail'
 import BuildingsSection from '../components/BuildingsSection'
 import { buildingStatuses } from '../buildings'
 import FarmingSection from '../components/FarmingSection'
+import GrowthSection from '../components/GrowthSection'
 import GuideBoard from '../components/GuideBoard'
 import PricesSection from '../components/PricesSection'
 import FriendshipList from '../components/FriendshipList'
 import WalnutsSection, { TOTAL_WALNUTS } from '../components/WalnutsSection'
 import ItemGrid, { type Item } from '../components/ItemGrid'
 import InstallSteps from '../components/InstallSteps'
+import MissionLine from '../components/MissionLine'
 import LiveBadge from '../components/LiveBadge'
 import BundlesSection from '../components/BundlesSection'
 import ModUpdate from '../components/ModUpdate'
@@ -226,10 +228,13 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
             {section === 'overview' && <Overview base={base} catalog={catalog} progress={progress} farmer={farmer} />}
             {section !== 'overview' && section !== 'mods' && !catalog && <p className="empty">도감 데이터를 불러오는 중…</p>}
             {itemId && catalog && DETAIL_SECTIONS.includes(section) ? (
-              <ItemDetail section={section as DetailSection} itemId={itemId} catalog={catalog} progress={progress}
+              <ItemDetail farmId={farmId} section={section as DetailSection} itemId={itemId} catalog={catalog} progress={progress}
                 farmer={farmer} backTo={`${base}/${section}`} />
             ) : (
               <>
+                {section === 'growth' && catalog && (
+                  <GrowthSection farmId={farmId} base={base} version={farm?.lastReceivedAt} catalog={catalog} progress={progress} farmer={farmer} />
+                )}
                 {section === 'fish' && catalog && <FishSection base={base} catalog={catalog} farmer={farmer} progress={progress} flash={flash} />}
                 {section === 'cooking' && catalog && <CookingSection base={base} catalog={catalog} farmer={farmer} flash={flash} />}
                 {section === 'museum' && catalog && <MuseumSection base={base} catalog={catalog} progress={progress} flash={flash} />}
@@ -270,6 +275,7 @@ function Overview({ base, catalog, progress, farmer }: OverviewProps) {
   const goalsDone = farmer.monsterGoals?.filter((g) => g.complete).length ?? 0
   return (
     <div className="stack-lg">
+      {catalog && <MissionLine base={base} catalog={catalog} progress={progress} farmer={farmer} />}
       <div className="stat-grid">
         <Stat icon={Coins} label="보유 골드" value={formatGold(farmer.money)} />
         <Stat icon={TrendingUp} label="총 수익" value={formatGold(farmer.totalMoneyEarned)} />

@@ -225,6 +225,51 @@ export interface FarmView {
   installId: string | null
 }
 
+/** How a farm grew, by in-game day, oldest first. Days the mod did not run are missing. */
+export interface FarmHistory {
+  days: HistoryDay[]
+}
+
+export interface HistoryDay {
+  /** Days since spring 1 of year 1, which is 0. */
+  day: number
+  /** Total earned by the farm so far. */
+  earned: number
+  /** Earned from this day until the next recorded one, or until now; null when unknown. */
+  income: number | null
+  /** Days `income` covers: more than 1 when the following days are missing. */
+  incomeDays: number
+  museum: number
+  /** Null when unknown. */
+  bundles: number | null
+  /** Since the record before, like the other "new" fields. */
+  newMuseum: string[]
+  /** Bundle indexes. */
+  newBundles: number[]
+  farmers: HistoryFarmer[]
+}
+
+export interface HistoryFarmer {
+  uniqueId: number
+  money: number
+  fish: number
+  cooking: number
+  /** Null when unknown, like `shipping`. */
+  crafting: number | null
+  shipping: number | null
+  hearts: number
+  /** Villager id → hearts, for those that changed since the record before; everyone in the first one. */
+  heartChanges: Record<string, number>
+  /** There is no earlier record of this farmer, so nothing is "new". */
+  first: boolean
+  newFish: string[]
+  newCooking: string[]
+  newCrafting: string[]
+  newShipping: string[]
+  /** Skill → level reached. */
+  newLevels: Record<string, number>
+}
+
 export interface CreatedFarm {
   farmId: string
   ingestToken: string
@@ -483,6 +528,8 @@ export const MOD_UPDATE_URL = '/api/mod/update'
 
 export const api = {
   getFarm: (farmId: string) => request<FarmView>(`/api/farms/${encodeURIComponent(farmId)}`),
+
+  getHistory: (farmId: string) => request<FarmHistory>(`/api/farms/${encodeURIComponent(farmId)}/history`),
 
   /** Registers a farm. It goes by its name in the game. */
   createFarm: () => request<CreatedFarm>('/api/farms', { method: 'POST' }),

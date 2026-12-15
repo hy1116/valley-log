@@ -46,4 +46,9 @@ public class FarmController {
     public FarmView get(@PathVariable UUID farmId) {
         return service.view(farmId);
     }
+
+    @GetMapping("/{farmId}/history")
+    public HistoryView history(@PathVariable UUID farmId) {
+        return service.history(farmId);
+    }
 }
