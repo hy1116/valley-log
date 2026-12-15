@@ -31,23 +31,45 @@ import { useLiveFarm } from '../useLiveFarm'
 type Section = 'overview' | 'farming' | 'fish' | 'cooking' | 'crafting' | 'shipping' | 'museum' | 'bundles' | 'walnuts' | 'buildings' | 'prices' | 'guides' | 'friends' | 'monsters' | 'mods'
 
 /** beta: not yet checked against a real game (needs mod 1.5.0 or generated game data). */
-const SECTIONS: { id: Section; label: string; icon: LucideIcon; path: string; beta?: boolean }[] = [
-  { id: 'overview', label: '개요', icon: LayoutDashboard, path: '' },
-  { id: 'farming', label: '농사', icon: Wheat, path: '/farming', beta: true },
-  { id: 'fish', label: '물고기', icon: Fish, path: '/fish' },
-  { id: 'cooking', label: '요리', icon: CookingPot, path: '/cooking' },
-  { id: 'crafting', label: '제작', icon: Hammer, path: '/crafting' },
-  { id: 'shipping', label: '출하', icon: Truck, path: '/shipping' },
-  { id: 'museum', label: '박물관', icon: Landmark, path: '/museum' },
-  { id: 'bundles', label: '마을회관', icon: Package, path: '/bundles' },
-  { id: 'walnuts', label: '황금 호두', icon: Nut, path: '/walnuts', beta: true },
-  { id: 'buildings', label: '건축물', icon: House, path: '/buildings', beta: true },
-  { id: 'prices', label: '가격', icon: Store, path: '/prices', beta: true },
-  { id: 'guides', label: '공략', icon: BookOpen, path: '/guides' },
-  { id: 'friends', label: '호감도', icon: Heart, path: '/friends' },
-  { id: 'monsters', label: '몬스터', icon: Swords, path: '/monsters' },
-  { id: 'mods', label: '모드', icon: Puzzle, path: '/mods' },
+interface SectionInfo { id: Section; label: string; icon: LucideIcon; path: string; beta?: boolean }
+
+const SECTION_GROUPS: { title?: string; sections: SectionInfo[] }[] = [
+  {
+    sections: [
+      { id: 'overview', label: '개요', icon: LayoutDashboard, path: '' },
+    ],
+  },
+  {
+    title: '진행도',
+    sections: [
+      { id: 'fish', label: '물고기', icon: Fish, path: '/fish' },
+      { id: 'cooking', label: '요리', icon: CookingPot, path: '/cooking' },
+      { id: 'crafting', label: '제작', icon: Hammer, path: '/crafting' },
+      { id: 'shipping', label: '출하', icon: Truck, path: '/shipping' },
+      { id: 'museum', label: '박물관', icon: Landmark, path: '/museum' },
+      { id: 'bundles', label: '마을회관', icon: Package, path: '/bundles' },
+      { id: 'walnuts', label: '황금 호두', icon: Nut, path: '/walnuts', beta: true },
+      { id: 'monsters', label: '몬스터', icon: Swords, path: '/monsters' },
+      { id: 'friends', label: '호감도', icon: Heart, path: '/friends' },
+    ],
+  },
+  {
+    title: '농장',
+    sections: [
+      { id: 'farming', label: '농사', icon: Wheat, path: '/farming', beta: true },
+      { id: 'buildings', label: '건축물', icon: House, path: '/buildings', beta: true },
+    ],
+  },
+  {
+    title: '도구',
+    sections: [
+      { id: 'prices', label: '가격', icon: Store, path: '/prices', beta: true },
+      { id: 'guides', label: '공략', icon: BookOpen, path: '/guides' },
+      { id: 'mods', label: '모드', icon: Puzzle, path: '/mods' },
+    ],
+  },
 ]
+const SECTIONS = SECTION_GROUPS.flatMap((g) => g.sections)
 
 const SIDEBAR_KEY = 'valleylog.sidebarCollapsed'
 
@@ -176,16 +198,21 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
         </div>
         <div id="side-menu" className="side-menu">
           <nav className="side-nav" aria-label="섹션">
-            {SECTIONS.map(({ id, label, icon: Icon, path, beta }) => (
-              <NavLink key={id} to={base + path} end={id === 'overview'} onClick={() => setMenuOpen(false)}
-                title={collapsed ? label : undefined}
-                className={({ isActive }) => (isActive ? 'nav-item active' : 'nav-item')}>
-                <Icon size={16} />
-                <span>{label}</span>
-                {beta && <span className="beta-tag" title="실제 게임에서 아직 확인하지 않은 기능이에요">beta</span>}
-                {counts[id] && <span className="nav-count">{counts[id][0]}/{counts[id][1]}</span>}
-                {id === 'mods' && modCount != null && <span className="nav-count">{modCount}</span>}
-              </NavLink>
+            {SECTION_GROUPS.map(({ title, sections }) => (
+              <div key={title ?? ''} className="nav-group" role={title ? 'group' : undefined} aria-label={title}>
+                {title && <span className="nav-title" aria-hidden>{title}</span>}
+                {sections.map(({ id, label, icon: Icon, path, beta }) => (
+                  <NavLink key={id} to={base + path} end={id === 'overview'} onClick={() => setMenuOpen(false)}
+                    title={collapsed ? label : undefined}
+                    className={({ isActive }) => (isActive ? 'nav-item active' : 'nav-item')}>
+                    <Icon size={16} />
+                    <span>{label}</span>
+                    {beta && <span className="beta-tag" title="실제 게임에서 아직 확인하지 않은 기능이에요">beta</span>}
+                    {counts[id] && <span className="nav-count">{counts[id][0]}/{counts[id][1]}</span>}
+                    {id === 'mods' && modCount != null && <span className="nav-count">{modCount}</span>}
+                  </NavLink>
+                ))}
+              </div>
             ))}
           </nav>
           <div className="side-footer">
