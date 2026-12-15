@@ -170,6 +170,9 @@ button, input, select { font: inherit; color: inherit; }
 .feature-row { list-style: none; display: flex; gap: 1.25rem; padding: 0; margin: 0.25rem 0 0; color: var(--muted); }
 .feature-row li { display: inline-flex; align-items: center; gap: 0.35rem; }
 .home-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; align-items: start; }
+.home-grid > :only-child { width: 100%; max-width: 480px; margin: 0 auto; }
+.home-hint { margin-top: 1.5rem; text-align: center; }
+.home-hint a { text-decoration: underline; }
 .link-list { list-style: none; padding: 0; margin: 0; border: 1px solid var(--border); border-radius: var(--radius-sm); }
 .link-list li + li { border-top: 1px solid var(--border); }
 .link-list a { display: flex; justify-content: space-between; align-items: center; padding: 0.55rem 0.75rem; color: var(--fg); }

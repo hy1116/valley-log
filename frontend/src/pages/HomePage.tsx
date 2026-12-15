@@ -1,11 +1,9 @@
 import { ArrowRight, Check, CookingPot, Copy, Download, Fish, Heart, Landmark, Radio, Sprout } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link } from 'react-router'
 import { ApiError, api, type CreatedFarm } from '../api'
 import InstallSteps from '../components/InstallSteps'
 import { loadRecentFarms } from '../recentFarms'
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 interface Registration {
   farm: CreatedFarm
@@ -26,12 +24,10 @@ async function downloadMod(token: string): Promise<string | null> {
 }
 
 export default function HomePage() {
-  const navigate = useNavigate()
   const [name, setName] = useState('')
   const [registration, setRegistration] = useState<Registration | null>(null)
   const [working, setWorking] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [openId, setOpenId] = useState('')
   const recent = loadRecentFarms()
 
   async function register(e: FormEvent) {
@@ -53,14 +49,6 @@ export default function HomePage() {
     } finally {
       setWorking(false)
     }
-  }
-
-  function open(e: FormEvent) {
-    e.preventDefault()
-    // Accept a bare id or a pasted dashboard URL.
-    const id = openId.trim().split('/').filter(Boolean).find((part) => UUID.test(part)) ?? ''
-    if (id) navigate(`/farms/${id.toLowerCase()}`)
-    else setError('농장 ID 형식이 올바르지 않아요.')
   }
 
   return (
@@ -91,6 +79,25 @@ export default function HomePage() {
       {error && <p className="alert error">{error}</p>}
 
       <div className="home-grid">
+        {recent.length > 0 && (
+          <section className="card stack">
+            <div>
+              <h2 className="title-sm">최근 본 농장</h2>
+              <p className="muted small">이 브라우저에서 열어 본 농장이에요.</p>
+            </div>
+            <ul className="link-list">
+              {recent.map((farm) => (
+                <li key={farm.id}>
+                  <Link to={`/farms/${farm.id}`}>
+                    <span>{farm.name ?? farm.id}</span>
+                    <ArrowRight size={14} />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         <section className="card stack">
           <div>
             <h2 className="title-sm">시작하기</h2>
@@ -110,36 +117,10 @@ export default function HomePage() {
             <Registered registration={registration} />
           )}
         </section>
-
-        <section className="card stack">
-          <div>
-            <h2 className="title-sm">내 농장 열기</h2>
-            <p className="muted small">농장 ID나 대시보드 주소를 붙여 넣으세요.</p>
-          </div>
-          <form onSubmit={open} className="stack">
-            <label className="field">
-              <span>농장 ID</span>
-              <input value={openId} onChange={(e) => setOpenId(e.target.value)} placeholder="xxxxxxxx-xxxx-xxxx-…" />
-            </label>
-            <button type="submit" className="btn">열기</button>
-          </form>
-          {recent.length > 0 && (
-            <div className="stack-sm">
-              <span className="label">최근 본 농장</span>
-              <ul className="link-list">
-                {recent.map((farm) => (
-                  <li key={farm.id}>
-                    <Link to={`/farms/${farm.id}`}>
-                      <span>{farm.name ?? farm.id}</span>
-                      <ArrowRight size={14} />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </section>
       </div>
+      <p className="muted small home-hint">
+        농장 주소를 잊으셨나요? 게임을 켜면 SMAPI 콘솔의 <strong>Valley Log dashboard</strong> 옆에 나와요.
+      </p>
     </div>
   )
 }
