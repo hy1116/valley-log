@@ -18,6 +18,7 @@ import ProgressBar from '../components/ProgressBar'
 import SkillsPanel from '../components/SkillsPanel'
 import ShareButton from '../components/ShareButton'
 import { SEASONS, formatAgo, formatGameDate, formatGold, percent } from '../format'
+import { defaultSettings, forecast } from '../crops'
 import { WEATHER_LABELS, catchableNow, conditionsOf, formatGameTime, upcomingBirthdays } from '../today'
 import { isMaxed } from '../friendship'
 import { rememberFarm } from '../recentFarms'
@@ -253,6 +254,7 @@ function Overview({ base, catalog, progress, farmer }: OverviewProps) {
         <Stat icon={TrendingUp} label="총 수익" value={formatGold(farmer.totalMoneyEarned)} />
       </div>
       {catalog && <TodayPanel base={base} catalog={catalog} progress={progress} farmer={farmer} />}
+      {catalog && progress.crops && progress.crops.length > 0 && <CropsSummary base={base} catalog={catalog} progress={progress} farmer={farmer} />}
       <SkillsPanel skills={farmer.skills} />
       <div className="card-grid">
         <CollectionCard to={`${base}/fish`} icon={Fish} title="물고기" description="낚시·통발로 잡은 물고기"
@@ -339,6 +341,37 @@ function TodayPanel({ base, catalog, progress, farmer }: { base: string; catalog
           </ul>
         )}
       </div>
+    </div>
+  )
+}
+
+/** Next harvest and what the planted crops should bring in this season. */
+function CropsSummary({ base, catalog, progress, farmer }: { base: string; catalog: Catalog; progress: SaveProgress; farmer: FarmerProgress }) {
+  const settings = defaultSettings(progress, farmer)
+  const rows = (progress.crops ?? []).map((c) => forecast(c, catalog, progress, settings))
+  const growing = rows.filter((r) => r.planted.daysToHarvest != null)
+  const soonest = Math.min(...growing.map((r) => r.planted.daysToHarvest as number))
+  const next = growing.filter((r) => r.planted.daysToHarvest === soonest)
+  const nextTiles = next.reduce((sum, r) => sum + r.planted.tiles, 0)
+  const nextNames = [...new Set(next.map((r) => r.name))]
+  const total = rows.reduce((sum, r) => sum + r.revenue, 0)
+  const warnings = rows.filter((r) => r.tooLate || r.thirsty || r.planted.dead).reduce((sum, r) => sum + r.planted.tiles, 0)
+  return (
+    <div className="stat-grid">
+      <Link to={`${base}/farming`} className="card stat today-card">
+        <span className="stat-label"><Sprout size={14} /> 다음 수확</span>
+        <span className="stat-value">{growing.length === 0 ? '없음' : soonest === 0 ? '오늘' : `D-${soonest}`}</span>
+        {growing.length > 0 && (
+          <span className="muted small">{nextNames.slice(0, 3).join(', ')}{nextNames.length > 3 && ' 외'} · {nextTiles.toLocaleString('ko-KR')}칸</span>
+        )}
+      </Link>
+      <Link to={`${base}/farming`} className="card stat today-card">
+        <span className="stat-label"><Wheat size={14} /> 이번 계절 예상 수익</span>
+        <span className="stat-value">{formatGold(Math.round(total))}</span>
+        <span className="muted small">
+          심어진 작물 그대로 팔 때{warnings > 0 && <> · <span className="warn-text">확인할 칸 {warnings.toLocaleString('ko-KR')}개</span></>}
+        </span>
+      </Link>
     </div>
   )
 }

@@ -1,7 +1,7 @@
 // Crop profit, following the game's own formulas (Crop.harvest, HoeDirt.applySpeedIncreases, Object.sellToStorePrice).
 // Extra harvests and quality are random, so the results are expected (average) values.
 
-import type { Crop, SeasonId } from './api'
+import type { Catalog, Crop, FarmerProgress, PlantedCrop, SaveProgress, SeasonId } from './api'
 
 export const SEASON_ORDER: SeasonId[] = ['spring', 'summer', 'fall', 'winter']
 export const DAYS_PER_SEASON = 28
@@ -131,6 +131,21 @@ export function artisanProduct(crop: Crop, sale: SaleMode): { name: string; pric
   return null
 }
 
+/** Expected gold for one harvest of one tile, and the artisan good sold, if any. */
+export function harvestValue(crop: Crop, s: Settings): { perHarvest: number; product: string | null } {
+  const items = itemsPerHarvest(crop)
+  const product = artisanProduct(crop, s.sale)
+  if (product) {
+    return { perHarvest: items * Math.floor(product.price * (product.artisan && s.artisan ? 1.4 : 1)), product: product.name }
+  }
+  const bonus = s.tiller && ['vegetable', 'fruit', 'flower'].includes(crop.category) ? 1.1 : 1
+  const sell = (quality: number) => Math.floor(crop.price * QUALITY_MULTIPLIERS[quality] * bonus)
+  const chances = qualityChances(s.farmingLevel, FERTILIZERS[s.fertilizer].quality)
+  const first = chances.reduce((sum, chance, quality) => sum + chance * sell(quality), 0)
+  // Only the first item gets a quality roll; the extra ones are normal quality.
+  return { perHarvest: first + (items - 1) * sell(0), product: null }
+}
+
 /** Seasons in a row, from the given one, that the crop survives outdoors. */
 function seasonsInARow(crop: Crop, season: SeasonId): number {
   let count = 0
@@ -165,19 +180,7 @@ export function cropProfit(crop: Crop, s: Settings): CropResult | null {
     plantings = harvests
   }
 
-  const items = itemsPerHarvest(crop)
-  const product = artisanProduct(crop, s.sale)
-  let perHarvest: number
-  if (product) {
-    perHarvest = items * Math.floor(product.price * (product.artisan && s.artisan ? 1.4 : 1))
-  } else {
-    const bonus = s.tiller && ['vegetable', 'fruit', 'flower'].includes(crop.category) ? 1.1 : 1
-    const sell = (quality: number) => Math.floor(crop.price * QUALITY_MULTIPLIERS[quality] * bonus)
-    const chances = qualityChances(s.farmingLevel, fertilizer.quality)
-    const first = chances.reduce((sum, chance, quality) => sum + chance * sell(quality), 0)
-    // Only the first item gets a quality roll; the extra ones are normal quality.
-    perHarvest = first + (items - 1) * sell(0)
-  }
+  const { perHarvest, product } = harvestValue(crop, s)
 
   const seed = cheapestSeed(crop)
   const cost = (seed?.price ?? 0) * plantings + (harvests > 0 ? fertilizer.cost : 0)
@@ -189,10 +192,97 @@ export function cropProfit(crop: Crop, s: Settings): CropResult | null {
     plantings,
     seedPrice: seed?.price ?? null,
     seedShop: seed?.shop ?? null,
-    product: product?.name ?? null,
+    product,
     perHarvest,
     profit,
     perDay: profit / days,
     days,
+  }
+}
+
+// Profession ids the game uses (Farmer.tiller etc.).
+export const TILLER = 1
+export const ARTISAN = 4
+export const AGRICULTURIST = 5
+
+/** The calculator's starting point: today, and the farmer's level and professions. */
+export function defaultSettings(progress: SaveProgress, farmer: FarmerProgress): Settings {
+  const professions = new Set(farmer.professions ?? [])
+  return {
+    season: isSeason(progress.date.season) ? progress.date.season : 'spring',
+    startDay: progress.date.day,
+    anywhere: false,
+    farmingLevel: farmer.skills?.farming.level ?? 0,
+    fertilizer: 'none',
+    tiller: professions.has(TILLER),
+    agriculturist: professions.has(AGRICULTURIST),
+    artisan: professions.has(ARTISAN),
+    sale: 'raw',
+  }
+}
+
+export function isSeason(value: string): value is SeasonId {
+  return (SEASON_ORDER as string[]).includes(value)
+}
+
+/** Fertilizer item ids → calculator fertilizers. */
+const FERTILIZER_ITEMS: Record<string, FertilizerId> = {
+  '368': 'basic', '369': 'quality', '919': 'deluxe', '465': 'speed', '466': 'deluxeSpeed', '918': 'hyperSpeed',
+}
+
+export const LOCATION_NAMES: Record<string, string> = { Farm: '농장', Greenhouse: '온실', IslandWest: '진저섬 농장' }
+
+export interface PlantedForecast {
+  planted: PlantedCrop
+  crop: Crop
+  name: string
+  fertilizer: string | null
+  /** Harvests from today until the crop dies or the season ends. */
+  harvests: number
+  revenue: number
+  /** Outdoors, it will not be ready before it dies at the end of its last season. */
+  tooLate: boolean
+  /** Needs water today and has not had it. */
+  thirsty: boolean
+}
+
+/**
+ * Expected harvests and gold from today until the season ends (outdoors: until the crop dies; the greenhouse and
+ * the island farm have no seasons, so until the end of this one). Seeds are already planted, so nothing is spent.
+ */
+export function forecast(planted: PlantedCrop, catalog: Catalog, progress: SaveProgress, s: Settings): PlantedForecast {
+  const known = catalog.crops.find((c) => c.id === planted.seedId)
+  const harvestName = planted.harvestId ? catalog.details.items?.[planted.harvestId] : undefined
+  const name = catalog.details.crops?.[planted.seedId]?.nameKo ?? planted.name ?? harvestName ?? planted.seedId
+  const crop: Crop = known ?? {
+    id: planted.seedId, name, harvestId: planted.harvestId ?? '', seasons: [], phaseDays: [],
+    regrowDays: planted.regrowDays ?? 0, harvestMin: 1, harvestMax: 1, extraHarvestChance: 0,
+    price: planted.price ?? 0, category: 'other', trellis: false, paddy: false, seedPrices: {},
+  }
+  const fertilizerIds = planted.fertilizer?.split('|') ?? []
+  const fertilizer = fertilizerIds.map((id) => FERTILIZER_ITEMS[id]).find((id) => id != null) ?? 'none'
+  const fertilizerName = fertilizerIds.length === 0 ? null
+    : fertilizerIds.map((id) => catalog.details.items?.[id] ?? id).join(', ')
+
+  const season = isSeason(progress.date.season) ? progress.date.season : 'spring'
+  const outdoors = planted.location === 'Farm'
+  const seasons = outdoors && crop.seasons.length > 0 ? seasonsInARow(crop, season) : 1
+  const daysLeft = Math.max(1, seasons) * DAYS_PER_SEASON - progress.date.day
+  const first = planted.daysToHarvest
+  const regrow = planted.regrowDays ?? crop.regrowDays
+  let harvests = 0
+  if (!planted.dead && first != null && first <= daysLeft) {
+    harvests = 1 + (regrow > 0 ? Math.floor((daysLeft - first) / regrow) : 0)
+  }
+  const { perHarvest } = harvestValue(crop, { ...s, fertilizer })
+  return {
+    planted,
+    crop,
+    name,
+    fertilizer: fertilizerName,
+    harvests,
+    revenue: harvests * perHarvest * planted.tiles,
+    tooLate: outdoors && !planted.dead && first != null && first > daysLeft,
+    thirsty: !planted.watered && !planted.dead && first != null && first > 0,
   }
 }

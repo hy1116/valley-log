@@ -44,7 +44,8 @@ public class ProgressCalculator {
                 save.weather(),
                 save.timeOfDay(),
                 save.itemsOwned(),
-                save.goldenWalnuts());
+                save.goldenWalnuts(),
+                save.crops());
     }
 
     private FarmerProgress farmer(FarmerData data) {
@@ -60,7 +61,8 @@ public class ProgressCalculator {
                 data.skills(),
                 data.itemsShipped() == null ? null : collection(catalog.shipping(), positive(data.itemsShipped())),
                 data.craftingRecipes() == null ? null : crafting(data.craftingRecipes()),
-                data.monstersKilled() == null ? null : monsterGoals(data.monstersKilled()));
+                data.monstersKilled() == null ? null : monsterGoals(data.monstersKilled()),
+                data.professions());
     }
 
     private CraftingProgress crafting(Map<String, Integer> recipes) {

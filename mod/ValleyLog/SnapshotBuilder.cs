@@ -4,6 +4,7 @@ using System.Linq;
 using StardewModdingAPI;
 using StardewValley;
 using StardewValley.Locations;
+using StardewValley.TerrainFeatures;
 using ValleyLog.Sync;
 
 namespace ValleyLog
@@ -39,7 +40,44 @@ namespace ValleyLog
                 // Whole hours: fish times are on the hour, and syncing every 10 game minutes would be wasteful.
                 TimeOfDay: Game1.timeOfDay / 100 * 100,
                 ItemsOwned: ReadItemsOwned(),
-                GoldenWalnuts: ReadGoldenWalnuts()));
+                GoldenWalnuts: ReadGoldenWalnuts(),
+                Crops: ReadCrops()));
+        }
+
+        /// <summary>Locations whose tilled soil is farmland: the farm, the greenhouse and the Ginger Island farm.</summary>
+        private static readonly string[] CropLocations = { "Farm", "Greenhouse", "IslandWest" };
+
+        private static IReadOnlyList<PlantedCrop> ReadCrops()
+        {
+            var tiles = new List<PlantedCrop>();
+            foreach (string name in CropLocations)
+            {
+                GameLocation? location = Game1.getLocationFromName(name);
+                if (location == null) continue;
+                foreach (TerrainFeature feature in location.terrainFeatures.Values)
+                {
+                    if (feature is not HoeDirt { crop: { } crop } dirt || crop.forageCrop.Value) continue;
+                    string? seedId = crop.netSeedIndex.Value;
+                    if (string.IsNullOrEmpty(seedId)) continue;
+                    string? harvestId = string.IsNullOrEmpty(crop.indexOfHarvest.Value) ? null : ItemIds.Unqualify(crop.indexOfHarvest.Value);
+                    tiles.Add(new PlantedCrop(
+                        Location: name,
+                        SeedId: ItemIds.Unqualify(seedId),
+                        HarvestId: harvestId,
+                        Name: harvestId == null ? null : ItemRegistry.GetDataOrErrorItem("(O)" + harvestId).DisplayName,
+                        Price: harvestId != null && Game1.objectData.TryGetValue(harvestId, out var data) ? data.Price : null,
+                        Tiles: 1,
+                        DaysToHarvest: CropTiles.DaysToHarvest(crop.phaseDays.ToList(), crop.currentPhase.Value, crop.dayOfCurrentPhase.Value,
+                            crop.fullyGrown.Value, crop.dead.Value),
+                        RegrowDays: Math.Max(0, crop.GetData()?.RegrowDays ?? 0),
+                        Fertilizer: string.IsNullOrEmpty(dirt.fertilizer.Value)
+                            ? null
+                            : string.Join("|", dirt.fertilizer.Value.Split('|').Select(ItemIds.Unqualify)),
+                        Watered: dirt.isWatered(),
+                        Dead: crop.dead.Value));
+                }
+            }
+            return CropTiles.Group(tiles);
         }
 
         private static GoldenWalnutData ReadGoldenWalnuts()
@@ -138,7 +176,8 @@ namespace ValleyLog
                 Skills: ReadSkills(farmer),
                 ItemsShipped: Sorted(farmer.basicShipped.Pairs, unqualify: true),
                 CraftingRecipes: Sorted(farmer.craftingRecipes.Pairs, unqualify: false),
-                MonstersKilled: Sorted(farmer.stats.specificMonstersKilled, unqualify: false));
+                MonstersKilled: Sorted(farmer.stats.specificMonstersKilled, unqualify: false),
+                Professions: farmer.professions.OrderBy(id => id).ToList());
         }
 
         private static SortedDictionary<string, int> Sorted(IEnumerable<KeyValuePair<string, int>> pairs, bool unqualify)

@@ -5,6 +5,7 @@ import java.util.Map;
 
 import com.valleylog.farm.FarmSnapshot.GameDate;
 import com.valleylog.farm.FarmSnapshot.GoldenWalnutData;
+import com.valleylog.farm.FarmSnapshot.PlantedCrop;
 import com.valleylog.farm.FarmSnapshot.Skills;
 
 /** Progress of a whole save. Museum donations are shared by all farmers; the rest is per farmer. */
@@ -23,7 +24,9 @@ public record SaveProgress(
         /* Objects held in inventories and chests: id → count per quality (normal, silver, gold, iridium); null when unknown. */
         Map<String, List<Integer>> itemsOwned,
         /* Ginger Island's golden walnuts, shared by all farmers; null when unknown. */
-        GoldenWalnutData goldenWalnuts) {
+        GoldenWalnutData goldenWalnuts,
+        /* Planted crops grouped by crop and state, shared by all farmers; null when unknown. */
+        List<PlantedCrop> crops) {
 
     public record FarmerProgress(
             long uniqueId,
@@ -41,7 +44,9 @@ public record SaveProgress(
             /** Recipes crafted at least once (what perfection counts); null when unknown. */
             CraftingProgress crafting,
             /** Adventurer's Guild goals in catalog order; null when unknown. */
-            List<MonsterGoalProgress> monsterGoals) {}
+            List<MonsterGoalProgress> monsterGoals,
+            /** Profession ids (1 Tiller, 4 Artisan, 5 Agriculturist …); null when unknown. */
+            List<Integer> professions) {}
 
     /** @param knownIds recipes learned, crafted or not */
     public record CraftingProgress(CollectionProgress crafted, List<String> knownIds) {}

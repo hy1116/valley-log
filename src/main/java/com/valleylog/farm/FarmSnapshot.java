@@ -29,6 +29,8 @@ import jakarta.validation.constraints.Size;
  * @param itemsOwned   objects held in inventories and storage chests: unqualified id → count per quality
  *                     (normal, silver, gold, iridium); null when unknown (save imports, older clients)
  * @param goldenWalnuts Ginger Island's golden walnuts; null when unknown (older clients and saves)
+ * @param crops        crops planted on the farm, in the greenhouse and on the Ginger Island farm, grouped by crop and
+ *                     state; null when unknown (older clients)
  */
 public record FarmSnapshot(
         Instant capturedAt,
@@ -44,7 +46,36 @@ public record FarmSnapshot(
         @Size(max = 16) String weather,
         @Min(0) @Max(2600) Integer timeOfDay,
         @Size(max = 3000) Map<@Size(max = 64) String, @NotNull @Size(min = 4, max = 4) List<@NotNull @Min(0) Integer>> itemsOwned,
-        @Valid GoldenWalnutData goldenWalnuts) {
+        @Valid GoldenWalnutData goldenWalnuts,
+        @Size(max = 500) List<@NotNull @Valid PlantedCrop> crops) {
+
+    /**
+     * Tilled tiles with the same crop in the same state, in one location.
+     *
+     * @param location      Farm, Greenhouse or IslandWest (the Ginger Island farm)
+     * @param seedId        unqualified seed id (the key of the game's Data/Crops)
+     * @param harvestId     unqualified id of the harvest; null when unknown
+     * @param name          harvest name in the player's language, so modded crops are readable; null for save imports
+     * @param price         base sell price of the harvest; null for save imports
+     * @param tiles         number of tiles
+     * @param daysToHarvest days until it can be harvested if watered every day (0 = ready); null when dead
+     * @param regrowDays    days between harvests after the first, or 0; null for save imports
+     * @param fertilizer    unqualified fertilizer id ("368"), several joined by "|"; null when none
+     * @param watered       watered today
+     * @param dead          withered, e.g. out of season
+     */
+    public record PlantedCrop(
+            @NotBlank @Size(max = 32) String location,
+            @NotBlank @Size(max = 64) String seedId,
+            @Size(max = 64) String harvestId,
+            @Size(max = 100) String name,
+            @Min(0) Integer price,
+            @Min(1) int tiles,
+            @Min(0) Integer daysToHarvest,
+            @Min(0) Integer regrowDays,
+            @Size(max = 64) String fertilizer,
+            boolean watered,
+            boolean dead) {}
 
     /**
      * Shared by all players.
@@ -89,6 +120,7 @@ public record FarmSnapshot(
  * @param itemsShipped         unqualified item id → number shipped; null when unknown (older clients)
  * @param craftingRecipes      learned crafting recipe name → times crafted; null when unknown (older clients)
  * @param monstersKilled       internal monster name → number killed; null when unknown (older clients)
+     * @param professions          profession ids the game uses (1 Tiller, 4 Artisan, 5 Agriculturist …); null when unknown
      */
     public record FarmerData(
             long uniqueId,
@@ -103,7 +135,8 @@ public record FarmSnapshot(
             @Valid Skills skills,
             @Size(max = 3000) Map<@Size(max = 64) String, Integer> itemsShipped,
             @Size(max = 1000) Map<@Size(max = 100) String, Integer> craftingRecipes,
-            @Size(max = 1000) Map<@Size(max = 64) String, Integer> monstersKilled) {}
+            @Size(max = 1000) Map<@Size(max = 64) String, Integer> monstersKilled,
+            @Size(max = 100) List<@NotNull Integer> professions) {}
 
     public record Skills(
             @NotNull @Valid Skill farming,
@@ -118,6 +151,6 @@ public record FarmSnapshot(
 
     public FarmSnapshot withCapturedAt(Instant time) {
         return new FarmSnapshot(time, gameVersion, farmName, date, farmers, museumDonations, smapiVersion, mods, installId,
-                communityCenter, weather, timeOfDay, itemsOwned, goldenWalnuts);
+                communityCenter, weather, timeOfDay, itemsOwned, goldenWalnuts, crops);
     }
 }

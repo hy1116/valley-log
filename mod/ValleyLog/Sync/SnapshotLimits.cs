@@ -54,8 +54,22 @@ namespace ValleyLog.Sync
                     Held = Math.Clamp(snapshot.GoldenWalnuts.Held, 0, MaxWalnuts),
                     LimitedDrops = Limit(snapshot.GoldenWalnuts.LimitedDrops, MaxWalnutSources),
                 },
+                Crops = snapshot.Crops?
+                    .Where(c => IsValidKey(c.Location, MaxShortTextLength) && IsValidKey(c.SeedId, MaxKeyLength)
+                        && (c.HarvestId == null || IsValidKey(c.HarvestId, MaxKeyLength)) && c.Tiles > 0)
+                    .Take(MaxCropGroups)
+                    .Select(c => c with
+                    {
+                        Name = Truncate(c.Name, MaxNameLength),
+                        Fertilizer = Truncate(c.Fertilizer, MaxKeyLength),
+                    })
+                    .ToList(),
             };
         }
+
+        /// <summary>Groups of tiles with the same crop and state; a farm rarely has more than a few dozen.</summary>
+        public const int MaxCropGroups = 500;
+        public const int MaxProfessions = 100;
 
         /// <summary>Mods can add walnuts, but not this many.</summary>
         public const int MaxWalnuts = 1000;
@@ -101,6 +115,7 @@ namespace ValleyLog.Sync
                 ItemsShipped = farmer.ItemsShipped == null ? null : Limit(farmer.ItemsShipped, MaxShippedEntries),
                 CraftingRecipes = farmer.CraftingRecipes == null ? null : Limit(farmer.CraftingRecipes, MaxEntries, MaxRecipeNameLength),
                 MonstersKilled = farmer.MonstersKilled == null ? null : Limit(farmer.MonstersKilled),
+                Professions = farmer.Professions?.Take(MaxProfessions).ToList(),
             };
         }
 

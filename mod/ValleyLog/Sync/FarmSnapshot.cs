@@ -19,7 +19,35 @@ namespace ValleyLog.Sync
         string? Weather = null,
         int? TimeOfDay = null,
         IReadOnlyDictionary<string, IReadOnlyList<int>>? ItemsOwned = null,
-        GoldenWalnutData? GoldenWalnuts = null);
+        GoldenWalnutData? GoldenWalnuts = null,
+        IReadOnlyList<PlantedCrop>? Crops = null);
+
+    /// <summary>
+    /// Tilled tiles with the same crop in the same state, in one location.
+    /// </summary>
+    /// <param name="Location">Farm, Greenhouse or IslandWest (the Ginger Island farm).</param>
+    /// <param name="SeedId">Unqualified seed id (the key of Data/Crops).</param>
+    /// <param name="HarvestId">Unqualified id of the harvest.</param>
+    /// <param name="Name">Harvest name in the game's language, so modded crops have a readable name.</param>
+    /// <param name="Price">Base sell price of the harvest.</param>
+    /// <param name="Tiles">Number of tiles.</param>
+    /// <param name="DaysToHarvest">Days until it can be harvested if watered every day (0 = ready); null when dead.</param>
+    /// <param name="RegrowDays">Days between harvests after the first, or 0.</param>
+    /// <param name="Fertilizer">Unqualified fertilizer id(s), e.g. "368"; null when none.</param>
+    /// <param name="Watered">Watered today.</param>
+    /// <param name="Dead">Withered (e.g. out of season).</param>
+    public sealed record PlantedCrop(
+        string Location,
+        string SeedId,
+        string? HarvestId,
+        string? Name,
+        int? Price,
+        int Tiles,
+        int? DaysToHarvest,
+        int RegrowDays,
+        string? Fertilizer,
+        bool Watered,
+        bool Dead);
 
     /// <summary>Ginger Island's golden walnuts, shared by all players.</summary>
     /// <param name="Found">Walnuts found so far (130 in the base game).</param>
@@ -53,6 +81,7 @@ namespace ValleyLog.Sync
     /// <param name="MonstersKilled">Internal monster name → number killed (the Adventurer's Guild goals).</param>
     /// <param name="RecipesCooked">Unqualified dish id → times cooked.</param>
     /// <param name="Skills">Skill levels without food or equipment buffs.</param>
+    /// <param name="Professions">Profession ids the game uses (1 Tiller, 4 Artisan, 5 Agriculturist, …).</param>
     public sealed record FarmerData(
         long UniqueId,
         string Name,
@@ -66,7 +95,8 @@ namespace ValleyLog.Sync
         Skills? Skills = null,
         IReadOnlyDictionary<string, int>? ItemsShipped = null,
         IReadOnlyDictionary<string, int>? CraftingRecipes = null,
-        IReadOnlyDictionary<string, int>? MonstersKilled = null);
+        IReadOnlyDictionary<string, int>? MonstersKilled = null,
+        IReadOnlyList<int>? Professions = null);
 
     public sealed record Skills(Skill Farming, Skill Fishing, Skill Foraging, Skill Mining, Skill Combat, Skill Luck);
 

@@ -2,6 +2,8 @@ package com.valleylog.save;
 
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -9,6 +11,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.IntFunction;
+import java.util.stream.Collectors;
 
 import javax.xml.stream.XMLInputFactory;
 import javax.xml.stream.XMLStreamConstants;
@@ -22,6 +25,7 @@ import com.valleylog.farm.FarmSnapshot.CommunityCenterData;
 import com.valleylog.farm.FarmSnapshot.FarmerData;
 import com.valleylog.farm.FarmSnapshot.GameDate;
 import com.valleylog.farm.FarmSnapshot.GoldenWalnutData;
+import com.valleylog.farm.FarmSnapshot.PlantedCrop;
 import com.valleylog.farm.FarmSnapshot.Skill;
 import com.valleylog.farm.FarmSnapshot.Skills;
 
@@ -64,12 +68,23 @@ public class SaveFileParser {
         XmlNode bundleData = null;
         XmlNode bundleProgress = null;
         XmlNode limitedNutDrops = null;
+        // The location being read (SaveGame/locations/GameLocation) and its tilled soil.
+        String locationName = null;
+        XmlNode terrainFeatures = null;
+        List<PlantedCrop> cropTiles = new ArrayList<>();
 
         List<String> path = new ArrayList<>();
         while (reader.hasNext()) {
             int event = reader.next();
             if (event == XMLStreamConstants.END_ELEMENT) {
-                path.removeLast();
+                String ended = path.removeLast();
+                if (path.size() == 2 && ended.equals("GameLocation")) {
+                    if (terrainFeatures != null && CROP_LOCATIONS.contains(locationName)) {
+                        cropTiles.addAll(readCropTiles(locationName, terrainFeatures));
+                    }
+                    locationName = null;
+                    terrainFeatures = null;
+                }
                 continue;
             }
             if (event != XMLStreamConstants.START_ELEMENT) {
@@ -93,6 +108,10 @@ public class SaveFileParser {
                 bundleData = readSubtree(reader); // 1.6: the save's (possibly remixed or modded) bundles
             } else if (name.equals("bundles") && path.contains("locations")) {
                 bundleProgress = readSubtree(reader); // inside the CommunityCenter location
+            } else if (depth == 4 && inLocation(path) && name.equals("name")) {
+                locationName = reader.getElementText();
+            } else if (depth == 4 && inLocation(path) && name.equals("terrainFeatures")) {
+                terrainFeatures = readSubtree(reader);
             } else if (depth == 2 && name.equals("limitedNutDrops")) {
                 limitedNutDrops = readSubtree(reader);
             } else if (depth == 2 && ROOT_FIELDS.contains(name)) {
@@ -120,7 +139,98 @@ public class SaveFileParser {
         String farmName = player.childText("farmName").orElse("");
         return new FarmSnapshot(null, rootFields.get("gameVersion"), farmName, date, List.copyOf(farmers), Set.copyOf(museum),
                 null, null, null, communityCenter(bundleData, bundleProgress, player), weather(rootFields), null, null,
-                goldenWalnuts(rootFields, limitedNutDrops));
+                goldenWalnuts(rootFields, limitedNutDrops), groupCrops(cropTiles));
+    }
+
+    /** Locations whose tilled soil is farmland: the farm, the greenhouse and the Ginger Island farm. */
+    private static final Set<String> CROP_LOCATIONS = Set.of("Farm", "Greenhouse", "IslandWest");
+
+    private static boolean inLocation(List<String> path) {
+        return path.size() == 3 && path.get(1).equals("locations") && path.get(2).equals("GameLocation");
+    }
+
+    /**
+     * {@code <terrainFeatures><item><key><Vector2>..</key><value><TerrainFeature xsi:type="HoeDirt"><state>1</state>
+     * <fertilizer>(O)368</fertilizer><crop><phaseDays><int>1</int>..</phaseDays><currentPhase>..}: one entry per tile.
+     */
+    private static List<PlantedCrop> readCropTiles(String location, XmlNode terrainFeatures) {
+        List<PlantedCrop> tiles = new ArrayList<>();
+        for (XmlNode item : terrainFeatures.children("item")) {
+            Optional<XmlNode> dirt = item.child("value").flatMap(XmlNode::firstChild)
+                    .filter(f -> "HoeDirt".equals(f.attributes().get("type")));
+            Optional<XmlNode> crop = dirt.flatMap(d -> d.child("crop"));
+            if (crop.isEmpty() || crop.get().childText("forageCrop").filter("true"::equals).isPresent()) {
+                continue;
+            }
+            Optional<String> seedId = crop.get().childText("netSeedIndex").map(SaveFileParser::unqualify);
+            if (seedId.isEmpty()) {
+                continue;
+            }
+            boolean dead = crop.get().childText("dead").filter("true"::equals).isPresent();
+            List<Integer> phaseDays = crop.get().child("phaseDays")
+                    .map(p -> p.children("int").stream().map(XmlNode::text).map(SaveFileParser::parseInt).toList())
+                    .orElse(List.of());
+            tiles.add(new PlantedCrop(
+                    location,
+                    seedId.get(),
+                    crop.get().childText("indexOfHarvest").map(SaveFileParser::unqualify).orElse(null),
+                    null,
+                    null,
+                    1,
+                    daysToHarvest(phaseDays,
+                            crop.get().childText("currentPhase").map(SaveFileParser::parseInt).orElse(0),
+                            crop.get().childText("dayOfCurrentPhase").map(SaveFileParser::parseInt).orElse(0),
+                            crop.get().childText("fullyGrown").filter("true"::equals).isPresent(),
+                            dead),
+                    null,
+                    // 1.5 saves write 0 for none.
+                    dirt.get().childText("fertilizer").filter(f -> !f.equals("0")).map(f -> Arrays.stream(f.split("\\|")).map(SaveFileParser::unqualify)
+                            .collect(Collectors.joining("|"))).orElse(null),
+                    dirt.get().childText("state").filter("1"::equals).isPresent(),
+                    dead));
+        }
+        return tiles;
+    }
+
+    /**
+     * Days until harvest if watered daily, as the mod counts them (CropTiles.DaysToHarvest): the last phase is the
+     * grown one, and a grown crop that regrows counts its day of the phase down to 0.
+     */
+    static Integer daysToHarvest(List<Integer> phaseDays, int currentPhase, int dayOfCurrentPhase, boolean fullyGrown, boolean dead) {
+        if (dead) {
+            return null;
+        }
+        int last = phaseDays.size() - 1;
+        if (currentPhase >= last) {
+            return fullyGrown ? Math.max(0, dayOfCurrentPhase) : 0;
+        }
+        int days = Math.max(0, phaseDays.get(currentPhase) - dayOfCurrentPhase);
+        for (int i = currentPhase + 1; i < last; i++) {
+            days += phaseDays.get(i);
+        }
+        return days;
+    }
+
+    /** Counts equal tiles, as the mod does; null when the save has no tilled soil with crops. */
+    private static List<PlantedCrop> groupCrops(List<PlantedCrop> tiles) {
+        if (tiles.isEmpty()) {
+            return null;
+        }
+        Map<PlantedCrop, Integer> counts = new LinkedHashMap<>();
+        for (PlantedCrop tile : tiles) {
+            counts.merge(withTiles(tile, 0), tile.tiles(), Integer::sum);
+        }
+        return counts.entrySet().stream()
+                .map(e -> withTiles(e.getKey(), e.getValue()))
+                .sorted(Comparator.comparing(PlantedCrop::location)
+                        .thenComparing(c -> c.daysToHarvest() == null ? Integer.MAX_VALUE : c.daysToHarvest())
+                        .thenComparing(PlantedCrop::seedId))
+                .toList();
+    }
+
+    private static PlantedCrop withTiles(PlantedCrop c, int tiles) {
+        return new PlantedCrop(c.location(), c.seedId(), c.harvestId(), c.name(), c.price(), tiles, c.daysToHarvest(),
+                c.regrowDays(), c.fertilizer(), c.watered(), c.dead());
     }
 
     /** {@code <goldenWalnutsFound>}, {@code <goldenWalnuts>} and {@code <limitedNutDrops>} at the root; older saves have none. */
@@ -193,7 +303,10 @@ public class SaveFileParser {
                 readSkills(farmer),
                 readIntDictionary(farmer, "basicShipped"),
                 readIntDictionary(farmer, "craftingRecipes"),
-                farmer.child("stats").map(stats -> readIntDictionary(stats, "specificMonstersKilled")).orElse(Map.of()));
+                farmer.child("stats").map(stats -> readIntDictionary(stats, "specificMonstersKilled")).orElse(Map.of()),
+                farmer.child("professions")
+                        .map(p -> p.children("int").stream().map(XmlNode::text).map(SaveFileParser::parseInt).toList())
+                        .orElse(List.of()));
     }
 
     /** {@code <farmingLevel>} etc., and {@code <experiencePoints>} as six {@code <int>} in skill order. */

@@ -100,6 +100,28 @@ export interface SaveProgress {
   itemsOwned?: Record<string, number[]> | null
   /** Ginger Island's golden walnuts, shared by all farmers; null when unknown. */
   goldenWalnuts?: GoldenWalnuts | null
+  /** Planted crops grouped by crop and state; null when unknown. */
+  crops?: PlantedCrop[] | null
+}
+
+/** Tilled tiles with the same crop in the same state, in one location. */
+export interface PlantedCrop {
+  /** Farm, Greenhouse or IslandWest (the Ginger Island farm). */
+  location: string
+  seedId: string
+  harvestId: string | null
+  /** Harvest name from the game, for modded crops; null for save imports. */
+  name: string | null
+  price: number | null
+  tiles: number
+  /** Days until harvest if watered daily (0 = ready); null when dead. */
+  daysToHarvest: number | null
+  /** Null for save imports: the catalog has it. */
+  regrowDays: number | null
+  /** Fertilizer item id(s) joined by "|"; null when none. */
+  fertilizer: string | null
+  watered: boolean
+  dead: boolean
 }
 
 export interface GoldenWalnuts {

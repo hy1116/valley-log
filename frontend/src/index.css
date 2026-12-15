@@ -449,6 +449,7 @@ a.bundle-item:hover { background: var(--hover); }
 .calc-table tr.dim td { color: var(--muted); }
 .calc-crop { font-weight: 500; margin-right: 0.4rem; }
 .calc-sub { display: block; }
+.warn-text { display: inline-block; margin-right: 0.5rem; color: var(--warning-fg); font-weight: 500; }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 860px) {

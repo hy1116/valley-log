@@ -52,6 +52,12 @@ namespace ValleyLog.Tests
             Assert.Equal(42, walnuts.GetProperty("found").GetInt32());
             Assert.Equal(7, walnuts.GetProperty("held").GetInt32());
             Assert.Equal(3, walnuts.GetProperty("limitedDrops").GetProperty("IslandFishing").GetInt32());
+            Assert.Equal(5, farmer.GetProperty("professions")[1].GetInt32());
+            JsonElement crop = root.GetProperty("crops")[0];
+            Assert.Equal("472", crop.GetProperty("seedId").GetString());
+            Assert.Equal(12, crop.GetProperty("tiles").GetInt32());
+            Assert.Equal(2, crop.GetProperty("daysToHarvest").GetInt32());
+            Assert.True(crop.GetProperty("watered").GetBoolean());
         }
 
         [Fact]
@@ -314,6 +320,43 @@ namespace ValleyLog.Tests
         }
     }
 
+    public class CropTilesTests
+    {
+        private static readonly int[] Parsnip = { 1, 1, 1, 1, 99999 };
+
+        [Theory]
+        [InlineData(0, 0, false, 4)] // just planted
+        [InlineData(1, 1, false, 2)] // a day into phase 2: its last day, then two more phases
+        [InlineData(4, 0, false, 0)] // grown
+        [InlineData(4, 3, true, 3)]  // harvested, regrows in 3 days
+        [InlineData(4, 0, true, 0)]  // regrown
+        public void CountsDaysToHarvest(int phase, int day, bool fullyGrown, int expected)
+        {
+            Assert.Equal(expected, CropTiles.DaysToHarvest(Parsnip, phase, day, fullyGrown, dead: false));
+        }
+
+        [Fact]
+        public void DeadCropsHaveNoHarvest()
+        {
+            Assert.Null(CropTiles.DaysToHarvest(Parsnip, 2, 0, false, dead: true));
+        }
+
+        [Fact]
+        public void GroupsEqualTiles()
+        {
+            PlantedCrop Tile(string seed, int days, bool watered) =>
+                new("Farm", seed, "24", "파스닙", 35, 1, days, 0, "368", watered, false);
+
+            IReadOnlyList<PlantedCrop> groups = CropTiles.Group(new[]
+            {
+                Tile("472", 2, true), Tile("472", 2, true), Tile("472", 2, false), Tile("472", 1, true), Tile("472", 2, true),
+            });
+
+            Assert.Equal(new[] { (1, true, 1), (2, false, 1), (2, true, 3) },
+                groups.Select(g => (g.DaysToHarvest ?? -1, g.Watered, g.Tiles)));
+        }
+    }
+
     internal static class Snapshots
     {
         public static FarmSnapshot Sample(int fish)
@@ -333,7 +376,8 @@ namespace ValleyLog.Tests
                     Mining: new Skill(4, 1500), Combat: new Skill(1, 150), Luck: new Skill(0, 0)),
                 ItemsShipped: new SortedDictionary<string, int>(StringComparer.Ordinal) { ["24"] = 15 },
                 CraftingRecipes: new SortedDictionary<string, int>(StringComparer.Ordinal) { ["Chest"] = 3, ["Sprinkler"] = 0 },
-                MonstersKilled: new SortedDictionary<string, int>(StringComparer.Ordinal) { ["Green Slime"] = 65 });
+                MonstersKilled: new SortedDictionary<string, int>(StringComparer.Ordinal) { ["Green Slime"] = 65 },
+                Professions: new[] { 1, 5 });
             return new FarmSnapshot(
                 CapturedAt: new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero),
                 GameVersion: "1.6.15",
@@ -364,7 +408,8 @@ namespace ValleyLog.Tests
                 Weather: "rainy",
                 TimeOfDay: 1400,
                 ItemsOwned: new SortedDictionary<string, IReadOnlyList<int>>(StringComparer.Ordinal) { ["24"] = new[] { 3, 0, 2, 0 } },
-                GoldenWalnuts: new GoldenWalnutData(42, 7, new SortedDictionary<string, int>(StringComparer.Ordinal) { ["IslandFishing"] = 3 }));
+                GoldenWalnuts: new GoldenWalnutData(42, 7, new SortedDictionary<string, int>(StringComparer.Ordinal) { ["IslandFishing"] = 3 }),
+                Crops: new[] { new PlantedCrop("Farm", "472", "24", "파스닙", 35, 12, 2, 0, "368", true, false) });
         }
     }
 }

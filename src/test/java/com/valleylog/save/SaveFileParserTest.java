@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
@@ -13,6 +14,7 @@ import org.junit.jupiter.api.Test;
 import com.valleylog.farm.FarmSnapshot;
 import com.valleylog.farm.FarmSnapshot.FarmerData;
 import com.valleylog.farm.FarmSnapshot.GameDate;
+import com.valleylog.farm.FarmSnapshot.PlantedCrop;
 
 class SaveFileParserTest {
 
@@ -52,6 +54,24 @@ class SaveFileParserTest {
 
         assertThat(save.goldenWalnuts()).isEqualTo(
                 new FarmSnapshot.GoldenWalnutData(37, 4, Map.of("IslandFishing", 2, "VolcanoMining", 5)));
+
+        assertThat(host.professions()).containsExactly(1, 5);
+        // The farm's location name comes after its soil here; Town's soil is not farmland.
+        assertThat(save.crops()).containsExactly(
+                new PlantedCrop("Farm", "472", "24", null, null, 1, 0, null, null, false, false),
+                new PlantedCrop("Farm", "472", "24", null, null, 2, 3, null, "368", true, false),
+                new PlantedCrop("Farm", "472", "24", null, null, 1, null, null, null, false, true),
+                new PlantedCrop("Greenhouse", "478", "252", null, null, 1, 2, null, null, true, false));
+    }
+
+    @Test
+    void countsDaysToHarvestLikeTheMod() {
+        List<Integer> parsnip = List.of(1, 1, 1, 1, 99999);
+        assertThat(SaveFileParser.daysToHarvest(parsnip, 0, 0, false, false)).isEqualTo(4);
+        assertThat(SaveFileParser.daysToHarvest(parsnip, 1, 1, false, false)).isEqualTo(2);
+        assertThat(SaveFileParser.daysToHarvest(parsnip, 4, 0, false, false)).isZero();
+        assertThat(SaveFileParser.daysToHarvest(parsnip, 4, 3, true, false)).isEqualTo(3);
+        assertThat(SaveFileParser.daysToHarvest(parsnip, 2, 0, false, true)).isNull();
     }
 
     @Test
@@ -64,6 +84,7 @@ class SaveFileParserTest {
         assertThat(save.farmers().getFirst().recipesCooked()).isEqualTo(Map.of("194", 2));
         assertThat(save.museumDonations()).containsExactly("101");
         assertThat(save.goldenWalnuts()).as("no walnuts in this save").isNull();
+        assertThat(save.crops()).isNull();
     }
 
     @Test
