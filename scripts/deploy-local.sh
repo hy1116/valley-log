@@ -16,6 +16,12 @@ if [[ "${1:-}" == "--stop" ]]; then
   exit 0
 fi
 
+# One deploy at a time: a push can start one (scripts/auto-deploy.sh) while another runs. The second waits.
+if [[ -z "${VALLEYLOG_DEPLOY_LOCKED:-}" ]]; then
+  mkdir -p "$APP_DIR"
+  VALLEYLOG_DEPLOY_LOCKED=1 exec lockf -k "$APP_DIR/deploy.lock" "$REPO/scripts/deploy-local.sh" "$@"
+fi
+
 find_java21() {
   local candidate
   for candidate in "${JAVA21_HOME:-}" "$(/usr/libexec/java_home -v 21 2>/dev/null || true)" "$HOME"/.gradle/jdks/*21*/*/Contents/Home "$HOME"/.gradle/jdks/*21*; do
@@ -39,6 +45,8 @@ if [[ "${1:-}" != "--no-pull" ]]; then
 fi
 
 JAVA="$(find_java21)"
+export JAVA_HOME="${JAVA%/bin/java}"
+COMMIT="$(git -C "$REPO" rev-parse --short HEAD)"
 
 echo "Building..."
 (cd "$REPO" && ./gradlew bootJar -q)
@@ -69,6 +77,8 @@ cat > "$PLIST" <<PLIST
       <string>$APP_DIR/valley-log.jar</string>
       <string>--server.port=$PORT</string>
       <string>--valleylog.mod.dist-dir=$REPO/mod/dist</string>
+      <string>--valleylog.deploy.dir=$APP_DIR</string>
+      <string>--info.commit=$COMMIT</string>
     </array>
     <key>WorkingDirectory</key>
     <string>$APP_DIR</string>

@@ -9,6 +9,7 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -59,12 +60,26 @@ class ModPackageServiceTest {
     }
 
     @Test
+    void offersTheHighestVersionWhateverTheFileTimes() throws IOException {
+        for (String version : new String[] {"1.10.0", "1.9.2", "1.2.0"}) {
+            writeTemplate("ValleyLog " + version + ".zip", Map.of("ValleyLog/manifest.json", "{\"Version\":\"" + version + "\"}"));
+        }
+        Files.setLastModifiedTime(dist.resolve("ValleyLog 1.10.0.zip"), FileTime.fromMillis(0));
+
+        assertThat(service().latestVersion()).isEqualTo("1.10.0");
+    }
+
+    @Test
     void unavailableUntilBuilt() {
         assertThatThrownBy(() -> service().latestVersion()).isInstanceOf(ModPackageUnavailableException.class);
     }
 
     private void writeTemplate(Map<String, String> entries) throws IOException {
-        try (OutputStream file = Files.newOutputStream(dist.resolve("ValleyLog 1.2.0.zip")); var out = new ZipOutputStream(file)) {
+        writeTemplate("ValleyLog 1.2.0.zip", entries);
+    }
+
+    private void writeTemplate(String name, Map<String, String> entries) throws IOException {
+        try (OutputStream file = Files.newOutputStream(dist.resolve(name)); var out = new ZipOutputStream(file)) {
             for (var entry : entries.entrySet()) {
                 out.putNextEntry(new ZipEntry(entry.getKey()));
                 out.write(entry.getValue().getBytes(StandardCharsets.UTF_8));

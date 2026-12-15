@@ -6,7 +6,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
  * @param distDir   directory holding the mod zip built by SMAPI's ModBuildConfig ({@code ValleyLog *.zip});
- *                  the newest one is used as the template for personalized downloads
+ *                  the highest version is used as the template for personalized downloads
  * @param publicUrl server URL written into the mod's config.json; derived from the request when blank
  */
 @ConfigurationProperties("valleylog.mod")

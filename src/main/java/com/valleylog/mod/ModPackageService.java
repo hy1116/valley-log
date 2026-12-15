@@ -8,10 +8,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.FileTime;
 import java.security.SecureRandom;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
@@ -166,11 +168,18 @@ public class ModPackageService {
         try (Stream<Path> files = Files.list(dir)) {
             return files
                     .filter(p -> fileName(p.toString()).startsWith("ValleyLog") && p.toString().endsWith(".zip"))
-                    .max(Comparator.comparing(ModPackageService::lastModified))
+                    .max(Comparator.comparing(ModPackageService::version, Arrays::compare)
+                            .thenComparing(ModPackageService::lastModified))
                     .orElseThrow(() -> new ModPackageUnavailableException("The mod has not been built on this server yet"));
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+    }
+
+    /** The numbers in "ValleyLog 1.10.0.zip". File times do not tell which is newest: a git clone sets them all to now. */
+    private static int[] version(Path path) {
+        return Pattern.compile("\\d{1,9}").matcher(fileName(path.toString())).results()
+                .mapToInt(m -> Integer.parseInt(m.group())).toArray();
     }
 
     private static FileTime lastModified(Path path) {

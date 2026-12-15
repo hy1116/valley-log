@@ -24,6 +24,10 @@ spring:
       resolve-lazily: true
 
 management:
+  # /actuator/info shows info.commit, the deployed commit (set by scripts/deploy-local.sh).
+  info:
+    env:
+      enabled: true
   endpoints:
     web:
       exposure:
