@@ -16,4 +16,9 @@ class SpaController {
     String guides() {
         return "forward:/index.html";
     }
+
+    @GetMapping("/feedback")
+    String feedback() {
+        return "forward:/index.html";
+    }
 }

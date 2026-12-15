@@ -420,6 +420,8 @@ export interface Guide {
   updatedAt: string
 }
 
+export type FeedbackCategory = 'bug' | 'idea' | 'other'
+
 export interface GuidePage {
   items: GuideSummary[]
   page: number
@@ -538,6 +540,16 @@ export const api = {
   },
 
   /** Prices by unqualified item id; only the price search needs them. */
+  /** Sends a message only the operator can read; {@code page} is the path it is about. */
+  sendFeedback: async (message: { category: FeedbackCategory; body: string; contact: string | null; page: string | null }) => {
+    const response = await fetch('/api/feedback', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(message),
+    })
+    if (!response.ok) throw new ApiError(response.status, response.statusText)
+  },
+
   getPrices: () => request<Record<string, PriceEntry>>('/api/catalog/prices'),
 
   getCatalog: async (): Promise<Catalog> => {

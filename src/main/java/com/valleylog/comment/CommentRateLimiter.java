@@ -11,7 +11,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.stereotype.Component;
 
 /**
- * Limits how many comments and guides one client (by IP address) can post in a time window, so anonymous
+ * Limits how many comments, guides and feedback messages one client (by IP address) can post in a time window, so anonymous
  * posting cannot flood the pages. In memory: limits reset when the server restarts, which is fine for this purpose.
  */
 @Component

@@ -66,7 +66,10 @@ export default function HomePage() {
     <div className="home">
       <header className="home-nav">
         <Link to="/" className="brand"><Sprout size={20} /> Valley Log</Link>
-        <Link to="/guides" className="home-nav-link">공략 게시판</Link>
+        <nav className="home-nav-links">
+          <Link to="/guides" className="home-nav-link">공략 게시판</Link>
+          <Link to="/feedback" state={{ from: '/' }} className="home-nav-link">피드백</Link>
+        </nav>
       </header>
 
       <section className="hero">

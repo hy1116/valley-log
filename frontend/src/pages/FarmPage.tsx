@@ -1,6 +1,6 @@
-import { ArrowRight, Cake, Check, ChevronLeft, ChevronRight, Clock, Coins, CookingPot, Download, Fish, Gift, Hammer, Heart, House, Backpack, BookOpen, Landmark, LayoutDashboard, Menu, Nut, Package, Puzzle, Search, Sprout, Store, Swords, TrendingUp, Truck, Wheat, X, type LucideIcon } from 'lucide-react'
+import { ArrowRight, Cake, Check, ChevronLeft, ChevronRight, Clock, Coins, CookingPot, Download, Fish, Gift, Hammer, Heart, House, Backpack, BookOpen, Landmark, LayoutDashboard, Menu, MessageSquare, Nut, Package, Puzzle, Search, Sprout, Store, Swords, TrendingUp, Truck, Wheat, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { Link, NavLink, useParams, useSearchParams } from 'react-router'
+import { Link, NavLink, useLocation, useParams, useSearchParams } from 'react-router'
 import { ApiError, MOD_UPDATE_URL, api, type Catalog, type FarmerProgress, type InstalledMod, type SaveProgress } from '../api'
 import Filters from '../components/Filters'
 import { STATUS_FILTERS, matches, type StatusFilter } from '../filters'
@@ -79,6 +79,7 @@ export default function FarmPage() {
 const DETAIL_SECTIONS: Section[] = ['fish', 'cooking', 'museum', 'friends', 'shipping', 'crafting']
 
 function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: Section; itemId?: string }) {
+  const { pathname } = useLocation()
   const { farm, status, error } = useLiveFarm(farmId)
   const [catalog, setCatalog] = useState<Catalog | null>(null)
   const [farmerIndex, setFarmerIndex] = useState(0)
@@ -188,6 +189,9 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
             ))}
           </nav>
           <div className="side-footer">
+            <Link to="/feedback" state={{ from: pathname }} className="nav-item side-feedback" title={collapsed ? '피드백 보내기' : undefined}>
+              <MessageSquare size={16} /><span>피드백 보내기</span>
+            </Link>
             <LiveBadge status={status} />
             <span className="muted small">동기화 {formatAgo(farm?.lastReceivedAt ?? null, now)}</span>
             {farm?.installId && <span className="muted small mono" title="SMAPI 콘솔에 표시되는 설치 ID">{farm.installId}</span>}
