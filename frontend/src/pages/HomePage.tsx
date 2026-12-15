@@ -1,9 +1,9 @@
-import { ArrowRight, Check, Copy, Download, Radio, Sprout } from 'lucide-react'
+import { ArrowRight, Check, Copy, Download, Radio, Sprout, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { ApiError, api, type CreatedFarm } from '../api'
 import InstallSteps from '../components/InstallSteps'
-import { loadRecentFarms } from '../recentFarms'
+import { forgetFarm, loadRecentFarms } from '../recentFarms'
 import { SECTIONS } from '../sections'
 
 interface Registration {
@@ -28,7 +28,7 @@ export default function HomePage() {
   const [registration, setRegistration] = useState<Registration | null>(null)
   const [working, setWorking] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const recent = loadRecentFarms()
+  const [recent, setRecent] = useState(loadRecentFarms)
 
   async function register() {
     setWorking(true)
@@ -96,7 +96,7 @@ export default function HomePage() {
           <section className="card stack">
             <div>
               <h2 className="title-sm">최근 본 농장</h2>
-              <p className="muted small">이 브라우저에서 열어 본 농장이에요.</p>
+              <p className="muted small">이 브라우저에서 열어 본 농장이에요. 목록에서 지워도 농장은 그대로 있어요.</p>
             </div>
             <ul className="link-list">
               {recent.map((farm) => (
@@ -105,6 +105,10 @@ export default function HomePage() {
                     <span>{farm.name ?? farm.id}</span>
                     <ArrowRight size={14} />
                   </Link>
+                  <button type="button" className="link-remove" onClick={() => setRecent(forgetFarm(farm.id))}
+                    aria-label={`${farm.name ?? farm.id} 목록에서 삭제`} title="목록에서 삭제">
+                    <X size={14} />
+                  </button>
                 </li>
               ))}
             </ul>

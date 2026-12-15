@@ -175,9 +175,14 @@ button, input, select { font: inherit; color: inherit; }
 .home-hint a { text-decoration: underline; }
 .link-list { list-style: none; padding: 0; margin: 0; border: 1px solid var(--border); border-radius: var(--radius-sm); }
 .link-list li + li { border-top: 1px solid var(--border); }
-.link-list a { display: flex; justify-content: space-between; align-items: center; padding: 0.55rem 0.75rem; color: var(--fg); }
+.link-list li { display: flex; }
+.link-list a { flex: 1; min-width: 0; display: flex; justify-content: space-between; align-items: center; padding: 0.55rem 0.75rem; color: var(--fg); }
 .link-list a:hover { background: var(--hover); }
-.link-list svg { color: var(--muted); }
+.link-list a span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.link-list svg { flex: none; color: var(--muted); }
+.link-remove { display: grid; place-items: center; width: 2.5rem; padding: 0; border: 0; border-left: 1px solid var(--border); background: none; cursor: pointer; }
+.link-remove:hover { background: var(--hover); }
+.link-remove:hover svg { color: var(--fg); }
 
 /* ---------- Dashboard layout ---------- */
 .layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: 100vh; }
