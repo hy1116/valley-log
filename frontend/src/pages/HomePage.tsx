@@ -2,6 +2,7 @@ import { ArrowRight, Check, CookingPot, Copy, Download, Fish, Heart, Landmark, R
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { ApiError, api, type CreatedFarm } from '../api'
+import InstallSteps from '../components/InstallSteps'
 import { loadRecentFarms } from '../recentFarms'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -183,11 +184,8 @@ function Registered({ registration }: { registration: Registration }) {
           <p className="alert success">
             <Check size={16} /> 모드를 받았어요{installId && <> · 설치 ID <strong className="mono">{installId}</strong></>}
           </p>
-          <ol className="steps">
-            <li>받은 <strong>ValleyLog.zip</strong>을 게임의 <strong>Mods</strong> 폴더에 압축 해제</li>
-            <li>SMAPI로 게임 실행</li>
-            <li>SMAPI 콘솔에 설치 ID가 보이면 연동 완료</li>
-          </ol>
+          <InstallSteps />
+          <p className="muted small">대시보드를 열어 두면 게임이 연결되는 순간 자동으로 바뀌어요.</p>
           <div className="row">
             <Link to={`/farms/${farm.farmId}`} className="btn primary">대시보드 열기 <ArrowRight size={16} /></Link>
             <button type="button" className="btn" onClick={redownload}><Download size={16} /> 다시 받기</button>
@@ -196,7 +194,7 @@ function Registered({ registration }: { registration: Registration }) {
             다시 받으면 설치 ID가 새로 바뀌고 세이브 연결도 처음부터 다시 해요. 이미 설치했다면 농장 대시보드의 <strong>업데이트 받기</strong>로 버전만 올리세요.
           </p>
           <p className="muted small">
-            이 대시보드 주소를 저장해 두세요. 모드 ZIP에는 내 농장 열쇠가 들어 있으니 다른 사람과 공유하지 마세요.
+            대시보드 주소는 게임을 켤 때마다 SMAPI 콘솔에도 나와요. 모드 ZIP에는 내 농장 열쇠가 들어 있으니 다른 사람과 공유하지 마세요.
           </p>
         </>
       ) : (

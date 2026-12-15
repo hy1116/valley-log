@@ -13,6 +13,7 @@ import PricesSection from '../components/PricesSection'
 import FriendshipList from '../components/FriendshipList'
 import WalnutsSection, { TOTAL_WALNUTS } from '../components/WalnutsSection'
 import ItemGrid, { type Item } from '../components/ItemGrid'
+import InstallSteps from '../components/InstallSteps'
 import LiveBadge from '../components/LiveBadge'
 import BundlesSection from '../components/BundlesSection'
 import ModUpdate from '../components/ModUpdate'
@@ -255,7 +256,7 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
           </div>
         </header>
 
-        {farm && !progress && <WaitingForData farmId={farm.id} />}
+        {farm && !progress && <WaitingForData />}
         {section !== 'mods' && <ModUpdate latest={latestMod} installed={installedMod} />}
 
         {progress && farmer && (
@@ -856,16 +857,13 @@ function ModsSection({ mods }: { mods: InstalledMod[] | null }) {
   )
 }
 
-function WaitingForData({ farmId }: { farmId: string }) {
+function WaitingForData() {
   return (
     <div className="card empty-state">
       <span className="icon-box"><Sprout size={20} /></span>
-      <h2 className="title-sm">아직 받은 데이터가 없어요</h2>
-      <p className="muted">
-        게임에 Valley Log 모드를 설치하고 이 농장의 토큰을 설정하면 진행 상황이 실시간으로 표시돼요.
-        이 페이지를 열어 두면 데이터가 들어오는 즉시 갱신됩니다.
-      </p>
-      <code className="code-inline">{farmId}</code>
+      <h2 className="title-sm" role="status">게임 연결을 기다리는 중</h2>
+      <p className="muted">이 페이지를 열어 두세요. 게임이 연결되면 바로 진행도가 나와요.</p>
+      <InstallSteps />
     </div>
   )
 }
