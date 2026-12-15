@@ -8,17 +8,11 @@
 
 게임 이미지는 저작권이 ConcernedApe에 있어서 이 공개 저장소에 올리지 않고, 사이트를 돌리는 Mac에만 둔다.
 
-- [ ] **이미지 export:** 세이브를 열고 SMAPI 콘솔에 입력한다(Content Patcher 필요).
-  ```
-  patch export Maps/springobjects
-  patch export TileSheets/Objects_2
-  patch export Data/Objects
-  ```
-- [ ] **옮기기:** 게임 폴더에 생긴 `patch export` 폴더를 Mac으로 옮긴다(push하지 않기).
-- [ ] **자르기:** Mac에서 `tools/item-images.py "옮긴 폴더 경로"`를 실행한다. 다시 배포할 필요는 없다.
-- [ ] **확인:** 물고기·요리·박물관·출하 상세 페이지에서 그림이 아이템과 맞는지 본다. 빠진 이미지는 스크립트가 알려 준다.
-- [ ] **도감 목록:** 상세 페이지뿐 아니라 도감 목록의 항목에도 이미지를 넣는다.
-- [ ] **제작·주민:** 제작 도감(큰 제작품은 다른 이미지 파일)과 주민 초상화도 export해서 넣는다.
+- [x] **이미지 뽑기:** `dotnet run --project tools/ItemImages`. 게임을 켜지 않고 원본 파일에서 바로 잘라서, 설치된 모드가 바꾼 그림이 섞이지 않는다.
+- [ ] **옮기기:** 사용자 폴더에 생긴 `valley-log-item-images` 안의 내용(`crafting`, `villagers` 폴더 포함)을 Mac의 `~/Library/Application Support/valley-log/item-images/`로 옮긴다(push하지 않기). 다시 배포할 필요는 없다.
+- [ ] **확인:** 사이트의 도감 목록과 상세 페이지에 이미지가 나오는지 본다.
+- [x] **도감 목록:** 상세 페이지뿐 아니라 도감 목록의 항목에도 이미지를 넣는다.
+- [x] **제작·주민:** 제작 도감(큰 제작품은 다른 이미지 파일)과 주민 초상화도 넣는다.
 
 ### 설치 가이드 스크린샷
 

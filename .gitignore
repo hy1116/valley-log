@@ -44,8 +44,9 @@ mod/**/obj/
 tools/**/bin/
 tools/**/obj/
 
-### Game art: ConcernedApe's, so kept out of this public repository (tools/item-images.py) ###
+### Game art: ConcernedApe's, so kept out of this public repository (tools/ItemImages, tools/item-images.py) ###
 patch export/
+valley-log-item-images/
 *springobjects*.png
 *Objects_2*.png
 *Data_Objects*.json

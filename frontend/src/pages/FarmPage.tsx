@@ -26,6 +26,7 @@ import { SEASONS, formatAgo, formatGameDate, formatGold, percent } from '../form
 import { defaultSettings, forecast } from '../crops'
 import { WEATHER_LABELS, catchableNow, conditionsOf, formatGameTime, upcomingBirthdays } from '../today'
 import { isMaxed } from '../friendship'
+import { craftingImage, itemImage } from '../itemImages'
 import { rememberFarm } from '../recentFarms'
 import { SECTIONS, SECTION_GROUPS, type Section } from '../sections'
 import { useLiveFarm } from '../useLiveFarm'
@@ -551,6 +552,7 @@ function FishSection({ base, catalog, farmer, progress, flash }: FishSectionProp
         doneIds={done}
         highlightIds={flash}
         linkTo={(id) => `${base}/fish/${id}`}
+        imageOf={itemImage}
       />
     </section>
   )
@@ -579,6 +581,7 @@ function CookingSection({ base, catalog, farmer, flash }: { base: string; catalo
         highlightIds={flash}
         partial={{ ids: known, label: '레시피 보유' }}
         linkTo={(id) => `${base}/cooking/${id}`}
+        imageOf={itemImage}
       />
     </section>
   )
@@ -618,6 +621,7 @@ function MuseumSection({ base, catalog, progress, flash }: { base: string; catal
             highlightIds={flash}
             partial={{ ids: held, label: '보유 중' }}
             linkTo={(id) => `${base}/museum/${id}`}
+            imageOf={itemImage}
           />
         </div>
       ))}
@@ -684,6 +688,7 @@ function CraftingSection({ base, catalog, farmer, flash }: { base: string; catal
         highlightIds={flash}
         partial={{ ids: known, label: '레시피 보유' }}
         linkTo={(id) => `${base}/crafting/${encodeURIComponent(id)}`}
+        imageOf={craftingImage}
       />
     </section>
   )
@@ -721,6 +726,7 @@ function ShippingSection({ base, catalog, farmer, owned, flash }: ShippingSectio
         highlightIds={flash}
         partial={{ ids: held, label: '보유 중' }}
         linkTo={(id) => `${base}/shipping/${encodeURIComponent(id)}`}
+        imageOf={itemImage}
       />
     </section>
   )

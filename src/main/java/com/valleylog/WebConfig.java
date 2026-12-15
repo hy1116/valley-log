@@ -28,7 +28,7 @@ class WebConfig implements WebMvcConfigurer {
         registry.addInterceptor(ingestAuthInterceptor).addPathPatterns("/api/ingest/**");
     }
 
-    /** Item images cut from the game by tools/item-images.py; they are not in the repository. */
+    /** Item images cut from the game by tools/ItemImages; they are not in the repository. */
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
         if (!itemImagesDir.isBlank()) {
