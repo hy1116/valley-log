@@ -1,10 +1,11 @@
-import { ArrowRight, Cake, Check, Clock, Coins, CookingPot, Download, Fish, Gift, Hammer, Heart, Backpack, Landmark, LayoutDashboard, Menu, Package, Puzzle, Search, Sprout, Swords, TrendingUp, Truck, X, type LucideIcon } from 'lucide-react'
+import { ArrowRight, Cake, Check, Clock, Coins, CookingPot, Download, Fish, Gift, Hammer, Heart, Backpack, Landmark, LayoutDashboard, Menu, Package, Puzzle, Search, Sprout, Swords, TrendingUp, Truck, Wheat, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, useParams, useSearchParams } from 'react-router'
 import { ApiError, MOD_UPDATE_URL, api, type Catalog, type FarmerProgress, type InstalledMod, type SaveProgress } from '../api'
 import Filters from '../components/Filters'
 import { STATUS_FILTERS, matches, type StatusFilter } from '../filters'
 import ItemDetail, { type DetailSection } from './ItemDetail'
+import FarmingSection from '../components/FarmingSection'
 import FriendshipList from '../components/FriendshipList'
 import ItemGrid, { type Item } from '../components/ItemGrid'
 import LiveBadge from '../components/LiveBadge'
@@ -21,10 +22,11 @@ import { isMaxed } from '../friendship'
 import { rememberFarm } from '../recentFarms'
 import { useLiveFarm } from '../useLiveFarm'
 
-type Section = 'overview' | 'fish' | 'cooking' | 'crafting' | 'shipping' | 'museum' | 'bundles' | 'friends' | 'monsters' | 'mods'
+type Section = 'overview' | 'farming' | 'fish' | 'cooking' | 'crafting' | 'shipping' | 'museum' | 'bundles' | 'friends' | 'monsters' | 'mods'
 
 const SECTIONS: { id: Section; label: string; icon: LucideIcon; path: string }[] = [
   { id: 'overview', label: '개요', icon: LayoutDashboard, path: '' },
+  { id: 'farming', label: '농사', icon: Wheat, path: '/farming' },
   { id: 'fish', label: '물고기', icon: Fish, path: '/fish' },
   { id: 'cooking', label: '요리', icon: CookingPot, path: '/cooking' },
   { id: 'crafting', label: '제작', icon: Hammer, path: '/crafting' },
@@ -214,6 +216,7 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
                 {section === 'crafting' && catalog && <CraftingSection base={base} catalog={catalog} farmer={farmer} flash={flash} />}
                 {section === 'shipping' && catalog && <ShippingSection base={base} catalog={catalog} farmer={farmer} owned={progress.itemsOwned} flash={flash} />}
                 {section === 'monsters' && catalog && <MonstersSection catalog={catalog} farmer={farmer} />}
+                {section === 'farming' && catalog && <FarmingSection catalog={catalog} progress={progress} farmer={farmer} />}
               </>
             )}
             {section === 'mods' && (

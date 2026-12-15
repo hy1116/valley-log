@@ -425,6 +425,31 @@ a.bundle-item:hover { background: var(--hover); }
   100% { box-shadow: 0 0 0 10px rgba(34, 197, 94, 0); }
 }
 
+/* Crop profit calculator */
+.calc-settings { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0.75rem; }
+.calc-field { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
+.calc-field .select select { width: 100%; }
+.row-tight { display: flex; align-items: center; gap: 0.4rem; }
+.calc-number {
+  width: 100%; min-width: 3.5rem; height: 2.25rem; padding: 0 0.6rem;
+  border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg); font-variant-numeric: tabular-nums;
+}
+.row-tight .calc-number { width: 4rem; }
+.calc-number:focus { outline: none; border-color: var(--fg); }
+.calc-settings .calc-field:nth-child(2) { grid-column: span 2; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); }
+.calc-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.calc-table th, .calc-table td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; vertical-align: top; }
+.calc-table tbody tr:last-child td { border-bottom: 0; }
+.calc-table tbody tr:hover { background: var(--hover); }
+.calc-table th { background: var(--bg-subtle); font-weight: 500; color: var(--muted); }
+.calc-table th button { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.calc-table th[aria-sort='ascending'], .calc-table th[aria-sort='descending'] { color: var(--fg); }
+.calc-table .num { text-align: right; }
+.calc-table tr.dim td { color: var(--muted); }
+.calc-crop { font-weight: 500; margin-right: 0.4rem; }
+.calc-sub { display: block; }
+
 /* ---------- Responsive ---------- */
 @media (max-width: 860px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
@@ -459,6 +484,7 @@ a.bundle-item:hover { background: var(--hover); }
   .hearts { grid-column: 1 / -1; grid-row: 2; }
   .skill { grid-template-columns: 80px 44px minmax(0, 1fr); }
   .skill-xp { grid-column: 1 / -1; text-align: left; }
+  .calc-settings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (prefers-reduced-motion: reduce) {

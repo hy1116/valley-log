@@ -46,6 +46,8 @@ export interface FarmerProgress {
   crafting?: { crafted: CollectionProgress; knownIds: string[] } | null
   /** Adventurer's Guild goals in catalog order; null when unknown. */
   monsterGoals?: MonsterGoalProgress[] | null
+  /** Profession ids the game uses (1 Tiller, 4 Artisan, 5 Agriculturist …); null when unknown. */
+  professions?: number[] | null
 }
 
 export interface Skill {
@@ -259,6 +261,37 @@ export interface MonsterGoalDetails {
   reward?: string
 }
 
+export type CropCategory = 'vegetable' | 'fruit' | 'flower' | 'other'
+
+export interface Crop {
+  /** Unqualified seed id. */
+  id: string
+  /** English name of the harvest. */
+  name: string
+  harvestId: string
+  seasons: SeasonId[]
+  /** Days in each growth phase; their sum is the days to the first harvest. */
+  phaseDays: number[]
+  /** Days between harvests after the first; 0 when harvested once. */
+  regrowDays: number
+  harvestMin: number
+  harvestMax: number
+  /** Chance of each further extra item, repeated while it succeeds. */
+  extraHarvestChance: number
+  /** Base sell price of the harvest. */
+  price: number
+  category: CropCategory
+  trellis: boolean
+  paddy: boolean
+  /** Shop id (SeedShop, Joja, Sandy, EggFestival) → seed price. */
+  seedPrices: Record<string, number>
+}
+
+export interface CropDetails {
+  nameKo: string
+  seedNameKo: string
+}
+
 export interface CatalogDetails {
   fish: Record<string, FishDetails>
   museum: Record<string, MuseumDetails>
@@ -267,6 +300,7 @@ export interface CatalogDetails {
   shipping: Record<string, ShippingDetails>
   crafting: Record<string, CraftingDetails>
   monsters: Record<string, MonsterGoalDetails>
+  crops: Record<string, CropDetails>
   /** Korean name of every object, by unqualified id. */
   items: Record<string, string>
   /** Korean bundle names by internal (English) name. */
@@ -281,6 +315,7 @@ export interface Catalog {
   shipping: { id: string; name: string }[]
   crafting: { id: string; name: string }[]
   monsters: MonsterGoal[]
+  crops: Crop[]
   details: CatalogDetails
 }
 
@@ -371,7 +406,7 @@ export const api = {
   },
 
   getCatalog: async (): Promise<Catalog> => {
-    const [fish, museum, villagers, cooking, shipping, crafting, monsters, details] = await Promise.all([
+    const [fish, museum, villagers, cooking, shipping, crafting, monsters, crops, details] = await Promise.all([
       request<Fish[]>('/api/catalog/fish'),
       request<MuseumItem[]>('/api/catalog/museum'),
       request<Villager[]>('/api/catalog/villagers'),
@@ -379,8 +414,9 @@ export const api = {
       request<Catalog['shipping']>('/api/catalog/shipping'),
       request<Catalog['crafting']>('/api/catalog/crafting'),
       request<MonsterGoal[]>('/api/catalog/monsters'),
+      request<Crop[]>('/api/catalog/crops'),
       request<CatalogDetails>('/api/catalog/details'),
     ])
-    return { fish, museum, villagers, cooking, shipping, crafting, monsters, details }
+    return { fish, museum, villagers, cooking, shipping, crafting, monsters, crops, details }
   },
 }
