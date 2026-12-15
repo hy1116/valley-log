@@ -1,0 +1,5 @@
+# Tests register many farms from one address; AbuseLimitsIntegrationTest sets its own limits.
+valleylog:
+  limits:
+    farms-per-hour: 1000
+    save-uploads-per-hour: 1000

@@ -9,6 +9,7 @@ import com.valleylog.comment.CommentForbiddenException;
 import com.valleylog.comment.CommentNotFoundException;
 import com.valleylog.comment.CommentRateLimitedException;
 import com.valleylog.farm.FarmNotFoundException;
+import com.valleylog.farm.FarmRateLimitedException;
 import com.valleylog.guide.GuideForbiddenException;
 import com.valleylog.guide.GuideNotFoundException;
 import com.valleylog.guide.InvalidGuideCategoryException;
@@ -62,6 +63,11 @@ class ApiExceptionHandler {
     @ExceptionHandler(InvalidGuideCategoryException.class)
     ProblemDetail guideCategory(InvalidGuideCategoryException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, e.getMessage());
+    }
+
+    @ExceptionHandler(FarmRateLimitedException.class)
+    ProblemDetail farmRateLimited(FarmRateLimitedException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.TOO_MANY_REQUESTS, e.getMessage());
     }
 
     @ExceptionHandler(FarmNotFoundException.class)

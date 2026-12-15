@@ -6,12 +6,14 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
 
+import com.valleylog.ClientAddress;
+
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 /**
  * Authenticates {@code /api/ingest/**} by bearer ingest token before the request body is read,
- * so unauthenticated callers never reach validation or parsing.
+ * so unauthenticated callers never reach validation or parsing. Save uploads are limited here too, before they are received.
  */
 @Component
 public class IngestAuthInterceptor implements HandlerInterceptor {
@@ -21,10 +23,14 @@ public class IngestAuthInterceptor implements HandlerInterceptor {
 
     private static final String BEARER = "Bearer ";
 
-    private final FarmService service;
+    private static final String SAVE_UPLOAD = "/api/ingest/save";
 
-    IngestAuthInterceptor(FarmService service) {
+    private final FarmService service;
+    private final SaveUploadLimiter saveUploads;
+
+    IngestAuthInterceptor(FarmService service, SaveUploadLimiter saveUploads) {
         this.service = service;
+        this.saveUploads = saveUploads;
     }
 
     @Override
@@ -34,6 +40,9 @@ public class IngestAuthInterceptor implements HandlerInterceptor {
                 ? authorization.substring(BEARER.length()).trim()
                 : null;
         UUID farmId = service.authenticate(token); // throws InvalidIngestTokenException → 401
+        if (request.getRequestURI().startsWith(SAVE_UPLOAD) && !saveUploads.tryAcquire(ClientAddress.of(request))) {
+            throw new FarmRateLimitedException();
+        }
         request.setAttribute(FARM_ID_ATTRIBUTE, farmId);
         request.setAttribute(TOKEN_ATTRIBUTE, token);
         return true;

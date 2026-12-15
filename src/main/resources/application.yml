@@ -1,5 +1,7 @@
 server:
   port: ${PORT:18080}
+  # Only the Cloudflare tunnel on this machine connects; other devices on the network cannot.
+  address: ${SERVER_ADDRESS:127.0.0.1}
   # Honour X-Forwarded-* from the Cloudflare tunnel when building absolute URLs.
   forward-headers-strategy: framework
 
@@ -18,8 +20,8 @@ spring:
     enabled: true
   servlet:
     multipart:
-      max-file-size: 100MB
-      max-request-size: 100MB
+      max-file-size: 50MB
+      max-request-size: 50MB
       # Parse uploads only when the handler reads them, i.e. after ingest authentication.
       resolve-lazily: true
 
@@ -34,6 +36,10 @@ management:
         include: health,info
 
 valleylog:
+  # Per visitor address.
+  limits:
+    farms-per-hour: 10
+    save-uploads-per-hour: 20
   mod:
     dist-dir: mod/dist
     public-url: ${PUBLIC_URL:}
