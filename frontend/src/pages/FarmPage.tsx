@@ -25,7 +25,7 @@ import ShareButton from '../components/ShareButton'
 import { SEASONS, formatAgo, formatGameDate, formatGold, percent } from '../format'
 import { defaultSettings, forecast } from '../crops'
 import { WEATHER_LABELS, catchableNow, conditionsOf, formatGameTime, upcomingBirthdays } from '../today'
-import { isMaxed } from '../friendship'
+import { heartTotals, isMaxed } from '../friendship'
 import { craftingImage, itemImage } from '../itemImages'
 import { rememberFarm } from '../recentFarms'
 import { SECTIONS, SECTION_GROUPS, type Section } from '../sections'
@@ -266,7 +266,7 @@ interface OverviewProps {
 }
 
 function Overview({ base, catalog, progress, farmer }: OverviewProps) {
-  const maxed = farmer.friendships.filter(isMaxed).length
+  const [hearts, totalHearts] = heartTotals(farmer.friendships)
   const goalsDone = farmer.monsterGoals?.filter((g) => g.complete).length ?? 0
   return (
     <div className="stack-lg">
@@ -304,8 +304,8 @@ function Overview({ base, catalog, progress, farmer }: OverviewProps) {
           <CollectionCard to={`${base}/buildings`} icon={House} title="건축물" description="로빈이 지어 준 건물 종류 (농장 공용)"
             done={reachedCount(catalog, progress)[0]} total={reachedCount(catalog, progress)[1]} />
         )}
-        <CollectionCard to={`${base}/friends`} icon={Heart} title="호감도" description="최고 하트에 도달한 주민"
-          done={maxed} total={farmer.friendships.length} />
+        <CollectionCard to={`${base}/friends`} icon={Heart} title="호감도" description="주민들에게 받은 하트"
+          done={hearts} total={totalHearts} />
         {farmer.monsterGoals && (
           <CollectionCard to={`${base}/monsters`} icon={Swords} title="몬스터 처치 목표" description="모험가 길드 목표 달성"
             done={goalsDone} total={farmer.monsterGoals.length} />
