@@ -80,25 +80,6 @@ export default function HomePage() {
       {error && <p className="alert error">{error}</p>}
 
       <div className="home-grid">
-        {recent.length > 0 && (
-          <section className="card stack">
-            <div>
-              <h2 className="title-sm">최근 본 농장</h2>
-              <p className="muted small">이 브라우저에서 열어 본 농장이에요.</p>
-            </div>
-            <ul className="link-list">
-              {recent.map((farm) => (
-                <li key={farm.id}>
-                  <Link to={`/farms/${farm.id}`}>
-                    <span>{farm.name ?? farm.id}</span>
-                    <ArrowRight size={14} />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
         <section className="card stack">
           <div>
             <h2 className="title-sm">시작하기</h2>
@@ -118,6 +99,25 @@ export default function HomePage() {
             <Registered registration={registration} />
           )}
         </section>
+
+        {recent.length > 0 && (
+          <section className="card stack">
+            <div>
+              <h2 className="title-sm">최근 본 농장</h2>
+              <p className="muted small">이 브라우저에서 열어 본 농장이에요.</p>
+            </div>
+            <ul className="link-list">
+              {recent.map((farm) => (
+                <li key={farm.id}>
+                  <Link to={`/farms/${farm.id}`}>
+                    <span>{farm.name ?? farm.id}</span>
+                    <ArrowRight size={14} />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
       <p className="muted small home-hint">
         농장 주소를 잊으셨나요? 게임을 켜면 SMAPI 콘솔의 <strong>Valley Log dashboard</strong> 옆에 나와요. <Link to="/install">설치 가이드</Link>
