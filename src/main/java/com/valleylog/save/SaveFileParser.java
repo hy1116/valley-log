@@ -21,6 +21,7 @@ import com.valleylog.farm.FarmSnapshot;
 import com.valleylog.farm.FarmSnapshot.CommunityCenterData;
 import com.valleylog.farm.FarmSnapshot.FarmerData;
 import com.valleylog.farm.FarmSnapshot.GameDate;
+import com.valleylog.farm.FarmSnapshot.GoldenWalnutData;
 import com.valleylog.farm.FarmSnapshot.Skill;
 import com.valleylog.farm.FarmSnapshot.Skills;
 
@@ -62,6 +63,7 @@ public class SaveFileParser {
         Map<String, String> rootFields = new LinkedHashMap<>();
         XmlNode bundleData = null;
         XmlNode bundleProgress = null;
+        XmlNode limitedNutDrops = null;
 
         List<String> path = new ArrayList<>();
         while (reader.hasNext()) {
@@ -91,6 +93,8 @@ public class SaveFileParser {
                 bundleData = readSubtree(reader); // 1.6: the save's (possibly remixed or modded) bundles
             } else if (name.equals("bundles") && path.contains("locations")) {
                 bundleProgress = readSubtree(reader); // inside the CommunityCenter location
+            } else if (depth == 2 && name.equals("limitedNutDrops")) {
+                limitedNutDrops = readSubtree(reader);
             } else if (depth == 2 && ROOT_FIELDS.contains(name)) {
                 rootFields.put(name, reader.getElementText());
             } else {
@@ -115,7 +119,17 @@ public class SaveFileParser {
                 parseInt(rootFields.get("dayOfMonth")));
         String farmName = player.childText("farmName").orElse("");
         return new FarmSnapshot(null, rootFields.get("gameVersion"), farmName, date, List.copyOf(farmers), Set.copyOf(museum),
-                null, null, null, communityCenter(bundleData, bundleProgress, player), weather(rootFields), null, null);
+                null, null, null, communityCenter(bundleData, bundleProgress, player), weather(rootFields), null, null,
+                goldenWalnuts(rootFields, limitedNutDrops));
+    }
+
+    /** {@code <goldenWalnutsFound>}, {@code <goldenWalnuts>} and {@code <limitedNutDrops>} at the root; older saves have none. */
+    private static GoldenWalnutData goldenWalnuts(Map<String, String> root, XmlNode limitedNutDrops) {
+        if (!root.containsKey("goldenWalnutsFound")) {
+            return null;
+        }
+        Map<String, Integer> drops = limitedNutDrops == null ? Map.of() : readIntDictionary(limitedNutDrops);
+        return new GoldenWalnutData(parseInt(root.get("goldenWalnutsFound")), parseInt(root.get("goldenWalnuts")), drops);
     }
 
     /** The save is written overnight, so these hold the weather of the day it loads into. */
@@ -163,7 +177,7 @@ public class SaveFileParser {
     }
 
     private static final Set<String> ROOT_FIELDS = Set.of("year", "currentSeason", "dayOfMonth", "gameVersion",
-            "isRaining", "isLightning", "isSnowing", "isDebrisWeather");
+            "isRaining", "isLightning", "isSnowing", "isDebrisWeather", "goldenWalnuts", "goldenWalnutsFound");
 
     private FarmerData toFarmer(XmlNode farmer, boolean host) {
         return new FarmerData(
@@ -202,14 +216,16 @@ public class SaveFileParser {
      * Object ids in keys are unqualified.
      */
     private Map<String, Integer> readIntDictionary(XmlNode parent, String name) {
+        return parent.child(name).map(SaveFileParser::readIntDictionary).orElseGet(LinkedHashMap::new);
+    }
+
+    private static Map<String, Integer> readIntDictionary(XmlNode dict) {
         Map<String, Integer> result = new LinkedHashMap<>();
-        parent.child(name).ifPresent(dict -> {
-            for (XmlNode item : dict.children("item")) {
-                Optional<String> key = item.child("key").flatMap(XmlNode::firstChildText).map(SaveFileParser::unqualify);
-                int value = item.child("value").flatMap(XmlNode::firstChildText).map(SaveFileParser::parseInt).orElse(0);
-                key.ifPresent(k -> result.put(k, value));
-            }
-        });
+        for (XmlNode item : dict.children("item")) {
+            Optional<String> key = item.child("key").flatMap(XmlNode::firstChildText).map(SaveFileParser::unqualify);
+            int value = item.child("value").flatMap(XmlNode::firstChildText).map(SaveFileParser::parseInt).orElse(0);
+            key.ifPresent(k -> result.put(k, value));
+        }
         return result;
     }
 

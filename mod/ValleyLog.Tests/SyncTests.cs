@@ -48,6 +48,10 @@ namespace ValleyLog.Tests
             Assert.Equal("rainy", root.GetProperty("weather").GetString());
             Assert.Equal(1400, root.GetProperty("timeOfDay").GetInt32());
             Assert.Equal(2, root.GetProperty("itemsOwned").GetProperty("24")[2].GetInt32());
+            JsonElement walnuts = root.GetProperty("goldenWalnuts");
+            Assert.Equal(42, walnuts.GetProperty("found").GetInt32());
+            Assert.Equal(7, walnuts.GetProperty("held").GetInt32());
+            Assert.Equal(3, walnuts.GetProperty("limitedDrops").GetProperty("IslandFishing").GetInt32());
         }
 
         [Fact]
@@ -359,7 +363,8 @@ namespace ValleyLog.Tests
                     Joja: false),
                 Weather: "rainy",
                 TimeOfDay: 1400,
-                ItemsOwned: new SortedDictionary<string, IReadOnlyList<int>>(StringComparer.Ordinal) { ["24"] = new[] { 3, 0, 2, 0 } });
+                ItemsOwned: new SortedDictionary<string, IReadOnlyList<int>>(StringComparer.Ordinal) { ["24"] = new[] { 3, 0, 2, 0 } },
+                GoldenWalnuts: new GoldenWalnutData(42, 7, new SortedDictionary<string, int>(StringComparer.Ordinal) { ["IslandFishing"] = 3 }));
         }
     }
 }

@@ -18,7 +18,14 @@ namespace ValleyLog.Sync
         CommunityCenterData? CommunityCenter = null,
         string? Weather = null,
         int? TimeOfDay = null,
-        IReadOnlyDictionary<string, IReadOnlyList<int>>? ItemsOwned = null);
+        IReadOnlyDictionary<string, IReadOnlyList<int>>? ItemsOwned = null,
+        GoldenWalnutData? GoldenWalnuts = null);
+
+    /// <summary>Ginger Island's golden walnuts, shared by all players.</summary>
+    /// <param name="Found">Walnuts found so far (130 in the base game).</param>
+    /// <param name="Held">Walnuts not spent yet.</param>
+    /// <param name="LimitedDrops">Walnuts found so far from sources that give a limited number (e.g. "IslandFishing" → 3 of 5).</param>
+    public sealed record GoldenWalnutData(int Found, int Held, IReadOnlyDictionary<string, int> LimitedDrops);
 
     /// <summary>
     /// Community center bundles of this save, which can be remixed or changed by mods.

@@ -82,7 +82,9 @@ class FarmIngestIntegrationTest {
                 .hasPathSatisfying("$.progress.farmers[0].shipping.completed", v -> v.assertThat().isEqualTo(1))
                 .hasPathSatisfying("$.progress.farmers[0].crafting.crafted.completed", v -> v.assertThat().isEqualTo(1))
                 .hasPathSatisfying("$.progress.weather", v -> v.assertThat().isEqualTo("rainy"))
-                .hasPathSatisfying("$.progress.itemsOwned.24[2]", v -> v.assertThat().isEqualTo(2));
+                .hasPathSatisfying("$.progress.itemsOwned.24[2]", v -> v.assertThat().isEqualTo(2))
+                .hasPathSatisfying("$.progress.goldenWalnuts.found", v -> v.assertThat().isEqualTo(42))
+                .hasPathSatisfying("$.progress.goldenWalnuts.limitedDrops.IslandFishing", v -> v.assertThat().isEqualTo(3));
         assertThat(recorder.events).extracting(FarmUpdatedEvent::farmId).containsExactly(farmId);
     }
 
@@ -155,6 +157,7 @@ class FarmIngestIntegrationTest {
                   "weather": "rainy",
                   "timeOfDay": 1400,
                   "itemsOwned": {"24": [3, 0, 2, 0]},
+                  "goldenWalnuts": {"found": 42, "held": 7, "limitedDrops": {"IslandFishing": 3}},
                   "mods": [{"id": "Pathoschild.LookupAnything", "name": "Lookup Anything", "version": "1.49.0", "author": "Pathoschild"}],
                   "farmers": [{
                     "uniqueId": 42, "name": "Hana", "host": true, "money": 100, "totalMoneyEarned": 1000,

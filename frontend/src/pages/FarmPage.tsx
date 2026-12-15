@@ -1,4 +1,4 @@
-import { ArrowRight, Cake, Check, Clock, Coins, CookingPot, Download, Fish, Gift, Hammer, Heart, Backpack, Landmark, LayoutDashboard, Menu, Package, Puzzle, Search, Sprout, Swords, TrendingUp, Truck, Wheat, X, type LucideIcon } from 'lucide-react'
+import { ArrowRight, Cake, Check, Clock, Coins, CookingPot, Download, Fish, Gift, Hammer, Heart, Backpack, Landmark, LayoutDashboard, Menu, Nut, Package, Puzzle, Search, Sprout, Swords, TrendingUp, Truck, Wheat, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, useParams, useSearchParams } from 'react-router'
 import { ApiError, MOD_UPDATE_URL, api, type Catalog, type FarmerProgress, type InstalledMod, type SaveProgress } from '../api'
@@ -7,6 +7,7 @@ import { STATUS_FILTERS, matches, type StatusFilter } from '../filters'
 import ItemDetail, { type DetailSection } from './ItemDetail'
 import FarmingSection from '../components/FarmingSection'
 import FriendshipList from '../components/FriendshipList'
+import WalnutsSection, { TOTAL_WALNUTS } from '../components/WalnutsSection'
 import ItemGrid, { type Item } from '../components/ItemGrid'
 import LiveBadge from '../components/LiveBadge'
 import BundlesSection from '../components/BundlesSection'
@@ -22,7 +23,7 @@ import { isMaxed } from '../friendship'
 import { rememberFarm } from '../recentFarms'
 import { useLiveFarm } from '../useLiveFarm'
 
-type Section = 'overview' | 'farming' | 'fish' | 'cooking' | 'crafting' | 'shipping' | 'museum' | 'bundles' | 'friends' | 'monsters' | 'mods'
+type Section = 'overview' | 'farming' | 'fish' | 'cooking' | 'crafting' | 'shipping' | 'museum' | 'bundles' | 'walnuts' | 'friends' | 'monsters' | 'mods'
 
 const SECTIONS: { id: Section; label: string; icon: LucideIcon; path: string }[] = [
   { id: 'overview', label: '개요', icon: LayoutDashboard, path: '' },
@@ -33,6 +34,7 @@ const SECTIONS: { id: Section; label: string; icon: LucideIcon; path: string }[]
   { id: 'shipping', label: '출하', icon: Truck, path: '/shipping' },
   { id: 'museum', label: '박물관', icon: Landmark, path: '/museum' },
   { id: 'bundles', label: '마을회관', icon: Package, path: '/bundles' },
+  { id: 'walnuts', label: '황금 호두', icon: Nut, path: '/walnuts' },
   { id: 'friends', label: '호감도', icon: Heart, path: '/friends' },
   { id: 'monsters', label: '몬스터', icon: Swords, path: '/monsters' },
   { id: 'mods', label: '모드', icon: Puzzle, path: '/mods' },
@@ -130,6 +132,7 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
         ...(farmer.shipping ? { shipping: [farmer.shipping.completed, farmer.shipping.total] as [number, number] } : {}),
         ...(farmer.monsterGoals ? { monsters: [farmer.monsterGoals.filter((g) => g.complete).length, farmer.monsterGoals.length] as [number, number] } : {}),
         ...(progress.communityCenter ? { bundles: [progress.communityCenter.completed, progress.communityCenter.total] as [number, number] } : {}),
+        ...(progress.goldenWalnuts ? { walnuts: [Math.min(progress.goldenWalnuts.found, TOTAL_WALNUTS), TOTAL_WALNUTS] as [number, number] } : {}),
       }
     : {}
   const modCount = farm?.mods?.length
@@ -216,6 +219,7 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
                 {section === 'crafting' && catalog && <CraftingSection base={base} catalog={catalog} farmer={farmer} flash={flash} />}
                 {section === 'shipping' && catalog && <ShippingSection base={base} catalog={catalog} farmer={farmer} owned={progress.itemsOwned} flash={flash} />}
                 {section === 'monsters' && catalog && <MonstersSection catalog={catalog} farmer={farmer} />}
+                {section === 'walnuts' && <WalnutsSection walnuts={progress.goldenWalnuts} />}
                 {section === 'farming' && catalog && <FarmingSection catalog={catalog} progress={progress} farmer={farmer} />}
               </>
             )}
@@ -268,6 +272,10 @@ function Overview({ base, catalog, progress, farmer }: OverviewProps) {
         {progress.communityCenter && (
           <CollectionCard to={`${base}/bundles`} icon={Package} title="마을회관" description="꾸러미 완료 (농장 공용)"
             done={progress.communityCenter.completed} total={progress.communityCenter.total} />
+        )}
+        {progress.goldenWalnuts && progress.goldenWalnuts.found > 0 && (
+          <CollectionCard to={`${base}/walnuts`} icon={Nut} title="황금 호두" description="진저섬에서 찾은 호두 (농장 공용)"
+            done={Math.min(progress.goldenWalnuts.found, TOTAL_WALNUTS)} total={TOTAL_WALNUTS} />
         )}
         <CollectionCard to={`${base}/friends`} icon={Heart} title="호감도" description="최고 하트에 도달한 주민"
           done={maxed} total={farmer.friendships.length} />

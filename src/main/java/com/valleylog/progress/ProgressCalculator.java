@@ -43,7 +43,8 @@ public class ProgressCalculator {
                 save.communityCenter() == null ? null : CommunityCenterProgress.of(save.communityCenter()),
                 save.weather(),
                 save.timeOfDay(),
-                save.itemsOwned());
+                save.itemsOwned(),
+                save.goldenWalnuts());
     }
 
     private FarmerProgress farmer(FarmerData data) {

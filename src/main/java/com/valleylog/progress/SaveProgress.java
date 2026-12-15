@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.valleylog.farm.FarmSnapshot.GameDate;
+import com.valleylog.farm.FarmSnapshot.GoldenWalnutData;
 import com.valleylog.farm.FarmSnapshot.Skills;
 
 /** Progress of a whole save. Museum donations are shared by all farmers; the rest is per farmer. */
@@ -20,7 +21,9 @@ public record SaveProgress(
         /* Game time on the hour (1400 = 2pm); null for save imports. */
         Integer timeOfDay,
         /* Objects held in inventories and chests: id → count per quality (normal, silver, gold, iridium); null when unknown. */
-        Map<String, List<Integer>> itemsOwned) {
+        Map<String, List<Integer>> itemsOwned,
+        /* Ginger Island's golden walnuts, shared by all farmers; null when unknown. */
+        GoldenWalnutData goldenWalnuts) {
 
     public record FarmerProgress(
             long uniqueId,

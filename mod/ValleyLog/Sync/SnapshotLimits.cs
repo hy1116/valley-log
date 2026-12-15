@@ -48,8 +48,18 @@ namespace ValleyLog.Sync
                 Weather = Truncate(snapshot.Weather, 16),
                 ItemsOwned = snapshot.ItemsOwned == null ? null : LimitOwned(snapshot.ItemsOwned),
                 CommunityCenter = snapshot.CommunityCenter == null ? null : Apply(snapshot.CommunityCenter),
+                GoldenWalnuts = snapshot.GoldenWalnuts == null ? null : snapshot.GoldenWalnuts with
+                {
+                    Found = Math.Clamp(snapshot.GoldenWalnuts.Found, 0, MaxWalnuts),
+                    Held = Math.Clamp(snapshot.GoldenWalnuts.Held, 0, MaxWalnuts),
+                    LimitedDrops = Limit(snapshot.GoldenWalnuts.LimitedDrops, MaxWalnutSources),
+                },
             };
         }
+
+        /// <summary>Mods can add walnuts, but not this many.</summary>
+        public const int MaxWalnuts = 1000;
+        public const int MaxWalnutSources = 100;
 
         public const int MaxBundles = 200;
         public const int MaxBundleKeyLength = 100;

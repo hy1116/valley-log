@@ -28,6 +28,7 @@ import jakarta.validation.constraints.Size;
  * @param timeOfDay    game time as the game counts it (1400 = 2pm, 2500 = 1am), on the hour; null for save imports
  * @param itemsOwned   objects held in inventories and storage chests: unqualified id → count per quality
  *                     (normal, silver, gold, iridium); null when unknown (save imports, older clients)
+ * @param goldenWalnuts Ginger Island's golden walnuts; null when unknown (older clients and saves)
  */
 public record FarmSnapshot(
         Instant capturedAt,
@@ -42,7 +43,20 @@ public record FarmSnapshot(
         @Valid CommunityCenterData communityCenter,
         @Size(max = 16) String weather,
         @Min(0) @Max(2600) Integer timeOfDay,
-        @Size(max = 3000) Map<@Size(max = 64) String, @NotNull @Size(min = 4, max = 4) List<@NotNull @Min(0) Integer>> itemsOwned) {
+        @Size(max = 3000) Map<@Size(max = 64) String, @NotNull @Size(min = 4, max = 4) List<@NotNull @Min(0) Integer>> itemsOwned,
+        @Valid GoldenWalnutData goldenWalnuts) {
+
+    /**
+     * Shared by all players.
+     *
+     * @param found        walnuts found so far (130 in the base game; mods can add more)
+     * @param held         walnuts not spent yet
+     * @param limitedDrops walnuts found so far from sources that give a limited number, e.g. "IslandFishing" → 3 (of 5)
+     */
+    public record GoldenWalnutData(
+            @Min(0) @Max(1000) int found,
+            @Min(0) @Max(1000) int held,
+            @Size(max = 100) Map<@NotBlank @Size(max = 64) String, @NotNull @Min(0) Integer> limitedDrops) {}
 
     /**
      * Bundles as the save defines them: they can be remixed or changed by mods, so they are not in the catalog.
@@ -104,6 +118,6 @@ public record FarmSnapshot(
 
     public FarmSnapshot withCapturedAt(Instant time) {
         return new FarmSnapshot(time, gameVersion, farmName, date, farmers, museumDonations, smapiVersion, mods, installId,
-                communityCenter, weather, timeOfDay, itemsOwned);
+                communityCenter, weather, timeOfDay, itemsOwned, goldenWalnuts);
     }
 }

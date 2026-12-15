@@ -38,7 +38,16 @@ namespace ValleyLog
                 Weather: ReadWeather(),
                 // Whole hours: fish times are on the hour, and syncing every 10 game minutes would be wasteful.
                 TimeOfDay: Game1.timeOfDay / 100 * 100,
-                ItemsOwned: ReadItemsOwned()));
+                ItemsOwned: ReadItemsOwned(),
+                GoldenWalnuts: ReadGoldenWalnuts()));
+        }
+
+        private static GoldenWalnutData ReadGoldenWalnuts()
+        {
+            var drops = new SortedDictionary<string, int>(StringComparer.Ordinal);
+            foreach (KeyValuePair<string, int> pair in Game1.player.team.limitedNutDrops.Pairs)
+                drops[pair.Key] = pair.Value;
+            return new GoldenWalnutData(Game1.netWorldState.Value.GoldenWalnutsFound, Game1.netWorldState.Value.GoldenWalnuts, drops);
         }
 
         private static CommunityCenterData ReadCommunityCenter()

@@ -98,6 +98,17 @@ export interface SaveProgress {
   timeOfDay?: number | null
   /** Objects held in inventories and chests: id → count per quality (normal, silver, gold, iridium); null when unknown. */
   itemsOwned?: Record<string, number[]> | null
+  /** Ginger Island's golden walnuts, shared by all farmers; null when unknown. */
+  goldenWalnuts?: GoldenWalnuts | null
+}
+
+export interface GoldenWalnuts {
+  /** Walnuts found so far (130 in the base game). */
+  found: number
+  /** Walnuts not spent yet. */
+  held: number
+  /** Walnuts found from sources that give a limited number, e.g. IslandFishing → 3 (of 5). */
+  limitedDrops: Record<string, number> | null
 }
 
 export interface BundleItem {
