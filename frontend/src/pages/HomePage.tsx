@@ -65,8 +65,8 @@ export default function HomePage() {
         <span className="pill"><Radio size={14} /> 모드 연동 실시간 트래커</span>
         <h1>스타듀밸리 진행도를<br />플레이하면서 바로 확인하세요</h1>
         <p className="muted">
-          모드를 받아 Mods 폴더에 넣기만 하면 도감과 마을회관, 호감도, 농사까지 진행도가 실시간으로 반영돼요.
-          설정할 것도, 세이브 파일을 올릴 필요도 없어요.
+          모드만 넣으면 설정 없이 진행도가 실시간으로 반영돼요.<br />
+          링크 하나로 친구에게 내 농장을 공유할 수도 있어요.
         </p>
         <ul className="feature-row">
           {SECTIONS.filter((section) => section.id !== 'overview').map(({ id, label, icon: Icon, beta }) => (
