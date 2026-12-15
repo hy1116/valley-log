@@ -15,6 +15,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
 using StardewValley.GameData;
 using StardewValley.GameData.BigCraftables;
+using StardewValley.GameData.Buildings;
 using StardewValley.GameData.Characters;
 using StardewValley.GameData.Crops;
 using StardewValley.GameData.Weapons;
@@ -34,10 +35,12 @@ WriteList("shipping", Generators.ShippingList(game));
 WriteList("crafting", Generators.CraftingList(game));
 WriteList("monsters", Generators.MonsterGoalList(game));
 WriteList("crops", Generators.CropList(game));
+WriteList("buildings", Generators.BuildingList(game));
 Write("shipping", Generators.Shipping(game, CatalogIds("shipping")));
 Write("crafting", Generators.Crafting(game, CatalogIds("crafting")));
 Write("monsters", Generators.MonsterGoals(game, CatalogIds("monsters")));
 Write("crops", Generators.Crops(game, CatalogIds("crops")));
+Write("buildings", Generators.Buildings(game, CatalogIds("buildings")));
 Write("fish", Generators.Fish(game, CatalogIds("fish")));
 Write("museum", Generators.Museum(game, CatalogIds("museum")));
 Write("cooking", Generators.Cooking(game, CatalogIds("cooking")));
@@ -100,7 +103,10 @@ sealed class Game
         Weapons = content.Load<Dictionary<string, WeaponData>>("Data/Weapons");
         Hats = LoadLocalized("Data/hats");
         Crops = content.Load<Dictionary<string, CropData>>("Data/Crops");
+        FarmBuildings = content.Load<Dictionary<string, BuildingData>>("Data/Buildings");
     }
+
+    public Dictionary<string, BuildingData> FarmBuildings { get; }
 
     public Dictionary<string, CropData> Crops { get; }
 
@@ -752,6 +758,32 @@ static class Generators
                 ["nameKo"] = game.ObjectName(harvestId) ?? harvestId,
                 ["seedNameKo"] = game.ObjectName(id) ?? id,
             };
+        }
+        return result;
+    }
+
+    /// <summary>Farm buildings Robin builds, in the game's order, with costs and what each upgrades.</summary>
+    public static IEnumerable<JsonObject> BuildingList(Game game) =>
+        game.FarmBuildings.Where(b => b.Value.Builder == "Robin").Select(b => new JsonObject
+        {
+            ["id"] = b.Key,
+            ["name"] = b.Key,
+            ["upgradeFrom"] = string.IsNullOrEmpty(b.Value.BuildingToUpgrade) ? null : b.Value.BuildingToUpgrade,
+            ["price"] = b.Value.BuildCost,
+            ["materials"] = new JsonArray((b.Value.BuildMaterials ?? new()).Select(m => (JsonNode)new JsonObject
+            {
+                ["id"] = m.ItemId.StartsWith("(O)") ? m.ItemId[3..] : m.ItemId,
+                ["count"] = m.Amount,
+            }).ToArray()),
+        });
+
+    public static JsonObject Buildings(Game game, List<string> ids)
+    {
+        var result = new JsonObject();
+        foreach (var id in ids)
+        {
+            var name = game.Text(game.FarmBuildings[id].Name);
+            result[id] = new JsonObject { ["nameKo"] = name.Length > 0 ? name : id };
         }
         return result;
     }

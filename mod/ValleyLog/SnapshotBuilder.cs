@@ -41,7 +41,28 @@ namespace ValleyLog
                 TimeOfDay: Game1.timeOfDay / 100 * 100,
                 ItemsOwned: ReadItemsOwned(),
                 GoldenWalnuts: ReadGoldenWalnuts(),
-                Crops: ReadCrops()));
+                Crops: ReadCrops(),
+                Buildings: ReadBuildings()));
+        }
+
+        private static BuildingsData ReadBuildings()
+        {
+            List<FarmBuilding> buildings = Game1.getFarm().buildings
+                .Select(b => new FarmBuilding(
+                    Type: b.buildingType.Value,
+                    ConstructionDaysLeft: b.daysOfConstructionLeft.Value > 0 ? b.daysOfConstructionLeft.Value : null,
+                    UpgradeDaysLeft: b.daysUntilUpgrade.Value > 0 ? b.daysUntilUpgrade.Value : null))
+                .OrderBy(b => b.Type, StringComparer.Ordinal)
+                .ThenBy(b => b.ConstructionDaysLeft ?? 0)
+                .ThenBy(b => b.UpgradeDaysLeft ?? 0)
+                .ToList();
+            Farmer host = Game1.MasterPlayer;
+            return new BuildingsData(
+                HouseUpgradeLevel: host.HouseUpgradeLevel,
+                HouseUpgradeDaysLeft: host.daysUntilHouseUpgrade.Value > 0 ? host.daysUntilHouseUpgrade.Value : null,
+                Farm: buildings,
+                PamHouse: host.mailReceived.Contains("pamHouseUpgrade"),
+                Shortcuts: host.mailReceived.Contains("communityUpgradeShortcuts"));
         }
 
         /// <summary>Locations whose tilled soil is farmland: the farm, the greenhouse and the Ginger Island farm.</summary>

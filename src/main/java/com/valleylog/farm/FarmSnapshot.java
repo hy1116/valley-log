@@ -31,6 +31,7 @@ import jakarta.validation.constraints.Size;
  * @param goldenWalnuts Ginger Island's golden walnuts; null when unknown (older clients and saves)
  * @param crops        crops planted on the farm, in the greenhouse and on the Ginger Island farm, grouped by crop and
  *                     state; null when unknown (older clients)
+ * @param buildings    the farm's buildings, the host's farmhouse and Robin's town upgrades; null when unknown
  */
 public record FarmSnapshot(
         Instant capturedAt,
@@ -47,7 +48,32 @@ public record FarmSnapshot(
         @Min(0) @Max(2600) Integer timeOfDay,
         @Size(max = 3000) Map<@Size(max = 64) String, @NotNull @Size(min = 4, max = 4) List<@NotNull @Min(0) Integer>> itemsOwned,
         @Valid GoldenWalnutData goldenWalnuts,
-        @Size(max = 500) List<@NotNull @Valid PlantedCrop> crops) {
+        @Size(max = 500) List<@NotNull @Valid PlantedCrop> crops,
+        @Valid BuildingsData buildings) {
+
+    /**
+     * @param houseUpgradeLevel    the host's farmhouse: 0 to 3 (kitchen, nursery, cellar)
+     * @param houseUpgradeDaysLeft days until the farmhouse upgrade being built is done; null when none
+     * @param farm                 every building on the farm
+     * @param pamHouse             Pam's house was built
+     * @param shortcuts            the town shortcuts were built
+     */
+    public record BuildingsData(
+            @Min(0) @Max(10) int houseUpgradeLevel,
+            @Min(0) Integer houseUpgradeDaysLeft,
+            @NotNull @Size(max = 300) List<@NotNull @Valid FarmBuildingState> farm,
+            boolean pamHouse,
+            boolean shortcuts) {}
+
+    /**
+     * @param type                 building type as saves name it, e.g. "Big Coop"; while being built, what it will be
+     * @param constructionDaysLeft days until it is built; null when it stands
+     * @param upgradeDaysLeft      days until the upgrade under way (to the type that upgrades this one) is done; null when none
+     */
+    public record FarmBuildingState(
+            @NotBlank @Size(max = 64) String type,
+            @Min(0) Integer constructionDaysLeft,
+            @Min(0) Integer upgradeDaysLeft) {}
 
     /**
      * Tilled tiles with the same crop in the same state, in one location.
@@ -151,6 +177,6 @@ public record FarmSnapshot(
 
     public FarmSnapshot withCapturedAt(Instant time) {
         return new FarmSnapshot(time, gameVersion, farmName, date, farmers, museumDonations, smapiVersion, mods, installId,
-                communityCenter, weather, timeOfDay, itemsOwned, goldenWalnuts, crops);
+                communityCenter, weather, timeOfDay, itemsOwned, goldenWalnuts, crops, buildings);
     }
 }

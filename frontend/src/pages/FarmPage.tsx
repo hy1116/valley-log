@@ -1,10 +1,12 @@
-import { ArrowRight, Cake, Check, ChevronLeft, ChevronRight, Clock, Coins, CookingPot, Download, Fish, Gift, Hammer, Heart, Backpack, Landmark, LayoutDashboard, Menu, Nut, Package, Puzzle, Search, Sprout, Swords, TrendingUp, Truck, Wheat, X, type LucideIcon } from 'lucide-react'
+import { ArrowRight, Cake, Check, ChevronLeft, ChevronRight, Clock, Coins, CookingPot, Download, Fish, Gift, Hammer, Heart, House, Backpack, Landmark, LayoutDashboard, Menu, Nut, Package, Puzzle, Search, Sprout, Swords, TrendingUp, Truck, Wheat, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, useParams, useSearchParams } from 'react-router'
 import { ApiError, MOD_UPDATE_URL, api, type Catalog, type FarmerProgress, type InstalledMod, type SaveProgress } from '../api'
 import Filters from '../components/Filters'
 import { STATUS_FILTERS, matches, type StatusFilter } from '../filters'
 import ItemDetail, { type DetailSection } from './ItemDetail'
+import BuildingsSection from '../components/BuildingsSection'
+import { buildingStatuses } from '../buildings'
 import FarmingSection from '../components/FarmingSection'
 import FriendshipList from '../components/FriendshipList'
 import WalnutsSection, { TOTAL_WALNUTS } from '../components/WalnutsSection'
@@ -24,7 +26,7 @@ import { isMaxed } from '../friendship'
 import { rememberFarm } from '../recentFarms'
 import { useLiveFarm } from '../useLiveFarm'
 
-type Section = 'overview' | 'farming' | 'fish' | 'cooking' | 'crafting' | 'shipping' | 'museum' | 'bundles' | 'walnuts' | 'friends' | 'monsters' | 'mods'
+type Section = 'overview' | 'farming' | 'fish' | 'cooking' | 'crafting' | 'shipping' | 'museum' | 'bundles' | 'walnuts' | 'buildings' | 'friends' | 'monsters' | 'mods'
 
 const SECTIONS: { id: Section; label: string; icon: LucideIcon; path: string }[] = [
   { id: 'overview', label: '개요', icon: LayoutDashboard, path: '' },
@@ -36,6 +38,7 @@ const SECTIONS: { id: Section; label: string; icon: LucideIcon; path: string }[]
   { id: 'museum', label: '박물관', icon: Landmark, path: '/museum' },
   { id: 'bundles', label: '마을회관', icon: Package, path: '/bundles' },
   { id: 'walnuts', label: '황금 호두', icon: Nut, path: '/walnuts' },
+  { id: 'buildings', label: '건축물', icon: House, path: '/buildings' },
   { id: 'friends', label: '호감도', icon: Heart, path: '/friends' },
   { id: 'monsters', label: '몬스터', icon: Swords, path: '/monsters' },
   { id: 'mods', label: '모드', icon: Puzzle, path: '/mods' },
@@ -141,6 +144,7 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
         ...(farmer.shipping ? { shipping: [farmer.shipping.completed, farmer.shipping.total] as [number, number] } : {}),
         ...(farmer.monsterGoals ? { monsters: [farmer.monsterGoals.filter((g) => g.complete).length, farmer.monsterGoals.length] as [number, number] } : {}),
         ...(progress.communityCenter ? { bundles: [progress.communityCenter.completed, progress.communityCenter.total] as [number, number] } : {}),
+        ...(catalog && progress.buildings ? { buildings: reachedCount(catalog, progress) } : {}),
         ...(progress.goldenWalnuts ? { walnuts: [Math.min(progress.goldenWalnuts.found, TOTAL_WALNUTS), TOTAL_WALNUTS] as [number, number] } : {}),
       }
     : {}
@@ -234,6 +238,7 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
                 {section === 'crafting' && catalog && <CraftingSection base={base} catalog={catalog} farmer={farmer} flash={flash} />}
                 {section === 'shipping' && catalog && <ShippingSection base={base} catalog={catalog} farmer={farmer} owned={progress.itemsOwned} flash={flash} />}
                 {section === 'monsters' && catalog && <MonstersSection catalog={catalog} farmer={farmer} />}
+                {section === 'buildings' && catalog && <BuildingsSection catalog={catalog} data={progress.buildings} />}
                 {section === 'walnuts' && <WalnutsSection walnuts={progress.goldenWalnuts} />}
                 {section === 'farming' && catalog && <FarmingSection catalog={catalog} progress={progress} farmer={farmer} />}
               </>
@@ -292,6 +297,10 @@ function Overview({ base, catalog, progress, farmer }: OverviewProps) {
         {progress.goldenWalnuts && progress.goldenWalnuts.found > 0 && (
           <CollectionCard to={`${base}/walnuts`} icon={Nut} title="황금 호두" description="진저섬에서 찾은 호두 (농장 공용)"
             done={Math.min(progress.goldenWalnuts.found, TOTAL_WALNUTS)} total={TOTAL_WALNUTS} />
+        )}
+        {catalog && progress.buildings && (
+          <CollectionCard to={`${base}/buildings`} icon={House} title="건축물" description="로빈이 지어 준 건물 종류 (농장 공용)"
+            done={reachedCount(catalog, progress)[0]} total={reachedCount(catalog, progress)[1]} />
         )}
         <CollectionCard to={`${base}/friends`} icon={Heart} title="호감도" description="최고 하트에 도달한 주민"
           done={maxed} total={farmer.friendships.length} />
@@ -357,6 +366,12 @@ function TodayPanel({ base, catalog, progress, farmer }: { base: string; catalog
       </div>
     </div>
   )
+}
+
+/** Building types Robin built at some point, of all he builds. */
+function reachedCount(catalog: Catalog, progress: SaveProgress): [number, number] {
+  const statuses = progress.buildings ? buildingStatuses(catalog, progress.buildings) : []
+  return [statuses.filter((s) => s.reached).length, statuses.length]
 }
 
 /** Next harvest and what the planted crops should bring in this season. */

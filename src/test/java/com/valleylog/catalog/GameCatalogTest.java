@@ -57,7 +57,8 @@ class GameCatalogTest {
                 "shipping", catalog.shipping().all(),
                 "crafting", catalog.crafting().all(),
                 "monsters", catalog.monsterGoals().all(),
-                "crops", catalog.crops().all());
+                "crops", catalog.crops().all(),
+                "buildings", catalog.buildings().all());
         catalogs.forEach((name, entries) -> {
             var details = catalog.details().get(name);
             assertThat(entries).as(name).allSatisfy(entry -> {
@@ -89,6 +90,18 @@ class GameCatalogTest {
             assertThat(catalog.details().get("items")).as(crop.id()).containsKey(crop.harvestId());
         });
         assertThat(catalog.crops().find("473").orElseThrow().regrowDays()).as("green beans regrow").isEqualTo(3);
+    }
+
+    @Test
+    void buildingUpgradesFormChains() {
+        assertThat(catalog.buildings().find("Deluxe Coop").orElseThrow().upgradeFrom()).isEqualTo("Big Coop");
+        assertThat(catalog.buildings().all()).allSatisfy(b -> {
+            if (b.upgradeFrom() != null) {
+                assertThat(catalog.buildings().contains(b.upgradeFrom())).as(b.id()).isTrue();
+            }
+            assertThat(b.materials()).as(b.id()).allSatisfy(m ->
+                    assertThat(catalog.details().get("items")).as("%s material %s", b.id(), m.id()).containsKey(m.id()));
+        });
     }
 
     @Test

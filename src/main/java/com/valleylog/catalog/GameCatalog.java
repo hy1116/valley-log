@@ -32,6 +32,7 @@ public class GameCatalog {
     private final Catalog<CraftingRecipe> crafting;
     private final Catalog<MonsterGoal> monsterGoals;
     private final Catalog<Crop> crops;
+    private final Catalog<FarmBuilding> buildings;
     private final Map<String, Map<String, JsonNode>> details;
 
     public GameCatalog(JsonMapper jsonMapper) {
@@ -43,18 +44,20 @@ public class GameCatalog {
         this.crafting = load(jsonMapper, "crafting", new TypeReference<>() {});
         this.monsterGoals = load(jsonMapper, "monsters", new TypeReference<>() {});
         this.crops = load(jsonMapper, "crops", new TypeReference<>() {});
-        this.details = Map.of(
-                "villagers", loadDetails(jsonMapper, "villagers"),
-                "fish", loadDetails(jsonMapper, "fish"),
-                "museum", loadDetails(jsonMapper, "museum"),
-                "cooking", loadDetails(jsonMapper, "cooking"),
-                "shipping", loadDetails(jsonMapper, "shipping"),
-                "crafting", loadDetails(jsonMapper, "crafting"),
-                "monsters", loadDetails(jsonMapper, "monsters"),
-                "crops", loadDetails(jsonMapper, "crops"),
+        this.buildings = load(jsonMapper, "buildings", new TypeReference<>() {});
+        this.details = Map.ofEntries(
+                Map.entry("villagers", loadDetails(jsonMapper, "villagers")),
+                Map.entry("fish", loadDetails(jsonMapper, "fish")),
+                Map.entry("museum", loadDetails(jsonMapper, "museum")),
+                Map.entry("cooking", loadDetails(jsonMapper, "cooking")),
+                Map.entry("shipping", loadDetails(jsonMapper, "shipping")),
+                Map.entry("crafting", loadDetails(jsonMapper, "crafting")),
+                Map.entry("monsters", loadDetails(jsonMapper, "monsters")),
+                Map.entry("crops", loadDetails(jsonMapper, "crops")),
+                Map.entry("buildings", loadDetails(jsonMapper, "buildings")),
                 // Names for community center bundles, which come from each save: by item id, and by bundle name.
-                "items", loadDetails(jsonMapper, "items"),
-                "bundles", loadDetails(jsonMapper, "bundles"));
+                Map.entry("items", loadDetails(jsonMapper, "items")),
+                Map.entry("bundles", loadDetails(jsonMapper, "bundles")));
     }
 
     public Catalog<Villager> villagers() {
@@ -89,8 +92,12 @@ public class GameCatalog {
         return crops;
     }
 
+    public Catalog<FarmBuilding> buildings() {
+        return buildings;
+    }
+
     /**
-     * Display details by catalog name ("villagers", "fish", "museum", "cooking", "shipping", "crafting", "monsters", "crops"), then by entry id; plus Korean
+     * Display details by catalog name ("villagers", "fish", "museum", "cooking", "shipping", "crafting", "monsters", "crops", "buildings"), then by entry id; plus Korean
      * names under "items" (by item id) and "bundles" (by bundle name).
      */
     public Map<String, Map<String, JsonNode>> details() {

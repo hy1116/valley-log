@@ -5,7 +5,7 @@ descriptions (the game's official translation), and how each catalog entry is ob
 seasons, times and weather; artifact spots, geodes and monster drops; recipe ingredients and how to learn
 them; villager birthdays and gift tastes). It also writes the crop list for the profit calculator
 (`catalog/crops.json`: growth days, harvest counts, sell and seed prices, from `Data/Crops`, `Data/Objects`
-and `Data/Shops`).
+and `Data/Shops`), and the farm buildings Robin builds (`catalog/buildings.json`, from `Data/Buildings`).
 
 Only ids already in `src/main/resources/catalog/*.json` are written: those files still decide what counts
 toward a collection. Run it again after a game update or after adding an id there.

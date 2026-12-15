@@ -58,6 +58,10 @@ namespace ValleyLog.Tests
             Assert.Equal(12, crop.GetProperty("tiles").GetInt32());
             Assert.Equal(2, crop.GetProperty("daysToHarvest").GetInt32());
             Assert.True(crop.GetProperty("watered").GetBoolean());
+            JsonElement buildings = root.GetProperty("buildings");
+            Assert.Equal(1, buildings.GetProperty("houseUpgradeLevel").GetInt32());
+            Assert.Equal(2, buildings.GetProperty("farm")[1].GetProperty("upgradeDaysLeft").GetInt32());
+            Assert.True(buildings.GetProperty("shortcuts").GetBoolean());
         }
 
         [Fact]
@@ -409,7 +413,9 @@ namespace ValleyLog.Tests
                 TimeOfDay: 1400,
                 ItemsOwned: new SortedDictionary<string, IReadOnlyList<int>>(StringComparer.Ordinal) { ["24"] = new[] { 3, 0, 2, 0 } },
                 GoldenWalnuts: new GoldenWalnutData(42, 7, new SortedDictionary<string, int>(StringComparer.Ordinal) { ["IslandFishing"] = 3 }),
-                Crops: new[] { new PlantedCrop("Farm", "472", "24", "파스닙", 35, 12, 2, 0, "368", true, false) });
+                Crops: new[] { new PlantedCrop("Farm", "472", "24", "파스닙", 35, 12, 2, 0, "368", true, false) },
+                Buildings: new BuildingsData(1, null, new[] { new FarmBuilding("Coop"), new FarmBuilding("Barn", UpgradeDaysLeft: 2) },
+                    PamHouse: false, Shortcuts: true));
         }
     }
 }

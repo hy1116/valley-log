@@ -45,7 +45,8 @@ public class ProgressCalculator {
                 save.timeOfDay(),
                 save.itemsOwned(),
                 save.goldenWalnuts(),
-                save.crops());
+                save.crops(),
+                save.buildings());
     }
 
     private FarmerProgress farmer(FarmerData data) {

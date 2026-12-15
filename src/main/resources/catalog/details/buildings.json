@@ -1,0 +1,53 @@
+{
+  "Coop": {
+    "nameKo": "닭장"
+  },
+  "Big Coop": {
+    "nameKo": "큰 닭장"
+  },
+  "Deluxe Coop": {
+    "nameKo": "디럭스 닭장"
+  },
+  "Barn": {
+    "nameKo": "외양간"
+  },
+  "Big Barn": {
+    "nameKo": "큰 외양간"
+  },
+  "Deluxe Barn": {
+    "nameKo": "디럭스 외양간"
+  },
+  "Shed": {
+    "nameKo": "헛간"
+  },
+  "Big Shed": {
+    "nameKo": "큰 헛간"
+  },
+  "Silo": {
+    "nameKo": "사일로"
+  },
+  "Mill": {
+    "nameKo": "방앗간"
+  },
+  "Well": {
+    "nameKo": "우물"
+  },
+  "Stable": {
+    "nameKo": "마구간"
+  },
+  "Fish Pond": {
+    "nameKo": "물고기 연못"
+  },
+  "Slime Hutch": {
+    "nameKo": "슬라임 우리"
+  },
+  "Shipping Bin": {
+    "nameKo": "출하 상자"
+  },
+  "Pet Bowl": {
+    "nameKo": "반려동물 밥그릇"
+  },
+  "Cabin": {
+    "nameKo": "오두막"
+  }
+}

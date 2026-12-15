@@ -65,6 +65,16 @@ class SaveFileParserTest {
     }
 
     @Test
+    void readsFarmBuildingsAndUpgrades() {
+        FarmSnapshot save = parse("v16_coop.xml");
+
+        assertThat(save.buildings()).isEqualTo(new FarmSnapshot.BuildingsData(2, null, List.of(
+                new FarmSnapshot.FarmBuildingState("Barn", null, 2),
+                new FarmSnapshot.FarmBuildingState("Deluxe Coop", null, null),
+                new FarmSnapshot.FarmBuildingState("Silo", 3, null)), false, true));
+    }
+
+    @Test
     void countsDaysToHarvestLikeTheMod() {
         List<Integer> parsnip = List.of(1, 1, 1, 1, 99999);
         assertThat(SaveFileParser.daysToHarvest(parsnip, 0, 0, false, false)).isEqualTo(4);

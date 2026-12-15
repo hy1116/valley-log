@@ -21,7 +21,9 @@ import javax.xml.stream.XMLStreamReader;
 import org.springframework.stereotype.Component;
 
 import com.valleylog.farm.FarmSnapshot;
+import com.valleylog.farm.FarmSnapshot.BuildingsData;
 import com.valleylog.farm.FarmSnapshot.CommunityCenterData;
+import com.valleylog.farm.FarmSnapshot.FarmBuildingState;
 import com.valleylog.farm.FarmSnapshot.FarmerData;
 import com.valleylog.farm.FarmSnapshot.GameDate;
 import com.valleylog.farm.FarmSnapshot.GoldenWalnutData;
@@ -72,6 +74,9 @@ public class SaveFileParser {
         String locationName = null;
         XmlNode terrainFeatures = null;
         List<PlantedCrop> cropTiles = new ArrayList<>();
+        // Buildings of the location being read (only the farm's are kept): their simple fields, not their insides.
+        List<Map<String, String>> locationBuildings = new ArrayList<>();
+        List<FarmBuildingState> farmBuildings = new ArrayList<>();
 
         List<String> path = new ArrayList<>();
         while (reader.hasNext()) {
@@ -82,8 +87,12 @@ public class SaveFileParser {
                     if (terrainFeatures != null && CROP_LOCATIONS.contains(locationName)) {
                         cropTiles.addAll(readCropTiles(locationName, terrainFeatures));
                     }
+                    if ("Farm".equals(locationName)) {
+                        locationBuildings.stream().map(SaveFileParser::building).flatMap(Optional::stream).forEach(farmBuildings::add);
+                    }
                     locationName = null;
                     terrainFeatures = null;
+                    locationBuildings = new ArrayList<>();
                 }
                 continue;
             }
@@ -108,6 +117,13 @@ public class SaveFileParser {
                 bundleData = readSubtree(reader); // 1.6: the save's (possibly remixed or modded) bundles
             } else if (name.equals("bundles") && path.contains("locations")) {
                 bundleProgress = readSubtree(reader); // inside the CommunityCenter location
+            } else if (depth == 5 && name.equals("Building") && path.size() == 4 && path.get(3).equals("buildings")
+                    && inLocation(path.subList(0, 3))) {
+                locationBuildings.add(new LinkedHashMap<>());
+                path.add(name);
+            } else if (depth == 6 && BUILDING_FIELDS.contains(name) && path.getLast().equals("Building") && path.get(3).equals("buildings")
+                    && inLocation(path.subList(0, 3))) {
+                locationBuildings.getLast().put(name, reader.getElementText());
             } else if (depth == 4 && inLocation(path) && name.equals("name")) {
                 locationName = reader.getElementText();
             } else if (depth == 4 && inLocation(path) && name.equals("terrainFeatures")) {
@@ -139,7 +155,34 @@ public class SaveFileParser {
         String farmName = player.childText("farmName").orElse("");
         return new FarmSnapshot(null, rootFields.get("gameVersion"), farmName, date, List.copyOf(farmers), Set.copyOf(museum),
                 null, null, null, communityCenter(bundleData, bundleProgress, player), weather(rootFields), null, null,
-                goldenWalnuts(rootFields, limitedNutDrops), groupCrops(cropTiles));
+                goldenWalnuts(rootFields, limitedNutDrops), groupCrops(cropTiles), buildings(player, farmBuildings));
+    }
+
+    private static final Set<String> BUILDING_FIELDS = Set.of("buildingType", "daysOfConstructionLeft", "daysUntilUpgrade");
+
+    private static Optional<FarmBuildingState> building(Map<String, String> fields) {
+        String type = fields.get("buildingType");
+        if (type == null || type.isBlank()) {
+            return Optional.empty();
+        }
+        int construction = parseInt(fields.get("daysOfConstructionLeft"));
+        int upgrade = parseInt(fields.get("daysUntilUpgrade"));
+        return Optional.of(new FarmBuildingState(type.strip(), construction > 0 ? construction : null, upgrade > 0 ? upgrade : null));
+    }
+
+    /** The host's farmhouse and mail flags for the town upgrades; the farm's buildings as read. */
+    private static BuildingsData buildings(XmlNode player, List<FarmBuildingState> farm) {
+        Set<String> mail = player.child("mailReceived").stream()
+                .flatMap(m -> m.children("string").stream()).map(XmlNode::text).collect(Collectors.toSet());
+        int houseDays = player.childText("daysUntilHouseUpgrade").map(SaveFileParser::parseInt).orElse(-1);
+        List<FarmBuildingState> sorted = farm.stream()
+                .sorted(Comparator.comparing(FarmBuildingState::type)).toList();
+        return new BuildingsData(
+                player.childText("houseUpgradeLevel").map(SaveFileParser::parseInt).orElse(0),
+                houseDays > 0 ? houseDays : null,
+                sorted,
+                mail.contains("pamHouseUpgrade"),
+                mail.contains("communityUpgradeShortcuts"));
     }
 
     /** Locations whose tilled soil is farmland: the farm, the greenhouse and the Ginger Island farm. */

@@ -86,6 +86,7 @@ class FarmIngestIntegrationTest {
                 .hasPathSatisfying("$.progress.goldenWalnuts.found", v -> v.assertThat().isEqualTo(42))
                 .hasPathSatisfying("$.progress.goldenWalnuts.limitedDrops.IslandFishing", v -> v.assertThat().isEqualTo(3))
                 .hasPathSatisfying("$.progress.crops[0].tiles", v -> v.assertThat().isEqualTo(12))
+                .hasPathSatisfying("$.progress.buildings.farm[0].type", v -> v.assertThat().isEqualTo("Coop"))
                 .hasPathSatisfying("$.progress.farmers[0].professions[0]", v -> v.assertThat().isEqualTo(1));
         assertThat(recorder.events).extracting(FarmUpdatedEvent::farmId).containsExactly(farmId);
     }
@@ -162,6 +163,7 @@ class FarmIngestIntegrationTest {
                   "goldenWalnuts": {"found": 42, "held": 7, "limitedDrops": {"IslandFishing": 3}},
                   "crops": [{"location": "Farm", "seedId": "472", "harvestId": "24", "name": "파스닙", "price": 35, "tiles": 12,
                              "daysToHarvest": 2, "regrowDays": 0, "fertilizer": "368", "watered": true, "dead": false}],
+                  "buildings": {"houseUpgradeLevel": 1, "farm": [{"type": "Coop"}], "pamHouse": false, "shortcuts": false},
                   "mods": [{"id": "Pathoschild.LookupAnything", "name": "Lookup Anything", "version": "1.49.0", "author": "Pathoschild"}],
                   "farmers": [{
                     "uniqueId": 42, "name": "Hana", "host": true, "money": 100, "totalMoneyEarned": 1000,

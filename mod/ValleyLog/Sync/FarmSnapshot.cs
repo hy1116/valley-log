@@ -20,7 +20,26 @@ namespace ValleyLog.Sync
         int? TimeOfDay = null,
         IReadOnlyDictionary<string, IReadOnlyList<int>>? ItemsOwned = null,
         GoldenWalnutData? GoldenWalnuts = null,
-        IReadOnlyList<PlantedCrop>? Crops = null);
+        IReadOnlyList<PlantedCrop>? Crops = null,
+        BuildingsData? Buildings = null);
+
+    /// <summary>Robin's work: the farm's buildings, the host's farmhouse and the town upgrades.</summary>
+    /// <param name="HouseUpgradeLevel">The host's farmhouse: 0 to 3 (kitchen, nursery, cellar).</param>
+    /// <param name="HouseUpgradeDaysLeft">Days until the farmhouse upgrade being built is done; null when none.</param>
+    /// <param name="Farm">Every building on the farm.</param>
+    /// <param name="PamHouse">Pam's house was built.</param>
+    /// <param name="Shortcuts">The town shortcuts were built.</param>
+    public sealed record BuildingsData(
+        int HouseUpgradeLevel,
+        int? HouseUpgradeDaysLeft,
+        IReadOnlyList<FarmBuilding> Farm,
+        bool PamHouse,
+        bool Shortcuts);
+
+    /// <param name="Type">Building type as saves name it, e.g. "Big Coop"; while it is being built, what it will be.</param>
+    /// <param name="ConstructionDaysLeft">Days until it is built; null when it stands.</param>
+    /// <param name="UpgradeDaysLeft">Days until the upgrade under way (to the building that upgrades this type) is done; null when none.</param>
+    public sealed record FarmBuilding(string Type, int? ConstructionDaysLeft = null, int? UpgradeDaysLeft = null);
 
     /// <summary>
     /// Tilled tiles with the same crop in the same state, in one location.

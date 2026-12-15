@@ -1,0 +1,19 @@
+[
+  {"id": "Coop", "name": "Coop", "upgradeFrom": null, "price": 4000, "materials": [{"id": "388", "count": 300}, {"id": "390", "count": 100}]},
+  {"id": "Big Coop", "name": "Big Coop", "upgradeFrom": "Coop", "price": 10000, "materials": [{"id": "388", "count": 400}, {"id": "390", "count": 150}]},
+  {"id": "Deluxe Coop", "name": "Deluxe Coop", "upgradeFrom": "Big Coop", "price": 20000, "materials": [{"id": "388", "count": 500}, {"id": "390", "count": 200}]},
+  {"id": "Barn", "name": "Barn", "upgradeFrom": null, "price": 6000, "materials": [{"id": "388", "count": 350}, {"id": "390", "count": 150}]},
+  {"id": "Big Barn", "name": "Big Barn", "upgradeFrom": "Barn", "price": 12000, "materials": [{"id": "388", "count": 450}, {"id": "390", "count": 200}]},
+  {"id": "Deluxe Barn", "name": "Deluxe Barn", "upgradeFrom": "Big Barn", "price": 25000, "materials": [{"id": "388", "count": 550}, {"id": "390", "count": 300}]},
+  {"id": "Shed", "name": "Shed", "upgradeFrom": null, "price": 15000, "materials": [{"id": "388", "count": 300}]},
+  {"id": "Big Shed", "name": "Big Shed", "upgradeFrom": "Shed", "price": 20000, "materials": [{"id": "388", "count": 550}, {"id": "390", "count": 300}]},
+  {"id": "Silo", "name": "Silo", "upgradeFrom": null, "price": 100, "materials": [{"id": "390", "count": 100}, {"id": "330", "count": 10}, {"id": "334", "count": 5}]},
+  {"id": "Mill", "name": "Mill", "upgradeFrom": null, "price": 2500, "materials": [{"id": "390", "count": 50}, {"id": "388", "count": 150}, {"id": "428", "count": 4}]},
+  {"id": "Well", "name": "Well", "upgradeFrom": null, "price": 1000, "materials": [{"id": "390", "count": 75}]},
+  {"id": "Stable", "name": "Stable", "upgradeFrom": null, "price": 10000, "materials": [{"id": "709", "count": 100}, {"id": "335", "count": 5}]},
+  {"id": "Fish Pond", "name": "Fish Pond", "upgradeFrom": null, "price": 5000, "materials": [{"id": "390", "count": 200}, {"id": "152", "count": 5}, {"id": "153", "count": 5}]},
+  {"id": "Slime Hutch", "name": "Slime Hutch", "upgradeFrom": null, "price": 10000, "materials": [{"id": "390", "count": 500}, {"id": "338", "count": 10}, {"id": "337", "count": 1}]},
+  {"id": "Shipping Bin", "name": "Shipping Bin", "upgradeFrom": null, "price": 250, "materials": [{"id": "388", "count": 150}]},
+  {"id": "Pet Bowl", "name": "Pet Bowl", "upgradeFrom": null, "price": 5000, "materials": [{"id": "709", "count": 25}]},
+  {"id": "Cabin", "name": "Cabin", "upgradeFrom": null, "price": 100, "materials": [{"id": "388", "count": 10}]}
+]

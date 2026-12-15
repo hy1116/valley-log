@@ -3,6 +3,7 @@ package com.valleylog.progress;
 import java.util.List;
 import java.util.Map;
 
+import com.valleylog.farm.FarmSnapshot.BuildingsData;
 import com.valleylog.farm.FarmSnapshot.GameDate;
 import com.valleylog.farm.FarmSnapshot.GoldenWalnutData;
 import com.valleylog.farm.FarmSnapshot.PlantedCrop;
@@ -26,7 +27,9 @@ public record SaveProgress(
         /* Ginger Island's golden walnuts, shared by all farmers; null when unknown. */
         GoldenWalnutData goldenWalnuts,
         /* Planted crops grouped by crop and state, shared by all farmers; null when unknown. */
-        List<PlantedCrop> crops) {
+        List<PlantedCrop> crops,
+        /* The farm's buildings and Robin's upgrades; null when unknown. */
+        BuildingsData buildings) {
 
     public record FarmerProgress(
             long uniqueId,

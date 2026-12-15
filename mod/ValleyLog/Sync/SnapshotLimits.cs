@@ -64,8 +64,17 @@ namespace ValleyLog.Sync
                         Fertilizer = Truncate(c.Fertilizer, MaxKeyLength),
                     })
                     .ToList(),
+                Buildings = snapshot.Buildings == null ? null : snapshot.Buildings with
+                {
+                    Farm = snapshot.Buildings.Farm
+                        .Where(b => IsValidKey(b.Type, MaxKeyLength))
+                        .Take(MaxBuildings)
+                        .ToList(),
+                },
             };
         }
+
+        public const int MaxBuildings = 300;
 
         /// <summary>Groups of tiles with the same crop and state; a farm rarely has more than a few dozen.</summary>
         public const int MaxCropGroups = 500;

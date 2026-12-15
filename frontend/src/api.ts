@@ -102,6 +102,34 @@ export interface SaveProgress {
   goldenWalnuts?: GoldenWalnuts | null
   /** Planted crops grouped by crop and state; null when unknown. */
   crops?: PlantedCrop[] | null
+  /** The farm's buildings and Robin's upgrades; null when unknown. */
+  buildings?: BuildingsData | null
+}
+
+export interface BuildingsData {
+  /** The host's farmhouse: 0 to 3 (kitchen, nursery, cellar). */
+  houseUpgradeLevel: number
+  houseUpgradeDaysLeft: number | null
+  farm: FarmBuildingState[]
+  pamHouse: boolean
+  shortcuts: boolean
+}
+
+export interface FarmBuildingState {
+  /** Building type as saves name it; while being built, what it will be. */
+  type: string
+  constructionDaysLeft: number | null
+  /** Upgrade under way to the type that upgrades this one. */
+  upgradeDaysLeft: number | null
+}
+
+/** A farm building Robin builds. */
+export interface FarmBuilding {
+  id: string
+  name: string
+  upgradeFrom: string | null
+  price: number
+  materials: { id: string; count: number }[]
 }
 
 /** Tilled tiles with the same crop in the same state, in one location. */
@@ -334,6 +362,7 @@ export interface CatalogDetails {
   crafting: Record<string, CraftingDetails>
   monsters: Record<string, MonsterGoalDetails>
   crops: Record<string, CropDetails>
+  buildings: Record<string, { nameKo: string }>
   /** Korean name of every object, by unqualified id. */
   items: Record<string, string>
   /** Korean bundle names by internal (English) name. */
@@ -349,6 +378,7 @@ export interface Catalog {
   crafting: { id: string; name: string }[]
   monsters: MonsterGoal[]
   crops: Crop[]
+  buildings: FarmBuilding[]
   details: CatalogDetails
 }
 
@@ -439,7 +469,7 @@ export const api = {
   },
 
   getCatalog: async (): Promise<Catalog> => {
-    const [fish, museum, villagers, cooking, shipping, crafting, monsters, crops, details] = await Promise.all([
+    const [fish, museum, villagers, cooking, shipping, crafting, monsters, crops, buildings, details] = await Promise.all([
       request<Fish[]>('/api/catalog/fish'),
       request<MuseumItem[]>('/api/catalog/museum'),
       request<Villager[]>('/api/catalog/villagers'),
@@ -448,8 +478,9 @@ export const api = {
       request<Catalog['crafting']>('/api/catalog/crafting'),
       request<MonsterGoal[]>('/api/catalog/monsters'),
       request<Crop[]>('/api/catalog/crops'),
+      request<FarmBuilding[]>('/api/catalog/buildings'),
       request<CatalogDetails>('/api/catalog/details'),
     ])
-    return { fish, museum, villagers, cooking, shipping, crafting, monsters, crops, details }
+    return { fish, museum, villagers, cooking, shipping, crafting, monsters, crops, buildings, details }
   },
 }

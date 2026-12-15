@@ -61,6 +61,12 @@ public class CatalogController {
         return catalog.crops().all();
     }
 
+    /** Farm buildings Robin builds, with costs and upgrades. */
+    @GetMapping("/buildings")
+    public List<FarmBuilding> buildings() {
+        return catalog.buildings().all();
+    }
+
     /** Korean names and how to obtain each entry, by catalog name then by entry id. */
     @GetMapping("/details")
     public Map<String, Map<String, JsonNode>> details() {
