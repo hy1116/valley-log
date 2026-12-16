@@ -314,4 +314,28 @@ class AdminIntegrationTest {
                 .hasPathSatisfying("$.routes[0].requests", v -> v.assertThat().isEqualTo(2))
                 .hasPathSatisfying("$.routes[0].clientErrors", v -> v.assertThat().isEqualTo(1));
     }
+
+    @Test
+    void groupsModErrorsOfAllFarms() throws Exception {
+        jdbc.sql("DELETE FROM mod_errors").update();
+        String[][] reports = {{"old", "1.6.0"}, {"new", "1.6.1"}};
+        for (String[] r : reports) {
+            assertThat(mvc.post().uri("/api/ingest/errors").contentType(MediaType.APPLICATION_JSON)
+                    .header("Authorization", "Bearer " + post("/api/farms", "{}").get("ingestToken").asString())
+                    .content("{\"type\":\"System.Exception\",\"message\":\"%s\",\"stack\":\"at X()\",\"modVersion\":\"%s\",\"os\":\"Windows 11\"}".formatted(r[0], r[1])))
+                    .hasStatus(HttpStatus.NO_CONTENT);
+        }
+        var result = get(HOST, "/api/admin/mod-errors", owner());
+        assertThat(result).hasStatusOk().bodyJson()
+                .hasPathSatisfying("$.total", v -> v.assertThat().isEqualTo(1))
+                .hasPathSatisfying("$.items[0].message", v -> v.assertThat().isEqualTo("new"))
+                .hasPathSatisfying("$.items[0].reports", v -> v.assertThat().isEqualTo(2))
+                .hasPathSatisfying("$.items[0].farms", v -> v.assertThat().isEqualTo(2))
+                .hasPathSatisfying("$.items[0].modVersions", v -> v.assertThat().isEqualTo("1.6.0, 1.6.1"))
+                .hasPathSatisfying("$.items[0].systems", v -> v.assertThat().isEqualTo("Windows 11"));
+        String path = "/api/admin/mod-errors/" + json.readTree(result.getResponse().getContentAsByteArray()).at("/items/0/fingerprint").asString();
+        assertThat(change(HttpMethod.DELETE, path, "https://evil.example", owner())).hasStatus(HttpStatus.FORBIDDEN);
+        assertThat(change(HttpMethod.DELETE, path, "https://" + HOST, owner())).hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(change(HttpMethod.DELETE, path, "https://" + HOST, owner())).hasStatus(HttpStatus.NOT_FOUND);
+    }
 }

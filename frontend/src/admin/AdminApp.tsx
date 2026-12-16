@@ -24,11 +24,27 @@ interface FeedbackRow { id: string; category: string; body: string; email: strin
 interface CommentRow { id: string; itemType: string; itemId: string; itemName: string | null; author: string; body: string; createdAt: string }
 interface GuideRow { id: string; title: string; author: string; body: string; createdAt: string; comments: number }
 interface AccessRow { id: number; at: string; kind: string; farmId: string | null; client: string; detail: string | null }
+/** The same error on all farms; versions and systems are listed with commas. */
+interface ModErrorRow {
+  fingerprint: string
+  type: string
+  message: string | null
+  stack: string | null
+  reports: number
+  farms: number
+  modVersions: string
+  smapiVersions: string | null
+  gameVersions: string | null
+  systems: string | null
+  firstAt: string
+  lastAt: string
+}
+
 /** Times are in milliseconds. */
 interface TrafficRoute { method: string; route: string; requests: number; clientErrors: number; errors: number; average: number; slowest: number }
 interface Traffic { points: { at: string; requests: number; errors: number }[]; routes: TrafficRoute[] }
 
-const TABS = [['summary', '현황'], ['farms', '농장'], ['posts', '글'], ['feedback', '피드백'], ['access', '접속 기록'], ['traffic', '트래픽']] as const
+const TABS = [['summary', '현황'], ['farms', '농장'], ['posts', '글'], ['feedback', '피드백'], ['errors', '모드 오류'], ['access', '접속 기록'], ['traffic', '트래픽']] as const
 type Tab = (typeof TABS)[number][0]
 
 const SITE = 'https://valleylog.hypepia.com'
@@ -176,6 +192,7 @@ export default function AdminApp() {
         {tab === 'farms' && <FarmsTab version={version} onLog={(id) => { setFarm(id); setTab('access') }} onAction={setAction} />}
         {tab === 'posts' && <PostsTab version={version} onAction={setAction} />}
         {tab === 'feedback' && <FeedbackTab version={version} />}
+        {tab === 'errors' && <ModErrorsTab version={version} onAction={setAction} />}
         {tab === 'access' && <AccessTab key={farm} version={version} farm={farm} onAll={() => setFarm(null)} />}
         {tab === 'traffic' && <TrafficTab version={version} />}
       </main>
@@ -477,6 +494,44 @@ function FeedbackTab({ version }: { version: number }) {
         </article>
       ))}
       <Pager page={data} onPage={setPage} />
+    </>
+  )
+}
+
+function ModErrorsTab({ version, onAction }: { version: number; onAction: (action: Action) => void }) {
+  const [page, setPage] = useState(0)
+  const { data, failed } = useAdmin<Page<ModErrorRow>>(`mod-errors?page=${page}`, version)
+  if (!data) return <Loading failed={failed} />
+  return (
+    <>
+      <p className="muted small">모드가 보낸 오류를 같은 것끼리 묶었어요. 마지막으로 온 지 90일이 지나면 지워져요.</p>
+      {data.total === 0 && <p className="empty">받은 모드 오류가 없어요.</p>}
+      {data.items.map((e) => (
+        <article key={e.fingerprint} className="card admin-message">
+          <div className="admin-message-head">
+            <strong className="admin-error-type">{e.type}</strong>
+            <button type="button" className="btn" onClick={() => onAction({
+              title: '모드 오류 지우기',
+              text: '해결한 오류면 목록에서 지우세요. 같은 오류가 다시 오면 또 나와요.',
+              button: '지우기',
+              method: 'DELETE',
+              path: `mod-errors/${e.fingerprint}`,
+            })}>지우기</button>
+          </div>
+          {e.message && <p>{e.message}</p>}
+          <span className="small">농장 {count(e.farms)}곳 · {count(e.reports)}번 · 마지막 {when(e.lastAt)} <span className="muted">(처음 {when(e.firstAt)})</span></span>
+          <span className="muted small">
+            모드 {e.modVersions}{e.smapiVersions && <> · SMAPI {e.smapiVersions}</>}{e.gameVersions && <> · 게임 {e.gameVersions}</>}{e.systems && <> · {e.systems}</>}
+          </span>
+          {e.stack && (
+            <details className="details">
+              <summary className="small">오류 위치 보기</summary>
+              <pre className="code-block">{e.stack}</pre>
+            </details>
+          )}
+        </article>
+      ))}
+      {data.total > 0 && <Pager page={data} onPage={setPage} />}
     </>
   )
 }

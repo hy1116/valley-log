@@ -143,6 +143,33 @@ class AdminController {
         return new Page<>(rows, Math.max(0, page), PAGE_SIZE, total);
     }
 
+    /** The same error on all farms. Versions and systems are listed with commas. @param message the latest one */
+    record ModErrorRow(String fingerprint, String type, String message, String stack, long reports, long farms, String modVersions,
+                       String smapiVersions, String gameVersions, String systems, Instant firstAt, Instant lastAt) {}
+
+    @GetMapping("/mod-errors")
+    Page<ModErrorRow> modErrors(@RequestParam(defaultValue = "0") int page) {
+        List<ModErrorRow> rows = jdbc.sql("""
+                SELECT fingerprint, min(type) AS type, (array_agg(message ORDER BY last_at DESC))[1] AS message, min(stack) AS stack,
+                       sum(reports) AS reports, count(DISTINCT farm_id) AS farms,
+                       string_agg(DISTINCT mod_version, ', ') AS mod_versions, string_agg(DISTINCT smapi_version, ', ') AS smapi_versions,
+                       string_agg(DISTINCT game_version, ', ') AS game_versions, string_agg(DISTINCT os, ', ') AS systems,
+                       min(first_at) AS first_at, max(last_at) AS last_at
+                FROM mod_errors GROUP BY fingerprint ORDER BY max(last_at) DESC, fingerprint LIMIT :limit OFFSET :offset""")
+                .param("limit", PAGE_SIZE).param("offset", offset(page)).query(ModErrorRow.class).list();
+        return new Page<>(rows, Math.max(0, page), PAGE_SIZE,
+                jdbc.sql("SELECT count(DISTINCT fingerprint) FROM mod_errors").query(Long.class).single());
+    }
+
+    /** Clears an error that was dealt with. It is listed again if it still happens. */
+    @DeleteMapping("/mod-errors/{fingerprint}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void deleteModError(@PathVariable String fingerprint) {
+        if (jdbc.sql("DELETE FROM mod_errors WHERE fingerprint = ?").param(fingerprint).update() == 0) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+    }
+
     record LinkedFarm(UUID id, String name) {}
 
     /** @param now to ask from next time */
