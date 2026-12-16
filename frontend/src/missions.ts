@@ -38,6 +38,32 @@ const LAST_DAYS = 7
 const NEARLY_A_HEART = 80
 const POINTS_PER_HEART = 250
 
+/** A monster goal counts as close from this share of its kills on. */
+const NEARLY_SLAIN = 0.8
+/** The mines open on this day of the first spring. */
+const MINES_OPEN_DAY = 5
+/** When Clint stops opening geodes. */
+const BLACKSMITH_CLOSES = 1600
+
+/** What Clint cracks open: geodes, the frozen, magma and omni ones, and artifact troves. */
+const GEODES = ['535', '536', '537', '749', '275']
+
+const COAL = '382'
+const ORE_PER_BAR = 5
+/** Ore → bar, with the bar's base price to tell which is worth smelting first. Each bar also takes one coal. */
+const SMELTING = [
+  { ore: '378', bar: '334', price: 60 },
+  { ore: '380', bar: '335', price: 120 },
+  { ore: '384', bar: '336', price: 250 },
+  { ore: '386', bar: '337', price: 1000 },
+  { ore: '909', bar: '910', price: 3000 },
+]
+
+/** How hard a mine find is, by its note: lying around or in gem nodes, then monster drops, then the rare ones. */
+function mineFindRank(note: string) {
+  return note.includes('희귀') ? 2 : note.includes('몬스터') ? 1 : 0
+}
+
 /** It does not rain in winter, so rain-only fish do not bite then. */
 function bitingSeasons(d: FishDetails): string[] {
   const seasons = d.seasons && d.seasons.length > 0 ? d.seasons : SEASON_ORDER
@@ -116,6 +142,25 @@ export function missions(catalog: Catalog, progress: SaveProgress, farmer: Farme
     list.push({ id: 'museum', text: `박물관에 새 유물·광물 ${fill.museum.length}개 기증하기`, detail: '소지품과 상자에 있어요', path: '/museum?owned=1&status=missing' })
   }
 
+  const donated = new Set(progress.museum.completedIds)
+  // Neither donated nor waiting in a chest.
+  const unfound = catalog.museum.filter((m) => !donated.has(m.id) && ownedCount(owned, m.id) === 0)
+  const geode = GEODES
+    .filter((id) => ownedCount(owned, id) > 0)
+    .map((id) => ({
+      id,
+      finds: unfound.filter((m) => details.museum[m.id]?.sources.some((s) => s.kind === 'geode' && s.label === details.items[id])).length,
+    }))
+    .sort((a, b) => b.finds - a.finds)[0]
+  if (geode && geode.finds > 0 && time < BLACKSMITH_CLOSES) {
+    list.push({
+      id: 'geode',
+      text: `대장간에서 ${details.items[geode.id]} ${ownedCount(owned, geode.id)}개 깨기`,
+      detail: `아직 없는 유물·광물 ${geode.finds}종이 나올 수 있어요 · 오전 9시~오후 4시`,
+      path: '/museum?status=missing',
+    })
+  }
+
   if (ready.length > 0 && daysLeft > 0) {
     list.push({ id: 'harvest', text: `다 자란 작물 ${tiles(ready)}칸 수확하기`, path: '/farming' })
   }
@@ -139,11 +184,49 @@ export function missions(catalog: Catalog, progress: SaveProgress, farmer: Farme
     list.push({ id: 'heart', text: `${name}의 하트 하나가 곧 차요`, detail: `${POINTS_PER_HEART - (close.points % POINTS_PER_HEART)}점 남음 · 선물이나 대화`, path: `/friends/${close.villagerId}` })
   }
 
+  const minesOpen = date.year > 1 || date.season !== 'spring' || date.day >= MINES_OPEN_DAY
+  const prey = (farmer.monsterGoals ?? [])
+    .filter((g) => !g.complete && g.kills < g.count && g.kills / g.count >= NEARLY_SLAIN)
+    .sort((a, b) => b.kills / b.count - a.kills / a.count)[0]
+  if (minesOpen && prey && details.monsters[prey.id]) {
+    const { nameKo, targetsKo, reward } = details.monsters[prey.id]
+    list.push({
+      id: `monster-${prey.id}`,
+      text: `${nameKo} ${prey.count - prey.kills}마리만 더 잡으면 목표 달성`,
+      detail: [`${prey.kills}/${prey.count}`, targetsKo.join(', '), reward && `보상: ${reward}`].filter(Boolean).join(' · '),
+      path: '/monsters',
+    })
+  }
+
   const cooked = new Set(farmer.cooking.cooked.completedIds)
   const dish = farmer.cooking.knownIds.find((id) => !cooked.has(id))
   if (dish && details.cooking[dish]) {
     const ingredients = details.cooking[dish].ingredients.map((i) => i.name).join(', ')
     list.push({ id: 'cook', text: `배워 둔 요리 만들어 보기: ${details.cooking[dish].nameKo}`, detail: ingredients && `재료: ${ingredients}`, path: `/cooking/${dish}` })
+  }
+
+  const smelt = SMELTING
+    .map((s) => ({ ...s, bars: Math.min(Math.floor(ownedCount(owned, s.ore) / ORE_PER_BAR), ownedCount(owned, COAL)) }))
+    .filter((s) => s.bars > 0)
+    .sort((a, b) => b.bars * b.price - a.bars * a.price)[0]
+  if (smelt && farmer.crafting?.crafted.completedIds.includes('Furnace')) {
+    list.push({
+      id: 'smelt',
+      text: `용광로에서 ${details.items[smelt.bar]} ${smelt.bars}개 만들기`,
+      detail: `${details.items[smelt.ore]} ${smelt.bars * ORE_PER_BAR}개와 ${details.items[COAL]} ${smelt.bars}개가 들어요`,
+      path: '/crafting/Furnace',
+    })
+  }
+
+  const mineFind = unfound
+    .flatMap((m) => {
+      const d = details.museum[m.id]
+      const note = d?.notes?.find((n) => n.startsWith('광산'))
+      return note ? [{ id: m.id, name: d.nameKo, note }] : []
+    })
+    .sort((a, b) => mineFindRank(a.note) - mineFindRank(b.note))[0]
+  if (minesOpen && mineFind) {
+    list.push({ id: 'mine-find', text: `광산에서 ${mineFind.name} 찾기`, detail: mineFind.note, path: `/museum/${mineFind.id}` })
   }
 
   if (wanted.length > 0) {
