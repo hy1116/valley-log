@@ -56,6 +56,7 @@ Secrets and machine-specific settings live outside this public repository, in th
 - **No game art in the repository.** It is public and the images are ConcernedApe's; they are served from a folder outside it (`valleylog.item-images.dir`).
 - **Addresses of visitors** come from `ClientAddress`, never from `X-Forwarded-For`, which visitors can make up.
 - **Static files without a hash in their name** (favicon, icons) are cached by Cloudflare for hours: raise the `?v=` in the HTML when one changes.
-- User-facing text is Korean in a friendly 해요 style; code, comments and commit messages are English. Commit subjects are plain sentences in the imperative ("Show API traffic on the operator's site").
+- User-facing text is Korean in a friendly 해요 style; comments and commit messages are Korean too, in the plain 한다 style; identifiers, exception and log messages are English. Commit subjects are short and say what changes ("운영자 사이트에 API 트래픽 표시").
+- **Never edit a migration that was deployed**, not even its comments: Flyway compares checksums and the server would not start. That is why the comments in `V1`–`V9` are still English.
 - The UI is neutral (zinc tokens in `frontend/src/index.css`, light and dark). Green is for completed things only.
 - `TODO.md` (Korean) holds planned work, including what has to be done on the PC that has the game.
