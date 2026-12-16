@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { DAYS_PER_SEASON } from '../crops'
 import { SEASONS, formatGameDate } from '../format'
 import { compactNumber, dateOf } from '../growth'
@@ -21,6 +21,10 @@ interface Props {
   label: string
   /** The value in the tooltip. */
   format: (point: ChartPoint) => string
+  /** The tooltip's content instead of the value; null for no tooltip. */
+  tooltip?: ((point: ChartPoint) => ReactNode) | null
+  /** The day pointed at, when charts above each other share it. */
+  shared?: { day: number | null; onChange: (day: number | null) => void }
   /** Top of the scale; rounded up from the data when left out. */
   max?: number
   height?: number
@@ -36,10 +40,12 @@ function niceMax(value: number) {
 }
 
 /** A line or columns over in-game days, with the seasons behind them. */
-export default function TimeChart({ kind, points: all, from, to, label, format, max, height = 200 }: Props) {
+export default function TimeChart({ kind, points: all, from, to, label, format, tooltip = format, shared, max, height = 200 }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(0)
-  const [active, setActive] = useState<number | null>(null)
+  const [ownDay, setOwnDay] = useState<number | null>(null)
+  const day = shared ? shared.day : ownDay
+  const setDay = shared ? shared.onChange : setOwnDay
 
   useEffect(() => {
     const element = box.current
@@ -51,6 +57,7 @@ export default function TimeChart({ kind, points: all, from, to, label, format, 
 
   const lastDay = (p: ChartPoint) => p.x + (p.days ?? 1) - 1
   const points = all.filter((p) => p.x <= to && lastDay(p) >= from)
+  const active = day == null ? -1 : points.findIndex((p) => p.x <= day && day <= lastDay(p))
   const plotWidth = Math.max(0, width - MARGIN.left - MARGIN.right)
   const plotHeight = height - MARGIN.top - MARGIN.bottom
   const slot = plotWidth / (to - from + 1)
@@ -76,17 +83,18 @@ export default function TimeChart({ kind, points: all, from, to, label, format, 
     points.forEach((p, i) => {
       if (Math.abs(center(p) - x) < Math.abs(center(points[best]) - x)) best = i
     })
-    setActive(best)
+    setDay(points[best].x)
   }
   const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key === 'Escape') setActive(null)
+    if (event.key === 'Escape') setDay(null)
     const step = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0
     if (step === 0 || points.length === 0) return
     event.preventDefault()
-    setActive((i) => (i == null ? points.length - 1 : Math.max(0, Math.min(points.length - 1, i + step))))
+    const next = active < 0 ? points.length - 1 : Math.max(0, Math.min(points.length - 1, active + step))
+    setDay(points[next].x)
   }
 
-  const current = active == null ? undefined : points[active]
+  const current = active < 0 ? undefined : points[active]
   const last = points[points.length - 1]
   const dateLabel = (p: ChartPoint) => {
     const start = formatGameDate(dateOf(p.x))
@@ -100,8 +108,8 @@ export default function TimeChart({ kind, points: all, from, to, label, format, 
       {width > 0 && (
         <svg width={width} height={height} role="img" tabIndex={0}
           aria-label={`${label}${last ? `. 마지막 값: ${dateLabel(last)} ${format(last)}` : ''}`}
-          onPointerMove={nearest} onPointerDown={nearest} onPointerLeave={() => setActive(null)}
-          onKeyDown={onKeyDown} onBlur={() => setActive(null)}>
+          onPointerMove={nearest} onPointerDown={nearest} onPointerLeave={() => setDay(null)}
+          onKeyDown={onKeyDown} onBlur={() => setDay(null)}>
           {seasons.map((s) => (
             <g key={s.start}>
               {(s.start / DAYS_PER_SEASON) % 2 === 1 && <rect className="chart-band" x={s.a} y={MARGIN.top} width={s.b - s.a} height={plotHeight} />}
@@ -142,10 +150,10 @@ export default function TimeChart({ kind, points: all, from, to, label, format, 
           )}
         </svg>
       )}
-      {current && (
+      {current && tooltip && (
         <div className="chart-tooltip" role="status"
           style={center(current) > width / 2 ? { right: width - center(current) + 10 } : { left: center(current) + 10 }}>
-          <strong>{format(current)}</strong>
+          <strong>{tooltip(current)}</strong>
           <span className="muted">{dateLabel(current)}</span>
         </div>
       )}

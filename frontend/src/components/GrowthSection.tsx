@@ -46,8 +46,7 @@ export default function GrowthSection({ farmId, version, progress, farmer }: Pro
         <div><Segmented label="기간" options={RANGES} value={range} onChange={setRange} /></div>
       </div>
 
-      <Income {...charts} />
-      <Money {...charts} farmer={farmer} />
+      <Gold {...charts} farmer={farmer} />
       <HeartsGrowth {...charts} farmer={farmer} />
       <DayTable days={shown} />
     </section>
@@ -65,40 +64,46 @@ function dailyIncome(day: GrowthDay) {
   return day.income == null ? 0 : Math.round(day.income / day.incomeDays)
 }
 
-function Income({ days, from, to }: ChartsProps) {
+/**
+ * The gold held and the income of each day, one above the other over the same days. Each has its own scale: the gold
+ * saved up over years would flatten the income of a day.
+ */
+function Gold({ days, from, to, farmer }: ChartsProps & { farmer: FarmerProgress }) {
+  const [day, setDay] = useState<number | null>(null)
+  const shared = { day, onChange: setDay }
   const known = days.filter((d) => d.income != null)
   const total = known.reduce((sum, d) => sum + (d.income ?? 0), 0)
   const best = known.filter((d) => d.incomeDays === 1).reduce<GrowthDay | null>((a, d) => (dailyIncome(d) > (a ? dailyIncome(a) : 0) ? d : a), null)
+  const incomeText = (d: GrowthDay) => (d.incomeDays > 1 ? `하루 평균 ${formatGold(dailyIncome(d))}` : formatGold(dailyIncome(d)))
+  const byDay = new Map(days.map((d) => [d.day, d]))
   return (
     <div className="card growth-card">
       <div className="growth-head">
-        <h3 className="title-sm">하루 수입</h3>
+        <h3 className="title-sm">골드</h3>
         <span className="muted small">
-          이 기간 {formatGold(total)}
+          이 기간 수입 {formatGold(total)}
           {best && <> · 가장 많이 번 날 {formatGameDate(dateOf(best.day))} ({formatGold(dailyIncome(best))})</>}
         </span>
       </div>
-      <TimeChart kind="bar" from={from} to={to} label="하루 수입"
-        points={known.map((d) => ({ x: d.day, y: dailyIncome(d), days: d.incomeDays }))}
-        format={(p) => (p.days && p.days > 1 ? `하루 평균 ${formatGold(p.y)}` : formatGold(p.y))} />
-      {known.some((d) => d.incomeDays > 1) && (
-        <p className="muted small">연한 막대는 기록이 없는 날이 섞인 기간이라 하루 평균으로 그렸어요.</p>
-      )}
-    </div>
-  )
-}
-
-/** Unlike the income, this also goes down: it shows what was spent. */
-function Money({ days, from, to, farmer }: ChartsProps & { farmer: FarmerProgress }) {
-  return (
-    <div className="card growth-card">
-      <div className="growth-head">
-        <h3 className="title-sm">보유 골드</h3>
-        <span className="muted small">지금 {formatGold(farmer.money)}</span>
+      <div>
+        <h4 className="chart-title">보유 골드 <span className="muted">지금 {formatGold(farmer.money)}</span></h4>
+        <TimeChart kind="line" from={from} to={to} label="보유 골드" height={160} shared={shared}
+          points={days.map((d) => ({ x: d.day, y: d.farmer.money }))} format={(p) => formatGold(p.y)}
+          tooltip={(p) => {
+            const d = byDay.get(p.x)
+            return <>보유 {formatGold(p.y)}{d?.income != null && <><br />수입 {incomeText(d)}</>}</>
+          }} />
       </div>
-      <TimeChart kind="line" from={from} to={to} label="보유 골드" points={days.map((d) => ({ x: d.day, y: d.farmer.money }))}
-        format={(p) => formatGold(p.y)} />
-      <p className="muted small">그날 마지막으로 기록된 골드예요. 점선은 기록이 없는 날을 이은 거예요.</p>
+      <div>
+        <h4 className="chart-title">하루 수입</h4>
+        <TimeChart kind="bar" from={from} to={to} label="하루 수입" height={140} shared={shared} tooltip={null}
+          points={known.map((d) => ({ x: d.day, y: dailyIncome(d), days: d.incomeDays }))}
+          format={(p) => incomeText(byDay.get(p.x)!)} />
+      </div>
+      <p className="muted small">
+        보유 골드는 그날 마지막으로 기록된 값이에요.
+        {known.some((d) => d.incomeDays > 1) && ' 점선과 연한 막대는 기록이 없는 날이 섞인 기간이고, 수입은 하루 평균이에요.'}
+      </p>
     </div>
   )
 }
