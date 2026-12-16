@@ -19,7 +19,7 @@ export default function PrivacyPage() {
         </div>
         <section className="stack-sm">
           <h2 className="title-sm">IP 주소 · 30일 보관</h2>
-          <p>악용과 열쇠 유출을 찾기 위해 아래 일이 있을 때 시각과 IP 주소를 기록하고, 30일이 지나면 자동으로 지워요.</p>
+          <p>다른 사람이 농장 데이터를 바꾸거나 사이트를 악용하는 일을 막기 위해, 아래 일이 있을 때 시각과 IP 주소를 기록하고, 30일이 지나면 자동으로 지워요.</p>
           <ul>
             <li>농장 만들기, 모드 다운로드, 열쇠 새로 발급, 세이브 파일 업로드</li>
             <li>게임 동기화를 처음 했거나 동기화하는 IP가 바뀌었을 때</li>
@@ -35,6 +35,11 @@ export default function PrivacyPage() {
             <li>댓글과 공략의 닉네임과 내용. 누구나 볼 수 있어요.</li>
             <li>피드백 내용과 적어 준 연락처. 운영자만 볼 수 있어요.</li>
           </ul>
+        </section>
+        <section className="stack-sm">
+          <h2 className="title-sm">농장 열쇠</h2>
+          <p>열쇠는 이 사이트에 농장 데이터를 보낼 때만 쓰여요. 다른 사람이 알게 되더라도 이 사이트의 농장 데이터가 덮어씌워질 수 있을 뿐, 게임 세이브나 PC에는 영향이 없고 열쇠에 개인정보도 들어 있지 않아요.</p>
+          <p>열쇠는 농장의 모드 탭에서 언제든 새로 발급할 수 있어요.</p>
         </section>
         <section className="stack-sm">
           <h2 className="title-sm">그 밖에</h2>

@@ -53,6 +53,7 @@ export default function ReplaceKey({ farmId }: { farmId: string }) {
           <>
             <p className="muted small">
               모드 ZIP이나 열쇠를 다른 사람에게 보냈다면 새로 발급하세요. 옛 열쇠로는 더 이상 이 농장에 데이터를 보낼 수 없어요. 대시보드 주소와 기록은 그대로예요.
+              열쇠로는 이 사이트의 농장 데이터만 바꿀 수 있어서, 게임 세이브에는 영향이 없어요.
             </p>
             <form className="stack-sm" onSubmit={replace}>
               <label className="field">
