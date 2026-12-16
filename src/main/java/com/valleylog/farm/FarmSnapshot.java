@@ -164,6 +164,7 @@ public record FarmSnapshot(
      * @param professions          게임이 쓰는 직업 id(1 경작인, 4 장인, 5 농경학자 …). 모르면 null
      * @param achievements         달성한 업적의 게임 번호. 모르면 null(1.6.0까지의 모드)
      * @param powers               얻은 특별 아이템과 능력의 id(Data/Powers의 키). 모르면 null(1.7.0까지의 모드)
+     * @param questsCompleted      완료한 도움 필요함 요청과 특별 주문의 수. 모르면 null(1.8.0까지의 모드)
      */
     public record FarmerData(
             long uniqueId,
@@ -181,7 +182,8 @@ public record FarmSnapshot(
             @Size(max = 1000) Map<@Size(max = 64) String, Integer> monstersKilled,
             @Size(max = 100) List<@NotNull Integer> professions,
             @Size(max = 200) List<@NotNull Integer> achievements,
-            @Size(max = 500) List<@NotBlank @Size(max = 64) String> powers) {}
+            @Size(max = 500) List<@NotBlank @Size(max = 64) String> powers,
+            @Min(0) Integer questsCompleted) {}
 
     public record Skills(
             @NotNull @Valid Skill farming,

@@ -14,8 +14,8 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import com.valleylog.TestcontainersConfiguration;
 import com.valleylog.farm.FarmService;
 
-/** 사이트가 실제로 쓰는 설정으로. */
-@SpringBootTest
+/** 설정으로 끄면 받지 않는다. */
+@SpringBootTest(properties = "valleylog.mod-errors.enabled=false")
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
 class ModErrorsOffIntegrationTest {

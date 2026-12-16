@@ -25,7 +25,8 @@ import com.valleylog.mod.ModErrorController.ModError;
 
 import tools.jackson.databind.json.JsonMapper;
 
-@SpringBootTest(properties = "valleylog.mod-errors.enabled=true")
+/** 사이트가 실제로 쓰는 설정으로. */
+@SpringBootTest
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
 class ModErrorIntegrationTest {

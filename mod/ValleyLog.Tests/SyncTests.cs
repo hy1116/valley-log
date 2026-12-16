@@ -55,6 +55,7 @@ namespace ValleyLog.Tests
             Assert.Equal(5, farmer.GetProperty("professions")[1].GetInt32());
             Assert.Equal(24, farmer.GetProperty("achievements")[0].GetInt32());
             Assert.Equal("RustyKey", farmer.GetProperty("powers")[1].GetString());
+            Assert.Equal(12, farmer.GetProperty("questsCompleted").GetInt32());
             JsonElement crop = root.GetProperty("crops")[0];
             Assert.Equal("472", crop.GetProperty("seedId").GetString());
             Assert.Equal(12, crop.GetProperty("tiles").GetInt32());
@@ -313,6 +314,29 @@ namespace ValleyLog.Tests
             }
         }
 
+        [Fact]
+        public async Task SendsErrorReports()
+        {
+            HttpRequestMessage? seen = null;
+            string? body = null;
+            var client = new SyncClient("https://example.test", "vl_abc", new StubHandler(req =>
+            {
+                seen = req;
+                body = req.Content!.ReadAsStringAsync().Result;
+                return new HttpResponseMessage(HttpStatusCode.NoContent);
+            }));
+            var report = new ErrorReport("System.Exception", "m", "s", "1.9.0", "4.1.0", "1.6.15", "Windows");
+
+            Assert.Equal("sent.", await client.SendErrorAsync(report));
+            Assert.Equal(HttpMethod.Post, seen!.Method);
+            Assert.Equal("https://example.test/api/ingest/errors", seen.RequestUri!.ToString());
+            Assert.Equal("Bearer vl_abc", seen.Headers.Authorization!.ToString());
+            Assert.Equal("{\"type\":\"System.Exception\",\"message\":\"m\",\"stack\":\"s\",\"modVersion\":\"1.9.0\",\"smapiVersion\":\"4.1.0\",\"gameVersion\":\"1.6.15\",\"os\":\"Windows\"}", body);
+
+            var offline = new SyncClient("https://example.test", "vl_abc", new StubHandler(_ => throw new HttpRequestException("down")));
+            Assert.StartsWith("not ", await offline.SendErrorAsync(report));
+        }
+
         /// <summary>VALLEYLOG_IT_URL과 VALLEYLOG_IT_TOKEN이 설정되면 실제 서버를 상대로 실행한다.</summary>
         [Fact]
         public async Task LiveServerAcceptsSnapshot()
@@ -482,7 +506,8 @@ namespace ValleyLog.Tests
                 MonstersKilled: new SortedDictionary<string, int>(StringComparer.Ordinal) { ["Green Slime"] = 65 },
                 Professions: new[] { 1, 5 },
                 Achievements: new[] { 24 },
-                Powers: new[] { "Book_Void", "RustyKey" });
+                Powers: new[] { "Book_Void", "RustyKey" },
+                QuestsCompleted: 12);
             return new FarmSnapshot(
                 CapturedAt: new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero),
                 GameVersion: "1.6.15",

@@ -52,8 +52,6 @@ interface Traffic { points: { at: string; requests: number; errors: number }[]; 
 
 const TABS = [['summary', '현황'], ['farms', '농장'], ['posts', '글'], ['feedback', '피드백'], ['errors', '모드 오류'], ['access', '접속 기록'], ['traffic', '트래픽']] as const
 type Tab = (typeof TABS)[number][0]
-/** 서버의 valleylog.mod-errors.enabled처럼 꺼 둔다. 아직 오류를 보내는 모드가 없다. */
-const SHOW_MOD_ERRORS: boolean = false
 
 const SITE = 'https://valleylog.hypepia.com'
 const CATEGORIES: Record<string, string> = { bug: '버그', idea: '제안', other: '기타' }
@@ -189,7 +187,7 @@ export default function AdminApp() {
       <header className="admin-head">
         <h1 className="title">Valley Log 관리자</h1>
         <nav className="now-filter" aria-label="화면">
-          {TABS.filter(([id]) => id !== 'errors' || SHOW_MOD_ERRORS).map(([id, label]) => (
+          {TABS.map(([id, label]) => (
             <button key={id} type="button" className={`chip-toggle${tab === id ? ' active' : ''}`} aria-pressed={tab === id}
               onClick={() => { setTab(id); setFarm(null) }}>{label}</button>
           ))}

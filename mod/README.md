@@ -1,6 +1,6 @@
 # Valley Log SMAPI mod
 
-Sends the farm state (fish caught, museum donations, friendships, cooking, skill levels, community center bundles, items shipped, crafting, monsters killed, golden walnuts, planted crops, professions, achievements, special items and powers, farm buildings and Robin's upgrades, weather and time, items held in inventories and chests, money, date) and the installed
+Sends the farm state (fish caught, museum donations, friendships, cooking, skill levels, community center bundles, items shipped, crafting, monsters killed, golden walnuts, planted crops, professions, achievements, special items and powers, completed requests, farm buildings and Robin's upgrades, weather and time, items held in inventories and chests, money, date) and the installed
 SMAPI mod list to the Valley Log server while you play. Only the host sends data in multiplayer, since it has every farmer's data.
 
 ## When it syncs
@@ -30,6 +30,13 @@ dashboard, which also deletes the stored photo.
 
 It draws the farm the way the game's own screenshot feature does, but one 2048-pixel chunk per tick, and compresses it on a
 background thread, so the game does not freeze. It leaves no file on the player's computer. No photos in split-screen.
+
+## Error reports
+
+When the mod itself fails to read the farm or take the photo, it sends the error to the site's operator (`POST /api/ingest/errors`):
+the exception's type, message and stack, the versions of the mod, SMAPI and the game, and the operating system. User folders and the
+farm key are taken out first. The same error is sent once per game session, and a failed report is not retried.
+`"ReportErrors": false` in `config.json` turns it off. If SMAPI cannot load the mod at all, nothing can be sent.
 
 ## One save per farm
 
@@ -91,6 +98,7 @@ Copy the mod folder into `Mods`, run the game once to create `config.json`, then
   "SaveId": "",
   "ShareModList": true,
   "SendFarmPhoto": true,
+  "ReportErrors": true,
   "SyncIntervalSeconds": 5,
   "OpenDashboardKey": "F8"
 }

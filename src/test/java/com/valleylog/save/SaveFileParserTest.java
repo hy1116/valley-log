@@ -64,6 +64,8 @@ class SaveFileParserTest {
         assertThat(farmhand.achievements()).as("not in the save").isNull();
         // 읽지 않은 책(0)과 다른 메일은 세지 않는다.
         assertThat(host.powers()).containsExactly("SkullKey", "BearPaw", "Book_Void");
+        assertThat(host.questsCompleted()).isEqualTo(12);
+        assertThat(farmhand.questsCompleted()).as("no stats in the save").isNull();
         assertThat(farmhand.powers()).as("the skull key is shared by the host").containsExactly("SkullKey");
         // 여기서는 농장의 장소 이름이 땅보다 뒤에 나온다. Town의 땅은 밭이 아니다.
         assertThat(save.crops()).containsExactly(
@@ -117,6 +119,7 @@ class SaveFileParserTest {
         assertThat(save.crops()).isNull();
         assertThat(save.farmers().getFirst().powers()).as("1.5 has fields instead of mail flags").containsExactly("RustyKey", "ClubCard");
         assertThat(save.farmers().get(1).powers()).containsExactly("RustyKey");
+        assertThat(save.farmers().getFirst().questsCompleted()).isEqualTo(7);
     }
 
     @Test

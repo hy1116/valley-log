@@ -62,6 +62,7 @@ final class AchievementCalculator {
             case FISH_KINDS -> Count.of(progress.fish());
             case FISH_CAUGHT -> Count.of(catalog.fish().all().stream().filter(Fish::countsTowardCollection)
                     .mapToLong(f -> value(data.fishCaught(), f.id())).sum());
+            case QUESTS -> data.questsCompleted() == null ? null : Count.of(data.questsCompleted());
             case SHIPPED -> Count.of(progress.shipping());
             // 농가는 호스트의 것만 안다. 일꾼은 자기 오두막을 업그레이드한다.
             case HOUSE -> save.buildings() == null || !data.host() ? null : Count.of(save.buildings().houseUpgradeLevel());

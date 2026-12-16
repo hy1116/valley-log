@@ -2,6 +2,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Globalization;
+using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
@@ -21,6 +22,7 @@ namespace ValleyLog
         private Synchronizer? synchronizer;
         private SyncClient? client;
         private FarmPhotographer? photographer;
+        private readonly ErrorFilter errorFilter = new();
         private readonly ConcurrentQueue<SyncResult> results = new();
         private int secondsUntilCheck;
         private bool announcedConnection;
@@ -35,7 +37,7 @@ namespace ValleyLog
             config = helper.ReadConfig<ModConfig>();
             synchronizer = CreateSynchronizer();
             if (synchronizer != null && config.SendFarmPhoto)
-                photographer = new FarmPhotographer(helper.Reflection, Monitor, SendPhoto);
+                photographer = new FarmPhotographer(helper.Reflection, Monitor, SendPhoto, ReportError);
 
             helper.Events.GameLoop.SaveLoaded += (_, _) => Sync(force: true);
             helper.Events.GameLoop.DayStarted += (_, _) => Sync(force: true);
@@ -138,6 +140,7 @@ namespace ValleyLog
             catch (Exception e)
             {
                 Monitor.Log($"Could not read the farm state: {e}", LogLevel.Error);
+                ReportError(e);
                 return false;
             }
         }
@@ -154,6 +157,29 @@ namespace ValleyLog
         {
             string result = client!.SendPhotoAsync(jpeg, date).GetAwaiter().GetResult();
             Monitor.Log($"Farm photo ({jpeg.Length / 1024} KB): {result}", LogLevel.Trace);
+        }
+
+        /// <summary>
+        /// 이 모드의 오류를 백그라운드에서 운영자에게 보낸다. 같은 오류는 게임을 켠 동안 한 번만 보내고, 무슨 일이 있어도
+        /// 게임과 동기화에 영향을 주지 않는다. 아무 스레드에서나 부를 수 있다.
+        /// </summary>
+        private void ReportError(Exception error)
+        {
+            try
+            {
+                if (!config.ReportErrors || client == null)
+                    return;
+                ErrorReport report = ErrorReport.Create(error, ModManifest.Version.ToString(), Constants.ApiVersion.ToString(), Game1.version,
+                    RuntimeInformation.OSDescription, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
+                if (!errorFilter.ShouldSend(report))
+                    return;
+                SyncClient sender = client;
+                Task.Run(async () => Monitor.Log($"Error report ({report.Type}): {await sender.SendErrorAsync(report).ConfigureAwait(false)}", LogLevel.Trace));
+            }
+            catch (Exception e)
+            {
+                Monitor.Log($"Could not report the error: {e.Message}", LogLevel.Trace);
+            }
         }
 
         private static string CurrentSaveId()

@@ -365,7 +365,19 @@ public class SaveFileParser {
                 farmer.child("stats").map(stats -> readIntDictionary(stats, "specificMonstersKilled")).orElse(Map.of()),
                 readInts(farmer, "professions").orElse(List.of()),
                 readInts(farmer, "achievements").orElse(null),
-                readPowers(farmer, hostFlags));
+                readPowers(farmer, hostFlags),
+                readQuestsCompleted(farmer));
+    }
+
+    /** 1.6은 통계에, 1.5는 {@code <stats>}의 필드에 있다. 1.6은 한 번도 완료하지 않았으면 적지 않는다. */
+    private static Integer readQuestsCompleted(XmlNode farmer) {
+        Optional<XmlNode> stats = farmer.child("stats");
+        Optional<String> count = stats.flatMap(s -> s.child("Values")).stream()
+                .flatMap(v -> v.children("item").stream())
+                .filter(i -> i.child("key").flatMap(XmlNode::firstChildText).filter("questsCompleted"::equals).isPresent())
+                .findFirst().flatMap(i -> i.child("value")).flatMap(XmlNode::firstChildText)
+                .or(() -> stats.flatMap(s -> s.childText("questsCompleted")));
+        return stats.isEmpty() ? null : (int) Math.clamp(parseLong(count.orElse(null)), 0, Integer.MAX_VALUE);
     }
 
     /** 1.5에서는 메일 플래그가 아니라 농부의 필드였던 특별 아이템: 1.6의 플래그 → 필드. */

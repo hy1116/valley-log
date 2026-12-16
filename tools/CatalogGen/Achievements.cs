@@ -17,6 +17,7 @@ static partial class Generators
         [18] = ("HOUSE", 1), [19] = ("HOUSE", 2),
         [20] = ("CRAFTED", 15), [21] = ("CRAFTED", 30), [22] = ("CRAFTED", null),
         [24] = ("FISH_KINDS", 10), [25] = ("FISH_KINDS", 24), [26] = ("FISH_KINDS", null), [27] = ("FISH_CAUGHT", 100),
+        [29] = ("QUESTS", 10), [30] = ("QUESTS", 40),
         [31] = ("POLYCULTURE", null), [32] = ("MONOCULTURE", 300), [34] = ("SHIPPED", null),
     };
 

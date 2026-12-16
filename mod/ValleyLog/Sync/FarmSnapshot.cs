@@ -110,6 +110,7 @@ namespace ValleyLog.Sync
     /// <param name="Professions">게임이 쓰는 직업 id(1 경작인, 4 장인, 5 농경학자, …).</param>
     /// <param name="Achievements">달성한 업적의 게임 번호(Data/Achievements의 키).</param>
     /// <param name="Powers">얻은 특별 아이템과 능력의 id(Data/Powers의 키).</param>
+    /// <param name="QuestsCompleted">완료한 도움 필요함 요청과 특별 주문의 수. 심부름꾼 업적이 세는 수다.</param>
     public sealed record FarmerData(
         long UniqueId,
         string Name,
@@ -126,7 +127,8 @@ namespace ValleyLog.Sync
         IReadOnlyDictionary<string, int>? MonstersKilled = null,
         IReadOnlyList<int>? Professions = null,
         IReadOnlyList<int>? Achievements = null,
-        IReadOnlyList<string>? Powers = null);
+        IReadOnlyList<string>? Powers = null,
+        int? QuestsCompleted = null);
 
     public sealed record Skills(Skill Farming, Skill Fishing, Skill Foraging, Skill Mining, Skill Combat, Skill Luck);
 

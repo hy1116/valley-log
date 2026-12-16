@@ -45,6 +45,7 @@ namespace ValleyLog.Sync
         private readonly Uri endpoint;
         private readonly Uri ownerCodeEndpoint;
         private readonly Uri photoEndpoint;
+        private readonly Uri errorEndpoint;
         private readonly string token;
 
         public SyncClient(string serverUrl, string token, HttpMessageHandler? handler = null)
@@ -57,6 +58,7 @@ namespace ValleyLog.Sync
             this.endpoint = new Uri(baseUri, "api/ingest/snapshot");
             this.ownerCodeEndpoint = new Uri(baseUri, "api/ingest/owner-code");
             this.photoEndpoint = new Uri(baseUri, "api/ingest/photo");
+            this.errorEndpoint = new Uri(baseUri, "api/ingest/errors");
             this.token = token;
             this.http = handler == null ? new HttpClient() : new HttpClient(handler);
             this.http.Timeout = TimeSpan.FromSeconds(15);
@@ -102,6 +104,26 @@ namespace ValleyLog.Sync
                 return response.StatusCode == HttpStatusCode.Conflict
                     ? "not kept, the owner turned photos off on the dashboard."
                     : $"not sent, server error {(int)response.StatusCode}.";
+            }
+            catch (Exception e)
+            {
+                return $"not sent, {e.Message}";
+            }
+        }
+
+        /// <summary>모드의 오류를 보낸다. 실패해도 예외를 던지지 않고, 다시 보내지도 않는다.</summary>
+        /// <returns>로그에 남길 결과.</returns>
+        public async Task<string> SendErrorAsync(ErrorReport report)
+        {
+            try
+            {
+                using var request = new HttpRequestMessage(HttpMethod.Post, errorEndpoint)
+                {
+                    Content = new StringContent(report.ToJson(), Encoding.UTF8, "application/json"),
+                };
+                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                using HttpResponseMessage response = await http.SendAsync(request).ConfigureAwait(false);
+                return response.IsSuccessStatusCode ? "sent." : $"not sent, server error {(int)response.StatusCode}.";
             }
             catch (Exception e)
             {

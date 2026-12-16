@@ -51,6 +51,7 @@
       <Values>
         <item><key><string>Book_Void</string></key><value><unsignedInt>1</unsignedInt></value></item>
         <item><key><string>individualMoneyEarned</string></key><value><unsignedInt>4294967295</unsignedInt></value></item>
+        <item><key><string>questsCompleted</string></key><value><unsignedInt>12</unsignedInt></value></item>
         <item><key><string>Book_Roe</string></key><value><unsignedInt>0</unsignedInt></value></item>
       </Values>
       <specificMonstersKilled>

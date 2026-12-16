@@ -7,6 +7,7 @@
     <hasRustyKey>true</hasRustyKey>
     <hasClubCard>true</hasClubCard>
     <hasSkullKey>false</hasSkullKey>
+    <stats><questsCompleted>7</questsCompleted></stats>
     <fishCaught>
       <item><key><int>129</int></key><value><ArrayOfInt><int>5</int><int>12</int></ArrayOfInt></value></item>
     </fishCaught>

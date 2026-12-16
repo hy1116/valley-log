@@ -16,6 +16,8 @@ public record Achievement(String id, String name, boolean hidden, Metric metric,
     /** 세는 방법은 게임 코드(Stats.checkFor…Achievements)와 같다. */
     public enum Metric {
         EARNED, MUSEUM, FRIENDS_5_HEARTS, FRIENDS_10_HEARTS, COOKED, CRAFTED, FISH_KINDS, FISH_CAUGHT, SHIPPED,
+        /** 완료한 도움 필요함 요청과 특별 주문. */
+        QUESTS,
         /** 농가 업그레이드 단계. */
         HOUSE,
         /** 15개 이상 출하한 작물의 종류. */

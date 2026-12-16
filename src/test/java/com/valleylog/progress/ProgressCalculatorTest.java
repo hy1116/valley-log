@@ -83,11 +83,14 @@ class ProgressCalculatorTest {
                 // 전설 가족(898)은 마릿수에서도 뺀다.
                 new AchievementProgress("27", false, 6L, 100L),
                 new AchievementProgress("28", false, 3L, 40L),
+                new AchievementProgress("29", false, 12L, 10L),
+                new AchievementProgress("30", false, 12L, 40L),
                 new AchievementProgress("40", false, null, null));
         // 일꾼의 세이브에는 업적이 없어서 달성 여부를 모르고, 농가 단계도 모른다.
         assertThat(progress.farmers().get(1).achievements()).contains(
                 new AchievementProgress("0", null, 15_000L, 15_000L),
-                new AchievementProgress("18", null, null, null));
+                new AchievementProgress("18", null, null, null),
+                new AchievementProgress("29", null, null, null));
         assertThat(progress.weather()).isEqualTo("rainy");
         assertThat(progress.timeOfDay()).as("unknown for save imports").isNull();
         assertThat(progress.itemsOwned()).as("chests are not read from saves").isNull();

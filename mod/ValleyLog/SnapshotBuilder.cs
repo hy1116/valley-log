@@ -210,7 +210,8 @@ namespace ValleyLog
                 MonstersKilled: Sorted(farmer.stats.specificMonstersKilled, unqualify: false),
                 Professions: farmer.professions.OrderBy(id => id).ToList(),
                 Achievements: farmer.achievements.OrderBy(id => id).ToList(),
-                Powers: ReadPowers(farmer));
+                Powers: ReadPowers(farmer),
+                QuestsCompleted: (int)Math.Min(farmer.stats.QuestsCompleted, int.MaxValue));
         }
 
         /// <summary>기본 게임의 능력이 쓰는 조건. 모두 기록만 보므로 몇 번을 물어도 답이 같다.</summary>

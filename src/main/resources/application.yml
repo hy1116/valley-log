@@ -46,9 +46,9 @@ valleylog:
   mod:
     dist-dir: mod/dist
     public-url: ${PUBLIC_URL:}
-  # 지금은 꺼 둔다. 켜기 전에 TODO.md를 본다(운영자 앱의 SHOW_MOD_ERRORS도 함께).
+  # 모드 1.9.0부터 보내는 오류를 받는다. 개인정보 처리방침에 적혀 있다.
   mod-errors:
-    enabled: false
+    enabled: true
   live:
     allowed-origins:
       - https://valleylog.hypepia.com

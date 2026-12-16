@@ -22,8 +22,8 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 /**
- * 농장 열쇠로 인증해서 모드의 오류를 받는다. 쓰기만 되고, 운영자는 운영자 사이트에서 본다. 모드가 오류를
- * 보낸다고 개인정보 처리방침과 공지에 알릴 때까지 꺼 둔다.
+ * 농장 열쇠로 인증해서 모드(1.9.0부터)의 오류를 받는다. 쓰기만 되고, 운영자는 운영자 사이트에서 본다.
+ * 받는 것은 개인정보 처리방침에 적혀 있으니, 항목을 바꾸면 방침과 공지도 바꾼다.
  */
 @RestController
 @ConditionalOnProperty("valleylog.mod-errors.enabled")

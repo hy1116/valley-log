@@ -28,6 +28,7 @@ namespace ValleyLog
         private readonly IReflectionHelper reflection;
         private readonly IMonitor monitor;
         private readonly Action<byte[], GameDate> taken;
+        private readonly Action<Exception> failed;
         private Shot? shot;
         private int readySeconds;
         /// <summary>마지막으로 찍은 날. 같은 날에는 다시 찍지 않는다.</summary>
@@ -35,11 +36,13 @@ namespace ValleyLog
         private bool broken;
 
         /// <param name="taken">사진이 준비되면 백그라운드 스레드에서 부른다.</param>
-        public FarmPhotographer(IReflectionHelper reflection, IMonitor monitor, Action<byte[], GameDate> taken)
+        /// <param name="failed">찍거나 압축하다 오류가 나면 부른다. 백그라운드 스레드일 수 있다.</param>
+        public FarmPhotographer(IReflectionHelper reflection, IMonitor monitor, Action<byte[], GameDate> taken, Action<Exception> failed)
         {
             this.reflection = reflection;
             this.monitor = monitor;
             this.taken = taken;
+            this.failed = failed;
         }
 
         /// <summary>1초마다 부른다. 오늘 사진이 없고 찍을 만한 때가 잠시 이어지면 찍기 시작한다.</summary>
@@ -83,6 +86,7 @@ namespace ValleyLog
                 broken = true;
                 Cancel();
                 monitor.Log($"Could not take the farm photo, so no photos are sent until the game restarts: {e}", LogLevel.Debug);
+                failed(e);
             }
         }
 
@@ -161,6 +165,7 @@ namespace ValleyLog
             catch (Exception e)
             {
                 monitor.Log($"Could not send the farm photo: {e}", LogLevel.Debug);
+                failed(e);
             }
         }
 

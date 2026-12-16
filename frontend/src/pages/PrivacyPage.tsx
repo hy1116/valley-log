@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 import Brand from '../components/Brand'
 import ThemeButton from '../components/ThemeButton'
 
-/** 개인정보 처리방침. 서버의 AccessLog, FeedbackRetention과 내용을 맞춘다. */
+/** 개인정보 처리방침. 서버의 AccessLog, FeedbackRetention, ModErrors와 내용을 맞춘다. */
 export default function PrivacyPage() {
   return (
     <div className="home">
@@ -38,6 +38,14 @@ export default function PrivacyPage() {
           <p>모드나 세이브 파일로 보낸 농부 이름, 진행도, 설치된 모드 목록, 대시보드에서 정한 목표와 달성한 날짜 등이에요. 대시보드를 보여 주는 데 쓰고, 농장 주소를 아는 사람은 누구나 볼 수 있어요.</p>
           <h3 className="group-title">농장 사진 · 새 사진이 오거나 끌 때까지</h3>
           <p>모드 1.8.0부터는 게임 속 하루에 한 번 농장 전체를 찍어 보내요. 게임 속 농장 모습만 담기고, 컴퓨터 화면이나 다른 파일은 보내지 않아요. 대시보드에 보여 주는 데 쓰고, 농장 주소를 아는 사람은 누구나 볼 수 있어요. 가장 최근 사진 한 장과 찍은 날의 게임 속 날짜만 보관해요.</p>
+          <h3 className="group-title">모드 오류 · 90일</h3>
+          <p>모드 1.9.0부터는 Valley Log 모드에서 오류가 나면 고칠 수 있게 자동으로 보내요. 어느 농장에서 났는지와 아래 내용만 담기고, 운영자만 볼 수 있어요.</p>
+          <ul>
+            <li>오류의 종류와 내용, 오류가 난 프로그램 위치(다른 모드의 이름이 들어 있을 수 있어요)</li>
+            <li>Valley Log 모드·SMAPI·게임의 버전, 윈도우나 macOS 같은 운영체제와 그 버전</li>
+          </ul>
+          <p>컴퓨터 사용자 이름이 든 폴더 이름과 농장 열쇠는 지우고 보내요. 마지막으로 같은 오류를 받은 날부터 90일 동안 보관하고, 농장을 지우면 함께 지워져요.</p>
+          <p>원하지 않으면 모드 폴더의 config.json에서 ReportErrors를 false로 바꾸면 돼요.</p>
           <h3 className="group-title">댓글과 공략 · 지울 때까지</h3>
           <p>글을 쓸 때의 농장 이름과 내용을 보관하고, 누구나 볼 수 있어요. 예전에 닉네임으로 쓴 글은 닉네임이 그대로 보여요. 글을 쓴 브라우저에서 직접 지울 수 있고, 농장을 지워도 글은 남아요.</p>
           <h3 className="group-title">농장 방명록 · 지울 때까지</h3>
@@ -45,7 +53,7 @@ export default function PrivacyPage() {
         </section>
         <section className="stack-sm">
           <h2 className="title-sm">2. 어떻게 지우나요</h2>
-          <p>IP 주소와 이메일은 보관 기간이 지나면 하루 안에 데이터베이스에서 자동으로 지워요.</p>
+          <p>IP 주소와 이메일, 모드 오류는 보관 기간이 지나면 하루 안에 데이터베이스에서 자동으로 지워요.</p>
           <p>농장 사진은 대시보드의 “사진 끄기”를 누르면 바로 지워지고, 그 뒤로는 받지 않아요. 이 버튼은 농장 주인으로 확인된 브라우저에서만 보여요. 게임에서 F8 키로 대시보드를 열면 확인돼요. 농장을 지우면 사진도 함께 지워져요.</p>
         </section>
         <section className="stack-sm">
@@ -76,7 +84,7 @@ export default function PrivacyPage() {
         </section>
         <section className="stack-sm">
           <h2 className="title-sm">7. 안전하게 지키는 방법</h2>
-          <p>모든 통신은 암호화하고, 데이터베이스는 외부에서 접속할 수 없게 해 두었어요. 농장 열쇠는 원래 값을 알 수 없는 형태로만 저장하고, IP 기록과 이메일은 운영자만 볼 수 있어요.</p>
+          <p>모든 통신은 암호화하고, 데이터베이스는 외부에서 접속할 수 없게 해 두었어요. 농장 열쇠는 원래 값을 알 수 없는 형태로만 저장하고, IP 기록과 이메일, 모드 오류는 운영자만 볼 수 있어요.</p>
         </section>
         <section className="stack-sm">
           <h2 className="title-sm">8. 내 정보에 대한 권리와 문의</h2>

@@ -113,6 +113,7 @@ class FarmIngestIntegrationTest {
                 .hasPathSatisfying("$.progress.farmers[0].professions[0]", v -> v.assertThat().isEqualTo(1))
                 .hasPathSatisfying("$.progress.farmers[0].achievements[?(@.id=='6')].achieved", v -> v.assertThat().asArray().containsExactly(true))
                 .hasPathSatisfying("$.progress.farmers[0].achievements[?(@.id=='0')].current", v -> v.assertThat().asArray().containsExactly(1000))
+                .hasPathSatisfying("$.progress.farmers[0].achievements[?(@.id=='30')].current", v -> v.assertThat().asArray().containsExactly(12))
                 .hasPathSatisfying("$.progress.farmers[0].powers.completed", v -> v.assertThat().isEqualTo(2));
         assertThat(recorder.events).extracting(FarmUpdatedEvent::farmId).containsExactly(farmId);
     }
@@ -290,7 +291,8 @@ class FarmIngestIntegrationTest {
                     "monstersKilled": {"Green Slime": 65},
                     "professions": [1, 5],
                     "achievements": [6],
-                    "powers": ["RustyKey", "Book_Void", "SomeMod.Power"]
+                    "powers": ["RustyKey", "Book_Void", "SomeMod.Power"],
+                    "questsCompleted": 12
                   }]
                 }
                 """.formatted(capturedAt, fish);
