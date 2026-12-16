@@ -211,7 +211,6 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
             </Link>
             <LiveBadge status={status} />
             <span className="muted small">동기화 {formatAgo(farm?.lastReceivedAt ?? null, now)}</span>
-            {farm?.installId && <span className="muted small mono" title="SMAPI 콘솔에 표시되는 설치 ID">{farm.installId}</span>}
           </div>
         </div>
       </aside>
