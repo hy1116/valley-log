@@ -115,6 +115,9 @@ class FarmIngestIntegrationTest {
                 .hasPathSatisfying("$.progress.farmers[0].achievements[?(@.id=='6')].achieved", v -> v.assertThat().asArray().containsExactly(true))
                 .hasPathSatisfying("$.progress.farmers[0].achievements[?(@.id=='0')].current", v -> v.assertThat().asArray().containsExactly(1000))
                 .hasPathSatisfying("$.progress.farmers[0].achievements[?(@.id=='30')].current", v -> v.assertThat().asArray().containsExactly(12))
+                .hasPathSatisfying("$.progress.farmers[0].quests[0].title", v -> v.assertThat().isEqualTo("로빈의 특별 주문"))
+                .hasPathSatisfying("$.progress.farmers[0].quests[0].objectives[0].count", v -> v.assertThat().isEqualTo(30))
+                .hasPathSatisfying("$.progress.farmers[0].quests[0].daysLeft", v -> v.assertThat().isEqualTo(5))
                 .hasPathSatisfying("$.progress.farmers[0].powers.completed", v -> v.assertThat().isEqualTo(2));
         assertThat(recorder.events).extracting(FarmUpdatedEvent::farmId).containsExactly(farmId);
     }
@@ -293,7 +296,9 @@ class FarmIngestIntegrationTest {
                     "professions": [1, 5],
                     "achievements": [6],
                     "powers": ["RustyKey", "Book_Void", "SomeMod.Power"],
-                    "questsCompleted": 12
+                    "questsCompleted": 12,
+                    "quests": [{"kind": "special", "title": "로빈의 특별 주문", "objectives": [{"text": "나무 모으기", "count": 30, "total": 100}],
+                                "daysLeft": 5, "moneyReward": 2000, "complete": false}]
                   }]
                 }
                 """.formatted(capturedAt, fish);

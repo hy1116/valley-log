@@ -50,8 +50,25 @@ export interface FarmerProgress {
   professions?: number[] | null
   /** 얻은 특별 아이템과 능력. 모르면 null(1.7.0까지의 모드). */
   powers: CollectionProgress | null
+  /** 일지에 있는 퀘스트. 모르면 null(1.10.0까지의 모드, 세이브를 가져온 경우). */
+  quests: Quest[] | null
   /** 카탈로그 순서. */
   achievements: AchievementProgress[]
+}
+
+/** 글은 플레이어의 게임 언어로 되어 있다. */
+export interface Quest {
+  /** 특별 주문, 도움 필요함 요청, 그 밖의 퀘스트. */
+  kind: 'special' | 'daily' | 'story'
+  title: string
+  description: string | null
+  /** 특별 주문이 아니면 수가 글에 들어 있어서 count와 total이 null이다. */
+  objectives: { text: string; count: number | null; total: number | null }[]
+  /** 기한까지 남은 일수(1 = 오늘까지). 기한이 없거나 끝낸 퀘스트면 null. */
+  daysLeft: number | null
+  moneyReward: number | null
+  /** 끝냈지만 일지에서 보상을 아직 받지 않았다. */
+  complete: boolean
 }
 
 export interface AchievementProgress {

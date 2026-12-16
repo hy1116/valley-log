@@ -112,6 +112,7 @@ namespace ValleyLog.Sync
     /// <param name="Achievements">달성한 업적의 게임 번호(Data/Achievements의 키).</param>
     /// <param name="Powers">얻은 특별 아이템과 능력의 id(Data/Powers의 키).</param>
     /// <param name="QuestsCompleted">완료한 도움 필요함 요청과 특별 주문의 수. 심부름꾼 업적이 세는 수다.</param>
+    /// <param name="Quests">일지에 있는 퀘스트와 특별 주문. 게임이 숨기는 비밀 퀘스트는 뺀다.</param>
     public sealed record FarmerData(
         long UniqueId,
         string Name,
@@ -129,7 +130,26 @@ namespace ValleyLog.Sync
         IReadOnlyList<int>? Professions = null,
         IReadOnlyList<int>? Achievements = null,
         IReadOnlyList<string>? Powers = null,
-        int? QuestsCompleted = null);
+        int? QuestsCompleted = null,
+        IReadOnlyList<QuestData>? Quests = null);
+
+    /// <summary>일지에 보이는 퀘스트. 글은 게임 언어로 되어 있어서 모드가 넣은 퀘스트도 읽을 수 있다.</summary>
+    /// <param name="Kind">special(특별 주문), daily(도움 필요함 요청) 또는 story(그 밖의 퀘스트).</param>
+    /// <param name="DaysLeft">기한까지 남은 일수(1 = 오늘까지). 기한이 없거나 끝낸 퀘스트면 null.</param>
+    /// <param name="MoneyReward">보상으로 받는 골드. 없으면 null.</param>
+    /// <param name="Complete">끝냈지만 일지에서 보상을 아직 받지 않았다.</param>
+    public sealed record QuestData(
+        string Kind,
+        string Title,
+        string? Description,
+        IReadOnlyList<QuestObjective> Objectives,
+        int? DaysLeft = null,
+        int? MoneyReward = null,
+        bool Complete = false);
+
+    /// <param name="Count">지금까지 한 수. 특별 주문만 따로 세고, 나머지는 글에 들어 있어서 null.</param>
+    /// <param name="Total">필요한 수. Count가 null이면 null.</param>
+    public sealed record QuestObjective(string Text, int? Count = null, int? Total = null);
 
     public sealed record Skills(Skill Farming, Skill Fishing, Skill Foraging, Skill Mining, Skill Combat, Skill Luck);
 

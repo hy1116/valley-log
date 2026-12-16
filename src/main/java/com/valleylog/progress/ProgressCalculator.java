@@ -71,6 +71,7 @@ public class ProgressCalculator {
                 data.monstersKilled() == null ? null : monsterGoals(data.monstersKilled()),
                 data.professions(),
                 data.powers() == null ? null : collection(catalog.powers(), Set.copyOf(data.powers())),
+                data.quests(),
                 null);
     }
 

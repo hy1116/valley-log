@@ -15,6 +15,7 @@ import GrowthSection from '../components/GrowthSection'
 import { GoalsCard, GoalsSection } from '../components/Goals'
 import Guestbook, { GuestbookPreview } from '../components/Guestbook'
 import GuideBoard from '../components/GuideBoard'
+import QuestsSection from '../components/QuestsSection'
 import PricesSection from '../components/PricesSection'
 import FriendshipList from '../components/FriendshipList'
 import WalnutsSection from '../components/WalnutsSection'
@@ -199,6 +200,7 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
                     <span>{label}</span>
                     {beta && <span className="beta-tag" title="실제 게임에서 아직 확인하지 않은 기능이에요">beta</span>}
                     {counts[id] && <span className="nav-count">{counts[id][0]}/{counts[id][1]}</span>}
+                    {id === 'quests' && farmer?.quests && <span className="nav-count">{farmer.quests.length}</span>}
                     {id === 'mods' && modCount != null && <span className="nav-count">{modCount}</span>}
                   </NavLink>
                 ))}
@@ -315,6 +317,7 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
                 {section === 'achievements' && catalog && <AchievementsSection catalog={catalog} farmer={farmer} />}
                 {section === 'powers' && catalog && <PowersSection catalog={catalog} farmer={farmer} />}
                 {section === 'goals' && catalog && <GoalsSection base={base} goals={goals} catalog={catalog} progress={progress} farmer={farmer} />}
+                {section === 'quests' && catalog && <QuestsSection quests={farmer.quests} />}
                 {section === 'guestbook' && <Guestbook farmId={farmId} date={progress.date} />}
                 {section === 'guides' && <GuideBoard base={`${base}/guides`} guideId={itemId} />}
                 {section === 'prices' && <PricesSection owned={progress.itemsOwned} catalog={catalog} currentSeason={progress.date?.season} />}

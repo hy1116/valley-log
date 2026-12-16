@@ -168,6 +168,7 @@ public record FarmSnapshot(
      * @param achievements         달성한 업적의 게임 번호. 모르면 null(1.6.0까지의 모드)
      * @param powers               얻은 특별 아이템과 능력의 id(Data/Powers의 키). 모르면 null(1.7.0까지의 모드)
      * @param questsCompleted      완료한 도움 필요함 요청과 특별 주문의 수. 모르면 null(1.8.0까지의 모드)
+     * @param quests               일지에 있는 퀘스트와 특별 주문. 모르면 null(1.10.0까지의 모드, 세이브를 가져온 경우)
      */
     public record FarmerData(
             long uniqueId,
@@ -186,7 +187,28 @@ public record FarmSnapshot(
             @Size(max = 100) List<@NotNull Integer> professions,
             @Size(max = 200) List<@NotNull Integer> achievements,
             @Size(max = 500) List<@NotBlank @Size(max = 64) String> powers,
-            @Min(0) Integer questsCompleted) {}
+            @Min(0) Integer questsCompleted,
+            @Size(max = 100) List<@NotNull @Valid QuestData> quests) {}
+
+    /**
+     * 글은 플레이어의 게임 언어로 되어 있다.
+     *
+     * @param kind        special(특별 주문), daily(도움 필요함 요청) 또는 story(그 밖의 퀘스트)
+     * @param daysLeft    기한까지 남은 일수(1 = 오늘까지). 기한이 없거나 끝낸 퀘스트면 null
+     * @param moneyReward 보상으로 받는 골드. 없으면 null
+     * @param complete    끝냈지만 일지에서 보상을 아직 받지 않았다
+     */
+    public record QuestData(
+            @NotBlank @Size(max = 16) String kind,
+            @NotBlank @Size(max = 200) String title,
+            @Size(max = 1000) String description,
+            @NotNull @Size(max = 20) List<@NotNull @Valid QuestObjective> objectives,
+            @Min(0) Integer daysLeft,
+            @Min(0) Integer moneyReward,
+            boolean complete) {}
+
+    /** @param count 지금까지 한 수. 글에 들어 있거나 셀 수 없으면 null이고, 그때는 total도 null */
+    public record QuestObjective(@NotBlank @Size(max = 300) String text, Integer count, Integer total) {}
 
     public record Skills(
             @NotNull @Valid Skill farming,

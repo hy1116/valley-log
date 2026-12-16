@@ -57,6 +57,11 @@ namespace ValleyLog.Tests
             Assert.Equal(24, farmer.GetProperty("achievements")[0].GetInt32());
             Assert.Equal("RustyKey", farmer.GetProperty("powers")[1].GetString());
             Assert.Equal(12, farmer.GetProperty("questsCompleted").GetInt32());
+            JsonElement order = farmer.GetProperty("quests")[0];
+            Assert.Equal("special", order.GetProperty("kind").GetString());
+            Assert.Equal(30, order.GetProperty("objectives")[0].GetProperty("count").GetInt32());
+            Assert.Equal(5, order.GetProperty("daysLeft").GetInt32());
+            Assert.True(farmer.GetProperty("quests")[1].GetProperty("complete").GetBoolean());
             JsonElement crop = root.GetProperty("crops")[0];
             Assert.Equal("472", crop.GetProperty("seedId").GetString());
             Assert.Equal(12, crop.GetProperty("tiles").GetInt32());
@@ -389,6 +394,25 @@ namespace ValleyLog.Tests
     public class SnapshotLimitsTests
     {
         [Fact]
+        public void ShortensQuestsFromOtherMods()
+        {
+            FarmSnapshot sample = Snapshots.Sample(fish: 1);
+            var objective = new QuestObjective(new string('o', SnapshotLimits.MaxQuestObjectiveLength + 1));
+            var quest = new QuestData("story", new string('t', SnapshotLimits.MaxQuestTitleLength + 1), new string('d', SnapshotLimits.MaxQuestDescriptionLength + 1),
+                Enumerable.Repeat(objective, SnapshotLimits.MaxQuestObjectives + 1).Append(new QuestObjective(" ")).ToArray());
+            FarmerData limited = SnapshotLimits.Apply(sample with
+            {
+                Farmers = new[] { sample.Farmers[0] with { Quests = Enumerable.Repeat(quest, SnapshotLimits.MaxQuests).Prepend(quest with { Title = "" }).ToArray() } },
+            }).Farmers[0];
+
+            Assert.Equal(SnapshotLimits.MaxQuests, limited.Quests!.Count);
+            Assert.Equal(SnapshotLimits.MaxQuestTitleLength, limited.Quests[0].Title.Length);
+            Assert.Equal(SnapshotLimits.MaxQuestDescriptionLength, limited.Quests[0].Description!.Length);
+            Assert.Equal(SnapshotLimits.MaxQuestObjectives, limited.Quests[0].Objectives.Count);
+            Assert.Equal(SnapshotLimits.MaxQuestObjectiveLength, limited.Quests[0].Objectives[0].Text.Length);
+        }
+
+        [Fact]
         public void LeavesValidSnapshotUnchanged()
         {
             FarmSnapshot sample = Snapshots.Sample(fish: 2);
@@ -508,7 +532,12 @@ namespace ValleyLog.Tests
                 Professions: new[] { 1, 5 },
                 Achievements: new[] { 24 },
                 Powers: new[] { "Book_Void", "RustyKey" },
-                QuestsCompleted: 12);
+                QuestsCompleted: 12,
+                Quests: new[]
+                {
+                    new QuestData("special", "로빈의 특별 주문", "나무가 필요해요.", new[] { new QuestObjective("나무 모으기", 30, 100) }, DaysLeft: 5, MoneyReward: 2000),
+                    new QuestData("story", "목마른 팸", null, new[] { new QuestObjective("팸에게 페일 에일 가져다주기.") }, Complete: true),
+                });
             return new FarmSnapshot(
                 CapturedAt: new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero),
                 GameVersion: "1.6.15",

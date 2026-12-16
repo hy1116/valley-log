@@ -86,6 +86,12 @@ namespace ValleyLog.Sync
         public const int MaxAchievements = 200;
         public const int MaxPowers = 500;
 
+        public const int MaxQuests = 100;
+        public const int MaxQuestTitleLength = 200;
+        public const int MaxQuestDescriptionLength = 1000;
+        public const int MaxQuestObjectives = 20;
+        public const int MaxQuestObjectiveLength = 300;
+
         /// <summary>모드가 호두를 늘릴 수는 있지만 이만큼은 아니다.</summary>
         public const int MaxWalnuts = 1000;
         public const int MaxWalnutSources = 100;
@@ -134,6 +140,21 @@ namespace ValleyLog.Sync
                 Professions = farmer.Professions?.Take(MaxProfessions).ToList(),
                 Achievements = farmer.Achievements?.Take(MaxAchievements).ToList(),
                 Powers = farmer.Powers?.Where(id => IsValidKey(id, MaxKeyLength)).Take(MaxPowers).ToList(),
+                Quests = farmer.Quests?.Where(q => !string.IsNullOrWhiteSpace(q.Title)).Take(MaxQuests).Select(Apply).ToList(),
+            };
+        }
+
+        private static QuestData Apply(QuestData quest)
+        {
+            return quest with
+            {
+                Title = Truncate(quest.Title, MaxQuestTitleLength)!,
+                Description = Truncate(quest.Description, MaxQuestDescriptionLength),
+                Objectives = quest.Objectives
+                    .Where(o => !string.IsNullOrWhiteSpace(o.Text))
+                    .Take(MaxQuestObjectives)
+                    .Select(o => o with { Text = Truncate(o.Text, MaxQuestObjectiveLength)! })
+                    .ToList(),
             };
         }
 

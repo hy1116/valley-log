@@ -4,6 +4,8 @@ using System.Linq;
 using StardewModdingAPI;
 using StardewValley;
 using StardewValley.Locations;
+using StardewValley.Quests;
+using StardewValley.SpecialOrders;
 using StardewValley.TerrainFeatures;
 using ValleyLog.Sync;
 
@@ -214,7 +216,64 @@ namespace ValleyLog
                 Professions: farmer.professions.OrderBy(id => id).ToList(),
                 Achievements: farmer.achievements.OrderBy(id => id).ToList(),
                 Powers: ReadPowers(farmer),
-                QuestsCompleted: (int)Math.Min(farmer.stats.QuestsCompleted, int.MaxValue));
+                QuestsCompleted: (int)Math.Min(farmer.stats.QuestsCompleted, int.MaxValue),
+                Quests: ReadQuests(farmer));
+        }
+
+        /// <summary>일지(F)에 보이는 것과 같은 목록. 게임이 화면에 쓰는 방법으로 읽어서 글이 게임 언어로 나온다.</summary>
+        private static IReadOnlyList<QuestData> ReadQuests(Farmer farmer)
+        {
+            var result = new List<QuestData>();
+            void Add(Func<QuestData> read)
+            {
+                try
+                {
+                    result.Add(read());
+                }
+                catch (Exception)
+                {
+                    // 다른 모드가 넣은 퀘스트를 읽을 수 없다(그 모드를 지워서 글이 없는 경우도 있다). 이것 때문에 농장 전체가 동기화되지 않으면 안 되므로 이 퀘스트만 뺀다.
+                }
+            }
+
+            // SpecialOrder.IsHidden은 이 컴퓨터의 플레이어만 확인하므로 쓰지 않는다.
+            foreach (SpecialOrder order in farmer.team.specialOrders)
+            {
+                if (order.questState.Value != SpecialOrderStatus.Failed && order.participants.ContainsKey(farmer.UniqueMultiplayerID))
+                {
+                    Add(() => ToQuestData("special", order, order.objectives
+                        .Select(o => o.ShouldShowProgress()
+                            ? new QuestObjective(order.Parse(o.GetDescription()), o.GetCount(), o.GetMaxCount())
+                            : new QuestObjective(order.Parse(o.GetDescription())))
+                        .ToList()));
+                }
+            }
+            foreach (Quest quest in farmer.questLog)
+            {
+                if (quest != null && !quest.destroy.Value && !quest.IsHidden())
+                {
+                    Add(() => ToQuestData(quest.dailyQuest.Value ? "daily" : "story", quest,
+                        quest.GetObjectiveDescriptions().Select(text => new QuestObjective(text)).ToList()));
+                }
+            }
+            return result;
+        }
+
+        /// <summary>다른 모드는 기한이 없는 특별 주문에 99999일 같은 큰 수를 쓴다.</summary>
+        private const int NoDeadlineDays = 1000;
+
+        private static QuestData ToQuestData(string kind, IQuest quest, IReadOnlyList<QuestObjective> objectives)
+        {
+            bool complete = quest.ShouldDisplayAsComplete();
+            int reward = quest.GetMoneyReward();
+            string title = quest.GetName();
+            if (title.StartsWith("Strings\\", StringComparison.Ordinal))
+                throw new InvalidOperationException("The mod that added this quest is not installed any more.");
+            int? daysLeft = !complete && quest.IsTimedQuest() ? Math.Max(quest.GetDaysLeft(), 0) : null;
+            return new QuestData(kind, title, quest.GetDescription(), objectives,
+                DaysLeft: daysLeft < NoDeadlineDays ? daysLeft : null,
+                MoneyReward: reward > 0 ? reward : null,
+                Complete: complete);
         }
 
         /// <summary>기본 게임의 능력이 쓰는 조건. 모두 기록만 보므로 몇 번을 물어도 답이 같다.</summary>

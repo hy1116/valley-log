@@ -7,6 +7,7 @@ import com.valleylog.farm.FarmSnapshot.BuildingsData;
 import com.valleylog.farm.FarmSnapshot.GameDate;
 import com.valleylog.farm.FarmSnapshot.GoldenWalnutData;
 import com.valleylog.farm.FarmSnapshot.PlantedCrop;
+import com.valleylog.farm.FarmSnapshot.QuestData;
 import com.valleylog.farm.FarmSnapshot.Skills;
 
 /** 세이브 전체의 진행도. 박물관 기증은 모든 농부가 함께 쓰고, 나머지는 농부마다 따로다. */
@@ -53,12 +54,14 @@ public record SaveProgress(
             List<Integer> professions,
             /** 얻은 특별 아이템과 능력. 모르면 null(1.7.0까지의 모드). */
             CollectionProgress powers,
+            /** 일지에 있는 퀘스트. 모르면 null(1.10.0까지의 모드, 세이브를 가져온 경우). */
+            List<QuestData> quests,
             /** 카탈로그 순서. */
             List<AchievementProgress> achievements) {
 
         FarmerProgress withAchievements(List<AchievementProgress> achievements) {
             return new FarmerProgress(uniqueId, name, host, money, totalMoneyEarned, fish, friendships, cooking, skills, shipping, crafting,
-                    monsterGoals, professions, powers, achievements);
+                    monsterGoals, professions, powers, quests, achievements);
         }
     }
 
