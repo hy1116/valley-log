@@ -247,7 +247,7 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
                 {section === 'monsters' && catalog && <MonstersSection catalog={catalog} farmer={farmer} />}
                 {section === 'guides' && <GuideBoard base={`${base}/guides`} guideId={itemId} />}
                 {section === 'prices' && <PricesSection owned={progress.itemsOwned} catalog={catalog} currentSeason={progress.date?.season} />}
-                {section === 'buildings' && catalog && <BuildingsSection catalog={catalog} data={progress.buildings} />}
+                {section === 'buildings' && catalog && <BuildingsSection catalog={catalog} progress={progress} />}
                 {section === 'walnuts' && <WalnutsSection walnuts={progress.goldenWalnuts} />}
                 {section === 'farming' && catalog && <FarmingSection catalog={catalog} progress={progress} farmer={farmer} />}
               </>

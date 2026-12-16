@@ -1,4 +1,5 @@
 import type { BuildingsData, Catalog, FarmBuilding } from './api'
+import { ownedCount, type ItemsOwned } from './owned'
 
 export interface BuildingStatus {
   building: FarmBuilding
@@ -35,4 +36,30 @@ export function buildingStatuses(catalog: Catalog, data: BuildingsData): Buildin
       inProgress: days.length > 0 ? Math.min(...days) : null,
     }
   })
+}
+
+export interface Cost {
+  price: number
+  materials: { id: string; count: number }[]
+}
+
+/** What is still missing to pay for something, with what inventories and chests hold. */
+export interface Shortfall {
+  gold: number
+  materials: { id: string; count: number }[]
+}
+
+/** Null when everything is there. */
+export function shortfall(cost: Cost, money: number, owned: ItemsOwned): Shortfall | null {
+  const gold = Math.max(0, cost.price - money)
+  const materials = cost.materials
+    .map((m) => ({ id: m.id, count: m.count - ownedCount(owned, m.id) }))
+    .filter((m) => m.count > 0)
+  return gold > 0 || materials.length > 0 ? { gold, materials } : null
+}
+
+/** Robin takes one job at a time. Her town projects under way are not reported. */
+export function robinIsBusy(data: BuildingsData) {
+  return data.houseUpgradeDaysLeft != null
+    || data.farm.some((b) => b.constructionDaysLeft != null || b.upgradeDaysLeft != null)
 }
