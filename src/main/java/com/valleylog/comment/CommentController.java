@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.valleylog.AccessLog;
 import com.valleylog.ClientAddress;
 import com.valleylog.comment.CommentService.CommentView;
 import com.valleylog.comment.CommentService.CreatedComment;
@@ -35,9 +36,11 @@ public class CommentController {
     static final String DELETE_TOKEN_HEADER = "X-Delete-Token";
 
     private final CommentService service;
+    private final AccessLog accessLog;
 
-    public CommentController(CommentService service) {
+    public CommentController(CommentService service, AccessLog accessLog) {
         this.service = service;
+        this.accessLog = accessLog;
     }
 
     public record NewComment(@NotBlank @Size(max = 30) String author, @NotBlank @Size(max = 1000) String body) {}
@@ -51,12 +54,16 @@ public class CommentController {
     @ResponseStatus(HttpStatus.CREATED)
     public CreatedComment create(@PathVariable String itemType, @PathVariable String itemId,
                                  @Valid @RequestBody NewComment comment, HttpServletRequest request) {
-        return service.create(itemType, itemId, comment.author(), comment.body(), ClientAddress.of(request));
+        CreatedComment created = service.create(itemType, itemId, comment.author(), comment.body(), ClientAddress.of(request));
+        accessLog.record(AccessLog.Kind.COMMENT_CREATED, null, request, created.comment().id().toString());
+        return created;
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable UUID id, @RequestHeader(name = DELETE_TOKEN_HEADER, required = false) String token) {
+    public void delete(@PathVariable UUID id, @RequestHeader(name = DELETE_TOKEN_HEADER, required = false) String token,
+                       HttpServletRequest request) {
         service.delete(id, token);
+        accessLog.record(AccessLog.Kind.COMMENT_DELETED, null, request, id.toString());
     }
 }

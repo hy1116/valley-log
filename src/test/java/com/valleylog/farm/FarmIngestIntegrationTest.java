@@ -170,6 +170,42 @@ class FarmIngestIntegrationTest {
     }
 
     @Test
+    void aSnapshotFromTheFutureDoesNotKeepOutLaterOnes() {
+        assertThat(putSnapshot(token, snapshot("2099-01-01T00:00:00Z", "128"))).hasStatusOk();
+        assertThat(mvc.get().uri("/api/farms/{id}", farmId)).bodyJson()
+                .hasPathSatisfying("$.lastCapturedAt", v -> v.assertThat().asString().doesNotStartWith("2099"));
+        assertThat(putSnapshot(token, snapshot(java.time.Instant.now().toString(), "128", "129"))).bodyJson()
+                .hasPathSatisfying("$.applied", v -> v.assertThat().isEqualTo(true));
+
+        // Stored before such times were corrected.
+        jdbc.sql("UPDATE farms SET snapshot_captured_at = '2099-01-01T00:00:00Z' WHERE id = ?").param(farmId).update();
+        assertThat(putSnapshot(token, snapshot(java.time.Instant.now().toString(), "128"))).bodyJson()
+                .hasPathSatisfying("$.applied", v -> v.assertThat().isEqualTo(true));
+    }
+
+    @Test
+    void replacesTheKey() {
+        putSnapshot(token, snapshot("2026-12-14T10:00:00Z", "128"));
+        assertThat(replaceKey(token, UUID.randomUUID())).as("another farm's key").hasStatus(HttpStatus.UNAUTHORIZED);
+        assertThat(replaceKey("vl_wrong", farmId)).hasStatus(HttpStatus.UNAUTHORIZED);
+        assertThat(putSnapshot(token, snapshot("2026-12-14T10:01:00Z"))).as("nothing replaced yet").hasStatusOk();
+
+        var replaced = replaceKey(token, farmId);
+        assertThat(replaced).hasStatusOk().headers().hasValue(HttpHeaders.CACHE_CONTROL, "no-store");
+        String newToken = json.readTree(replaced.getResponse().getContentAsByteArray()).get("ingestToken").asString();
+        assertThat(newToken).startsWith("vl_").isNotEqualTo(token);
+        assertThat(putSnapshot(token, snapshot("2026-12-14T10:02:00Z"))).hasStatus(HttpStatus.UNAUTHORIZED);
+        assertThat(replaceKey(token, farmId)).hasStatus(HttpStatus.UNAUTHORIZED);
+        assertThat(putSnapshot(newToken, snapshot("2026-12-14T10:02:00Z", "128", "129"))).hasStatusOk();
+        assertThat(mvc.get().uri("/api/farms/{id}", farmId)).bodyJson()
+                .hasPathSatisfying("$.progress.farmers[0].fish.completed", v -> v.assertThat().isEqualTo(2));
+    }
+
+    private org.springframework.test.web.servlet.assertj.MvcTestResult replaceKey(String bearer, UUID farm) {
+        return mvc.post().uri("/api/ingest/key?farmId={id}", farm).header(HttpHeaders.AUTHORIZATION, "Bearer " + bearer).exchange();
+    }
+
+    @Test
     void rejectsMissingOrWrongToken() {
         assertThat(putSnapshot(null, snapshot("2026-12-14T10:00:00Z"))).hasStatus(HttpStatus.UNAUTHORIZED);
         assertThat(putSnapshot("vl_wrong", snapshot("2026-12-14T10:00:00Z"))).hasStatus(HttpStatus.UNAUTHORIZED);

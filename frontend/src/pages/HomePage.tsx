@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { ApiError, api, type CreatedFarm } from '../api'
 import Brand from '../components/Brand'
 import InstallSteps from '../components/InstallSteps'
+import { downloadMod } from '../modDownload'
 import { forgetFarm, loadRecentFarms } from '../recentFarms'
 import { SECTIONS } from '../sections'
 
@@ -11,18 +12,6 @@ interface Registration {
   farm: CreatedFarm
   /** Install id of the downloaded package; null if the server has no mod build yet. */
   installId: string | null
-}
-
-/** Triggers a browser download of the farm's preconfigured mod; returns its install id. */
-async function downloadMod(token: string): Promise<string | null> {
-  const { blob, installId } = await api.downloadModPackage(token)
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = 'ValleyLog.zip'
-  link.click()
-  URL.revokeObjectURL(url)
-  return installId
 }
 
 export default function HomePage() {
@@ -122,6 +111,7 @@ export default function HomePage() {
       <p className="muted small home-hint">
         농장 주소를 잊으셨나요? 게임을 켜면 SMAPI 콘솔의 <strong>Valley Log dashboard</strong> 옆에 나와요. <Link to="/install">설치 가이드</Link>
       </p>
+      <p className="muted small home-hint"><Link to="/privacy">개인정보 안내</Link></p>
     </div>
   )
 }

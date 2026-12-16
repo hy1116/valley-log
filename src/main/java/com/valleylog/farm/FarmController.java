@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.valleylog.AccessLog;
 import com.valleylog.ClientAddress;
 import com.valleylog.farm.FarmService.CreatedFarm;
 
@@ -24,10 +25,12 @@ public class FarmController {
 
     private final FarmService service;
     private final FarmCreationLimiter limiter;
+    private final AccessLog accessLog;
 
-    public FarmController(FarmService service, FarmCreationLimiter limiter) {
+    public FarmController(FarmService service, FarmCreationLimiter limiter, AccessLog accessLog) {
         this.service = service;
         this.limiter = limiter;
+        this.accessLog = accessLog;
     }
 
     public record CreateFarmRequest(@Size(max = 100) String name) {}
@@ -39,7 +42,9 @@ public class FarmController {
         if (!limiter.tryAcquire(ClientAddress.of(http))) {
             throw new FarmRateLimitedException();
         }
-        return service.create(request == null ? null : request.name());
+        CreatedFarm farm = service.create(request == null ? null : request.name());
+        accessLog.record(AccessLog.Kind.FARM_CREATED, farm.farmId(), http, null);
+        return farm;
     }
 
     @GetMapping("/{farmId}")

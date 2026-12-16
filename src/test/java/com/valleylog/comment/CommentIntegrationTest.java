@@ -38,7 +38,7 @@ class CommentIntegrationTest {
                 .bodyJson()
                 .hasPathSatisfying("$[0].author", v -> v.assertThat().isEqualTo("Hana"))
                 .hasPathSatisfying("$[0].body", v -> v.assertThat().isEqualTo("비 오는 여름날 부두 끝에서 잡았어요"))
-                .hasPathSatisfying("$[0].deleteTokenHash", v -> v.assertThat().isNull());
+                .doesNotHavePath("$[0].deleteTokenHash");
         assertThat(mvc.get().uri("/api/comments/fish/128")).bodyJson()
                 .hasPathSatisfying("$.length()", v -> v.assertThat().isEqualTo(0));
 

@@ -9,6 +9,7 @@ import GuidesPage from './pages/GuidesPage'
 import HomePage from './pages/HomePage'
 import InstallPage from './pages/InstallPage'
 import NoticesPage from './pages/NoticesPage'
+import PrivacyPage from './pages/PrivacyPage'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -20,6 +21,7 @@ createRoot(document.getElementById('root')!).render(
         <Route path="/guides/:guideId" element={<GuidesPage />} />
         <Route path="/install" element={<InstallPage />} />
         <Route path="/notices" element={<NoticesPage />} />
+        <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/feedback" element={<FeedbackPage />} />
         <Route path="/farms/:farmId" element={<FarmPage />} />
         <Route path="/farms/:farmId/:section" element={<FarmPage />} />

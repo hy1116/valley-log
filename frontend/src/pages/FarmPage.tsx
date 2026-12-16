@@ -20,6 +20,7 @@ import MissionLine from '../components/MissionLine'
 import LiveBadge from '../components/LiveBadge'
 import BundlesSection from '../components/BundlesSection'
 import ModUpdate from '../components/ModUpdate'
+import ReplaceKey from '../components/ReplaceKey'
 import { installedVersion, useLatestModVersion } from '../modVersion'
 import { canFillBundleSlot, craftableTimes, fillable, lacksKitchen, ownedCount, type ItemsOwned } from '../owned'
 import ProgressBar from '../components/ProgressBar'
@@ -255,6 +256,7 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
               <div className="stack">
                 <ModUpdate latest={latestMod} installed={installedMod} always />
                 <ModsSection mods={farm?.mods ?? null} />
+                {farmId && <ReplaceKey farmId={farmId} />}
               </div>
             )}
           </>

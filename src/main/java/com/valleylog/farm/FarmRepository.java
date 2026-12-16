@@ -17,6 +17,8 @@ public interface FarmRepository extends JpaRepository<Farm, UUID> {
      * Stores a snapshot unless a newer one is already stored. Atomic, so concurrent or
      * out-of-order uploads can never replace newer state with older state.
      *
+     * <p>A stored time that is still to come (from before such times were corrected) does not block newer state.
+     *
      * @return 1 if stored, 0 if ignored as stale
      */
     @Modifying(clearAutomatically = true)
@@ -26,10 +28,16 @@ public interface FarmRepository extends JpaRepository<Farm, UUID> {
                    snapshot_captured_at = :capturedAt,
                    snapshot_received_at = :receivedAt
              WHERE id = :id
-               AND (snapshot_captured_at IS NULL OR snapshot_captured_at <= :capturedAt)
+               AND (snapshot_captured_at IS NULL OR snapshot_captured_at <= :capturedAt
+                    OR snapshot_captured_at > :receivedAt)
             """, nativeQuery = true)
     int applySnapshot(@Param("id") UUID id,
                       @Param("snapshot") String snapshot,
                       @Param("capturedAt") Instant capturedAt,
                       @Param("receivedAt") Instant receivedAt);
+
+    /** @return 1 if replaced, 0 if the old key was not (or no longer) the farm's */
+    @Modifying(clearAutomatically = true)
+    @Query("UPDATE Farm f SET f.ingestTokenHash = :newHash WHERE f.id = :id AND f.ingestTokenHash = :oldHash")
+    int replaceTokenHash(@Param("id") UUID id, @Param("oldHash") String oldHash, @Param("newHash") String newHash);
 }

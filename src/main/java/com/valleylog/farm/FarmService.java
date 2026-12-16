@@ -48,6 +48,16 @@ public class FarmService {
         return new CreatedFarm(farm.getId(), token);
     }
 
+    /** Gives the farm a new ingest token, returned only here. The old one stops working at once. */
+    @Transactional
+    public String replaceToken(UUID farmId, String oldToken) {
+        String token = IngestTokens.generate();
+        if (farms.replaceTokenHash(farmId, IngestTokens.hash(oldToken), IngestTokens.hash(token)) == 0) {
+            throw new InvalidIngestTokenException();
+        }
+        return token;
+    }
+
     /** Resolves the farm an ingest token belongs to. */
     @Transactional(readOnly = true)
     public UUID authenticate(String token) {
@@ -60,14 +70,16 @@ public class FarmService {
     }
 
     /**
-     * Stores the snapshot unless a newer one is already stored.
+     * Stores the snapshot unless a newer one is already stored. One from the future (a wrong clock, or someone
+     * wanting to block the farm) counts as taken now; otherwise it would keep out everything until then.
      *
      * @return whether the snapshot was stored
      */
     @Transactional
     public boolean applySnapshot(UUID farmId, FarmSnapshot snapshot) {
         Instant now = clock.instant();
-        FarmSnapshot stamped = snapshot.capturedAt() == null ? snapshot.withCapturedAt(now) : snapshot;
+        FarmSnapshot stamped = snapshot.capturedAt() == null || snapshot.capturedAt().isAfter(now)
+                ? snapshot.withCapturedAt(now) : snapshot;
         FarmSnapshot previous = storedSnapshot(farmId);
         int updated = farms.applySnapshot(farmId, jsonMapper.writeValueAsString(stamped), stamped.capturedAt(), now);
         if (updated == 1) {

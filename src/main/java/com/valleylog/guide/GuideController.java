@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.valleylog.AccessLog;
 import com.valleylog.ClientAddress;
 import com.valleylog.guide.GuideService.CreatedGuide;
 import com.valleylog.guide.GuideService.GuidePage;
@@ -36,9 +37,11 @@ public class GuideController {
     static final String EDIT_TOKEN_HEADER = "X-Edit-Token";
 
     private final GuideService service;
+    private final AccessLog accessLog;
 
-    public GuideController(GuideService service) {
+    public GuideController(GuideService service, AccessLog accessLog) {
         this.service = service;
+        this.accessLog = accessLog;
     }
 
     public record NewGuide(
@@ -67,18 +70,25 @@ public class GuideController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public CreatedGuide create(@Valid @RequestBody NewGuide guide, HttpServletRequest request) {
-        return service.create(guide.category(), guide.title(), guide.author(), guide.body(), ClientAddress.of(request));
+        CreatedGuide created = service.create(guide.category(), guide.title(), guide.author(), guide.body(),
+                ClientAddress.of(request));
+        accessLog.record(AccessLog.Kind.GUIDE_CREATED, null, request, created.guide().id().toString());
+        return created;
     }
 
     @PutMapping("/{id}")
     public GuideView update(@PathVariable UUID id, @RequestHeader(name = EDIT_TOKEN_HEADER, required = false) String token,
-                            @Valid @RequestBody GuideChange change) {
-        return service.update(id, token, change.category(), change.title(), change.body());
+                            @Valid @RequestBody GuideChange change, HttpServletRequest request) {
+        GuideView updated = service.update(id, token, change.category(), change.title(), change.body());
+        accessLog.record(AccessLog.Kind.GUIDE_UPDATED, null, request, id.toString());
+        return updated;
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable UUID id, @RequestHeader(name = EDIT_TOKEN_HEADER, required = false) String token) {
+    public void delete(@PathVariable UUID id, @RequestHeader(name = EDIT_TOKEN_HEADER, required = false) String token,
+                       HttpServletRequest request) {
         service.delete(id, token);
+        accessLog.record(AccessLog.Kind.GUIDE_DELETED, null, request, id.toString());
     }
 }

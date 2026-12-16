@@ -17,8 +17,16 @@ import com.valleylog.farm.InvalidIngestTokenException;
 import com.valleylog.mod.ModPackageUnavailableException;
 import com.valleylog.save.SaveParseException;
 
+import jakarta.servlet.http.HttpServletRequest;
+
 @RestControllerAdvice
 class ApiExceptionHandler {
+
+    private final AccessLog accessLog;
+
+    ApiExceptionHandler(AccessLog accessLog) {
+        this.accessLog = accessLog;
+    }
 
     @ExceptionHandler(SaveParseException.class)
     ProblemDetail invalidSave(SaveParseException e) {
@@ -26,7 +34,8 @@ class ApiExceptionHandler {
     }
 
     @ExceptionHandler(InvalidIngestTokenException.class)
-    ProblemDetail invalidToken(InvalidIngestTokenException e) {
+    ProblemDetail invalidToken(InvalidIngestTokenException e, HttpServletRequest request) {
+        accessLog.refused(AccessLog.Kind.KEY_REJECTED, request);
         return ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, e.getMessage());
     }
 
@@ -46,7 +55,8 @@ class ApiExceptionHandler {
     }
 
     @ExceptionHandler(CommentRateLimitedException.class)
-    ProblemDetail commentRateLimited(CommentRateLimitedException e) {
+    ProblemDetail commentRateLimited(CommentRateLimitedException e, HttpServletRequest request) {
+        accessLog.refused(AccessLog.Kind.RATE_LIMITED, request);
         return ProblemDetail.forStatusAndDetail(HttpStatus.TOO_MANY_REQUESTS, e.getMessage());
     }
 
@@ -66,7 +76,8 @@ class ApiExceptionHandler {
     }
 
     @ExceptionHandler(FarmRateLimitedException.class)
-    ProblemDetail farmRateLimited(FarmRateLimitedException e) {
+    ProblemDetail farmRateLimited(FarmRateLimitedException e, HttpServletRequest request) {
+        accessLog.refused(AccessLog.Kind.RATE_LIMITED, request);
         return ProblemDetail.forStatusAndDetail(HttpStatus.TOO_MANY_REQUESTS, e.getMessage());
     }
 

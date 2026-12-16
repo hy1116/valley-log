@@ -553,6 +553,13 @@ export const api = {
     })
   },
 
+  /** Replaces the farm's key, given the current one. */
+  replaceKey: (farmId: string, token: string) =>
+    request<{ ingestToken: string }>(`/api/ingest/key?farmId=${encodeURIComponent(farmId)}`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+    }),
+
   /** The mod zip preconfigured with this farm's token. */
   downloadModPackage: async (token: string): Promise<{ blob: Blob; installId: string | null }> => {
     const response = await fetch('/api/ingest/mod-package', {

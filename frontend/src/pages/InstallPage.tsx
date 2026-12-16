@@ -53,7 +53,7 @@ export default function InstallPage() {
 
         <Step number={2} title="Valley Log 모드 받기">
           <p><Link to="/">홈</Link>에서 <strong>모드 다운로드</strong>를 누르세요. 내 농장 전용 설정이 들어 있어서 따로 입력할 것이 없어요.</p>
-          <p className="muted small">ZIP에는 내 농장 열쇠가 들어 있으니 다른 사람과 공유하지 마세요.</p>
+          <p className="muted small">ZIP에는 내 농장 열쇠가 들어 있으니 다른 사람과 공유하지 마세요. 이미 보냈다면 농장의 모드 탭에서 열쇠를 새로 발급할 수 있어요.</p>
         </Step>
 
         <Step number={3} title="Mods 폴더에 넣기">
@@ -91,7 +91,8 @@ export default function InstallPage() {
               <p>농장 하나에는 세이브 하나만 연결돼요. 지금 연 세이브로 바꾸려면 콘솔에 <code>valleylog_bind</code>를 입력하세요. 이 농장의 기존 진행도는 새 세이브의 것으로 바뀌어요.</p>
             </Problem>
             <Problem question="“토큰이 거부됐어요”라고 떠요">
-              <p>모드의 설정이 맞지 않아요. 홈에서 모드를 새로 받아 ValleyLog 폴더를 통째로 바꿔 주세요. 새 농장으로 시작하니 대시보드 주소도 바뀌어요.</p>
+              <p>농장 열쇠를 새로 발급했다면 <code>config.json</code>의 IngestToken을 새 열쇠로 바꿔 주세요.</p>
+              <p>그런 적이 없다면 모드의 설정이 맞지 않아요. 홈에서 모드를 새로 받아 ValleyLog 폴더를 통째로 바꿔 주세요. 새 농장으로 시작하니 대시보드 주소도 바뀌어요.</p>
             </Problem>
             <Problem question="멀티플레이에서는 누가 설치하나요?">
               <p>농장 주인(호스트)만 설치하면 모든 농부의 진행도가 함께 나와요. 손님으로 참여한 쪽에서는 보내지 않아요.</p>
