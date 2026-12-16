@@ -15,13 +15,15 @@ interface Props {
   highlightIds: Set<string>
   /** Started but not done (e.g. recipe learned but never cooked), with its label. */
   partial?: { ids: Set<string>; label: string }
+  /** Can be made right now, with its label; shown instead of the partial label. */
+  ready?: { ids: Set<string>; label: string }
   /** Path of an item's detail page. */
   linkTo: (id: string) => string
   /** Path of an item's image. */
   imageOf: (id: string) => string
 }
 
-export default function ItemGrid({ items, doneIds, highlightIds, partial, linkTo, imageOf }: Props) {
+export default function ItemGrid({ items, doneIds, highlightIds, partial, ready, linkTo, imageOf }: Props) {
   const [hasImages, setHasImages] = useState(false)
   if (items.length === 0) return <p className="empty">조건에 맞는 항목이 없어요.</p>
   return (
@@ -30,7 +32,8 @@ export default function ItemGrid({ items, doneIds, highlightIds, partial, linkTo
         {items.map((item) => {
           const done = doneIds.has(item.id)
           const isPartial = !done && partial?.ids.has(item.id)
-          const note = [item.badge, isPartial && partial!.label].filter(Boolean).join(' · ')
+          const isReady = ready?.ids.has(item.id)
+          const note = [item.badge, isReady ? ready!.label : isPartial && partial!.label].filter(Boolean).join(' · ')
           return (
             <li key={item.id}>
               <Link
@@ -43,7 +46,7 @@ export default function ItemGrid({ items, doneIds, highlightIds, partial, linkTo
                 <ListImage src={imageOf(item.id)} onLoad={() => setHasImages(true)} />
                 <span className="item-text">
                   <span className="item-name">{item.name}</span>
-                  {note && <span className="item-note">{note}</span>}
+                  {note && <span className={`item-note${isReady ? ' ready' : ''}`}>{note}</span>}
                 </span>
               </Link>
             </li>

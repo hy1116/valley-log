@@ -4,6 +4,7 @@
     "description": "잔디와 동물을 안에 가둘 수 있습니다",
     "ingredients": [
       {
+        "id": "388",
         "name": "나무",
         "count": 2
       }
@@ -20,6 +21,7 @@
     "description": "나무 울타리보다 오래 지속됩니다.",
     "ingredients": [
       {
+        "id": "390",
         "name": "돌",
         "count": 2
       }
@@ -37,6 +39,7 @@
     "yield": 10,
     "ingredients": [
       {
+        "id": "335",
         "name": "철 주괴",
         "count": 1
       }
@@ -53,6 +56,7 @@
     "description": "가장 튼튼한 울타리입니다.",
     "ingredients": [
       {
+        "id": "709",
         "name": "단단한 나무",
         "count": 1
       }
@@ -69,6 +73,7 @@
     "description": "농장에 심어서 새로운 잔디밭을 시작할 수 있습니다.",
     "ingredients": [
       {
+        "id": "771",
         "name": "섬유",
         "count": 10
       }
@@ -85,14 +90,17 @@
     "description": "농장에 심어서 새로운 파란 잔디밭을 시작할 수 있습니다.",
     "ingredients": [
       {
+        "id": "771",
         "name": "섬유",
         "count": 25
       },
       {
+        "id": "Moss",
         "name": "이끼",
         "count": 10
       },
       {
+        "id": "MysticSyrup",
         "name": "신비한 시럽",
         "count": 1
       }
@@ -109,6 +117,7 @@
     "description": "울타리를 지나갈 수 있게 해줍니다.",
     "ingredients": [
       {
+        "id": "388",
         "name": "나무",
         "count": 10
       }
@@ -125,6 +134,7 @@
     "description": "아이템을 저장할 수 있는 공간.",
     "ingredients": [
       {
+        "id": "388",
         "name": "나무",
         "count": 50
       }
@@ -141,10 +151,12 @@
     "description": "일반적인 보관함보다 거의 두 배 많은 물건을 담을 수 있습니다.",
     "ingredients": [
       {
+        "id": "388",
         "name": "나무",
         "count": 120
       },
       {
+        "id": "334",
         "name": "구리 주괴",
         "count": 2
       }
@@ -161,6 +173,7 @@
     "description": "아이템을 저장할 수 있는 공간.",
     "ingredients": [
       {
+        "id": "390",
         "name": "돌",
         "count": 50
       }
@@ -177,6 +190,7 @@
     "description": "일반적인 보관함보다 거의 두 배 많은 물건을 담을 수 있습니다.",
     "ingredients": [
       {
+        "id": "390",
         "name": "돌",
         "count": 250
       }
@@ -193,10 +207,12 @@
     "description": "적은 양의 빛을 제공합니다.",
     "ingredients": [
       {
+        "id": "388",
         "name": "나무",
         "count": 1
       },
       {
+        "id": "92",
         "name": "수액",
         "count": 2
       }
@@ -213,14 +229,17 @@
     "description": "까마귀가 작물을 해치지 못하게 막아줍니다. 효과 범위가 8칸 정도로 제한되어있습니다.",
     "ingredients": [
       {
+        "id": "388",
         "name": "나무",
         "count": 50
       },
       {
+        "id": "382",
         "name": "석탄",
         "count": 1
       },
       {
+        "id": "771",
         "name": "섬유",
         "count": 20
       }
@@ -237,14 +256,17 @@
     "description": "까마귀가 작물을 해치지 못하게 막아줍니다. 16칸 정도의 넓은 효과 범위를 가졌습니다.",
     "ingredients": [
       {
+        "id": "388",
         "name": "나무",
         "count": 50
       },
       {
+        "id": "386",
         "name": "이리듐광석",
         "count": 1
       },
       {
+        "id": "771",
         "name": "섬유",
         "count": 40
       }
@@ -261,18 +283,22 @@
     "description": "실외에 설치한 후 맛있는 꿀이 모이는 것을 기다리세요! (겨울 제외).",
     "ingredients": [
       {
+        "id": "388",
         "name": "나무",
         "count": 40
       },
       {
+        "id": "382",
         "name": "석탄",
         "count": 8
       },
       {
+        "id": "335",
         "name": "철 주괴",
         "count": 1
       },
       {
+        "id": "724",
         "name": "메이플 시럽",
         "count": 1
       }
@@ -289,18 +315,22 @@
     "description": "과일이나 채소를 넣어두면 시간이 지나서 음료가 됩니다.",
     "ingredients": [
       {
+        "id": "388",
         "name": "나무",
         "count": 30
       },
       {
+        "id": "334",
         "name": "구리 주괴",
         "count": 1
       },
       {
+        "id": "335",
         "name": "철 주괴",
         "count": 1
       },
       {
+        "id": "725",
         "name": "참나무 수지",
         "count": 1
       }
@@ -317,10 +347,12 @@
     "description": "지하실에 설치해서 술이나 치즈를 숙성시킬 수 있습니다.",
     "ingredients": [
       {
+        "id": "388",
         "name": "나무",
         "count": 20
       },
       {
+        "id": "709",
         "name": "단단한 나무",
         "count": 1
       }
@@ -337,14 +369,17 @@
     "description": "과일이나 식용버섯 5개를 넣어서 말릴 수 있습니다.",
     "ingredients": [
       {
+        "id": "388",
         "name": "나무",
         "count": 30
       },
       {
+        "id": "330",
         "name": "점토",
         "count": 2
       },
       {
+        "id": "82",
         "name": "불의 석영",
         "count": 1
       }
@@ -361,10 +396,12 @@
     "description": "광석과 석탄을 넣어서 주괴를 생산합니다.",
     "ingredients": [
       {
+        "id": "378",
         "name": "구리광석",
         "count": 20
       },
       {
+        "id": "390",
         "name": "돌",
         "count": 25
       }
@@ -381,14 +418,17 @@
     "description": "한 번에 5개의 주괴를 제작합니다. 매번 25개의 광석과 3개의 석탄이 필요합니다.",
     "ingredients": [
       {
-        "name": "(BC)13",
+        "id": "(BC)13",
+        "name": "용광로",
         "count": 2
       },
       {
+        "id": "335",
         "name": "철 주괴",
         "count": 3
       },
       {
+        "id": "390",
         "name": "돌",
         "count": 50
       }
@@ -405,6 +445,7 @@
     "description": "장신구를 무작위로 변경할 수 있습니다. 이리듐 주괴를 3개 소모합니다.",
     "ingredients": [
       {
+        "id": "335",
         "name": "철 주괴",
         "count": 50
       }
@@ -421,18 +462,22 @@
     "description": "이제 집에서 편리하게 드워프 대장간을 이용할 수 있습니다.",
     "ingredients": [
       {
+        "id": "852",
         "name": "용의 이빨",
         "count": 5
       },
       {
+        "id": "335",
         "name": "철 주괴",
         "count": 10
       },
       {
+        "id": "336",
         "name": "금 주괴",
         "count": 10
       },
       {
+        "id": "337",
         "name": "이리듐 주괴",
         "count": 5
       }
@@ -449,14 +494,17 @@
     "description": "실내에서 계절에 제약받지 않고 작물을 키울 수 있습니다. 실외에 설치할 경우, 계절에 맞는 작물만 기를 수 있습니다.",
     "ingredients": [
       {
+        "id": "330",
         "name": "점토",
         "count": 1
       },
       {
+        "id": "390",
         "name": "돌",
         "count": 10
       },
       {
+        "id": "338",
         "name": "정제된 석영",
         "count": 1
       }
@@ -473,6 +521,7 @@
     "description": "아이템을 표지판에 사용하면 사용된 아이템이 표시됩니다. 이때 사용된 아이템은 소모되지 않습니다.",
     "ingredients": [
       {
+        "id": "388",
         "name": "나무",
         "count": 25
       }
@@ -489,6 +538,7 @@
     "description": "아이템을 표지판에 사용하면 사용된 아이템이 표시됩니다. 이때 사용된 아이템은 소모되지 않습니다.",
     "ingredients": [
       {
+        "id": "390",
         "name": "돌",
         "count": 25
       }
@@ -505,10 +555,12 @@
     "description": "아이템을 표지판에 사용하면 사용된 아이템이 표시됩니다. 이때 사용된 아이템은 소모되지 않습니다.",
     "ingredients": [
       {
+        "id": "767",
         "name": "박쥐 날개",
         "count": 5
       },
       {
+        "id": "881",
         "name": "뼛조각",
         "count": 5
       }
@@ -525,6 +577,7 @@
     "description": "이 표지판은 원하는 문구를 적을 수 있습니다.",
     "ingredients": [
       {
+        "id": "388",
         "name": "나무",
         "count": 25
       }
@@ -541,18 +594,22 @@
     "description": "우유를 넣어두면 치즈가 만들어집니다.",
     "ingredients": [
       {
+        "id": "388",
         "name": "나무",
         "count": 45
       },
       {
+        "id": "390",
         "name": "돌",
         "count": 45
       },
       {
+        "id": "709",
         "name": "단단한 나무",
         "count": 10
       },
       {
+        "id": "334",
         "name": "구리 주괴",
         "count": 1
       }
@@ -569,18 +626,22 @@
     "description": "알을 사용해 마요네즈를 생산합니다.",
     "ingredients": [
       {
+        "id": "388",
         "name": "나무",
         "count": 15
       },
       {
+        "id": "390",
         "name": "돌",
         "count": 15
       },
       {
+        "id": "86",
         "name": "땅의 수정",
         "count": 1
       },
       {
+        "id": "334",
         "name": "구리 주괴",
         "count": 1
       }
@@ -597,14 +658,17 @@
     "description": "채소나 과일을 넣어서 씨앗을 생산합니다. 나무에서 열리는 작물은 사용할 수 없습니다.",
     "ingredients": [
       {
+        "id": "388",
         "name": "나무",
         "count": 25
       },
       {
+        "id": "382",
         "name": "석탄",
         "count": 10
       },
       {
+        "id": "336",
         "name": "금 주괴",
         "count": 1
       }
@@ -621,14 +685,17 @@
     "description": "양털을 사용해서 옷감을 만듭니다.",
     "ingredients": [
       {
+        "id": "388",
         "name": "나무",
         "count": 60
       },
       {
+        "id": "771",
         "name": "섬유",
         "count": 30
       },
       {
+        "id": "726",
         "name": "소나무 타르",
         "count": 1
       }
@@ -645,14 +712,17 @@
     "description": "송로버섯 기름을 만듭니다.",
     "ingredients": [
       {
+        "id": "766",
         "name": "슬라임",
         "count": 50
       },
       {
+        "id": "709",
         "name": "단단한 나무",
         "count": 20
       },
       {
+        "id": "336",
         "name": "금 주괴",
         "count": 1
       }
@@ -669,14 +739,17 @@
     "description": "낚시를 통해 얻은 쓰레기를 유용한 물건으로 변환합니다.",
     "ingredients": [
       {
+        "id": "388",
         "name": "나무",
         "count": 25
       },
       {
+        "id": "390",
         "name": "돌",
         "count": 25
       },
       {
+        "id": "335",
         "name": "철 주괴",
         "count": 1
       }
@@ -693,18 +766,22 @@
     "description": "정기적으로 지렁이를 생산합니다. 지렁이들은 자급자족할 수 있습니다.",
     "ingredients": [
       {
+        "id": "709",
         "name": "단단한 나무",
         "count": 15
       },
       {
+        "id": "336",
         "name": "금 주괴",
         "count": 1
       },
       {
+        "id": "335",
         "name": "철 주괴",
         "count": 1
       },
       {
+        "id": "771",
         "name": "섬유",
         "count": 50
       }
@@ -721,10 +798,12 @@
     "description": "정기적으로 디럭스 미끼를 생산합니다. 지렁이들은 자급자족할 수 있습니다.",
     "ingredients": [
       {
-        "name": "(BC)154",
+        "id": "(BC)154",
+        "name": "지렁이 통",
         "count": 1
       },
       {
+        "id": "Moss",
         "name": "이끼",
         "count": 30
       }
@@ -741,14 +820,17 @@
     "description": "생선을 넣으면 전용 미끼를 제작합니다.",
     "ingredients": [
       {
+        "id": "335",
         "name": "철 주괴",
         "count": 3
       },
       {
+        "id": "393",
         "name": "산호",
         "count": 3
       },
       {
+        "id": "397",
         "name": "성게",
         "count": 1
       }
@@ -765,18 +847,22 @@
     "description": "석탄과 함께 생선을 넣으면 훈제 생선을 만듭니다. 훈제 생선은 가치가 2배입니다.",
     "ingredients": [
       {
+        "id": "709",
         "name": "단단한 나무",
         "count": 10
       },
       {
+        "id": "SeaJelly",
         "name": "바다 젤리",
         "count": 1
       },
       {
+        "id": "RiverJelly",
         "name": "강 젤리",
         "count": 1
       },
       {
+        "id": "CaveJelly",
         "name": "동굴 젤리",
         "count": 1
       }
@@ -793,14 +879,17 @@
     "description": "채소를 넣어두면 피클을 만들고, 과일을 넣어두면 잼을 만듭니다.",
     "ingredients": [
       {
+        "id": "388",
         "name": "나무",
         "count": 50
       },
       {
+        "id": "390",
         "name": "돌",
         "count": 40
       },
       {
+        "id": "382",
         "name": "석탄",
         "count": 8
       }
@@ -817,10 +906,12 @@
     "description": "나무 10조각을 석탄 1조각으로 바꿔줍니다.",
     "ingredients": [
       {
+        "id": "388",
         "name": "나무",
         "count": 20
       },
       {
+        "id": "334",
         "name": "구리 주괴",
         "count": 2
       }
@@ -837,10 +928,12 @@
     "description": "단풍나무, 참나무, 소나무에 설치하면 수액을 모읍니다.",
     "ingredients": [
       {
+        "id": "388",
         "name": "나무",
         "count": 40
       },
       {
+        "id": "334",
         "name": "구리 주괴",
         "count": 2
       }
@@ -857,10 +950,12 @@
     "description": "주기적으로 버섯을 생산합니다. 주변에 야생 나무가 많을수록 효과가 뛰어납니다.",
     "ingredients": [
       {
+        "id": "709",
         "name": "단단한 나무",
         "count": 10
       },
       {
+        "id": "Moss",
         "name": "이끼",
         "count": 10
       }
@@ -877,14 +972,17 @@
     "description": "번개로부터 전기를 모아서 배터리 팩을 만듭니다.",
     "ingredients": [
       {
+        "id": "335",
         "name": "철 주괴",
         "count": 1
       },
       {
+        "id": "338",
         "name": "정제된 석영",
         "count": 1
       },
       {
+        "id": "767",
         "name": "박쥐 날개",
         "count": 5
       }
@@ -901,10 +999,12 @@
     "description": "슬라임 알을 부화시킵니다. 추가로 슬라임을 실외에서 키울 수 있습니다.",
     "ingredients": [
       {
+        "id": "337",
         "name": "이리듐 주괴",
         "count": 2
       },
       {
+        "id": "766",
         "name": "슬라임",
         "count": 100
       }
@@ -921,14 +1021,17 @@
     "description": "슬라임 100조각을 압축해서 슬라임 알을 만듭니다. 과학기술의 기적이에요!",
     "ingredients": [
       {
+        "id": "382",
         "name": "석탄",
         "count": 25
       },
       {
+        "id": "82",
         "name": "불의 석영",
         "count": 1
       },
       {
+        "id": "787",
         "name": "배터리 팩",
         "count": 1
       }
@@ -945,18 +1048,22 @@
     "description": "원하는 보석을 넣어두면 같은 종류의 보석을 생산합니다.",
     "ingredients": [
       {
+        "id": "390",
         "name": "돌",
         "count": 99
       },
       {
+        "id": "336",
         "name": "금 주괴",
         "count": 5
       },
       {
+        "id": "337",
         "name": "이리듐 주괴",
         "count": 2
       },
       {
+        "id": "787",
         "name": "배터리 팩",
         "count": 1
       }
@@ -973,10 +1080,12 @@
     "description": "원하는 노래를 틀 수 있습니다.",
     "ingredients": [
       {
+        "id": "335",
         "name": "철 주괴",
         "count": 2
       },
       {
+        "id": "787",
         "name": "배터리 팩",
         "count": 1
       }
@@ -993,10 +1102,12 @@
     "description": "매일 아침 주변 4칸에 물을 뿌립니다.",
     "ingredients": [
       {
+        "id": "334",
         "name": "구리 주괴",
         "count": 1
       },
       {
+        "id": "335",
         "name": "철 주괴",
         "count": 1
       }
@@ -1013,14 +1124,17 @@
     "description": "매일 아침 주변 8칸에 물을 뿌립니다.",
     "ingredients": [
       {
+        "id": "335",
         "name": "철 주괴",
         "count": 1
       },
       {
+        "id": "336",
         "name": "금 주괴",
         "count": 1
       },
       {
+        "id": "338",
         "name": "정제된 석영",
         "count": 1
       }
@@ -1037,14 +1151,17 @@
     "description": "매일 아침 주변 24칸에 물을 뿌립니다.",
     "ingredients": [
       {
+        "id": "336",
         "name": "금 주괴",
         "count": 1
       },
       {
+        "id": "337",
         "name": "이리듐 주괴",
         "count": 1
       },
       {
+        "id": "787",
         "name": "배터리 팩",
         "count": 1
       }
@@ -1061,6 +1178,7 @@
     "description": "광산에서 사용하면 한층 내려갑니다.",
     "ingredients": [
       {
+        "id": "390",
         "name": "돌",
         "count": 99
       }
@@ -1077,14 +1195,17 @@
     "description": "지나갈 때 플루트 소리를 냅니다.",
     "ingredients": [
       {
+        "id": "388",
         "name": "나무",
         "count": 10
       },
       {
+        "id": "378",
         "name": "구리광석",
         "count": 2
       },
       {
+        "id": "771",
         "name": "섬유",
         "count": 20
       }
@@ -1101,14 +1222,17 @@
     "description": "지나갈 때 드럼 소리를 냅니다.",
     "ingredients": [
       {
+        "id": "390",
         "name": "돌",
         "count": 10
       },
       {
+        "id": "378",
         "name": "구리광석",
         "count": 2
       },
       {
+        "id": "771",
         "name": "섬유",
         "count": 20
       }
@@ -1125,6 +1249,7 @@
     "description": "토양의 질을 향상시켜 더 높은 등급의 작물이 자랄 확률을 높입니다. 호미질한 땅에 섞어 쓰십시오.",
     "ingredients": [
       {
+        "id": "92",
         "name": "수액",
         "count": 2
       }
@@ -1141,10 +1266,12 @@
     "description": "나무에 사용하여 겨울에도 급성장시킬 수 있습니다. 과일나무에는 사용할 수 없습니다.",
     "ingredients": [
       {
+        "id": "771",
         "name": "섬유",
         "count": 5
       },
       {
+        "id": "390",
         "name": "돌",
         "count": 5
       }
@@ -1161,18 +1288,22 @@
     "description": "심으면 특별한 나무가 자랍니다.",
     "ingredients": [
       {
+        "id": "309",
         "name": "도토리",
         "count": 5
       },
       {
+        "id": "310",
         "name": "단풍 씨앗",
         "count": 5
       },
       {
+        "id": "311",
         "name": "솔방울",
         "count": 5
       },
       {
+        "id": "292",
         "name": "마호가니 씨앗",
         "count": 5
       }
@@ -1190,10 +1321,12 @@
     "yield": 2,
     "ingredients": [
       {
+        "id": "92",
         "name": "수액",
         "count": 4
       },
       {
+        "id": "-4",
         "name": "아무 물고기",
         "count": 1
       }
@@ -1210,6 +1343,7 @@
     "description": "수분을 잃지 않을 확률이 있는 토양. 호미질한 땅에 섞어 쓰십시오.",
     "ingredients": [
       {
+        "id": "390",
         "name": "돌",
         "count": 2
       }
@@ -1227,10 +1361,12 @@
     "yield": 2,
     "ingredients": [
       {
+        "id": "390",
         "name": "돌",
         "count": 3
       },
       {
+        "id": "330",
         "name": "점토",
         "count": 1
       }
@@ -1248,10 +1384,12 @@
     "yield": 5,
     "ingredients": [
       {
+        "id": "726",
         "name": "소나무 타르",
         "count": 1
       },
       {
+        "id": "Moss",
         "name": "이끼",
         "count": 5
       }
@@ -1269,10 +1407,12 @@
     "yield": 5,
     "ingredients": [
       {
+        "id": "725",
         "name": "참나무 수지",
         "count": 1
       },
       {
+        "id": "881",
         "name": "뼛조각",
         "count": 5
       }
@@ -1289,14 +1429,17 @@
     "description": "잎이 피는 것을 촉진합니다. 성장 속도를 최소 33% 빠르게 해줍니다. 호미질한 땅에 섞어 쓰십시오.",
     "ingredients": [
       {
+        "id": "909",
         "name": "방사능 광석",
         "count": 1
       },
       {
+        "id": "881",
         "name": "뼛조각",
         "count": 3
       },
       {
+        "id": "768",
         "name": "태양 정수",
         "count": 1
       }
@@ -1314,10 +1457,12 @@
     "yield": 5,
     "ingredients": [
       {
+        "id": "337",
         "name": "이리듐 주괴",
         "count": 1
       },
       {
+        "id": "92",
         "name": "수액",
         "count": 40
       }
@@ -1334,14 +1479,17 @@
     "description": "밤사이 수분을 잃지 않을 확률이 100%인 토양. 호미질한 땅에 섞어 쓰십시오.",
     "ingredients": [
       {
+        "id": "390",
         "name": "돌",
         "count": 5
       },
       {
+        "id": "771",
         "name": "섬유",
         "count": 3
       },
       {
+        "id": "330",
         "name": "점토",
         "count": 1
       }
@@ -1358,10 +1506,12 @@
     "description": "작은 폭발을 일으킵니다. 물러서세요!",
     "ingredients": [
       {
+        "id": "378",
         "name": "구리광석",
         "count": 4
       },
       {
+        "id": "382",
         "name": "석탄",
         "count": 1
       }
@@ -1378,10 +1528,12 @@
     "description": "폭발을 일으킵니다. 조심해요!",
     "ingredients": [
       {
+        "id": "380",
         "name": "철광석",
         "count": 4
       },
       {
+        "id": "382",
         "name": "석탄",
         "count": 1
       }
@@ -1398,14 +1550,17 @@
     "description": "강력한 폭발을 일으킵니다. 사용 시 매우 주의해주세요.",
     "ingredients": [
       {
+        "id": "384",
         "name": "금광석",
         "count": 4
       },
       {
+        "id": "768",
         "name": "태양 정수",
         "count": 1
       },
       {
+        "id": "769",
         "name": "공허 정수",
         "count": 1
       }
@@ -1423,10 +1578,12 @@
     "yield": 5,
     "ingredients": [
       {
+        "id": "335",
         "name": "철 주괴",
         "count": 1
       },
       {
+        "id": "382",
         "name": "석탄",
         "count": 2
       }
@@ -1443,6 +1600,7 @@
     "description": "순수한 철 주괴 하나.",
     "ingredients": [
       {
+        "id": "334",
         "name": "구리 주괴",
         "count": 3
       }
@@ -1459,6 +1617,7 @@
     "description": "순수한 금 주괴 하나.",
     "ingredients": [
       {
+        "id": "335",
         "name": "철 주괴",
         "count": 2
       }
@@ -1475,6 +1634,7 @@
     "description": "아직 자랄 수 있을까요?",
     "ingredients": [
       {
+        "id": "114",
         "name": "고대 씨앗",
         "count": 1
       }
@@ -1492,18 +1652,22 @@
     "yield": 10,
     "ingredients": [
       {
+        "id": "16",
         "name": "야생 고추냉이",
         "count": 1
       },
       {
+        "id": "18",
         "name": "수선화",
         "count": 1
       },
       {
+        "id": "20",
         "name": "리크",
         "count": 1
       },
       {
+        "id": "22",
         "name": "민들레",
         "count": 1
       }
@@ -1521,14 +1685,17 @@
     "yield": 10,
     "ingredients": [
       {
+        "id": "396",
         "name": "백량금",
         "count": 1
       },
       {
+        "id": "398",
         "name": "포도",
         "count": 1
       },
       {
+        "id": "402",
         "name": "스위트피",
         "count": 1
       }
@@ -1546,18 +1713,22 @@
     "yield": 10,
     "ingredients": [
       {
+        "id": "404",
         "name": "흔한 버섯",
         "count": 1
       },
       {
+        "id": "406",
         "name": "야생 자두",
         "count": 1
       },
       {
+        "id": "408",
         "name": "헤이즐넛",
         "count": 1
       },
       {
+        "id": "410",
         "name": "블랙베리",
         "count": 1
       }
@@ -1575,18 +1746,22 @@
     "yield": 10,
     "ingredients": [
       {
+        "id": "412",
         "name": "겨울뿌리",
         "count": 1
       },
       {
+        "id": "414",
         "name": "수정 과일",
         "count": 1
       },
       {
+        "id": "416",
         "name": "눈마",
         "count": 1
       },
       {
+        "id": "418",
         "name": "크로커스",
         "count": 1
       }
@@ -1604,14 +1779,17 @@
     "yield": 4,
     "ingredients": [
       {
+        "id": "770",
         "name": "씨앗 모음",
         "count": 1
       },
       {
+        "id": "92",
         "name": "수액",
         "count": 5
       },
       {
+        "id": "330",
         "name": "점토",
         "count": 1
       }
@@ -1628,14 +1806,17 @@
     "description": "20일 후 성목이 됩니다. 겨울을 제외한 모든 계절의 마지막 주에 찻잎을 생산합니다. 물을 줄 필요가 없습니다!",
     "ingredients": [
       {
+        "id": "-777",
         "name": "아무 야생 씨앗",
         "count": 2
       },
       {
+        "id": "771",
         "name": "섬유",
         "count": 5
       },
       {
+        "id": "388",
         "name": "나무",
         "count": 5
       }
@@ -1652,14 +1833,17 @@
     "description": "집으로 순간이동합니다. 사용 시 소모됩니다.",
     "ingredients": [
       {
+        "id": "709",
         "name": "단단한 나무",
         "count": 1
       },
       {
+        "id": "340",
         "name": "벌꿀",
         "count": 1
       },
       {
+        "id": "771",
         "name": "섬유",
         "count": 20
       }
@@ -1676,14 +1860,17 @@
     "description": "산으로 순간이동합니다. 사용 시 소모됩니다.",
     "ingredients": [
       {
+        "id": "709",
         "name": "단단한 나무",
         "count": 1
       },
       {
+        "id": "335",
         "name": "철 주괴",
         "count": 1
       },
       {
+        "id": "390",
         "name": "돌",
         "count": 25
       }
@@ -1700,14 +1887,17 @@
     "description": "해변으로 순간이동합니다. 사용 시 소모됩니다.",
     "ingredients": [
       {
+        "id": "709",
         "name": "단단한 나무",
         "count": 1
       },
       {
+        "id": "393",
         "name": "산호",
         "count": 2
       },
       {
+        "id": "771",
         "name": "섬유",
         "count": 10
       }
@@ -1724,14 +1914,17 @@
     "description": "칼리코 사막으로 순간이동합니다. 사용 시 소모됩니다.",
     "ingredients": [
       {
+        "id": "709",
         "name": "단단한 나무",
         "count": 2
       },
       {
+        "id": "88",
         "name": "코코넛",
         "count": 1
       },
       {
+        "id": "386",
         "name": "이리듐광석",
         "count": 4
       }
@@ -1748,14 +1941,17 @@
     "description": "진저 섬으로 순간이동시켜 줍니다. 사용 시 소모됩니다.",
     "ingredients": [
       {
+        "id": "709",
         "name": "단단한 나무",
         "count": 5
       },
       {
+        "id": "852",
         "name": "용의 이빨",
         "count": 1
       },
       {
+        "id": "829",
         "name": "생강",
         "count": 1
       }
@@ -1772,14 +1968,17 @@
     "description": "사용하면 내일 비가 올 확률을 크게 높일 수 있습니다. 사용 시 소모됩니다.",
     "ingredients": [
       {
+        "id": "709",
         "name": "단단한 나무",
         "count": 1
       },
       {
+        "id": "432",
         "name": "송로버섯 오일",
         "count": 1
       },
       {
+        "id": "726",
         "name": "소나무 타르",
         "count": 5
       }
@@ -1796,14 +1995,17 @@
     "description": "팔 수 있는 지형에서 사용하면 주변에 보물을 소환합니다.",
     "ingredients": [
       {
+        "id": "709",
         "name": "단단한 나무",
         "count": 5
       },
       {
+        "id": "MysticSyrup",
         "name": "신비한 시럽",
         "count": 1
       },
       {
+        "id": "Moss",
         "name": "이끼",
         "count": 10
       }
@@ -1820,14 +2022,17 @@
     "description": "요리용 모닥불을 피워서, 야외에서도 요리를 할 수 있습니다!",
     "ingredients": [
       {
+        "id": "388",
         "name": "나무",
         "count": 15
       },
       {
+        "id": "771",
         "name": "섬유",
         "count": 10
       },
       {
+        "id": "382",
         "name": "석탄",
         "count": 3
       }
@@ -1844,14 +2049,17 @@
     "description": "잠을 잘 수 있는 일회용 텐트를 배치합니다. 야외에서만 사용할 수 있습니다.",
     "ingredients": [
       {
+        "id": "709",
         "name": "단단한 나무",
         "count": 10
       },
       {
+        "id": "771",
         "name": "섬유",
         "count": 25
       },
       {
+        "id": "428",
         "name": "옷감",
         "count": 1
       }
@@ -1868,14 +2076,17 @@
     "description": "배고픈 채집가를 위한 간식.",
     "ingredients": [
       {
+        "id": "309",
         "name": "도토리",
         "count": 1
       },
       {
+        "id": "310",
         "name": "단풍 씨앗",
         "count": 1
       },
       {
+        "id": "311",
         "name": "솔방울",
         "count": 1
       }
@@ -1892,18 +2103,22 @@
     "description": "조각상에 손을 대면 매일 특별한 축복을 받습니다.",
     "ingredients": [
       {
+        "id": "390",
         "name": "돌",
         "count": 999
       },
       {
+        "id": "771",
         "name": "섬유",
         "count": 999
       },
       {
+        "id": "92",
         "name": "수액",
         "count": 999
       },
       {
+        "id": "Moss",
         "name": "이끼",
         "count": 333
       }
@@ -1920,6 +2135,7 @@
     "description": "매일 채광 관련 능력 두 가지 중 하나를 선택할 수 있습니다.",
     "ingredients": [
       {
+        "id": "337",
         "name": "이리듐 주괴",
         "count": 20
       }
@@ -1936,10 +2152,12 @@
     "description": "기발한 가을 장식.",
     "ingredients": [
       {
+        "id": "276",
         "name": "호박",
         "count": 1
       },
       {
+        "id": "93",
         "name": "횃불",
         "count": 1
       }
@@ -1956,6 +2174,7 @@
     "description": "바닥을 장식하거나 길을 만들 수 있습니다.",
     "ingredients": [
       {
+        "id": "388",
         "name": "나무",
         "count": 1
       }
@@ -1972,10 +2191,12 @@
     "description": "바닥을 장식하거나 길을 만들 수 있습니다.",
     "ingredients": [
       {
+        "id": "388",
         "name": "나무",
         "count": 1
       },
       {
+        "id": "771",
         "name": "섬유",
         "count": 1
       }
@@ -1992,6 +2213,7 @@
     "description": "바닥을 장식하거나 길을 만들 수 있습니다.",
     "ingredients": [
       {
+        "id": "388",
         "name": "나무",
         "count": 1
       }
@@ -2012,6 +2234,7 @@
     "description": "바닥을 장식하거나 길을 만들 수 있습니다.",
     "ingredients": [
       {
+        "id": "388",
         "name": "나무",
         "count": 1
       }
@@ -2029,6 +2252,7 @@
     "yield": 5,
     "ingredients": [
       {
+        "id": "338",
         "name": "정제된 석영",
         "count": 1
       }
@@ -2049,6 +2273,7 @@
     "description": "바닥을 장식하거나 길을 만들 수 있습니다.",
     "ingredients": [
       {
+        "id": "390",
         "name": "돌",
         "count": 1
       }
@@ -2065,6 +2290,7 @@
     "description": "바닥을 장식하거나 길을 만들 수 있습니다.",
     "ingredients": [
       {
+        "id": "390",
         "name": "돌",
         "count": 1
       }
@@ -2082,10 +2308,12 @@
     "yield": 5,
     "ingredients": [
       {
+        "id": "330",
         "name": "점토",
         "count": 2
       },
       {
+        "id": "390",
         "name": "돌",
         "count": 5
       }
@@ -2102,6 +2330,7 @@
     "description": "바닥을 장식하거나 길을 만들 수 있습니다.",
     "ingredients": [
       {
+        "id": "388",
         "name": "나무",
         "count": 1
       }
@@ -2118,6 +2347,7 @@
     "description": "바닥을 장식하거나 길을 만들 수 있습니다.",
     "ingredients": [
       {
+        "id": "390",
         "name": "돌",
         "count": 1
       }
@@ -2134,6 +2364,7 @@
     "description": "바닥을 장식하거나 길을 만들 수 있습니다.",
     "ingredients": [
       {
+        "id": "390",
         "name": "돌",
         "count": 1
       }
@@ -2150,6 +2381,7 @@
     "description": "바닥을 장식하거나 길을 만들 수 있습니다.",
     "ingredients": [
       {
+        "id": "390",
         "name": "돌",
         "count": 1
       }
@@ -2167,6 +2399,7 @@
     "yield": 5,
     "ingredients": [
       {
+        "id": "338",
         "name": "정제된 석영",
         "count": 1
       }
@@ -2184,6 +2417,7 @@
     "yield": 5,
     "ingredients": [
       {
+        "id": "684",
         "name": "벌레 고기",
         "count": 1
       }
@@ -2201,10 +2435,12 @@
     "yield": 5,
     "ingredients": [
       {
+        "id": "685",
         "name": "미끼",
         "count": 5
       },
       {
+        "id": "Moss",
         "name": "이끼",
         "count": 2
       }
@@ -2222,14 +2458,17 @@
     "yield": 5,
     "ingredients": [
       {
+        "id": "771",
         "name": "섬유",
         "count": 10
       },
       {
+        "id": "684",
         "name": "벌레 고기",
         "count": 5
       },
       {
+        "id": "766",
         "name": "슬라임",
         "count": 5
       }
@@ -2247,10 +2486,12 @@
     "yield": 5,
     "ingredients": [
       {
+        "id": "881",
         "name": "뼛조각",
         "count": 5
       },
       {
+        "id": "Moss",
         "name": "이끼",
         "count": 2
       }
@@ -2268,6 +2509,7 @@
     "yield": 3,
     "ingredients": [
       {
+        "id": "335",
         "name": "철 주괴",
         "count": 1
       }
@@ -2284,6 +2526,7 @@
     "description": "특유의 모양 때문에 물속에서 회전합니다. 낚시 중에 물고기가 무는 속도를 약간 증가시켜줍니다.",
     "ingredients": [
       {
+        "id": "335",
         "name": "철 주괴",
         "count": 2
       }
@@ -2300,10 +2543,12 @@
     "description": "금속 탭과 형형색색의 띠가 물고기에게 유혹적인 장관을 펼칩니다. 낚시 중 물고기가 무는 속도를 증가시킵니다.",
     "ingredients": [
       {
+        "id": "335",
         "name": "철 주괴",
         "count": 2
       },
       {
+        "id": "428",
         "name": "옷감",
         "count": 1
       }
@@ -2320,10 +2565,12 @@
     "description": "물고기를 잡아끌어오고 있지 않을 때 탈출 속도를 늦춥니다.",
     "ingredients": [
       {
+        "id": "334",
         "name": "구리 주괴",
         "count": 1
       },
       {
+        "id": "92",
         "name": "수액",
         "count": 10
       }
@@ -2340,10 +2587,12 @@
     "description": "잡기 전에 줄에 잡힌 물고기를 표기해 줍니다.",
     "ingredients": [
       {
+        "id": "335",
         "name": "철 주괴",
         "count": 1
       },
       {
+        "id": "338",
         "name": "정제된 석영",
         "count": 2
       }
@@ -2360,14 +2609,17 @@
     "description": "\"낚시 막대\"의 크기를 약간 늘려줍니다.",
     "ingredients": [
       {
+        "id": "388",
         "name": "나무",
         "count": 10
       },
       {
+        "id": "709",
         "name": "단단한 나무",
         "count": 5
       },
       {
+        "id": "766",
         "name": "슬라임",
         "count": 10
       }
@@ -2384,6 +2636,7 @@
     "description": "보물을 수집하고 있을 때 물고기가 탈출하지 못합니다. 추가로 보물을 찾을 확률이 약간 늘어납니다.",
     "ingredients": [
       {
+        "id": "336",
         "name": "금 주괴",
         "count": 2
       }
@@ -2400,14 +2653,17 @@
     "description": "낚은 것을 더 꽉 잡아서, \"낚시 막대\"가 잡힌 것에 달라붙게 합니다. 약하고 느린 물고기를 상대로 제일 효과가 큽니다.",
     "ingredients": [
       {
+        "id": "334",
         "name": "구리 주괴",
         "count": 1
       },
       {
+        "id": "335",
         "name": "철 주괴",
         "count": 1
       },
       {
+        "id": "336",
         "name": "금 주괴",
         "count": 1
       }
@@ -2424,10 +2680,12 @@
     "description": "마시면 약한 몬스터가 당신을 피하게 됩니다.",
     "ingredients": [
       {
+        "id": "248",
         "name": "마늘",
         "count": 10
       },
       {
+        "id": "247",
         "name": "기름",
         "count": 1
       }
@@ -2444,18 +2702,22 @@
     "description": "체력을 최대치까지 회복시켜줍니다.",
     "ingredients": [
       {
+        "id": "420",
         "name": "붉은 버섯",
         "count": 1
       },
       {
+        "id": "422",
         "name": "보라색 버섯",
         "count": 1
       },
       {
+        "id": "257",
         "name": "곰보버섯",
         "count": 1
       },
       {
+        "id": "281",
         "name": "살구버섯",
         "count": 1
       }
@@ -2472,10 +2734,12 @@
     "description": "물속에 설치한 뒤, 미끼를 장착하고 다음날 무언가 잡혔는지 확인하세요. 개울, 강, 바다에서 사용할 수 있습니다.",
     "ingredients": [
       {
+        "id": "388",
         "name": "나무",
         "count": 40
       },
       {
+        "id": "335",
         "name": "철 주괴",
         "count": 3
       }
@@ -2492,14 +2756,17 @@
     "description": "빛이 나고, 아이템을 끌어들이며, 공격력을 10% 증가시켜줍니다.",
     "ingredients": [
       {
+        "id": "337",
         "name": "이리듐 주괴",
         "count": 5
       },
       {
+        "id": "768",
         "name": "태양 정수",
         "count": 50
       },
       {
+        "id": "769",
         "name": "공허 정수",
         "count": 50
       }
@@ -2516,14 +2783,17 @@
     "description": "가끔 착용자를 피해로부터 보호해줍니다.",
     "ingredients": [
       {
+        "id": "336",
         "name": "금 주괴",
         "count": 5
       },
       {
+        "id": "335",
         "name": "철 주괴",
         "count": 5
       },
       {
+        "id": "72",
         "name": "다이아몬드",
         "count": 1
       }
@@ -2540,14 +2810,17 @@
     "description": "상태 이상의 지속시간을 반으로 줄여줍니다.",
     "ingredients": [
       {
+        "id": "334",
         "name": "구리 주괴",
         "count": 2
       },
       {
+        "id": "684",
         "name": "벌레 고기",
         "count": 25
       },
       {
+        "id": "766",
         "name": "슬라임",
         "count": 25
       }
@@ -2564,14 +2837,17 @@
     "description": "몬스터를 처치한 후 가끔 \"전사의 기운\"을 받습니다.",
     "ingredients": [
       {
+        "id": "335",
         "name": "철 주괴",
         "count": 10
       },
       {
+        "id": "382",
         "name": "석탄",
         "count": 25
       },
       {
+        "id": "84",
         "name": "얼어붙은 눈물",
         "count": 10
       }
@@ -2588,22 +2864,27 @@
     "description": "참나무 통에 심어둔 꽃. 봄과 여름에 꽃이 핍니다.",
     "ingredients": [
       {
+        "id": "388",
         "name": "나무",
         "count": 15
       },
       {
+        "id": "427",
         "name": "튤립 구근",
         "count": 1
       },
       {
+        "id": "429",
         "name": "재즈 씨앗",
         "count": 1
       },
       {
+        "id": "453",
         "name": "양귀비 씨앗",
         "count": 1
       },
       {
+        "id": "455",
         "name": "여름별꽃 씨앗",
         "count": 1
       }
@@ -2620,14 +2901,17 @@
     "description": "중간 정도 밝기의 빛을 제공합니다.",
     "ingredients": [
       {
+        "id": "388",
         "name": "나무",
         "count": 10
       },
       {
+        "id": "382",
         "name": "석탄",
         "count": 1
       },
       {
+        "id": "771",
         "name": "섬유",
         "count": 5
       }
@@ -2644,10 +2928,12 @@
     "description": "왠지 사람을 불안하게 하는 생김새의 석상.",
     "ingredients": [
       {
+        "id": "382",
         "name": "석탄",
         "count": 5
       },
       {
+        "id": "390",
         "name": "돌",
         "count": 25
       }
@@ -2664,14 +2950,17 @@
     "description": "중간 정도 양의 빛을 제공합니다.",
     "ingredients": [
       {
+        "id": "390",
         "name": "돌",
         "count": 10
       },
       {
+        "id": "382",
         "name": "석탄",
         "count": 1
       },
       {
+        "id": "771",
         "name": "섬유",
         "count": 5
       }
@@ -2688,14 +2977,17 @@
     "description": "중간 정도 양의 빛을 제공합니다.",
     "ingredients": [
       {
+        "id": "336",
         "name": "금 주괴",
         "count": 1
       },
       {
+        "id": "382",
         "name": "석탄",
         "count": 1
       },
       {
+        "id": "771",
         "name": "섬유",
         "count": 5
       }
@@ -2712,14 +3004,17 @@
     "description": "중간 정도 양의 빛을 제공합니다.",
     "ingredients": [
       {
+        "id": "390",
         "name": "돌",
         "count": 10
       },
       {
+        "id": "388",
         "name": "나무",
         "count": 10
       },
       {
+        "id": "771",
         "name": "섬유",
         "count": 10
       }
@@ -2736,10 +3031,12 @@
     "description": "중간 정도 양의 빛을 제공합니다.",
     "ingredients": [
       {
+        "id": "709",
         "name": "단단한 나무",
         "count": 5
       },
       {
+        "id": "382",
         "name": "석탄",
         "count": 1
       }
@@ -2756,10 +3053,12 @@
     "description": "중간 정도 양의 빛을 제공합니다.",
     "ingredients": [
       {
+        "id": "709",
         "name": "단단한 나무",
         "count": 10
       },
       {
+        "id": "382",
         "name": "석탄",
         "count": 1
       }
@@ -2776,6 +3075,7 @@
     "description": "중간 정도 양의 빛을 제공합니다.",
     "ingredients": [
       {
+        "id": "881",
         "name": "뼛조각",
         "count": 10
       }
@@ -2792,14 +3092,17 @@
     "description": "중간 정도 양의 빛을 제공합니다.",
     "ingredients": [
       {
+        "id": "388",
         "name": "나무",
         "count": 50
       },
       {
+        "id": "768",
         "name": "태양 정수",
         "count": 1
       },
       {
+        "id": "382",
         "name": "석탄",
         "count": 1
       }
@@ -2816,14 +3119,17 @@
     "description": "중간 정도 양의 빛을 제공합니다.",
     "ingredients": [
       {
+        "id": "567",
         "name": "대리석",
         "count": 1
       },
       {
+        "id": "62",
         "name": "아쿠아마린",
         "count": 1
       },
       {
+        "id": "390",
         "name": "돌",
         "count": 100
       }
@@ -2840,10 +3146,12 @@
     "description": "많은 양의 빛을 제공합니다.",
     "ingredients": [
       {
+        "id": "388",
         "name": "나무",
         "count": 50
       },
       {
+        "id": "787",
         "name": "배터리 팩",
         "count": 1
       }
@@ -2860,10 +3168,12 @@
     "description": "많은 양의 빛을 제공합니다.",
     "ingredients": [
       {
+        "id": "335",
         "name": "철 주괴",
         "count": 1
       },
       {
+        "id": "787",
         "name": "배터리 팩",
         "count": 1
       }
@@ -2880,10 +3190,12 @@
     "description": "술통이나 용광로 등 정제설비에 뿌려서 즉시 생산품을 받을 수 있습니다.",
     "ingredients": [
       {
+        "id": "72",
         "name": "다이아몬드",
         "count": 1
       },
       {
+        "id": "595",
         "name": "요정장미",
         "count": 1
       }
@@ -2900,6 +3212,7 @@
     "description": "배고픈 동굴 탐사꾼을 위한 최후의 비책.",
     "ingredients": [
       {
+        "id": "684",
         "name": "벌레 고기",
         "count": 10
       }
@@ -2916,14 +3229,17 @@
     "description": "낚아올린 물고기의 등급을 향상시킵니다.",
     "ingredients": [
       {
+        "id": "334",
         "name": "구리 주괴",
         "count": 1
       },
       {
+        "id": "92",
         "name": "수액",
         "count": 20
       },
       {
+        "id": "768",
         "name": "태양 정수",
         "count": 5
       }
@@ -2940,10 +3256,12 @@
     "description": "향수처럼 뿌리면 숨어있던 몬스터를 유인해낼 수 있습니다.",
     "ingredients": [
       {
+        "id": "767",
         "name": "박쥐 날개",
         "count": 30
       },
       {
+        "id": "766",
         "name": "슬라임",
         "count": 30
       }
@@ -2960,14 +3278,17 @@
     "description": "농장에 두 개를 설치해 양쪽으로 순간이동할 수 있습니다.",
     "ingredients": [
       {
+        "id": "709",
         "name": "단단한 나무",
         "count": 30
       },
       {
+        "id": "768",
         "name": "태양 정수",
         "count": 20
       },
       {
+        "id": "336",
         "name": "금 주괴",
         "count": 3
       }
@@ -2984,14 +3305,17 @@
     "description": "농장을 스캔해서 유용한 정보를 표시합니다.",
     "ingredients": [
       {
+        "id": "122",
         "name": "드워프 도구",
         "count": 1
       },
       {
+        "id": "787",
         "name": "배터리 팩",
         "count": 1
       },
       {
+        "id": "338",
         "name": "정제된 석영",
         "count": 10
       }
@@ -3008,14 +3332,17 @@
     "description": "타조알을 부화시킵니다. 외양간에 설치 가능합니다.",
     "ingredients": [
       {
+        "id": "881",
         "name": "뼛조각",
         "count": 50
       },
       {
+        "id": "709",
         "name": "단단한 나무",
         "count": 50
       },
       {
+        "id": "848",
         "name": "잉걸불 파편",
         "count": 20
       }
@@ -3032,14 +3359,17 @@
     "description": "자동으로 정동석을 가공합니다.",
     "ingredients": [
       {
+        "id": "336",
         "name": "금 주괴",
         "count": 2
       },
       {
+        "id": "390",
         "name": "돌",
         "count": 50
       },
       {
+        "id": "72",
         "name": "다이아몬드",
         "count": 1
       }
@@ -3056,14 +3386,17 @@
     "description": "햇빛을 받으면 서서히 배터리 팩을 생성합니다.",
     "ingredients": [
       {
+        "id": "338",
         "name": "정제된 석영",
         "count": 10
       },
       {
+        "id": "335",
         "name": "철 주괴",
         "count": 5
       },
       {
+        "id": "336",
         "name": "금 주괴",
         "count": 5
       }
@@ -3080,14 +3413,17 @@
     "description": "뼈 소재 아이템으로 비료를 만듭니다.",
     "ingredients": [
       {
+        "id": "881",
         "name": "뼛조각",
         "count": 10
       },
       {
+        "id": "330",
         "name": "점토",
         "count": 3
       },
       {
+        "id": "390",
         "name": "돌",
         "count": 20
       }
@@ -3104,14 +3440,17 @@
     "description": "적이 착용자에게 피해를 입히면, 적도 함께 피해를 입습니다.",
     "ingredients": [
       {
+        "id": "881",
         "name": "뼛조각",
         "count": 50
       },
       {
+        "id": "390",
         "name": "돌",
         "count": 50
       },
       {
+        "id": "336",
         "name": "금 주괴",
         "count": 1
       }
@@ -3128,10 +3467,12 @@
     "description": "지속적으로 빛을 내며, 아이템 수집 범위를 증가시켜줍니다.",
     "ingredients": [
       {
+        "id": "768",
         "name": "태양 정수",
         "count": 5
       },
       {
+        "id": "335",
         "name": "철 주괴",
         "count": 5
       }
@@ -3148,10 +3489,12 @@
     "description": "단풍나무, 참나무, 소나무에 설치하면 수액을 모읍니다. 일반 수액 채취기에 비해 두 배 빨리 결과물이 모입니다.",
     "ingredients": [
       {
+        "id": "709",
         "name": "단단한 나무",
         "count": 30
       },
       {
+        "id": "910",
         "name": "방사능 주괴",
         "count": 1
       }
@@ -3168,14 +3511,17 @@
     "description": "호퍼에 넣어둔 아이템이 앞에 있는 기계에 자동으로 사용됩니다.",
     "ingredients": [
       {
+        "id": "709",
         "name": "단단한 나무",
         "count": 10
       },
       {
+        "id": "337",
         "name": "이리듐 주괴",
         "count": 1
       },
       {
+        "id": "910",
         "name": "방사능 주괴",
         "count": 1
       }
@@ -3193,10 +3539,12 @@
     "yield": 5,
     "ingredients": [
       {
+        "id": "909",
         "name": "방사능 광석",
         "count": 1
       },
       {
+        "id": "684",
         "name": "벌레 고기",
         "count": 3
       }

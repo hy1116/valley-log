@@ -41,3 +41,26 @@ export function fillable(catalog: Catalog, progress: SaveProgress, farmer: Farme
       .reduce((sum, b) => sum + b.items.filter((i) => canFillBundleSlot(owned, i)).length, 0),
   }
 }
+
+/** The four seasons' wild seeds, which the "any wild seeds" ingredient takes. */
+const WILD_SEEDS = ['495', '496', '497', '498']
+
+/** How many of a crafting ingredient are held; null for machines, which the mod does not report. */
+export function ingredientCount(catalog: Catalog, owned: ItemsOwned, id: string): number | null {
+  if (id.startsWith('(')) return null
+  const ids = id === '-4' ? catalog.fish.map((f) => f.id) : id === '-777' ? WILD_SEEDS : [id]
+  return ids.reduce((sum, i) => sum + ownedCount(owned, i), 0)
+}
+
+/** How many times a recipe's ingredients are held; null when that can't be told. Ignores whether it is learned. */
+export function craftableTimes(catalog: Catalog, owned: ItemsOwned | null | undefined, recipeId: string): number | null {
+  const ingredients = catalog.details.crafting[recipeId]?.ingredients
+  if (!owned || !ingredients?.length) return null
+  const times = ingredients.map((i) => {
+    const held = ingredientCount(catalog, owned, i.id)
+    return held == null ? null : Math.floor(held / i.count)
+  })
+  // One missing ingredient settles it, even if another is unknown.
+  if (times.includes(0)) return 0
+  return times.includes(null) ? null : Math.min(...(times as number[]))
+}

@@ -21,7 +21,7 @@ import LiveBadge from '../components/LiveBadge'
 import BundlesSection from '../components/BundlesSection'
 import ModUpdate from '../components/ModUpdate'
 import { installedVersion, useLatestModVersion } from '../modVersion'
-import { canFillBundleSlot, fillable, ownedCount, type ItemsOwned } from '../owned'
+import { canFillBundleSlot, craftableTimes, fillable, ownedCount, type ItemsOwned } from '../owned'
 import ProgressBar from '../components/ProgressBar'
 import SkillsPanel from '../components/SkillsPanel'
 import ShareButton from '../components/ShareButton'
@@ -241,7 +241,7 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
                 {section === 'museum' && catalog && <MuseumSection base={base} catalog={catalog} progress={progress} flash={flash} />}
                 {section === 'friends' && catalog && <FriendsSection base={base} catalog={catalog} farmer={farmer} flash={flash} />}
                 {section === 'bundles' && catalog && <BundlesPage base={base} catalog={catalog} progress={progress} />}
-                {section === 'crafting' && catalog && <CraftingSection base={base} catalog={catalog} farmer={farmer} flash={flash} />}
+                {section === 'crafting' && catalog && <CraftingSection base={base} catalog={catalog} farmer={farmer} owned={progress.itemsOwned} flash={flash} />}
                 {section === 'shipping' && catalog && <ShippingSection base={base} catalog={catalog} farmer={farmer} owned={progress.itemsOwned} flash={flash} />}
                 {section === 'monsters' && catalog && <MonstersSection catalog={catalog} farmer={farmer} />}
                 {section === 'guides' && <GuideBoard base={`${base}/guides`} guideId={itemId} />}
@@ -669,8 +669,9 @@ function NeedsModUpdate({ icon: Icon, title }: { icon: LucideIcon; title: string
   )
 }
 
-function CraftingSection({ base, catalog, farmer, flash }: { base: string; catalog: Catalog; farmer: FarmerProgress; flash: Set<string> }) {
+function CraftingSection({ base, catalog, farmer, owned, flash }: CollectionSectionProps) {
   const f = useFilter()
+  const [craftableOnly, toggleCraftable] = useToggleParam('craftable')
   const items = useMemo<NamedItem[]>(
     () => catalog.crafting.map((r) => ({ id: r.id, name: catalog.details.crafting[r.id]?.nameKo ?? r.name, englishName: r.name })),
     [catalog],
@@ -679,6 +680,9 @@ function CraftingSection({ base, catalog, farmer, flash }: { base: string; catal
   const crafted = new Set(farmer.crafting.crafted.completedIds)
   const known = new Set(farmer.crafting.knownIds)
   const learnedOnly = farmer.crafting.knownIds.filter((id) => !crafted.has(id)).length
+  // Learned, with every ingredient in inventories and chests.
+  const craftable = new Set(catalog.crafting.map((r) => r.id)
+    .filter((id) => known.has(id) && (craftableTimes(catalog, owned, id) ?? 0) > 0))
   return (
     <section className="stack">
       <SectionHeader title="제작 도감" done={farmer.crafting.crafted.completed} total={farmer.crafting.crafted.total}>
@@ -686,12 +690,24 @@ function CraftingSection({ base, catalog, farmer, flash }: { base: string; catal
           레시피만 알고 아직 만들지 않은 제작품 {learnedOnly}개 · 모르는 레시피 {catalog.crafting.length - known.size}개
         </p>
         <Filters query={f.query} onQuery={f.setQuery} status={f.status} onStatus={f.setStatus} placeholder="제작품 검색 (한글·영어)" />
+        {owned && (
+          <div className="now-filter">
+            <button type="button" className={`chip-toggle${craftableOnly ? ' active' : ''}`} aria-pressed={craftableOnly} onClick={toggleCraftable}>
+              <Hammer size={14} /> 제작 가능한 것만
+            </button>
+            <span className="muted small">
+              소지품·상자 재료로 {craftable.size}개 · 그중 아직 안 만든 것 {[...craftable].filter((id) => !crafted.has(id)).length}개
+            </span>
+          </div>
+        )}
       </SectionHeader>
       <ItemGrid
-        items={items.filter((i) => matches([i.name, i.englishName], crafted.has(i.id), f.query, f.status))}
+        items={items.filter((i) => matches([i.name, i.englishName], crafted.has(i.id), f.query, f.status)
+          && (!craftableOnly || !owned || craftable.has(i.id)))}
         doneIds={crafted}
         highlightIds={flash}
         partial={{ ids: known, label: '레시피 보유' }}
+        ready={{ ids: craftable, label: '제작 가능' }}
         linkTo={(id) => `${base}/crafting/${encodeURIComponent(id)}`}
         imageOf={craftingImage}
       />
@@ -699,7 +715,7 @@ function CraftingSection({ base, catalog, farmer, flash }: { base: string; catal
   )
 }
 
-interface ShippingSectionProps {
+interface CollectionSectionProps {
   base: string
   catalog: Catalog
   farmer: FarmerProgress
@@ -707,7 +723,7 @@ interface ShippingSectionProps {
   flash: Set<string>
 }
 
-function ShippingSection({ base, catalog, farmer, owned, flash }: ShippingSectionProps) {
+function ShippingSection({ base, catalog, farmer, owned, flash }: CollectionSectionProps) {
   const f = useFilter()
   const [ownedOnly, toggleOwned] = useToggleParam('owned')
   const items = useMemo<NamedItem[]>(

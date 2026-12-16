@@ -373,12 +373,19 @@ export interface ShippingDetails extends BaseDetails {
   price?: number
 }
 
+export interface CraftingIngredient {
+  /** Unqualified object id; "-4" any fish, "-777" any wild seeds, "(BC)…" a machine. */
+  id: string
+  name: string
+  count: number
+}
+
 export interface CraftingDetails {
   nameKo: string
   description?: string
   /** Items made per craft, when more than one. */
   yield?: number
-  ingredients: { name: string; count: number }[]
+  ingredients: CraftingIngredient[]
   sources: Source[]
 }
 

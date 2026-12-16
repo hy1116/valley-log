@@ -9,7 +9,7 @@ import VillagerGrowth from '../components/VillagerGrowth'
 import { SEASONS, formatChance, formatSeasons } from '../format'
 import { isMaxed } from '../friendship'
 import { craftingImage, itemImage, villagerImage } from '../itemImages'
-import { ownedCount } from '../owned'
+import { craftableTimes, ingredientCount, ownedCount } from '../owned'
 
 export type DetailSection = 'fish' | 'cooking' | 'museum' | 'friends' | 'shipping' | 'crafting' | 'bundles'
 
@@ -231,20 +231,28 @@ function renderDetail(farmId: string, section: DetailSection, id: string, catalo
       if (!recipe || !d) return null
       const crafted = farmer.crafting?.crafted.completedIds.includes(id) ?? false
       const known = farmer.crafting?.knownIds.includes(id) ?? false
+      const owned = progress.itemsOwned
       return (
         <>
           <DetailHeader image={craftingImage(id)} name={d.nameKo} englishName={recipe.name} description={d.description}
             status={farmer.crafting
               ? crafted ? { done: true, label: '만들어 봄' } : { done: false, label: known ? '레시피 보유 · 아직 안 만듦' : '레시피 없음' }
               : undefined} />
+          {owned && <Craftable times={craftableTimes(catalog, owned, id)} known={farmer.crafting ? known : null} />}
           <Block title={d.yield ? `재료 (한 번에 ${d.yield}개)` : '재료'}>
             <ul className="info-list">
-              {d.ingredients.map((i) => (
-                <li key={i.name}>
-                  <span>{i.name}</span>
-                  <span className="muted">×{i.count}</span>
-                </li>
-              ))}
+              {d.ingredients.map((i) => {
+                const held = owned ? ingredientCount(catalog, owned, i.id) : null
+                return (
+                  <li key={i.id}>
+                    <span>{i.name}</span>
+                    <span className="muted">
+                      {held != null && <span className={held >= i.count ? 'owned-note' : undefined}>보유 {held.toLocaleString('ko-KR')}</span>}
+                      {held != null ? ` / 필요 ${i.count}` : `×${i.count}`}
+                    </span>
+                  </li>
+                )
+              })}
             </ul>
           </Block>
           <Block title="레시피 얻는 법">
@@ -317,6 +325,14 @@ function DetailHeader({ image, name, englishName, description, status, tag }: He
       {description && <p className="detail-description">{description}</p>}
     </div>
   )
+}
+
+/** Whether a recipe can be made with what is in inventories and chests. */
+function Craftable({ times, known }: { times: number | null; known: boolean | null }) {
+  if (times == null) return <p className="muted small">기계 재료는 보유 수를 알 수 없어서 제작 가능 여부를 확인할 수 없어요.</p>
+  if (times === 0) return <p className="muted small">소지품·상자에 있는 재료로는 부족해요.</p>
+  if (!known) return <p className="muted small">재료는 충분하지만 {known == null ? '레시피를 배웠는지 알 수 없어요' : '아직 레시피가 없어요'}.</p>
+  return <p className="small owned-note"><Check size={13} /> 제작 가능 · 소지품·상자 재료로 {times.toLocaleString('ko-KR')}번 만들 수 있어요</p>
 }
 
 function Facts({ facts }: { facts: [string, string][] }) {
