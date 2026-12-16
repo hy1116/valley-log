@@ -456,6 +456,12 @@ function GuideList({ version, onAction }: { version: number; onAction: (action: 
   )
 }
 
+/** Only SMAPI logs become links: the text comes from anyone. */
+function withLogLinks(text: string): ReactNode[] {
+  return text.split(/(https:\/\/smapi\.io\/log\/[\w-]+)/).map((part, i) =>
+    i % 2 === 1 ? <a key={i} href={part} target="_blank" rel="noopener noreferrer">{part}</a> : part)
+}
+
 function FeedbackTab({ version }: { version: number }) {
   const [page, setPage] = useState(0)
   const { data, failed } = useAdmin<Page<FeedbackRow>>(`feedback?page=${page}`, version)
@@ -466,7 +472,7 @@ function FeedbackTab({ version }: { version: number }) {
       {data.items.map((f) => (
         <article key={f.id} className="card admin-message">
           <span className="muted small">{CATEGORIES[f.category] ?? f.category} · {when(f.createdAt)}{f.page && <> · {f.page}</>}</span>
-          <p>{f.body}</p>
+          <p>{withLogLinks(f.body)}</p>
           {f.email && <span className="small">답장: {f.email}</span>}
         </article>
       ))}

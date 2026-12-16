@@ -10,6 +10,8 @@ const CATEGORIES: [id: FeedbackCategory, label: string][] = [
   ['other', '기타'],
 ]
 const MAX_BODY = 5000
+const MAX_LOG_LINK = 200
+const LOG_LINK = /^https:\/\/smapi\.io\/log\/[\w-]+\S*$/
 
 function errorMessage(e: unknown) {
   if (e instanceof ApiError) {
@@ -19,24 +21,34 @@ function errorMessage(e: unknown) {
   return '보내지 못했어요. 잠시 뒤에 다시 시도해 주세요.'
 }
 
-/** Sends feedback to the operator. Links here pass the page they are on as {@code state.from}. */
+/** Sends feedback to the operator. Links here pass the page they are on as {@code state.from}, and {@code state.log} to ask for a SMAPI log. */
 export default function FeedbackPage() {
-  const from = (useLocation().state as { from?: string } | null)?.from
+  const { from, log: askLog = false } = (useLocation().state as { from?: string; log?: boolean } | null) ?? {}
   const [category, setCategory] = useState<FeedbackCategory>('bug')
   const [body, setBody] = useState('')
   const [contact, setContact] = useState('')
+  const [logLink, setLogLink] = useState('')
   const [working, setWorking] = useState(false)
   const [sent, setSent] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  // Leaves room for the link, which is sent along in the text.
+  const maxBody = askLog ? MAX_BODY - MAX_LOG_LINK - 20 : MAX_BODY
+
   const submit = async (e: FormEvent) => {
     e.preventDefault()
-    if (!body.trim()) return
+    const link = askLog ? logLink.trim() : ''
+    if (!body.trim() && !link) return
+    if (link && !LOG_LINK.test(link)) {
+      setError('로그 링크를 확인해 주세요. smapi.io/log에 올린 뒤 나오는 https://smapi.io/log/… 주소예요.')
+      return
+    }
     setWorking(true)
     setError(null)
     try {
-      await api.sendFeedback({ category, body: body.trim(), contact: contact.trim() || null, page: from?.slice(0, 200) ?? null })
+      await api.sendFeedback({ category, body: [link && `SMAPI 로그: ${link}`, body.trim()].filter(Boolean).join('\n\n'), contact: contact.trim() || null, page: from?.slice(0, 200) ?? null })
       setBody('')
+      setLogLink('')
       setSent(true)
     } catch (err) {
       setError(errorMessage(err))
@@ -57,8 +69,8 @@ export default function FeedbackPage() {
       <main className="guide-page stack">
         <Link to={from ?? '/'} className="back-link muted small"><ArrowLeft size={14} /> {from ? '보던 화면으로' : '홈으로'}</Link>
         <div>
-          <h1 className="title-sm">피드백 보내기</h1>
-          <p className="muted small">버그나 바라는 점을 알려 주세요. 운영자만 볼 수 있고 공개되지 않아요.</p>
+          <h1 className="title-sm">{askLog ? 'SMAPI 로그 보내기' : '피드백 보내기'}</h1>
+          <p className="muted small">{askLog ? '모드가 연결되지 않는 원인을 로그에서 찾아볼게요.' : '버그나 바라는 점을 알려 주세요.'} 운영자만 볼 수 있고 공개되지 않아요.</p>
         </div>
         {error && <p className="alert error" role="alert">{error}</p>}
         {sent ? (
@@ -68,14 +80,28 @@ export default function FeedbackPage() {
           </>
         ) : (
           <form className="card guide-form" onSubmit={submit}>
-            <div className="guide-form-row" role="group" aria-label="분류">
-              {CATEGORIES.map(([id, label]) => (
-                <button key={id} type="button" className={`chip-toggle${category === id ? ' active' : ''}`}
-                  aria-pressed={category === id} onClick={() => setCategory(id)}>{label}</button>
-              ))}
-            </div>
-            <textarea value={body} maxLength={MAX_BODY} rows={10} aria-label="내용"
-              placeholder={category === 'bug' ? '무엇을 했을 때 어떤 문제가 생겼는지 적어 주세요.' : '내용을 적어 주세요.'}
+            {askLog && (
+              <div className="stack-sm log-help">
+                <ol className="steps">
+                  <li>SMAPI로 게임을 켜서 문제가 생긴 뒤 게임을 끄세요.</li>
+                  <li><a href="https://smapi.io/log" target="_blank" rel="noopener noreferrer">smapi.io/log</a>를 열고, 그 페이지의 안내대로 로그 파일을 찾아 올리세요.</li>
+                  <li>올린 뒤 나오는 페이지의 주소를 아래에 붙여 넣으세요.</li>
+                </ol>
+                <input type="text" inputMode="url" value={logLink} maxLength={MAX_LOG_LINK} autoComplete="off" spellCheck={false}
+                  aria-label="SMAPI 로그 링크" placeholder="https://smapi.io/log/…" onChange={(e) => setLogLink(e.target.value)} />
+                <p className="muted small">로그에는 설치한 모드 목록과 PC 폴더 경로가 들어 있고, 링크를 아는 사람은 누구나 볼 수 있어요. 올리기 어렵다면 콘솔에 나온 오류를 아래에 적어 주세요.</p>
+              </div>
+            )}
+            {!askLog && (
+              <div className="guide-form-row" role="group" aria-label="분류">
+                {CATEGORIES.map(([id, label]) => (
+                  <button key={id} type="button" className={`chip-toggle${category === id ? ' active' : ''}`}
+                    aria-pressed={category === id} onClick={() => setCategory(id)}>{label}</button>
+                ))}
+              </div>
+            )}
+            <textarea value={body} maxLength={maxBody} rows={askLog ? 5 : 10} aria-label="내용"
+              placeholder={askLog ? '어디까지 했는지, 어떤 오류가 보였는지 적어 주세요. (로그 링크가 있으면 선택)' : category === 'bug' ? '무엇을 했을 때 어떤 문제가 생겼는지 적어 주세요.' : '내용을 적어 주세요.'}
               onChange={(e) => setBody(e.target.value)} />
             <input type="email" value={contact} maxLength={100} autoComplete="email" aria-label="이메일 (선택)"
               aria-describedby="email-note" placeholder="답장받을 이메일 (선택)" onChange={(e) => setContact(e.target.value)} />
@@ -84,8 +110,8 @@ export default function FeedbackPage() {
             </p>
             {from && <p className="muted small">보던 화면의 주소도 함께 보내요: <span className="mono feedback-from">{from}</span></p>}
             <div className="comment-form-foot">
-              <span className="muted small">{body.length.toLocaleString('ko-KR')} / {MAX_BODY.toLocaleString('ko-KR')}</span>
-              <button type="submit" className="btn primary" disabled={working || !body.trim()}>{working ? '보내는 중…' : '보내기'}</button>
+              <span className="muted small">{body.length.toLocaleString('ko-KR')} / {maxBody.toLocaleString('ko-KR')}</span>
+              <button type="submit" className="btn primary" disabled={working || (!body.trim() && !(askLog && logLink.trim()))}>{working ? '보내는 중…' : '보내기'}</button>
             </div>
           </form>
         )}

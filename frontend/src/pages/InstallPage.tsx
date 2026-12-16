@@ -2,6 +2,7 @@ import { ArrowLeft } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import Brand from '../components/Brand'
+import InstallProblems, { SendLog } from '../components/InstallProblems'
 import SmapiConsole from '../components/SmapiConsole'
 
 function Step({ number, title, children }: { number: number; title: string; children: ReactNode }) {
@@ -13,15 +14,6 @@ function Step({ number, title, children }: { number: number; title: string; chil
         {children}
       </div>
     </section>
-  )
-}
-
-function Problem({ question, children }: { question: string; children: ReactNode }) {
-  return (
-    <details className="install-problem">
-      <summary>{question}</summary>
-      <div className="stack-sm">{children}</div>
-    </details>
   )
 }
 
@@ -80,25 +72,8 @@ export default function InstallPage() {
 
         <section className="stack-sm">
           <h2 className="title-sm">잘 안 될 때</h2>
-          <div className="install-problems">
-            <Problem question="콘솔에 Valley Log가 안 보여요">
-              <p>Mods 폴더 위치와 위의 폴더 모양을 확인해 주세요. Steam에서 게임을 바로 켜면 SMAPI 없이 실행될 수 있어요. 검은 콘솔 창이 함께 떠야 해요.</p>
-            </Problem>
-            <Problem question="콘솔에는 보이는데 “연결됨” 알림이 안 떠요">
-              <p>세이브를 열었는지, 인터넷에 연결돼 있는지 확인해 주세요. 콘솔에 <code>valleylog_status</code>를 입력하면 연결 상태가 나오고, <code>valleylog_sync</code>를 입력하면 바로 다시 보내요.</p>
-            </Problem>
-            <Problem question="“연결된 세이브가 아니라서 동기화하지 않아요”라고 떠요">
-              <p>농장 하나에는 세이브 하나만 연결돼요. 지금 연 세이브로 바꾸려면 콘솔에 <code>valleylog_bind</code>를 입력하세요. 이 농장의 기존 진행도는 새 세이브의 것으로 바뀌어요.</p>
-            </Problem>
-            <Problem question="“토큰이 거부됐어요”라고 떠요">
-              <p>농장 열쇠를 새로 발급했다면 <code>config.json</code>의 IngestToken을 새 열쇠로 바꿔 주세요.</p>
-              <p>그런 적이 없다면 모드의 설정이 맞지 않아요. 홈에서 모드를 새로 받아 ValleyLog 폴더를 통째로 바꿔 주세요. 새 농장으로 시작하니 대시보드 주소도 바뀌어요.</p>
-            </Problem>
-            <Problem question="멀티플레이에서는 누가 설치하나요?">
-              <p>농장 주인(호스트)만 설치하면 모든 농부의 진행도가 함께 나와요. 손님으로 참여한 쪽에서는 보내지 않아요.</p>
-            </Problem>
-          </div>
-          <p className="muted small">그래도 안 되면 <Link to="/feedback" state={{ from: '/install' }}>피드백</Link>으로 알려 주세요.</p>
+          <InstallProblems />
+          <SendLog from="/install" />
         </section>
       </main>
     </div>

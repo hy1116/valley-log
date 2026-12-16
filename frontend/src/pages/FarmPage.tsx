@@ -16,6 +16,7 @@ import PricesSection from '../components/PricesSection'
 import FriendshipList from '../components/FriendshipList'
 import WalnutsSection, { TOTAL_WALNUTS } from '../components/WalnutsSection'
 import ItemGrid, { type Item } from '../components/ItemGrid'
+import InstallProblems, { SendLog } from '../components/InstallProblems'
 import InstallSteps from '../components/InstallSteps'
 import NewFarmSetup from '../components/NewFarmSetup'
 import MissionLine from '../components/MissionLine'
@@ -239,6 +240,13 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
           <div className="stack waiting">
             <WaitingForData />
             {newFarm && <NewFarmSetup farm={newFarm} />}
+            <details className="details card">
+              <summary>연결이 안 되나요?</summary>
+              <div className="stack details-body install">
+                <InstallProblems />
+                <SendLog from={pathname} />
+              </div>
+            </details>
           </div>
         )}
         {section !== 'mods' && <ModUpdate latest={latestMod} installed={installedMod} />}

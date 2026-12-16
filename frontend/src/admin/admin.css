@@ -19,6 +19,7 @@
 .admin-table button.link { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
 .admin-message { padding: 0.9rem 1rem; display: flex; flex-direction: column; gap: 0.5rem; }
 .admin-message p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.admin-message p a { text-decoration: underline; }
 .admin-message-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
 .admin-message-head a { text-decoration: underline; overflow-wrap: anywhere; }
 .admin-actions button + button { margin-left: 0.75rem; }

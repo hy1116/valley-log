@@ -535,6 +535,8 @@ a.bundle-item:hover { background: var(--hover); }
 .install p a { text-decoration: underline; }
 .install ul, .guide-page section > ul { margin: 0; padding-left: 1.25rem; }
 .install p code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.857rem; padding: 0.1rem 0.3rem; background: var(--hover); border-radius: 4px; }
+.send-log { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem 1rem; }
+.log-help a { text-decoration: underline; }
 .install-step { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); gap: 0.75rem; }
 .install-number { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border: 1px solid var(--border); border-radius: 999px; font-size: 0.857rem; font-weight: 600; }
 .install-problems { border: 1px solid var(--border); border-radius: var(--radius); }
