@@ -46,7 +46,8 @@ public class CommentController {
         this.accessLog = accessLog;
     }
 
-    public record NewComment(@NotNull UUID farmId, @NotBlank @Size(max = 1000) String body) {}
+    /** @param parentId 답글이면 원댓글 */
+    public record NewComment(@NotNull UUID farmId, UUID parentId, @NotBlank @Size(max = 1000) String body) {}
 
     @GetMapping("/{itemType}/{itemId}")
     public List<CommentView> list(@PathVariable String itemType, @PathVariable String itemId) {
@@ -59,8 +60,8 @@ public class CommentController {
                                  @Valid @RequestBody NewComment comment,
                                  @RequestHeader(name = FarmOwners.TOKEN_HEADER, required = false) String ownerToken,
                                  HttpServletRequest request) {
-        CreatedComment created = service.create(itemType, itemId, comment.farmId(), ownerToken, comment.body(),
-                ClientAddress.of(request));
+        CreatedComment created = service.create(itemType, itemId, comment.parentId(), comment.farmId(), ownerToken,
+                comment.body(), ClientAddress.of(request));
         accessLog.record(AccessLog.Kind.COMMENT_CREATED, comment.farmId(), request, created.comment().id().toString());
         return created;
     }

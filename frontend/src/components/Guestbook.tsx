@@ -4,18 +4,18 @@ import { Link } from 'react-router'
 import { ApiError, api, type GameDate, type Guestbook as GuestbookData, type GuestbookEntry } from '../api'
 import { formatAgo, formatGameDate } from '../format'
 import { loadEntryTokens, saveEntryToken } from '../guestbook'
-import { AUTHOR_KEY } from '../guides'
 import { dropOwnerToken, useOwnerToken } from '../owners'
-import ClaimOwner from './ClaimOwner'
+import { WRITER_LOST, WRITER_WITHOUT_DATA, useWriter } from '../useWriter'
+import WriterName, { NoWriter } from './WriterName'
 
-const MAX_AUTHOR = 30
 const MAX_BODY = 300
 const PREVIEW = 2
 
 function errorMessage(e: unknown) {
   if (e instanceof ApiError) {
     if (e.status === 429) return '글을 너무 빨리 쓰고 있어요. 1분 뒤에 다시 시도해 주세요.'
-    if (e.status === 400) return '닉네임과 내용을 확인해 주세요.'
+    if (e.status === 400) return '내용을 확인해 주세요.'
+    if (e.status === 422) return WRITER_WITHOUT_DATA
     if (e.status === 404) return '이미 지워진 글이에요. 새로고침해 주세요.'
   }
   return '요청을 처리하지 못했어요. 잠시 뒤에 다시 시도해 주세요.'
@@ -27,7 +27,7 @@ export default function Guestbook({ farmId, date }: { farmId: string; date: Game
   const [loadError, setLoadError] = useState(false)
   const owner = useOwnerToken(farmId)
   const [tokens, setTokens] = useState(loadEntryTokens)
-  const [author, setAuthor] = useState(() => localStorage.getItem(AUTHOR_KEY) ?? '')
+  const writer = useWriter()
   const [body, setBody] = useState('')
   const [working, setWorking] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -45,8 +45,8 @@ export default function Guestbook({ farmId, date }: { farmId: string; date: Game
     }
   }, [farmId])
 
-  /** 변경을 한 번에 하나씩 처리하고, 실패하면 이유를 알려 준다. */
-  const change = async (action: () => Promise<void>) => {
+  /** 변경을 한 번에 하나씩 처리하고, 실패하면 이유를 알려 준다. {@code drop}은 서버가 더는 받지 않는 토큰을 버린다. */
+  const change = async (action: () => Promise<void>, drop = () => dropOwnerToken(farmId)) => {
     setWorking(true)
     setError(null)
     try {
@@ -54,8 +54,8 @@ export default function Guestbook({ farmId, date }: { farmId: string; date: Game
     } catch (err) {
       if (err instanceof ApiError && err.status === 403) {
         // 그 사이에 농장 열쇠가 바뀌었다.
-        dropOwnerToken(farmId)
-        setError('주인 확인이 풀렸어요. 아래에서 농장 열쇠로 다시 확인해 주세요.')
+        drop()
+        setError(WRITER_LOST)
       } else if (err instanceof ApiError && err.status === 409) {
         setBook((b) => b && { ...b, closed: true })
         setError('농장 주인이 방명록을 닫았어요.')
@@ -69,16 +69,15 @@ export default function Guestbook({ farmId, date }: { farmId: string; date: Game
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    if (!author.trim() || !body.trim()) return
+    if (!writer || !body.trim()) return
     void change(async () => {
-      const { entry, deleteToken } = await api.writeGuestbook(farmId, author.trim(), body.trim())
-      localStorage.setItem(AUTHOR_KEY, author.trim())
+      const { entry, deleteToken } = await api.writeGuestbook(farmId, writer.farmId, writer.token, body.trim())
       saveEntryToken(entry.id, deleteToken)
       setTokens(loadEntryTokens())
       setBook((b) => b && { ...b, entries: [entry, ...b.entries] })
       setBody('')
       setNow(Date.now())
-    })
+    }, writer.drop)
   }
 
   const remove = (id: string) => {
@@ -112,16 +111,15 @@ export default function Guestbook({ farmId, date }: { farmId: string; date: Game
 
       {book.closed ? (
         <p className="card muted">{owner ? '방명록을 닫아 두었어요. 남은 글은 계속 보이고, 새 글은 쓸 수 없어요.' : '농장 주인이 방명록을 닫아 두어서 새 글은 쓸 수 없어요.'}</p>
-      ) : (
+      ) : !writer ? <NoWriter /> : (
         <form className="card comment-form" onSubmit={submit}>
-          <input className="comment-author" value={author} maxLength={MAX_AUTHOR} placeholder="닉네임" aria-label="닉네임"
-            onChange={(e) => setAuthor(e.target.value)} />
+          <WriterName writer={writer} />
           <textarea value={body} maxLength={MAX_BODY} rows={3} placeholder="농장을 구경한 소감을 한마디 남겨 보세요" aria-label="방명록 내용"
             onChange={(e) => setBody(e.target.value)} />
           <p className="muted small">농장 주소를 아는 사람은 누구나 볼 수 있어요. 농장의 지금 날짜({formatGameDate(date)})가 함께 남아요.</p>
           <div className="comment-form-foot">
             <span className="muted small">{body.length} / {MAX_BODY}</span>
-            <button type="submit" className="btn primary" disabled={working || !author.trim() || !body.trim()}>
+            <button type="submit" className="btn primary" disabled={working || !body.trim()}>
               {working ? '처리 중…' : '남기기'}
             </button>
           </div>
@@ -129,7 +127,7 @@ export default function Guestbook({ farmId, date }: { farmId: string; date: Game
       )}
       {error && <p className="alert error" role="alert">{error}</p>}
 
-      {book.entries.length === 0 && !book.closed && <p className="muted">아직 다녀간 사람이 없어요. 첫 글을 남겨 보세요.</p>}
+      {book.entries.length === 0 && !book.closed && <p className="muted">아직 다녀간 사람이 없어요.</p>}
       {book.entries.length > 0 && (
         <ul className="comment-list">
           {book.entries.map((entry) => (
@@ -138,8 +136,6 @@ export default function Guestbook({ farmId, date }: { farmId: string; date: Game
           ))}
         </ul>
       )}
-
-      {!owner && <ClaimOwner farmId={farmId} />}
     </section>
   )
 }
@@ -153,7 +149,7 @@ function Entry({ entry, now, onRemove, disabled }: { entry: GuestbookEntry; now:
           {formatGameDate(entry.date)}에 다녀감 · <span title={new Date(entry.createdAt).toLocaleString('ko-KR')}>{formatAgo(entry.createdAt, now)}</span>
         </span>
         {onRemove && (
-          <button type="button" className="comment-delete" disabled={disabled} onClick={onRemove} aria-label={`${entry.author}님의 글 삭제`}>
+          <button type="button" className="comment-delete" disabled={disabled} onClick={onRemove} aria-label={`${entry.author}의 글 삭제`}>
             <Trash2 size={14} />
           </button>
         )}

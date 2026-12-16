@@ -36,13 +36,6 @@ public interface FarmRepository extends JpaRepository<Farm, UUID> {
                       @Param("capturedAt") Instant capturedAt,
                       @Param("receivedAt") Instant receivedAt);
 
-    /** 사이트에 보이는 농장 이름. 아직 데이터를 받지 못한 농장이면 비어 있다. */
-    @Query(value = """
-            SELECT COALESCE(NULLIF(btrim(name), ''), NULLIF(btrim(snapshot ->> 'farmName'), ''), '이름 없는 농장')
-              FROM farms WHERE id = :id AND snapshot IS NOT NULL
-            """, nativeQuery = true)
-    Optional<String> findNameIfPlayed(@Param("id") UUID id);
-
     /** @return 처음이면 1, 이미 연동된 농장이면 0 */
     @Modifying(clearAutomatically = true)
     @Query(value = "UPDATE farms SET linked_at = :at WHERE id = :id AND linked_at IS NULL", nativeQuery = true)

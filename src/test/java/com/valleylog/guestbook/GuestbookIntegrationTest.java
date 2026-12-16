@@ -35,12 +35,17 @@ class GuestbookIntegrationTest {
     @Autowired JsonMapper json;
     @Autowired JdbcClient jdbc;
     @Autowired FarmService farms;
+    @Autowired FarmOwners owners;
 
     private UUID farm;
     private String key;
+    /** 농장을 구경하고 글을 쓰는 사람의 농장. */
+    private UUID visitor;
 
     @BeforeEach
     void farmInSummer() {
+        visitor = farms.create("Joon").farmId();
+        jdbc.sql("UPDATE farms SET snapshot = '{}' WHERE id = ?").param(visitor).update();
         var created = farms.create("Mint");
         farm = created.farmId();
         key = created.ingestToken();
@@ -57,6 +62,7 @@ class GuestbookIntegrationTest {
         String id = created.get("entry").get("id").asString();
         assertThat(mvc.get().uri(url(""))).hasStatusOk().bodyJson()
                 .hasPathSatisfying("$.closed", v -> v.assertThat().isEqualTo(false))
+                .hasPathSatisfying("$.entries[0].author", v -> v.assertThat().isEqualTo("Joon"))
                 .hasPathSatisfying("$.entries[0].body", v -> v.assertThat().isEqualTo("잘 보고 가요"))
                 .hasPathSatisfying("$.entries[0].date.year", v -> v.assertThat().isEqualTo(2))
                 .hasPathSatisfying("$.entries[0].date.season", v -> v.assertThat().isEqualTo("summer"))
@@ -143,6 +149,15 @@ class GuestbookIntegrationTest {
     }
 
     @Test
+    void onlyOwnersOfPlayedFarmsWrite() {
+        assertThat(write("hi", "10.9.0.4", "wrong")).hasStatus(HttpStatus.FORBIDDEN);
+        assertThat(write("hi", "10.9.0.4", owner())).as("the visited farm's").hasStatus(HttpStatus.FORBIDDEN);
+        visitor = farms.create("New").farmId();
+        assertThat(write("hi", "10.9.0.4")).as("no data yet").hasStatus(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(count()).isZero();
+    }
+
+    @Test
     void goesWithTheFarm() {
         written("hi");
         owner();
@@ -160,10 +175,15 @@ class GuestbookIntegrationTest {
     }
 
     private MvcTestResult write(String body, String client) {
+        return write(body, client, owners.add(visitor));
+    }
+
+    private MvcTestResult write(String body, String client, String ownerToken) {
         return mvc.post().uri(url("")).with(request -> {
             request.setRemoteAddr(client);
             return request;
-        }).contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("author", "Joon", "body", body))).exchange();
+        }).contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("writerId", visitor, "body", body)))
+                .header(FarmOwners.TOKEN_HEADER, ownerToken).exchange();
     }
 
     private JsonNode written(String body) {

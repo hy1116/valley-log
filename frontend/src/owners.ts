@@ -1,7 +1,7 @@
 import { useMemo, useSyncExternalStore } from 'react'
 import { api } from './api'
 
-// 농장 열쇠를 확인한 브라우저가 가진 주인 토큰, 농장 id별. 방명록과 목표를 관리하고 댓글을 쓸 때만 쓴다. 열쇠 자체는 저장하지 않는다.
+// 농장 열쇠를 확인한 브라우저가 가진 주인 토큰, 농장 id별. 방명록과 목표를 관리하고 글을 쓸 때만 쓴다. 열쇠 자체는 저장하지 않는다.
 const KEY = 'valleylog.farmOwners'
 const listeners = new Set<() => void>()
 

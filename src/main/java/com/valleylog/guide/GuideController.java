@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.valleylog.AccessLog;
 import com.valleylog.ClientAddress;
+import com.valleylog.farm.FarmOwners;
 import com.valleylog.guide.GuideService.CreatedGuide;
 import com.valleylog.guide.GuideService.GuidePage;
 import com.valleylog.guide.GuideService.GuideView;
@@ -24,11 +25,12 @@ import com.valleylog.guide.GuideService.GuideView;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 /**
- * 모든 농장이 함께 쓰는 공략 게시판. 누구나 쓸 수 있고, 쓸 때 돌려준 토큰이 있어야만
- * 고치거나 지울 수 있다.
+ * 모든 농장이 함께 쓰는 공략 게시판. 누구나 읽을 수 있고, {@link FarmOwners 농장 주인}으로 확인된 브라우저만 그 농장의
+ * 이름으로 쓸 수 있다. 쓸 때 돌려준 토큰이 있어야만 고치거나 지울 수 있다.
  */
 @RestController
 @RequestMapping("/api/guides")
@@ -47,7 +49,7 @@ public class GuideController {
     public record NewGuide(
             @NotBlank @Size(max = 16) String category,
             @NotBlank @Size(max = 100) String title,
-            @NotBlank @Size(max = 30) String author,
+            @NotNull UUID farmId,
             @NotBlank @Size(max = 20000) String body) {}
 
     public record GuideChange(
@@ -69,10 +71,12 @@ public class GuideController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public CreatedGuide create(@Valid @RequestBody NewGuide guide, HttpServletRequest request) {
-        CreatedGuide created = service.create(guide.category(), guide.title(), guide.author(), guide.body(),
+    public CreatedGuide create(@Valid @RequestBody NewGuide guide,
+                               @RequestHeader(name = FarmOwners.TOKEN_HEADER, required = false) String ownerToken,
+                               HttpServletRequest request) {
+        CreatedGuide created = service.create(guide.category(), guide.title(), guide.farmId(), ownerToken, guide.body(),
                 ClientAddress.of(request));
-        accessLog.record(AccessLog.Kind.GUIDE_CREATED, null, request, created.guide().id().toString());
+        accessLog.record(AccessLog.Kind.GUIDE_CREATED, guide.farmId(), request, created.guide().id().toString());
         return created;
     }
 

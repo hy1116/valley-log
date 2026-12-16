@@ -3,14 +3,17 @@ import { Fragment, useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { ApiError, api, type Guide, type GuidePage } from '../api'
 import { formatAgo } from '../format'
-import { AUTHOR_KEY, GUIDE_CATEGORIES, MAX_GUIDE_BODY, MAX_TITLE, categoryLabel, loadGuideTokens, saveGuideToken } from '../guides'
+import { GUIDE_CATEGORIES, MAX_GUIDE_BODY, MAX_TITLE, categoryLabel, loadGuideTokens, saveGuideToken } from '../guides'
+import { WRITER_LOST, WRITER_WITHOUT_DATA, useWriter } from '../useWriter'
 import Comments from './Comments'
+import WriterName, { NoWriter } from './WriterName'
 
 function errorMessage(e: unknown) {
   if (e instanceof ApiError) {
     if (e.status === 429) return '글을 너무 빨리 쓰고 있어요. 1분 뒤에 다시 시도해 주세요.'
-    if (e.status === 400) return '분류, 제목, 닉네임, 내용을 확인해 주세요.'
+    if (e.status === 400) return '분류, 제목, 내용을 확인해 주세요.'
     if (e.status === 403) return '이 브라우저에서 쓴 글만 고치거나 지울 수 있어요.'
+    if (e.status === 422) return WRITER_WITHOUT_DATA
     if (e.status === 404) return '글을 찾을 수 없어요. 지워졌을 수 있어요.'
   }
   return '요청을 처리하지 못했어요. 잠시 뒤에 다시 시도해 주세요.'
@@ -177,7 +180,9 @@ function GuideEditor({ base, guideId }: { base: string; guideId?: string }) {
   const [loaded, setLoaded] = useState(!guideId)
   const [category, setCategory] = useState('general')
   const [title, setTitle] = useState('')
-  const [author, setAuthor] = useState(() => localStorage.getItem(AUTHOR_KEY) ?? '')
+  /** 고치는 글의 글쓴이. 새 글이면 비어 있다. */
+  const [author, setAuthor] = useState('')
+  const writer = useWriter()
   const [body, setBody] = useState('')
   const [working, setWorking] = useState(false)
   const [error, setError] = useState<string | null>(guideId && !token ? '이 브라우저에서 쓴 글만 고칠 수 있어요.' : null)
@@ -193,7 +198,7 @@ function GuideEditor({ base, guideId }: { base: string; guideId?: string }) {
     }, (e) => setError(errorMessage(e)))
   }, [guideId, token])
 
-  const ready = loaded && title.trim() && author.trim() && body.trim()
+  const ready = loaded && title.trim() && body.trim()
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     if (!ready) return
@@ -203,14 +208,18 @@ function GuideEditor({ base, guideId }: { base: string; guideId?: string }) {
       if (guideId && token) {
         await api.updateGuide(guideId, token, { category, title: title.trim(), body: body.trim() })
         navigate(`${base}/${guideId}`)
-      } else {
-        const created = await api.createGuide({ category, title: title.trim(), author: author.trim(), body: body.trim() })
-        localStorage.setItem(AUTHOR_KEY, author.trim())
+      } else if (writer) {
+        const created = await api.createGuide({ category, title: title.trim(), farmId: writer.farmId, body: body.trim() }, writer.token)
         saveGuideToken(created.guide.id, created.editToken)
         navigate(`${base}/${created.guide.id}`, { replace: true })
       }
     } catch (err) {
-      setError(errorMessage(err))
+      if (!guideId && err instanceof ApiError && err.status === 403) {
+        writer?.drop()
+        setError(WRITER_LOST)
+      } else {
+        setError(errorMessage(err))
+      }
       setWorking(false)
     }
   }
@@ -220,7 +229,8 @@ function GuideEditor({ base, guideId }: { base: string; guideId?: string }) {
       <Link to={guideId ? `${base}/${guideId}` : base} className="back-link muted small"><ArrowLeft size={14} /> {guideId ? '글로 돌아가기' : '목록으로'}</Link>
       <h2 className="title-sm">{guideId ? '공략 수정' : '공략 쓰기'}</h2>
       {error && <p className="alert error">{error}</p>}
-      {(!guideId || token) && (
+      {!guideId && !writer && <NoWriter />}
+      {(guideId ? token : writer) && (
         <form className="card guide-form" onSubmit={submit}>
           <div className="guide-form-row">
             <label className="select">
@@ -228,8 +238,7 @@ function GuideEditor({ base, guideId }: { base: string; guideId?: string }) {
                 {GUIDE_CATEGORIES.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
               </select>
             </label>
-            <input className="guide-author" value={author} maxLength={30} placeholder="닉네임" aria-label="닉네임"
-              disabled={!!guideId} onChange={(e) => setAuthor(e.target.value)} />
+            {guideId ? <span className="comment-author-name">{author}</span> : writer && <WriterName writer={writer} />}
           </div>
           <input value={title} maxLength={MAX_TITLE} placeholder="제목" aria-label="제목" onChange={(e) => setTitle(e.target.value)} />
           <textarea value={body} maxLength={MAX_GUIDE_BODY} rows={16} aria-label="내용"

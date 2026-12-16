@@ -5,7 +5,7 @@ import LinkToasts from './LinkToasts'
 
 interface Summary {
   totals: { farms: number; linked: number; syncedToday: number; syncedThisWeek: number; feedback: number; comments: number; guides: number }
-  days: { day: string; created: number; linked: number }[]
+  days: { day: string; created: number; linked: number; synced: number }[]
 }
 interface Page<T> { items: T[]; page: number; pageSize: number; total: number }
 interface FarmRow {
@@ -21,7 +21,7 @@ interface FarmRow {
   farmers: number | null
 }
 interface FeedbackRow { id: string; category: string; body: string; email: string | null; page: string | null; createdAt: string }
-interface CommentRow { id: string; itemType: string; itemId: string; itemName: string | null; author: string; body: string; createdAt: string }
+interface CommentRow { id: string; itemType: string; itemId: string; itemName: string | null; author: string; body: string; createdAt: string; reply: boolean }
 interface GuideRow { id: string; title: string; author: string; body: string; createdAt: string; comments: number }
 interface AccessRow { id: number; at: string; kind: string; farmId: string | null; client: string; detail: string | null }
 /** 모든 농장에서 난 같은 오류. 버전과 운영체제는 쉼표로 나열한다. */
@@ -213,7 +213,6 @@ function SummaryTab({ version }: { version: number }) {
     ['전체 농장', t.farms], ['연동된 농장', t.linked], ['연동 안 된 농장', t.farms - t.linked], ['오늘 동기화', t.syncedToday],
     ['최근 7일 동기화', t.syncedThisWeek], ['피드백', t.feedback], ['댓글', t.comments], ['공략', t.guides],
   ]
-  const most = Math.max(1, ...data.days.map((d) => d.created))
   return (
     <>
       <div className="admin-stats">
@@ -226,19 +225,34 @@ function SummaryTab({ version }: { version: number }) {
           <h2 className="title-sm">날짜별 새 농장</h2>
           <span className="muted small admin-legend"><span><i className="linked" />연동됨</span><span><i />아직</span></span>
         </div>
-        <ol className="admin-days">
-          {data.days.map((d) => (
-            <li key={d.day} title={`${d.day}: ${d.created}개 생성, ${d.linked}개 연동`}>
-              {d.created > 0 && <span>{d.created}</span>}
-              <div className="admin-bar" style={{ height: `${(d.created / most) * 75}%` }}>
-                <span style={{ height: `${d.created ? (d.linked / d.created) * 100 : 0}%` }} />
-              </div>
-              <span>{Number(d.day.slice(5, 7))}/{Number(d.day.slice(8))}</span>
-            </li>
-          ))}
-        </ol>
+        <DayBars days={data.days.map((d) => ({ day: d.day, value: d.created, filled: d.linked, title: `${d.created}개 생성, ${d.linked}개 연동` }))} />
+      </section>
+      <section className="card stack">
+        <div className="section-title">
+          <h2 className="title-sm">날짜별 동기화한 농장</h2>
+          <span className="muted small">그날 게임을 했거나 세이브를 올린 농장 수</span>
+        </div>
+        <DayBars days={data.days.map((d) => ({ day: d.day, value: d.synced, title: `${d.synced}개 동기화` }))} />
       </section>
     </>
+  )
+}
+
+/** @param filled 막대에서 초록으로 채울 만큼 */
+function DayBars({ days }: { days: { day: string; value: number; filled?: number; title: string }[] }) {
+  const most = Math.max(1, ...days.map((d) => d.value))
+  return (
+    <ol className="admin-days">
+      {days.map((d) => (
+        <li key={d.day} title={`${d.day}: ${d.title}`}>
+          {d.value > 0 && <span>{count(d.value)}</span>}
+          <div className="admin-bar" style={{ height: `${(d.value / most) * 75}%` }}>
+            {d.filled != null && <span style={{ height: `${d.value ? (d.filled / d.value) * 100 : 0}%` }} />}
+          </div>
+          <span>{Number(d.day.slice(5, 7))}/{Number(d.day.slice(8))}</span>
+        </li>
+      ))}
+    </ol>
   )
 }
 
@@ -441,9 +455,9 @@ function CommentList({ version, onAction }: { version: number; onAction: (action
       {data.items.map((c) => (
         <article key={c.id} className="card admin-message">
           <div className="admin-message-head">
-            <span className="muted small"><strong>{c.author}</strong> · {ITEM_TYPES[c.itemType] ?? c.itemType} · {c.itemName ?? c.itemId} · {when(c.createdAt)}</span>
+            <span className="muted small"><strong>{c.author}</strong> · {ITEM_TYPES[c.itemType] ?? c.itemType} · {c.itemName ?? c.itemId}{c.reply && ' · 답글'} · {when(c.createdAt)}</span>
             <button type="button" className="btn" onClick={() => onAction({
-              title: '댓글 삭제', text: `${c.author}님의 댓글을 지울까요? 되돌릴 수 없어요.`, button: '삭제', method: 'DELETE', path: `comments/${c.id}`,
+              title: '댓글 삭제', text: `${c.author}의 댓글을 지울까요? 되돌릴 수 없어요.`, button: '삭제', method: 'DELETE', path: `comments/${c.id}`,
             })}>삭제</button>
           </div>
           <p>{c.body}</p>
@@ -468,7 +482,7 @@ function GuestbookList({ version, onAction }: { version: number; onAction: (acti
           <div className="admin-message-head">
             <span className="muted small"><strong>{e.author}</strong> · <a href={`${SITE}/farms/${e.farmId}/guestbook`} target="_blank" rel="noopener noreferrer">{e.farmName ?? '이름 없는 농장'}</a> · {when(e.createdAt)}</span>
             <button type="button" className="btn" onClick={() => onAction({
-              title: '방명록 글 삭제', text: `${e.author}님의 방명록 글을 지울까요? 되돌릴 수 없어요.`, button: '삭제', method: 'DELETE', path: `guestbook/${e.id}`,
+              title: '방명록 글 삭제', text: `${e.author}의 방명록 글을 지울까요? 되돌릴 수 없어요.`, button: '삭제', method: 'DELETE', path: `guestbook/${e.id}`,
             })}>삭제</button>
           </div>
           <p>{e.body}</p>

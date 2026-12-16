@@ -93,7 +93,7 @@ class ApiExceptionHandler {
 
     @ExceptionHandler(FarmWithoutDataException.class)
     ProblemDetail farmWithoutData(FarmWithoutDataException e) {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
+        return ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_CONTENT, e.getMessage());
     }
 
     @ExceptionHandler(InvalidGoalException.class)

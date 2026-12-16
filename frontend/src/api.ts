@@ -83,6 +83,10 @@ export interface Comment {
   author: string
   body: string
   createdAt: string
+  /** 답글이 남아 있어서 자리만 남긴 댓글. 이름과 내용은 비어 있다. */
+  deleted: boolean
+  /** 오래된 순서. 답글이면 비어 있다. */
+  replies: Comment[]
 }
 
 export interface SaveProgress {
@@ -285,6 +289,7 @@ export interface CreatedFarm {
 
 export interface GuestbookEntry {
   id: string
+  /** 글쓴이의 농장 이름. 예전 글은 닉네임이다. */
   author: string
   body: string
   /** 글을 쓸 때의 농장 속 날짜. */
@@ -598,12 +603,12 @@ export const api = {
 
   getGuestbook: (farmId: string) => request<Guestbook>(`/api/farms/${encodeURIComponent(farmId)}/guestbook`),
 
-  /** 방명록 글과, 나중에 글쓴이가 지울 때 필요한 토큰을 돌려준다. */
-  writeGuestbook: (farmId: string, author: string, body: string) =>
+  /** 글쓴이의 농장(writerId) 이름으로 쓴다. 방명록 글과, 나중에 글쓴이가 지울 때 필요한 토큰을 돌려준다. */
+  writeGuestbook: (farmId: string, writerId: string, ownerToken: string, body: string) =>
     request<{ entry: GuestbookEntry; deleteToken: string }>(`/api/farms/${encodeURIComponent(farmId)}/guestbook`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ author, body }),
+      headers: { 'Content-Type': 'application/json', 'X-Farm-Owner': ownerToken },
+      body: JSON.stringify({ writerId, body }),
     }),
 
   /** 글쓴이나 주인의 토큰이 필요하다. */
@@ -627,7 +632,7 @@ export const api = {
     if (!response.ok) throw new ApiError(response.status, response.statusText)
   },
 
-  /** 농장 열쇠를 방명록과 목표를 관리하고 댓글을 쓰는 주인 토큰으로 바꿔 준다. */
+  /** 농장 열쇠를 방명록과 목표를 관리하고 글을 쓰는 주인 토큰으로 바꿔 준다. */
   addOwner: (farmId: string, key: string) =>
     request<{ ownerToken: string }>(`/api/ingest/owner?farmId=${encodeURIComponent(farmId)}`, {
       method: 'POST',
@@ -667,12 +672,12 @@ export const api = {
   getComments: (type: CommentItemType, itemId: string) =>
     request<Comment[]>(`/api/comments/${type}/${encodeURIComponent(itemId)}`),
 
-  /** 농장의 이름으로 쓴다. 댓글과, 나중에 지울 때 필요한 토큰을 돌려준다. */
-  postComment: (type: CommentItemType, itemId: string, farmId: string, ownerToken: string, body: string) =>
+  /** 농장의 이름으로 쓴다. parentId가 있으면 그 댓글의 답글이다. 댓글과, 나중에 지울 때 필요한 토큰을 돌려준다. */
+  postComment: (type: CommentItemType, itemId: string, farmId: string, ownerToken: string, body: string, parentId: string | null) =>
     request<{ comment: Comment; deleteToken: string }>(`/api/comments/${type}/${encodeURIComponent(itemId)}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-Farm-Owner': ownerToken },
-      body: JSON.stringify({ farmId, body }),
+      body: JSON.stringify({ farmId, parentId, body }),
     }),
 
   deleteComment: async (id: string, deleteToken: string) => {
@@ -693,10 +698,10 @@ export const api = {
   getGuide: (id: string) => request<Guide>(`/api/guides/${encodeURIComponent(id)}`),
 
   /** 공략과, 나중에 고치거나 지울 때 필요한 토큰을 돌려준다. */
-  createGuide: (guide: { category: string; title: string; author: string; body: string }) =>
+  createGuide: (guide: { category: string; title: string; farmId: string; body: string }, ownerToken: string) =>
     request<{ guide: Guide; editToken: string }>('/api/guides', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'X-Farm-Owner': ownerToken },
       body: JSON.stringify(guide),
     }),
 

@@ -25,7 +25,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
-/** 농장을 볼 수 있는 것처럼, 농장 링크를 아는 사람은 누구나 방명록을 읽고 쓸 수 있다. */
+/** 농장 링크를 아는 사람은 누구나 읽을 수 있고, 자기 농장의 주인으로 확인된 브라우저만 그 농장의 이름으로 쓸 수 있다. */
 @RestController
 public class GuestbookController {
 
@@ -39,7 +39,8 @@ public class GuestbookController {
         this.accessLog = accessLog;
     }
 
-    public record NewEntry(@NotBlank @Size(max = 30) String author, @NotBlank @Size(max = 300) String body) {}
+    /** @param writerId 방문한 농장이 아니라 글쓴이의 농장. {@link FarmOwners#TOKEN_HEADER}도 이 농장의 것이다 */
+    public record NewEntry(@NotNull UUID writerId, @NotBlank @Size(max = 300) String body) {}
 
     public record Closed(@NotNull Boolean closed) {}
 
@@ -50,8 +51,10 @@ public class GuestbookController {
 
     @PostMapping("/api/farms/{farmId}/guestbook")
     @ResponseStatus(HttpStatus.CREATED)
-    public CreatedEntry write(@PathVariable UUID farmId, @Valid @RequestBody NewEntry entry, HttpServletRequest request) {
-        CreatedEntry created = service.write(farmId, entry.author(), entry.body(), ClientAddress.of(request));
+    public CreatedEntry write(@PathVariable UUID farmId, @Valid @RequestBody NewEntry entry,
+                              @RequestHeader(name = FarmOwners.TOKEN_HEADER, required = false) String ownerToken,
+                              HttpServletRequest request) {
+        CreatedEntry created = service.write(farmId, entry.writerId(), ownerToken, entry.body(), ClientAddress.of(request));
         accessLog.record(AccessLog.Kind.GUESTBOOK_CREATED, farmId, request, created.entry().id().toString());
         return created;
     }

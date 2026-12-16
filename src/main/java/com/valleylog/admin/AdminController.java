@@ -76,8 +76,11 @@ class AdminController {
     /** @param linked 데이터를 한 번이라도 보낸 농장 */
     record Totals(long farms, long linked, long syncedToday, long syncedThisWeek, long feedback, long comments, long guides) {}
 
-    /** @param linked 그날 만든 농장 중 그 뒤에 데이터를 보낸 농장 */
-    record Day(LocalDate day, long created, long linked) {}
+    /**
+     * @param linked 그날 만든 농장 중 그 뒤에 데이터를 보낸 농장
+     * @param synced 그날 동기화한 농장
+     */
+    record Day(LocalDate day, long created, long linked, long synced) {}
 
     record Summary(Totals totals, List<Day> days) {}
 
@@ -97,13 +100,22 @@ class AdminController {
                 SELECT count(*) AS farms, count(snapshot_received_at) AS linked,
                        count(*) FILTER (WHERE snapshot_received_at >= date_trunc('day', now(), 'Asia/Seoul')) AS synced_today,
                        count(*) FILTER (WHERE snapshot_received_at >= now() - interval '7 days') AS synced_this_week,
-                       (SELECT count(*) FROM feedback) AS feedback, (SELECT count(*) FROM comments) AS comments,
+                       (SELECT count(*) FROM feedback) AS feedback, (SELECT count(*) FROM comments WHERE NOT deleted) AS comments,
                        (SELECT count(*) FROM guides) AS guides
                 FROM farms""").query(Totals.class).single();
+        // 동기화한 날은 게임 속 하루마다 남는 기록의 시각으로 알아낸다. 같은 게임 날짜를 나중에 다시 플레이하면 그 기록은
+        // 나중 날짜로 옮겨 가므로, 지난날은 실제보다 조금 적을 수 있다.
         List<Day> days = jdbc.sql("""
-                SELECT d::date AS day, count(f.id) AS created, count(f.snapshot_received_at) AS linked
+                WITH synced AS (
+                    SELECT (at AT TIME ZONE 'Asia/Seoul')::date AS day, count(DISTINCT farm_id) AS farms
+                    FROM (SELECT farm_id, captured_at AS at FROM farm_days
+                          UNION ALL SELECT id, snapshot_received_at FROM farms) s
+                    WHERE at >= now() - interval '15 days' GROUP BY 1)
+                SELECT d::date AS day, count(f.id) AS created, count(f.snapshot_received_at) AS linked,
+                       coalesce(max(s.farms), 0) AS synced
                 FROM generate_series((now() AT TIME ZONE 'Asia/Seoul')::date - 13, (now() AT TIME ZONE 'Asia/Seoul')::date, interval '1 day') d
                 LEFT JOIN farms f ON (f.created_at AT TIME ZONE 'Asia/Seoul')::date = d::date
+                LEFT JOIN synced s ON s.day = d::date
                 GROUP BY d ORDER BY d""").query(Day.class).list();
         return new Summary(totals, days);
     }
@@ -220,21 +232,24 @@ class AdminController {
         return new Traffic(points, routes);
     }
 
-    record CommentRow(UUID id, String itemType, String itemId, String itemName, String author, String body, Instant createdAt) {}
+    record CommentRow(UUID id, String itemType, String itemId, String itemName, String author, String body, Instant createdAt,
+                      boolean reply) {}
 
     record GuideRow(UUID id, String title, String author, String body, Instant createdAt, long comments) {}
 
     @GetMapping("/comments")
     Page<CommentRow> comments(@RequestParam(defaultValue = "0") int page) {
         List<CommentRow> rows = jdbc.sql("""
-                SELECT c.id, c.item_type, c.item_id, g.title AS item_name, c.author, c.body, c.created_at
+                SELECT c.id, c.item_type, c.item_id, g.title AS item_name, c.author, c.body, c.created_at,
+                       c.parent_id IS NOT NULL AS reply
                 FROM comments c LEFT JOIN guides g ON c.item_type = 'guides' AND g.id::text = c.item_id
+                WHERE NOT c.deleted
                 ORDER BY c.created_at DESC LIMIT :limit OFFSET :offset""")
                 .param("limit", PAGE_SIZE).param("offset", offset(page)).query(CommentRow.class).list().stream()
                 .map(c -> c.itemName() != null ? c : new CommentRow(c.id(), c.itemType(), c.itemId(), catalogName(c.itemType(), c.itemId()),
-                        c.author(), c.body(), c.createdAt()))
+                        c.author(), c.body(), c.createdAt(), c.reply()))
                 .toList();
-        return new Page<>(rows, Math.max(0, page), PAGE_SIZE, jdbc.sql("SELECT count(*) FROM comments").query(Long.class).single());
+        return new Page<>(rows, Math.max(0, page), PAGE_SIZE, jdbc.sql("SELECT count(*) FROM comments WHERE NOT deleted").query(Long.class).single());
     }
 
     private String catalogName(String type, String id) {
@@ -246,7 +261,7 @@ class AdminController {
     Page<GuideRow> guides(@RequestParam(defaultValue = "0") int page) {
         List<GuideRow> rows = jdbc.sql("""
                 SELECT g.id, g.title, g.author, left(g.body, 300) AS body, g.created_at,
-                       (SELECT count(*) FROM comments c WHERE c.item_type = 'guides' AND c.item_id = g.id::text) AS comments
+                       (SELECT count(*) FROM comments c WHERE c.item_type = 'guides' AND c.item_id = g.id::text AND NOT c.deleted) AS comments
                 FROM guides g ORDER BY g.created_at DESC LIMIT :limit OFFSET :offset""")
                 .param("limit", PAGE_SIZE).param("offset", offset(page)).query(GuideRow.class).list();
         return new Page<>(rows, Math.max(0, page), PAGE_SIZE, jdbc.sql("SELECT count(*) FROM guides").query(Long.class).single());

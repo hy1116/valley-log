@@ -187,9 +187,12 @@ class AdminIntegrationTest {
         assertThat(jdbc.sql("SELECT kind FROM access_log WHERE farm_id = ? AND detail = '관리자' ORDER BY id").param(UUID.fromString(id))
                 .query(String.class).list()).containsExactly("KEY_REPLACED", "FARM_DELETED");
 
-        String guide = post("/api/guides", "{\"category\":\"general\",\"title\":\"t\",\"author\":\"a\",\"body\":\"b\"}").get("guide").get("id").asString();
         UUID writer = UUID.fromString(post("/api/farms", "{\"name\":\"Moon\"}").get("farmId").asString());
         jdbc.sql("UPDATE farms SET snapshot = '{}' WHERE id = ?").param(writer).update();
+        String guide = UUID.randomUUID().toString();
+        jdbc.sql("""
+                INSERT INTO guides (id, category, title, author, body, created_at, updated_at, edit_token_hash)
+                VALUES (?, 'general', 't', 'a', 'b', now(), now(), '')""").param(UUID.fromString(guide)).update();
         comment("guides/" + guide, writer);
         String comment = comment("fish/128", writer);
         assertThat(get(HOST, "/api/admin/comments", owner())).bodyJson()
@@ -243,6 +246,10 @@ class AdminIntegrationTest {
                 .param(UUID.randomUUID()).update();
         jdbc.sql("INSERT INTO access_log (at, kind, farm_id, client) VALUES (now(), 'FARM_CREATED', ?, '9.9.9.9')").param(linked).update();
 
+        jdbc.sql("""
+                INSERT INTO farm_days (farm_id, save_id, day, captured_at, record)
+                SELECT ?, 1, d, now() - interval '5 days', '{}' FROM generate_series(1, 2) d""").param(linked).update();
+
         assertThat(get(HOST, "/api/admin/summary", owner())).hasStatusOk().bodyJson()
                 .hasPathSatisfying("$.totals.farms", v -> v.assertThat().isEqualTo(3))
                 .hasPathSatisfying("$.totals.linked", v -> v.assertThat().isEqualTo(2))
@@ -250,7 +257,11 @@ class AdminIntegrationTest {
                 .hasPathSatisfying("$.totals.syncedThisWeek", v -> v.assertThat().isEqualTo(2))
                 .hasPathSatisfying("$.days.length()", v -> v.assertThat().isEqualTo(14))
                 .hasPathSatisfying("$.days[13].created", v -> v.assertThat().isEqualTo(3))
-                .hasPathSatisfying("$.days[13].linked", v -> v.assertThat().isEqualTo(2));
+                .hasPathSatisfying("$.days[13].linked", v -> v.assertThat().isEqualTo(2))
+                .hasPathSatisfying("$.days[13].synced", v -> v.assertThat().isEqualTo(1))
+                .hasPathSatisfying("$.days[10].synced", v -> v.assertThat().isEqualTo(1))
+                .hasPathSatisfying("$.days[8].synced", v -> v.assertThat().as("two days of one farm").isEqualTo(1))
+                .hasPathSatisfying("$.days[12].synced", v -> v.assertThat().isEqualTo(0));
         assertThat(get(HOST, "/api/admin/farms", owner())).hasStatusOk().bodyJson()
                 .hasPathSatisfying("$.total", v -> v.assertThat().isEqualTo(3))
                 .hasPathSatisfying("$.items[0].name", v -> v.assertThat().isEqualTo("Moonlight"))

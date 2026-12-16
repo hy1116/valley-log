@@ -93,7 +93,7 @@ class CommentIntegrationTest {
         assertThat(post(uri, mint, null, "hi", "10.0.0.4")).hasStatus(HttpStatus.FORBIDDEN);
         assertThat(post(uri, mint, "wrong", "hi", "10.0.0.4")).hasStatus(HttpStatus.FORBIDDEN);
         assertThat(post(uri, mint, owners.add(other), "hi", "10.0.0.4")).as("another farm's").hasStatus(HttpStatus.FORBIDDEN);
-        assertThat(post(uri, other, "hi", "10.0.0.4")).as("no data yet").hasStatus(HttpStatus.CONFLICT);
+        assertThat(post(uri, other, "hi", "10.0.0.4")).as("no data yet").hasStatus(HttpStatus.UNPROCESSABLE_CONTENT);
         assertThat(mvc.get().uri(uri)).bodyJson().hasPathSatisfying("$.length()", v -> v.assertThat().isEqualTo(0));
 
         String longName = "농".repeat(100);
@@ -102,6 +102,53 @@ class CommentIntegrationTest {
         assertThat(mvc.get().uri(uri)).bodyJson()
                 .hasPathSatisfying("$[0].author", v -> v.assertThat().isEqualTo(longName))
                 .doesNotHavePath("$[0].farmId");
+    }
+
+    @Test
+    void repliesOutliveTheCommentTheyAnswer() {
+        String uri = "/api/comments/fish/130";
+        JsonNode parent = created(reply(uri, null, "질문", "10.0.0.5"));
+        String id = parent.get("comment").get("id").asString();
+        JsonNode first = created(reply(uri, id, "답 1", "10.0.0.5"));
+        JsonNode second = created(reply(uri, id, "답 2", "10.0.0.5"));
+        String replyId = first.get("comment").get("id").asString();
+
+        assertThat(reply(uri, replyId, "답의 답", "10.0.0.6")).hasStatus(HttpStatus.NOT_FOUND);
+        assertThat(reply("/api/comments/fish/131", id, "다른 항목", "10.0.0.6")).hasStatus(HttpStatus.NOT_FOUND);
+        assertThat(mvc.get().uri(uri)).bodyJson()
+                .hasPathSatisfying("$.length()", v -> v.assertThat().isEqualTo(1))
+                .hasPathSatisfying("$[0].replies[0].body", v -> v.assertThat().isEqualTo("답 1"))
+                .hasPathSatisfying("$[0].replies[1].body", v -> v.assertThat().isEqualTo("답 2"));
+
+        assertThat(delete(parent)).hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(delete(parent)).hasStatus(HttpStatus.NOT_FOUND);
+        assertThat(reply(uri, id, "늦은 답", "10.0.0.6")).hasStatus(HttpStatus.NOT_FOUND);
+        assertThat(mvc.get().uri(uri)).bodyJson()
+                .hasPathSatisfying("$[0].deleted", v -> v.assertThat().isEqualTo(true))
+                .hasPathSatisfying("$[0].author", v -> v.assertThat().isEqualTo(""))
+                .hasPathSatisfying("$[0].body", v -> v.assertThat().isEqualTo(""))
+                .hasPathSatisfying("$[0].replies.length()", v -> v.assertThat().isEqualTo(2));
+
+        assertThat(delete(first)).hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(delete(second)).hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(mvc.get().uri(uri)).bodyJson().hasPathSatisfying("$.length()", v -> v.assertThat().isEqualTo(0));
+    }
+
+    private JsonNode created(MvcTestResult result) {
+        assertThat(result).hasStatus(HttpStatus.CREATED);
+        return json.readTree(result.getResponse().getContentAsByteArray());
+    }
+
+    private MvcTestResult delete(JsonNode created) {
+        return mvc.delete().uri("/api/comments/{id}", created.get("comment").get("id").asString())
+                .header(CommentController.DELETE_TOKEN_HEADER, created.get("deleteToken").asString()).exchange();
+    }
+
+    private MvcTestResult reply(String uri, String parent, String body, String clientIp) {
+        return mvc.post().uri(uri).with(r -> { r.setRemoteAddr(clientIp); return r; })
+                .header(FarmOwners.TOKEN_HEADER, owners.add(mint)).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"farmId\":\"" + mint + "\",\"parentId\":" + (parent == null ? "null" : "\"" + parent + "\"")
+                        + ",\"body\":\"" + body + "\"}").exchange();
     }
 
     private MvcTestResult post(String uri, UUID farm, String body, String clientIp) {

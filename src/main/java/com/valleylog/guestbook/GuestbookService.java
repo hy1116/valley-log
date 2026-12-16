@@ -39,7 +39,10 @@ public class GuestbookService {
         this.clock = clock;
     }
 
-    /** @param date 글을 쓸 때의 농장 속 날짜 */
+    /**
+     * @param author 글쓴이의 농장 이름. 예전 글은 닉네임이다
+     * @param date 글을 쓸 때의 방문한 농장 속 날짜
+     */
     public record Entry(UUID id, String author, String body, GameDate date, Instant createdAt) {}
 
     /** @param closed 새 글을 받지 않는다. 이미 있는 글은 남는다 */
@@ -66,16 +69,17 @@ public class GuestbookService {
 
     /** 아직 데이터가 없는 농장은 적어 둘 날짜도, 구경할 대시보드도 없다. */
     @Transactional
-    public CreatedEntry write(UUID farmId, String author, String body, String client) {
+    public CreatedEntry write(UUID farmId, UUID writerId, String ownerToken, String body, String client) {
         FarmState farm = farm(farmId);
         if (farm.closed() || farm.year() == null) {
             throw new GuestbookClosedException();
         }
+        String author = owners.writerName(writerId, ownerToken);
         if (!rateLimiter.tryAcquire(client)) {
             throw new CommentRateLimitedException();
         }
         String token = SecretTokens.newToken();
-        var entry = new Entry(UUID.randomUUID(), author.strip(), body.strip(),
+        var entry = new Entry(UUID.randomUUID(), author, body.strip(),
                 new GameDate(farm.year(), farm.season(), farm.day()), clock.instant());
         jdbc.sql("""
                 INSERT INTO guestbook_entries

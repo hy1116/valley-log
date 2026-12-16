@@ -19,6 +19,7 @@ import com.valleylog.comment.CommentRateLimitedException;
 import com.valleylog.comment.CommentRateLimiter;
 import com.valleylog.comment.CommentRepository;
 import com.valleylog.comment.CommentService;
+import com.valleylog.farm.FarmOwners;
 
 @Service
 public class GuideService {
@@ -31,9 +32,12 @@ public class GuideService {
     private final GuideRepository guides;
     private final CommentRepository comments;
     private final CommentRateLimiter rateLimiter;
+    private final FarmOwners owners;
     private final Clock clock;
 
-    public GuideService(GuideRepository guides, CommentRepository comments, CommentRateLimiter rateLimiter, Clock clock) {
+    public GuideService(GuideRepository guides, CommentRepository comments, CommentRateLimiter rateLimiter, Clock clock,
+                        FarmOwners owners) {
+        this.owners = owners;
         this.guides = guides;
         this.comments = comments;
         this.rateLimiter = rateLimiter;
@@ -82,13 +86,14 @@ public class GuideService {
     }
 
     @Transactional
-    public CreatedGuide create(String category, String title, String author, String body, String client) {
+    public CreatedGuide create(String category, String title, UUID farmId, String ownerToken, String body, String client) {
         requireCategory(category);
+        String author = owners.writerName(farmId, ownerToken);
         if (!rateLimiter.tryAcquire(client)) {
             throw new CommentRateLimitedException();
         }
         String token = SecretTokens.newToken();
-        var guide = new Guide(UUID.randomUUID(), category, title.strip(), author.strip(), body.strip(), clock.instant(),
+        var guide = new Guide(UUID.randomUUID(), category, title.strip(), author, body.strip(), clock.instant(),
                 SecretTokens.hash(token));
         guides.save(guide);
         return new CreatedGuide(GuideView.of(guide), token);

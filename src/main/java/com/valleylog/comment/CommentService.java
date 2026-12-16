@@ -3,8 +3,10 @@ package com.valleylog.comment;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
@@ -13,8 +15,6 @@ import org.springframework.transaction.annotation.Transactional;
 import com.valleylog.SecretTokens;
 import com.valleylog.catalog.GameCatalog;
 import com.valleylog.farm.FarmOwners;
-import com.valleylog.farm.FarmRepository;
-import com.valleylog.farm.FarmWithoutDataException;
 import com.valleylog.guide.GuideRepository;
 
 @Service
@@ -35,22 +35,24 @@ public class CommentService {
     private final Clock clock;
     private final GuideRepository guides;
     private final FarmOwners owners;
-    private final FarmRepository farms;
 
     public CommentService(CommentRepository comments, GameCatalog catalog, CommentRateLimiter rateLimiter, Clock clock,
-                          GuideRepository guides, FarmOwners owners, FarmRepository farms) {
+                          GuideRepository guides, FarmOwners owners) {
         this.comments = comments;
         this.catalog = catalog;
         this.guides = guides;
         this.owners = owners;
-        this.farms = farms;
         this.rateLimiter = rateLimiter;
         this.clock = clock;
     }
 
-    public record CommentView(UUID id, String author, String body, Instant createdAt) {
-        static CommentView of(Comment c) {
-            return new CommentView(c.getId(), c.getAuthor(), c.getBody(), c.getCreatedAt());
+    /**
+     * @param deleted 답글이 남아 있어서 자리만 남긴 댓글. 이름과 내용은 비어 있다
+     * @param replies 오래된 순서. 답글이면 비어 있다
+     */
+    public record CommentView(UUID id, String author, String body, Instant createdAt, boolean deleted, List<CommentView> replies) {
+        static CommentView of(Comment c, List<CommentView> replies) {
+            return new CommentView(c.getId(), c.getAuthor(), c.getBody(), c.getCreatedAt(), c.isDeleted(), replies);
         }
     }
 
@@ -60,39 +62,72 @@ public class CommentService {
     @Transactional(readOnly = true)
     public List<CommentView> list(String itemType, String itemId) {
         requireItem(itemType, itemId);
-        return comments.findByItemTypeAndItemIdOrderByCreatedAtDesc(itemType, itemId, Limit.of(PAGE_SIZE))
-                .stream().map(CommentView::of).toList();
+        List<Comment> found = comments.findByItemTypeAndItemIdAndParentIdIsNullOrderByCreatedAtDesc(itemType, itemId,
+                Limit.of(PAGE_SIZE));
+        Map<UUID, List<CommentView>> replies = comments.findByParentIdInOrderByCreatedAt(found.stream().map(Comment::getId).toList())
+                .stream().collect(Collectors.groupingBy(Comment::getParentId,
+                        Collectors.mapping(c -> CommentView.of(c, List.of()), Collectors.toList())));
+        return found.stream().map(c -> CommentView.of(c, replies.getOrDefault(c.getId(), List.of()))).toList();
     }
 
-    /** 농장 주인만 쓸 수 있다. 이름은 브라우저가 보내지 않고 농장에서 가져와서 다른 농장인 척할 수 없다. */
+    /** @param parentId 답글이면 같은 항목에 달린 원댓글, 아니면 null */
     @Transactional
-    public CreatedComment create(String itemType, String itemId, UUID farmId, String ownerToken, String body, String client) {
+    public CreatedComment create(String itemType, String itemId, UUID parentId, UUID farmId, String ownerToken, String body,
+                                 String client) {
         requireItem(itemType, itemId);
-        owners.require(farmId, ownerToken);
-        String author = farms.findNameIfPlayed(farmId).orElseThrow(FarmWithoutDataException::new);
+        if (parentId != null) {
+            Comment parent = comments.lock(parentId).orElseThrow(CommentNotFoundException::new);
+            if (parent.isDeleted() || parent.getParentId() != null
+                    || !parent.getItemType().equals(itemType) || !parent.getItemId().equals(itemId)) {
+                throw new CommentNotFoundException();
+            }
+        }
+        String author = owners.writerName(farmId, ownerToken);
         if (!rateLimiter.tryAcquire(client)) {
             throw new CommentRateLimitedException();
         }
         String token = SecretTokens.newToken();
-        var comment = new Comment(UUID.randomUUID(), itemType, itemId, author.strip(), body.strip(),
-                clock.instant(), SecretTokens.hash(token));
+        var comment = new Comment(UUID.randomUUID(), itemType, itemId, author, body.strip(),
+                clock.instant(), SecretTokens.hash(token), parentId);
         comments.save(comment);
-        return new CreatedComment(CommentView.of(comment), token);
+        return new CreatedComment(CommentView.of(comment, List.of()), token);
     }
 
     @Transactional
     public void delete(UUID id, String deleteToken) {
-        Comment comment = comments.findById(id).orElseThrow(CommentNotFoundException::new);
+        Comment comment = existing(id);
         if (!SecretTokens.matches(deleteToken, comment.getDeleteTokenHash())) {
             throw new CommentForbiddenException();
         }
-        comments.delete(comment);
+        remove(comment);
     }
 
     /** 토큰이 필요 없는 운영자용. */
     @Transactional
     public void deleteAsOperator(UUID id) {
-        comments.delete(comments.findById(id).orElseThrow(CommentNotFoundException::new));
+        remove(existing(id));
+    }
+
+    private Comment existing(UUID id) {
+        return comments.lock(id).filter(c -> !c.isDeleted()).orElseThrow(CommentNotFoundException::new);
+    }
+
+    /** 다른 사람의 답글은 함께 지우지 않는다. 자리만 남은 원댓글은 마지막 답글과 함께 사라진다. */
+    private void remove(Comment comment) {
+        if (comment.getParentId() == null) {
+            if (comments.existsByParentId(comment.getId())) {
+                comment.clear();
+            } else {
+                comments.delete(comment);
+            }
+            return;
+        }
+        Comment parent = comments.lock(comment.getParentId()).orElseThrow(CommentNotFoundException::new);
+        comments.delete(comment);
+        comments.flush();
+        if (parent.isDeleted() && !comments.existsByParentId(parent.getId())) {
+            comments.delete(parent);
+        }
     }
 
     /** 사이트에 보이는 항목에만 댓글을 달 수 있어서, 아무 키로나 테이블을 채울 수 없다. */

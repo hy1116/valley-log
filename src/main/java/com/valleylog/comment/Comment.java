@@ -35,10 +35,19 @@ public class Comment {
     @Column(name = "delete_token_hash", nullable = false, length = 64)
     private String deleteTokenHash;
 
+    /** 답글이면 원댓글. 답글에는 답글을 달지 않는다. */
+    @Column(name = "parent_id")
+    private UUID parentId;
+
+    /** 답글이 남아 있어서 자리만 남긴 댓글. 이름과 내용은 비어 있다. */
+    @Column(nullable = false)
+    private boolean deleted;
+
     protected Comment() {
     }
 
-    Comment(UUID id, String itemType, String itemId, String author, String body, Instant createdAt, String deleteTokenHash) {
+    Comment(UUID id, String itemType, String itemId, String author, String body, Instant createdAt, String deleteTokenHash,
+            UUID parentId) {
         this.id = id;
         this.itemType = itemType;
         this.itemId = itemId;
@@ -46,6 +55,22 @@ public class Comment {
         this.body = body;
         this.createdAt = createdAt;
         this.deleteTokenHash = deleteTokenHash;
+        this.parentId = parentId;
+    }
+
+    void clear() {
+        author = "";
+        body = "";
+        deleteTokenHash = "";
+        deleted = true;
+    }
+
+    public UUID getParentId() {
+        return parentId;
+    }
+
+    public boolean isDeleted() {
+        return deleted;
     }
 
     public UUID getId() {

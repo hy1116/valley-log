@@ -36,7 +36,7 @@ export function useGoals(farmId: string, version: string | null | undefined): Go
     } catch (err) {
       if (err instanceof ApiError && err.status === 403) {
         dropOwnerToken(farmId)
-        setError('주인 확인이 풀렸어요. 방명록 탭에서 농장 열쇠로 다시 확인해 주세요.')
+        setError('농장 열쇠가 바뀌어서 이 브라우저에서는 더 이상 목표를 바꿀 수 없어요.')
       } else {
         setError('목표를 바꾸지 못했어요. 잠시 뒤에 다시 시도해 주세요.')
       }
