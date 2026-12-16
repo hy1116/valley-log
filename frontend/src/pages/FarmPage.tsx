@@ -234,7 +234,7 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
             ) : (
               <>
                 {section === 'growth' && catalog && (
-                  <GrowthSection farmId={farmId} base={base} version={farm?.lastReceivedAt} catalog={catalog} progress={progress} farmer={farmer} />
+                  <GrowthSection farmId={farmId} version={farm?.lastReceivedAt} progress={progress} farmer={farmer} />
                 )}
                 {section === 'fish' && catalog && <FishSection base={base} catalog={catalog} farmer={farmer} progress={progress} flash={flash} />}
                 {section === 'cooking' && catalog && <CookingSection base={base} catalog={catalog} farmer={farmer} owned={progress.itemsOwned} flash={flash} noKitchen={lacksKitchen(progress, farmer)} />}
