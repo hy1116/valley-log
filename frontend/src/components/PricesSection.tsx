@@ -25,7 +25,7 @@ export default function PricesSection({ owned, catalog, currentSeason }: {
   const [prices, setPrices] = useState<Record<string, PriceEntry> | null>(null)
   const [failed, setFailed] = useState(false)
   const [query, setQuery] = useState('')
-  const [buyableOnly, setBuyableOnly] = useState(false)
+  const [buyableOnly, setBuyableOnly] = useState(true)
   const [heldOnly, setHeldOnly] = useState(false)
   const [season, setSeason] = useState<SeasonId | ''>('')
   const [shown, setShown] = useState(PAGE)
