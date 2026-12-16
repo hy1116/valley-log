@@ -20,6 +20,8 @@ import javax.xml.stream.XMLStreamReader;
 
 import org.springframework.stereotype.Component;
 
+import com.valleylog.catalog.GameCatalog;
+import com.valleylog.catalog.Power;
 import com.valleylog.farm.FarmSnapshot;
 import com.valleylog.farm.FarmSnapshot.BuildingsData;
 import com.valleylog.farm.FarmSnapshot.CommunityCenterData;
@@ -42,8 +44,10 @@ public class SaveFileParser {
     private static final String QUALIFIED_OBJECT_PREFIX = "(O)";
 
     private final XMLInputFactory factory;
+    private final GameCatalog catalog;
 
-    public SaveFileParser() {
+    public SaveFileParser(GameCatalog catalog) {
+        this.catalog = catalog;
         factory = XMLInputFactory.newFactory();
         // 업로드된 파일은 믿을 수 없다. DTD나 외부 엔터티를 절대 해석하지 않는다(XXE).
         factory.setProperty(XMLInputFactory.SUPPORT_DTD, false);
@@ -142,11 +146,12 @@ public class SaveFileParser {
             throw new SaveParseException("Save file has no <player> element");
         }
 
+        Set<String> hostFlags = flags(player);
         List<FarmerData> farmers = new ArrayList<>();
-        farmers.add(toFarmer(player, true));
+        farmers.add(toFarmer(player, true, hostFlags));
         farmhands.stream()
                 .filter(f -> f.childText("name").isPresent()) // 주인 없는 오두막에는 이름 없는 일꾼이 있다
-                .map(f -> toFarmer(f, false))
+                .map(f -> toFarmer(f, false, hostFlags))
                 .forEach(farmers::add);
 
         var date = new GameDate(
@@ -343,7 +348,7 @@ public class SaveFileParser {
     private static final Set<String> ROOT_FIELDS = Set.of("year", "currentSeason", "dayOfMonth", "gameVersion",
             "isRaining", "isLightning", "isSnowing", "isDebrisWeather", "goldenWalnuts", "goldenWalnutsFound");
 
-    private FarmerData toFarmer(XmlNode farmer, boolean host) {
+    private FarmerData toFarmer(XmlNode farmer, boolean host, Set<String> hostFlags) {
         return new FarmerData(
                 parseLong(farmer.childText("UniqueMultiplayerID").orElse(null)),
                 farmer.childText("name").orElse(""),
@@ -359,7 +364,46 @@ public class SaveFileParser {
                 readIntDictionary(farmer, "craftingRecipes"),
                 farmer.child("stats").map(stats -> readIntDictionary(stats, "specificMonstersKilled")).orElse(Map.of()),
                 readInts(farmer, "professions").orElse(List.of()),
-                readInts(farmer, "achievements").orElse(null));
+                readInts(farmer, "achievements").orElse(null),
+                readPowers(farmer, hostFlags));
+    }
+
+    /** 1.5에서는 메일 플래그가 아니라 농부의 필드였던 특별 아이템: 1.6의 플래그 → 필드. */
+    private static final Map<String, String> FLAG_FIELDS = Map.of(
+            "HasDwarvishTranslationGuide", "canUnderstandDwarves",
+            "HasRustyKey", "hasRustyKey",
+            "HasClubCard", "hasClubCard",
+            "HasSpecialCharm", "hasSpecialCharm",
+            "HasSkullKey", "hasSkullKey",
+            "HasMagnifyingGlass", "hasMagnifyingGlass",
+            "HasDarkTalisman", "hasDarkTalisman",
+            "HasMagicInk", "hasMagicInk",
+            "HasTownKey", "HasTownKey");
+
+    /** 받은 메일과, 1.5 세이브면 특별 아이템 필드에 해당하는 플래그. */
+    private static Set<String> flags(XmlNode farmer) {
+        Set<String> flags = new LinkedHashSet<>(mail(farmer));
+        FLAG_FIELDS.forEach((flag, field) -> farmer.childText(field).filter("true"::equals).ifPresent(v -> flags.add(flag)));
+        return flags;
+    }
+
+    /** 카탈로그의 조건을 세이브의 메일, 본 이벤트, 통계와 비교한다. 모드(SnapshotBuilder.ReadPowers)는 게임에 바로 묻는다. */
+    private List<String> readPowers(XmlNode farmer, Set<String> hostFlags) {
+        Set<String> flags = flags(farmer);
+        Set<String> events = farmer.child("eventsSeen").stream()
+                .flatMap(e -> e.children().stream()).map(e -> e.text().strip()).collect(Collectors.toSet());
+        // 1.6: <stats><Values><item><key><string>Book_Void</string></key><value><unsignedInt>1</unsignedInt>..
+        // 부호 없는 수라서 int를 넘는 통계도 있다. 그런 값 하나 때문에 세이브를 거절하지 않도록 long으로 읽는다.
+        Set<String> counted = farmer.child("stats").flatMap(s -> s.child("Values")).stream()
+                .flatMap(v -> v.children("item").stream())
+                .filter(i -> parseLong(i.child("value").flatMap(XmlNode::firstChildText).orElse(null)) > 0)
+                .flatMap(i -> i.child("key").flatMap(XmlNode::firstChildText).stream())
+                .collect(Collectors.toSet());
+        return catalog.powers().all().stream().filter(p -> switch (p.unlock()) {
+            case MAIL -> (p.shared() ? hostFlags : flags).contains(p.key());
+            case EVENT -> events.contains(p.key());
+            case STAT -> counted.contains(p.key());
+        }).map(Power::id).toList();
     }
 
     /** {@code <professions><int>1</int><int>5</int></professions>} */

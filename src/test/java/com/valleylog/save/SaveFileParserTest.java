@@ -12,14 +12,17 @@ import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
+import com.valleylog.catalog.GameCatalog;
 import com.valleylog.farm.FarmSnapshot;
 import com.valleylog.farm.FarmSnapshot.FarmerData;
 import com.valleylog.farm.FarmSnapshot.GameDate;
 import com.valleylog.farm.FarmSnapshot.PlantedCrop;
 
+import tools.jackson.databind.json.JsonMapper;
+
 class SaveFileParserTest {
 
-    private final SaveFileParser parser = new SaveFileParser();
+    private final SaveFileParser parser = new SaveFileParser(new GameCatalog(JsonMapper.builder().build()));
 
     @Test
     void parsesV16CoopSave() {
@@ -59,6 +62,9 @@ class SaveFileParserTest {
         assertThat(host.professions()).containsExactly(1, 5);
         assertThat(host.achievements()).containsExactly(6, 0);
         assertThat(farmhand.achievements()).as("not in the save").isNull();
+        // 읽지 않은 책(0)과 다른 메일은 세지 않는다.
+        assertThat(host.powers()).containsExactly("SkullKey", "BearPaw", "Book_Void");
+        assertThat(farmhand.powers()).as("the skull key is shared by the host").containsExactly("SkullKey");
         // 여기서는 농장의 장소 이름이 땅보다 뒤에 나온다. Town의 땅은 밭이 아니다.
         assertThat(save.crops()).containsExactly(
                 new PlantedCrop("Farm", "472", "24", null, null, 1, 0, null, null, false, false),
@@ -83,7 +89,7 @@ class SaveFileParserTest {
         String save = new String(getClass().getResourceAsStream("/saves/v16_coop.xml").readAllBytes(), StandardCharsets.UTF_8);
         for (String bus : List.of("ccVault", "jojaVault")) {
             String open = save.replace("<string>ccPantry</string>", "<string>" + bus + "</string><string>willyBoatFixed</string>");
-            assertThat(new SaveFileParser().parse(new ByteArrayInputStream(open.getBytes(StandardCharsets.UTF_8))).unlockedAreas())
+            assertThat(parser.parse(new ByteArrayInputStream(open.getBytes(StandardCharsets.UTF_8))).unlockedAreas())
                     .isEqualTo(new FarmSnapshot.UnlockedAreas(true, true));
         }
     }
@@ -109,6 +115,8 @@ class SaveFileParserTest {
         assertThat(save.museumDonations()).containsExactly("101");
         assertThat(save.goldenWalnuts()).as("no walnuts in this save").isNull();
         assertThat(save.crops()).isNull();
+        assertThat(save.farmers().getFirst().powers()).as("1.5 has fields instead of mail flags").containsExactly("RustyKey", "ClubCard");
+        assertThat(save.farmers().get(1).powers()).containsExactly("RustyKey");
     }
 
     @Test

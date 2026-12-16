@@ -32,6 +32,7 @@ public class GameCatalog {
     private final Catalog<CraftingRecipe> crafting;
     private final Catalog<MonsterGoal> monsterGoals;
     private final Catalog<Achievement> achievements;
+    private final Catalog<Power> powers;
     private final Catalog<Crop> crops;
     private final Catalog<FarmBuilding> buildings;
     private final Map<String, Map<String, JsonNode>> details;
@@ -46,6 +47,7 @@ public class GameCatalog {
         this.crafting = load(jsonMapper, "crafting", new TypeReference<>() {});
         this.monsterGoals = load(jsonMapper, "monsters", new TypeReference<>() {});
         this.achievements = load(jsonMapper, "achievements", new TypeReference<>() {});
+        this.powers = load(jsonMapper, "powers", new TypeReference<>() {});
         this.crops = load(jsonMapper, "crops", new TypeReference<>() {});
         this.buildings = load(jsonMapper, "buildings", new TypeReference<>() {});
         // 크고 가격 검색에만 쓰므로, 모든 페이지가 불러오는 상세 정보에는 넣지 않는다.
@@ -59,6 +61,7 @@ public class GameCatalog {
                 Map.entry("crafting", loadDetails(jsonMapper, "crafting")),
                 Map.entry("monsters", loadDetails(jsonMapper, "monsters")),
                 Map.entry("achievements", loadDetails(jsonMapper, "achievements")),
+                Map.entry("powers", loadDetails(jsonMapper, "powers")),
                 Map.entry("crops", loadDetails(jsonMapper, "crops")),
                 Map.entry("buildings", loadDetails(jsonMapper, "buildings")),
                 // 세이브마다 다른 마을회관 꾸러미에 쓰는 이름: 아이템 id별, 꾸러미 이름별.
@@ -102,6 +105,10 @@ public class GameCatalog {
         return achievements;
     }
 
+    public Catalog<Power> powers() {
+        return powers;
+    }
+
     public Catalog<Crop> crops() {
         return crops;
     }
@@ -111,8 +118,8 @@ public class GameCatalog {
     }
 
     /**
-     * 표시용 상세 정보. 카탈로그 이름("villagers", "fish", "museum", "cooking", "shipping", "crafting", "monsters", "achievements", "crops",
-     * "buildings"), 그다음 항목 id로 찾는다. 한국어 이름은 "items"(아이템 id별)와 "bundles"(꾸러미 이름별)에, 꾸러미가 요구하는 다른 아이템은
+     * 표시용 상세 정보. 카탈로그 이름("villagers", "fish", "museum", "cooking", "shipping", "crafting", "monsters", "achievements", "powers",
+     * "crops", "buildings"), 그다음 항목 id로 찾는다. 한국어 이름은 "items"(아이템 id별)와 "bundles"(꾸러미 이름별)에, 꾸러미가 요구하는 다른 아이템은
      * "bundleItems"(아이템 id별)에, 꾸러미 보상은 "bundleRewards"(종류와 id별, 예: "BO 12")에 있다.
      */
     public Map<String, Map<String, JsonNode>> details() {

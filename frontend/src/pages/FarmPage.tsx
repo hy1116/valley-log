@@ -1,7 +1,7 @@
-import { ArrowRight, Cake, Check, ChevronLeft, ChevronRight, Clock, Coins, CookingPot, Download, ExternalLink, Fish, Gift, Hammer, Heart, Backpack, Landmark, Megaphone, Menu, MessageSquare, Nut, Package, Puzzle, Search, Smartphone, Sprout, Swords, TrendingUp, Trophy, Truck, Wheat, X, type LucideIcon } from 'lucide-react'
+import { ArrowRight, Cake, Check, ChevronLeft, ChevronRight, Clock, Coins, CookingPot, Download, ExternalLink, Fish, Gift, Hammer, Heart, Backpack, Landmark, Megaphone, Menu, MessageSquare, Nut, Package, Puzzle, Search, Smartphone, Sparkles, Sprout, Swords, TrendingUp, Trophy, Truck, Wheat, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation, useParams, useSearchParams } from 'react-router'
-import { ApiError, MOD_UPDATE_URL, api, type Catalog, type FarmerProgress, type Friendship, type InstalledMod, type SaveProgress } from '../api'
+import { ApiError, MOD_UPDATE_URL, api, type Catalog, type FarmerProgress, type Friendship, type InstalledMod, type Power, type SaveProgress } from '../api'
 import Brand from '../components/Brand'
 import Filters from '../components/Filters'
 import { STATUS_FILTERS, matches, type StatusFilter } from '../filters'
@@ -17,6 +17,7 @@ import GuideBoard from '../components/GuideBoard'
 import PricesSection from '../components/PricesSection'
 import FriendshipList from '../components/FriendshipList'
 import WalnutsSection, { TOTAL_WALNUTS } from '../components/WalnutsSection'
+import ListImage, { ImageCredit } from '../components/ListImage'
 import ItemGrid, { type Item } from '../components/ItemGrid'
 import InstallProblems, { SendLog } from '../components/InstallProblems'
 import InstallSteps from '../components/InstallSteps'
@@ -38,7 +39,7 @@ import { defaultSettings, forecast } from '../crops'
 import { WEATHER_LABELS, catchableNow, closedAreas, conditionsOf, formatGameTime, upcomingBirthdays } from '../today'
 import { isMobile } from '../device'
 import { heartTotals, isMaxed } from '../friendship'
-import { craftingImage, itemImage } from '../itemImages'
+import { craftingImage, itemImage, powerImage } from '../itemImages'
 import { getNewFarm } from '../newFarm'
 import ThemeButton from '../components/ThemeButton'
 import { rememberFarm } from '../recentFarms'
@@ -151,6 +152,7 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
         ...(farmer.shipping ? { shipping: [farmer.shipping.completed, farmer.shipping.total] as [number, number] } : {}),
         ...(farmer.monsterGoals ? { monsters: [farmer.monsterGoals.filter((g) => g.complete).length, farmer.monsterGoals.length] as [number, number] } : {}),
         ...(knowsAchievements(farmer) ? { achievements: [farmer.achievements.filter((a) => a.achieved).length, farmer.achievements.length] as [number, number] } : {}),
+        ...(farmer.powers ? { powers: [farmer.powers.completed, farmer.powers.total] as [number, number] } : {}),
         ...(progress.communityCenter ? { bundles: [progress.communityCenter.completed, progress.communityCenter.total] as [number, number] } : {}),
         ...(catalog && progress.buildings ? { buildings: reachedCount(catalog, progress) } : {}),
         ...(progress.goldenWalnuts ? { walnuts: [Math.min(progress.goldenWalnuts.found, TOTAL_WALNUTS), TOTAL_WALNUTS] as [number, number] } : {}),
@@ -305,6 +307,7 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
                 {section === 'shipping' && catalog && <ShippingSection base={base} catalog={catalog} farmer={farmer} owned={progress.itemsOwned} flash={flash} />}
                 {section === 'monsters' && catalog && <MonstersSection catalog={catalog} farmer={farmer} />}
                 {section === 'achievements' && catalog && <AchievementsSection catalog={catalog} farmer={farmer} />}
+                {section === 'powers' && catalog && <PowersSection catalog={catalog} farmer={farmer} />}
                 {section === 'guestbook' && <Guestbook farmId={farmId} date={progress.date} />}
                 {section === 'guides' && <GuideBoard base={`${base}/guides`} guideId={itemId} />}
                 {section === 'prices' && <PricesSection owned={progress.itemsOwned} catalog={catalog} currentSeason={progress.date?.season} />}
@@ -382,6 +385,10 @@ function Overview({ farmId, goals, base, catalog, progress, farmer }: OverviewPr
         {knowsAchievements(farmer) && (
           <CollectionCard to={`${base}/achievements`} icon={Trophy} title="업적" description="게임에서 달성한 업적"
             done={farmer.achievements.filter((a) => a.achieved).length} total={farmer.achievements.length} />
+        )}
+        {farmer.powers && (
+          <CollectionCard to={`${base}/powers`} icon={Sparkles} title="특별 아이템·능력" description="얻은 특별 아이템, 책, 마스터리"
+            done={farmer.powers.completed} total={farmer.powers.total} />
         )}
       </div>
       <GuestbookPreview farmId={farmId} to={`${base}/guestbook`} />
@@ -995,6 +1002,67 @@ function AchievementsSection({ catalog, farmer }: { catalog: Catalog; farmer: Fa
           })}
         </div>
       )}
+    </section>
+  )
+}
+
+const POWER_GROUPS: { id: Power['group']; title: string; done: string }[] = [
+  { id: 'ITEM', title: '특별 아이템·능력', done: '획득' },
+  { id: 'BOOK', title: '책', done: '읽음' },
+  { id: 'MASTERY', title: '마스터리', done: '배움' },
+]
+
+function PowersSection({ catalog, farmer }: { catalog: Catalog; farmer: FarmerProgress }) {
+  const f = useFilter()
+  const [hasImages, setHasImages] = useState(false)
+  const unlocked = new Set(farmer.powers?.completedIds)
+  const rows = catalog.powers
+    .map((p) => ({ ...p, details: catalog.details.powers[p.id], done: unlocked.has(p.id) }))
+    .filter((p) => matches([p.details?.nameKo, p.details?.descriptionKo, p.details?.sourceKo], p.done, f.query, f.status))
+  const intro = (
+    <>
+      <p className="muted small">게임 메뉴의 ‘특별 아이템 & 능력’에 있는 것과 얻는 방법이에요. 책은 읽어야 능력이 생겨요.</p>
+      <Filters query={f.query} onQuery={f.setQuery} status={f.status} onStatus={f.setStatus} placeholder="이름·효과·얻는 방법 검색" />
+    </>
+  )
+  return (
+    <section className="stack">
+      {farmer.powers ? (
+        <SectionHeader title="특별 아이템·능력" unit="획득" done={farmer.powers.completed} total={farmer.powers.total}>{intro}</SectionHeader>
+      ) : (
+        <div className="section-head">
+          <div className="section-title"><h2 className="title-sm">특별 아이템·능력</h2></div>
+          <p className="muted small">지금은 얻는 방법만 보여요. 무엇을 얻었는지는 모드 1.8.0부터 표시돼요. 세이브 파일을 올려도 볼 수 있어요.</p>
+          {intro}
+        </div>
+      )}
+      {rows.length === 0 && <p className="empty">조건에 맞는 항목이 없어요.</p>}
+      {POWER_GROUPS.map((group) => {
+        const inGroup = rows.filter((p) => p.group === group.id)
+        if (inGroup.length === 0) return null
+        return (
+          <section key={group.id} className="stack">
+            <h3 className="group-title">{group.title}</h3>
+            <div className="goal-grid">
+              {inGroup.map((p) => (
+                <div key={p.id} className={`card goal${p.done ? ' done' : ''}`}>
+                  <div className="bundle-head">
+                    <span className="power-name">
+                      <ListImage src={powerImage(p.id)} onLoad={() => setHasImages(true)} />
+                      <span className="bundle-name">{p.details?.nameKo ?? p.id}</span>
+                    </span>
+                    {p.done && <span className="status-pill done"><Check size={12} strokeWidth={3} /> {group.done}</span>}
+                  </div>
+                  <p className="small">{p.details?.descriptionKo}</p>
+                  <p className="muted small">{p.details?.sourceKo}</p>
+                  {p.shared && <p className="muted small">한 명이 얻으면 농장의 모두가 함께 써요.</p>}
+                </div>
+              ))}
+            </div>
+          </section>
+        )
+      })}
+      {hasImages && <ImageCredit />}
     </section>
   )
 }

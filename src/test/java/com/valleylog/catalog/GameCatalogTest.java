@@ -60,12 +60,17 @@ class GameCatalogTest {
                 "crops", catalog.crops().all(),
                 "buildings", catalog.buildings().all()));
         catalogs.put("achievements", catalog.achievements().all());
+        catalogs.put("powers", catalog.powers().all());
         catalogs.forEach((name, entries) -> {
             var details = catalog.details().get(name);
             assertThat(entries).as(name).allSatisfy(entry -> {
                 assertThat(details).as("%s details", name).containsKey(entry.id());
                 assertThat(details.get(entry.id()).get("nameKo").asString()).as("%s %s nameKo", name, entry.id()).isNotBlank();
             });
+        });
+        assertThat(catalog.details().get("powers")).allSatisfy((id, details) -> {
+            assertThat(details.get("descriptionKo").asString()).as(id).isNotBlank().doesNotContain("[", "{");
+            assertThat(details.get("sourceKo").asString()).as(id).isNotBlank().doesNotContain("[", "{");
         });
         assertThat(catalog.details().get("fish").get("128").get("nameKo").asString()).isEqualTo("복어");
         assertThat(catalog.details().get("cooking").get("223").get("sources")).isNotEmpty();

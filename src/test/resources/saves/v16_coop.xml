@@ -45,8 +45,14 @@
     <achievements><int>6</int><int>0</int></achievements>
     <houseUpgradeLevel>2</houseUpgradeLevel>
     <daysUntilHouseUpgrade>-1</daysUntilHouseUpgrade>
-    <mailReceived><string>ccPantry</string><string>communityUpgradeShortcuts</string></mailReceived>
+    <mailReceived><string>ccPantry</string><string>communityUpgradeShortcuts</string><string>HasSkullKey</string></mailReceived>
+    <eventsSeen><int>60367</int><int>2120303</int><int>prizeTicketIntro</int></eventsSeen>
     <stats>
+      <Values>
+        <item><key><string>Book_Void</string></key><value><unsignedInt>1</unsignedInt></value></item>
+        <item><key><string>individualMoneyEarned</string></key><value><unsignedInt>4294967295</unsignedInt></value></item>
+        <item><key><string>Book_Roe</string></key><value><unsignedInt>0</unsignedInt></value></item>
+      </Values>
       <specificMonstersKilled>
         <item><key><string>Green Slime</string></key><value><int>600</int></value></item>
         <item><key><string>Frost Jelly</string></key><value><int>400</int></value></item>

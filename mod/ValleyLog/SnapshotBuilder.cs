@@ -209,7 +209,27 @@ namespace ValleyLog
                 CraftingRecipes: Sorted(farmer.craftingRecipes.Pairs, unqualify: false),
                 MonstersKilled: Sorted(farmer.stats.specificMonstersKilled, unqualify: false),
                 Professions: farmer.professions.OrderBy(id => id).ToList(),
-                Achievements: farmer.achievements.OrderBy(id => id).ToList());
+                Achievements: farmer.achievements.OrderBy(id => id).ToList(),
+                Powers: ReadPowers(farmer));
+        }
+
+        /// <summary>기본 게임의 능력이 쓰는 조건. 모두 기록만 보므로 몇 번을 물어도 답이 같다.</summary>
+        private static readonly string[] PowerConditions = { "PLAYER_HAS_MAIL ", "PLAYER_HAS_SEEN_EVENT ", "PLAYER_STAT " };
+
+        /// <summary>
+        /// 게임 메뉴의 "특별 아이템 및 능력"에서 얻은 것. 다른 모드가 넣은 능력은 조건에 무작위나 시각이 들어 있을 수 있고
+        /// 사이트에서 보여 주지도 않으므로, 기본 게임이 쓰는 조건만 확인한다.
+        /// </summary>
+        private static IReadOnlyList<string> ReadPowers(Farmer farmer)
+        {
+            return DataLoader.Powers(Game1.content)
+                .Where(p => p.Value?.UnlockedCondition is { } condition
+                    && !condition.Contains(',')
+                    && PowerConditions.Any(prefix => condition.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                    && GameStateQuery.CheckConditions(condition, player: farmer))
+                .Select(p => p.Key)
+                .OrderBy(id => id, StringComparer.Ordinal)
+                .ToList();
         }
 
         private static SortedDictionary<string, int> Sorted(IEnumerable<KeyValuePair<string, int>> pairs, bool unqualify)

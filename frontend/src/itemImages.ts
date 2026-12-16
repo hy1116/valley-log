@@ -10,4 +10,5 @@ export const itemImage = (id: string) => path(encodeURIComponent(id))
 export const craftingImage = (id: string) => path(`crafting/${fileName(id)}`)
 /** 제작 레시피가 없는 큰 제작품, id별. 이 id는 다른 아이템의 id와 겹친다. */
 export const bigCraftableImage = (id: string) => path(`big/${encodeURIComponent(id)}`)
+export const powerImage = (id: string) => path(`powers/${fileName(id)}`)
 export const villagerImage = (id: string) => path(`villagers/${fileName(id)}`)

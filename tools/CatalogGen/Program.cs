@@ -35,12 +35,14 @@ WriteList("shipping", Generators.ShippingList(game));
 WriteList("crafting", Generators.CraftingList(game));
 WriteList("monsters", Generators.MonsterGoalList(game));
 WriteList("achievements", Generators.AchievementList(game));
+WriteList("powers", Generators.PowerList(game));
 WriteList("crops", Generators.CropList(game));
 WriteList("buildings", Generators.BuildingList(game));
 Write("shipping", Generators.Shipping(game, CatalogIds("shipping")));
 Write("crafting", Generators.Crafting(game, CatalogIds("crafting")));
 Write("monsters", Generators.MonsterGoals(game, CatalogIds("monsters")));
 Write("achievements", Generators.Achievements(game, CatalogIds("achievements")));
+Write("powers", Generators.Powers(game, CatalogIds("powers")));
 Write("crops", Generators.Crops(game, CatalogIds("crops")));
 Write("buildings", Generators.Buildings(game, CatalogIds("buildings")));
 // 도감이 아니다. 가격 검색에 쓰는 모든 아이템의 가격과 파는 곳.

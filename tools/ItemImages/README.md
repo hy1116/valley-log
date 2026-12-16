@@ -1,7 +1,7 @@
 # ItemImages
 
 Cuts the images the site shows (fish, museum, cooking, shipping and crafting items, everything in the
-price list, villager portraits) out of
+price list, villager portraits, special items and powers) out of
 the installed game's `Content` folder. It reads the original files, so installed mods do not change the result,
 and the game does not need to run. `tools/item-images.py` makes only the item images, from a Content Patcher export.
 
@@ -15,5 +15,5 @@ dotnet run --project tools/ItemImages
 dotnet run --project tools/ItemImages -p:GamePath="D:/Games/Stardew Valley" -- "D:/images" "D:/Games/Stardew Valley/Content"
 ```
 
-Then copy what is inside that folder, with its `crafting`, `big` and `villagers` folders, to the Mac that runs the site:
+Then copy what is inside that folder, with its `crafting`, `big`, `villagers` and `powers` folders, to the Mac that runs the site:
 `~/Library/Application Support/valley-log/item-images/`. No deploy is needed. Until then the site shows no images.

@@ -70,6 +70,7 @@ public class ProgressCalculator {
                 data.craftingRecipes() == null ? null : crafting(data.craftingRecipes()),
                 data.monstersKilled() == null ? null : monsterGoals(data.monstersKilled()),
                 data.professions(),
+                data.powers() == null ? null : collection(catalog.powers(), Set.copyOf(data.powers())),
                 null);
     }
 
