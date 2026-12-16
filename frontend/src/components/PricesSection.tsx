@@ -44,8 +44,9 @@ export default function PricesSection({ owned, catalog, currentSeason }: {
         && (!buyableOnly || (p.shops?.length ?? 0) > 0)
         && (!heldOnly || (owned != null && ownedCount(owned, id) > 0))
         && (!season || (seasons.get(id)?.includes(season) ?? false)))
-      // 검색어로 시작하는 이름을 먼저, 그다음은 이름순으로 놓는다.
-      .sort(([, a], [, b]) => Number(!a.nameKo.startsWith(q)) - Number(!b.nameKo.startsWith(q)) || a.nameKo.localeCompare(b.nameKo, 'ko'))
+      // 검색어로 시작하는 이름을 먼저, 그다음은 게임의 아이템 id순으로 놓는다. Object.entries가 숫자 id를 작은 것부터,
+      // 글자 id(1.6의 "CarrotSeeds" 등)를 그 뒤에 카탈로그 순서대로 주고, 정렬은 같은 것의 순서를 지킨다.
+      .sort(([, a], [, b]) => Number(!a.nameKo.startsWith(q)) - Number(!b.nameKo.startsWith(q)))
   }, [prices, query, buyableOnly, heldOnly, owned, season, seasons])
 
   return (
