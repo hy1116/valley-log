@@ -28,8 +28,6 @@ export const SECTION_GROUPS: { title?: string; sections: SectionInfo[] }[] = [
       { id: 'walnuts', label: '황금 호두', icon: Nut, path: '/walnuts', beta: true },
       { id: 'monsters', label: '몬스터', icon: Swords, path: '/monsters' },
       { id: 'friends', label: '호감도', icon: Heart, path: '/friends' },
-      { id: 'achievements', label: '업적', icon: Trophy, path: '/achievements' },
-      { id: 'powers', label: '특별 아이템·능력', icon: Sparkles, path: '/powers' },
     ],
   },
   {
@@ -37,6 +35,13 @@ export const SECTION_GROUPS: { title?: string; sections: SectionInfo[] }[] = [
     sections: [
       { id: 'farming', label: '농사', icon: Wheat, path: '/farming', beta: true },
       { id: 'buildings', label: '건축물', icon: House, path: '/buildings', beta: true },
+    ],
+  },
+  {
+    title: '기록',
+    sections: [
+      { id: 'achievements', label: '업적', icon: Trophy, path: '/achievements' },
+      { id: 'powers', label: '특별 아이템·능력', icon: Sparkles, path: '/powers' },
     ],
   },
   {
