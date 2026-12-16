@@ -81,15 +81,9 @@ export default function ItemDetail({ farmId, section, itemId, catalog, progress,
       <button type="button" className="back-link" onClick={back}>
         <ArrowLeft size={16} /> {SECTION_TITLES[section]}
       </button>
-      {content ? (
-        <div className="detail-columns">
-          <div className="stack-lg">
-            {content}
-            {section !== 'friends' && section !== 'crafting' && <BundleNeeds catalog={catalog} progress={progress} itemId={itemId} />}
-          </div>
-          <Comments key={`${section}/${itemId}`} itemType={commentType} itemId={itemId} />
-        </div>
-      ) : <p className="empty">항목을 찾을 수 없어요.</p>}
+      {content ?? <p className="empty">항목을 찾을 수 없어요.</p>}
+      {content && section !== 'friends' && section !== 'crafting' && <BundleNeeds catalog={catalog} progress={progress} itemId={itemId} />}
+      {content && <Comments key={`${section}/${itemId}`} itemType={commentType} itemId={itemId} />}
     </section>
   )
 }

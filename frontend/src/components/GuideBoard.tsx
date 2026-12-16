@@ -146,28 +146,26 @@ function GuideView({ base, guideId }: { base: string; guideId: string }) {
       {error && <p className="alert error">{error}</p>}
       {!guide && !error && <p className="empty">불러오는 중…</p>}
       {guide && (
-        <div className="detail-columns">
-          <div className="stack">
-            <header className="guide-head">
-              <span className="tag">{categoryLabel(guide.category)}</span>
-              <h2 className="guide-title">{guide.title}</h2>
-              <div className="guide-meta">
-                <span className="muted small">
-                  {guide.author} · <span title={new Date(guide.createdAt).toLocaleString('ko-KR')}>{formatAgo(guide.createdAt, now)}</span>
-                  {guide.updatedAt !== guide.createdAt && <> · 수정됨</>}
+        <>
+          <header className="guide-head">
+            <span className="tag">{categoryLabel(guide.category)}</span>
+            <h2 className="guide-title">{guide.title}</h2>
+            <div className="guide-meta">
+              <span className="muted small">
+                {guide.author} · <span title={new Date(guide.createdAt).toLocaleString('ko-KR')}>{formatAgo(guide.createdAt, now)}</span>
+                {guide.updatedAt !== guide.createdAt && <> · 수정됨</>}
+              </span>
+              {token && (
+                <span className="guide-actions">
+                  <Link to={`${base}/${guideId}?edit`} className="btn"><Pencil size={14} /> 수정</Link>
+                  <button type="button" className="btn" onClick={remove}><Trash2 size={14} /> 삭제</button>
                 </span>
-                {token && (
-                  <span className="guide-actions">
-                    <Link to={`${base}/${guideId}?edit`} className="btn"><Pencil size={14} /> 수정</Link>
-                    <button type="button" className="btn" onClick={remove}><Trash2 size={14} /> 삭제</button>
-                  </span>
-                )}
-              </div>
-            </header>
-            <div className="guide-body"><Linked text={guide.body} /></div>
-          </div>
+              )}
+            </div>
+          </header>
+          <div className="guide-body"><Linked text={guide.body} /></div>
           <Comments itemType="guides" itemId={guideId} placeholder="질문이나 덧붙일 팁을 남겨 보세요" />
-        </div>
+        </>
       )}
     </article>
   )

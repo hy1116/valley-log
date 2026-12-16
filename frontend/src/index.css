@@ -457,14 +457,7 @@ a.bundle-item:hover { background: var(--hover); }
 .comment-delete { margin-left: auto; display: inline-grid; place-items: center; padding: 0.25rem; border: 0; border-radius: var(--radius-sm); background: none; color: var(--muted); cursor: pointer; }
 .comment-delete:hover { background: var(--hover); color: var(--error-fg); }
 
-/* Detail pages (items, guides): the comments follow the content, or sit beside it on wide screens.
-   Only inside a farm: the guide board outside of one is a narrow page. */
-.detail-columns { display: flex; flex-direction: column; gap: 1.5rem; }
-@media (min-width: 1200px) {
-  .main .detail-columns { display: grid; grid-template-columns: minmax(0, 1fr) 340px; align-items: start; gap: 2.5rem; }
-  .main .detail-columns > .comments { padding-top: 0; border-top: 0; }
-  .main .detail-columns > .comments .section-title { flex-direction: column; gap: 0.15rem; }
-}
+/* Item detail: one column as wide as the lists, so every block lines up with the title divider */
 .back-link {
   align-self: flex-start; display: inline-flex; align-items: center; gap: 0.35rem;
   padding: 0; border: 0; background: none; color: var(--muted); font-weight: 500; cursor: pointer;
