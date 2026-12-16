@@ -543,6 +543,9 @@ export interface Guide {
 
 export type FeedbackCategory = 'bug' | 'idea' | 'other'
 
+/** 이 브라우저에서 보낸 피드백. 답변이 아직 없으면 reply와 repliedAt이 null. */
+export interface MyFeedback { id: string; body: string; createdAt: string; reply: string | null; repliedAt: string | null }
+
 export interface GuidePage {
   items: GuideSummary[]
   page: number
@@ -721,15 +724,20 @@ export const api = {
   },
 
   /** 접두사 없는 아이템 id별 가격. 가격 검색에서만 쓴다. */
-  /** 운영자만 읽을 수 있는 메시지를 보낸다. {@code page}는 관련된 페이지의 경로다. */
-  sendFeedback: async (message: { category: FeedbackCategory; body: string; contact: string | null; page: string | null }) => {
-    const response = await fetch('/api/feedback', {
+  /** 운영자만 읽을 수 있는 메시지를 보낸다. {@code page}는 관련된 페이지의 경로다. 답변을 읽을 때 필요한 토큰을 돌려준다. */
+  sendFeedback: (message: { category: FeedbackCategory; body: string; contact: string | null; page: string | null }) =>
+    request<{ id: string; token: string }>('/api/feedback', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(message),
-    })
-    if (!response.ok) throw new ApiError(response.status, response.statusText)
-  },
+    }),
+
+  getMyFeedback: (tokens: string[]) =>
+    request<MyFeedback[]>('/api/feedback/mine', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tokens }),
+    }),
 
   getPrices: () => request<Record<string, PriceEntry>>('/api/catalog/prices'),
 

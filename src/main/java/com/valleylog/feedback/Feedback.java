@@ -31,16 +31,44 @@ public class Feedback {
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
+    /** 답변이 생기기 전에 보낸 피드백이면 null. */
+    @Column(name = "reply_token_hash", length = 64)
+    private String replyTokenHash;
+
+    /** 운영자의 답변. 운영자 사이트에서만 쓴다. */
+    @Column(insertable = false, updatable = false, columnDefinition = "text")
+    private String reply;
+
+    @Column(name = "replied_at", insertable = false, updatable = false)
+    private Instant repliedAt;
+
     protected Feedback() {
     }
 
-    Feedback(UUID id, String category, String body, String contact, String page, Instant createdAt) {
+    Feedback(UUID id, String category, String body, String contact, String page, Instant createdAt, String replyTokenHash) {
         this.id = id;
         this.category = category;
         this.body = body;
         this.contact = contact;
         this.page = page;
         this.createdAt = createdAt;
+        this.replyTokenHash = replyTokenHash;
+    }
+
+    public UUID getId() {
+        return id;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public String getReply() {
+        return reply;
+    }
+
+    public Instant getRepliedAt() {
+        return repliedAt;
     }
 
     public String getCategory() {

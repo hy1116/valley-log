@@ -2,6 +2,7 @@ import { ArrowLeft, Check, Download } from 'lucide-react'
 import { Link, useLocation } from 'react-router'
 import { isInstalledApp, useInstallPrompt } from '../appInstall'
 import Brand from '../components/Brand'
+import ThemeButton from '../components/ThemeButton'
 
 /** 사이트를 앱으로 설치하는 방법. 브라우저가 지원하면 버튼도 보여 준다. */
 export default function AppPage() {
@@ -14,6 +15,7 @@ export default function AppPage() {
         <nav className="home-nav-links">
           <Link to="/install" className="home-nav-link">모드 설치 가이드</Link>
           <Link to="/feedback" state={{ from: '/app' }} className="home-nav-link">피드백</Link>
+          <ThemeButton />
         </nav>
       </header>
       <main className="guide-page stack-lg install">

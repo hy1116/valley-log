@@ -216,6 +216,27 @@ class AdminIntegrationTest {
         assertThat(change(HttpMethod.DELETE, "/api/admin/guestbook/" + entry, site, owner())).hasStatus(HttpStatus.NOT_FOUND);
     }
 
+    @Test
+    void answersFeedback() throws Exception {
+        UUID id = UUID.randomUUID();
+        jdbc.sql("INSERT INTO feedback (id, category, body, created_at) VALUES (?, 'idea', 'b', now() + interval '1 hour')").param(id).update();
+        String path = "/api/admin/feedback/" + id + "/reply";
+        assertThat(reply(path, " ")).hasStatus(HttpStatus.BAD_REQUEST);
+        assertThat(reply("/api/admin/feedback/" + UUID.randomUUID() + "/reply", "hi")).hasStatus(HttpStatus.NOT_FOUND);
+        assertThat(reply(path, "first")).hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(reply(path, " second ")).hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(get(HOST, "/api/admin/feedback", owner())).hasStatusOk().bodyJson()
+                .hasPathSatisfying("$.items[0].reply", v -> v.assertThat().isEqualTo("second"))
+                .hasPathSatisfying("$.items[0].repliedAt", v -> v.assertThat().isNotNull())
+                .hasPathSatisfying("$.items[0].readable", v -> v.assertThat().isEqualTo(false));
+        jdbc.sql("DELETE FROM feedback WHERE id = ?").param(id).update();
+    }
+
+    private MvcTestResult reply(String path, String text) throws Exception {
+        return mvc.put().uri(path).header("Host", HOST).header("Origin", "https://" + HOST).header(AccessLogin.HEADER, owner())
+                .contentType(MediaType.APPLICATION_JSON).content("{\"reply\":\"" + text + "\"}").exchange();
+    }
+
     private String comment(String item, UUID farm) {
         var result = mvc.post().uri("/api/comments/" + item).contentType(MediaType.APPLICATION_JSON)
                 .header(FarmOwners.TOKEN_HEADER, owners.add(farm))

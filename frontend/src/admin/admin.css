@@ -44,3 +44,5 @@
 .admin-toast > svg { flex: none; color: var(--success); }
 .admin-toast > div { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
 .admin-error-type { min-width: 0; overflow-wrap: anywhere; }
+.admin-reply-form { padding: 0; }
+.admin-reply-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }

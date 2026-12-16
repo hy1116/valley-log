@@ -17,6 +17,8 @@ import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
 import com.valleylog.TestcontainersConfiguration;
 
+import tools.jackson.databind.json.JsonMapper;
+
 @SpringBootTest
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
@@ -26,6 +28,7 @@ class FeedbackIntegrationTest {
     @Autowired FeedbackRepository feedback;
     @Autowired FeedbackRetention retention;
     @Autowired JdbcClient jdbc;
+    @Autowired JsonMapper json;
 
     @BeforeEach
     void clear() {
@@ -39,10 +42,10 @@ class FeedbackIntegrationTest {
     }
 
     @Test
-    void storesFeedbackWithoutServingIt() {
+    void storesFeedback() {
         assertThat(send("10.0.2.1", """
                 {"category": "bug", "body": " 낚시 탭이 안 열려요 ", "contact": " ", "page": "/guides"}
-                """)).hasStatus(HttpStatus.NO_CONTENT);
+                """)).hasStatus(HttpStatus.CREATED);
 
         assertThat(feedback.findAll()).singleElement().satisfies(f -> {
             assertThat(f.getCategory()).isEqualTo("bug");
@@ -51,6 +54,38 @@ class FeedbackIntegrationTest {
             assertThat(f.getPage()).isEqualTo("/guides");
         });
         assertThat(mvc.get().uri("/api/feedback")).hasStatus(HttpStatus.METHOD_NOT_ALLOWED);
+    }
+
+    @Test
+    void showsTheReplyOnlyToTheSender() {
+        String token = token(send("10.0.2.5", "{\"category\": \"bug\", \"body\": \"mine\", \"contact\": \"a@example.com\"}"));
+        String other = token(send("10.0.2.5", "{\"category\": \"bug\", \"body\": \"theirs\"}"));
+        jdbc.sql("INSERT INTO feedback (id, category, body, created_at) VALUES (gen_random_uuid(), 'bug', 'before replies', now())").update();
+        assertThat(mine(token)).bodyJson()
+                .hasPathSatisfying("$.length()", v -> v.assertThat().isEqualTo(1))
+                .hasPathSatisfying("$[0].reply", v -> v.assertThat().isNull());
+
+        jdbc.sql("UPDATE feedback SET reply = 'fixed', replied_at = now() WHERE body = 'mine'").update();
+        assertThat(mine(token)).bodyJson()
+                .hasPathSatisfying("$[0].body", v -> v.assertThat().isEqualTo("mine"))
+                .hasPathSatisfying("$[0].reply", v -> v.assertThat().isEqualTo("fixed"))
+                .doesNotHavePath("$[0].contact");
+        assertThat(mine(other)).bodyJson().hasPathSatisfying("$[0].body", v -> v.assertThat().isEqualTo("theirs"));
+        assertThat(mine("wrong")).bodyJson().hasPathSatisfying("$.length()", v -> v.assertThat().isEqualTo(0));
+        assertThat(mvc.post().uri("/api/feedback/mine").contentType(MediaType.APPLICATION_JSON).content("{\"tokens\": [null]}"))
+                .hasStatus(HttpStatus.BAD_REQUEST);
+    }
+
+    private String token(MvcTestResult sent) {
+        assertThat(sent).hasStatus(HttpStatus.CREATED);
+        return json.readTree(sent.getResponse().getContentAsByteArray()).get("token").asString();
+    }
+
+    private MvcTestResult mine(String token) {
+        MvcTestResult result = mvc.post().uri("/api/feedback/mine").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"tokens\": [\"" + token + "\"]}").exchange();
+        assertThat(result).hasStatusOk();
+        return result;
     }
 
     @Test
@@ -69,7 +104,7 @@ class FeedbackIntegrationTest {
         }
         for (String name : new String[] {"old", "new"}) {
             assertThat(send("10.0.2.4", "{\"category\": \"idea\", \"body\": \"" + name + "\", \"contact\": \" " + name + "@example.com \"}"))
-                    .hasStatus(HttpStatus.NO_CONTENT);
+                    .hasStatus(HttpStatus.CREATED);
         }
         jdbc.sql("UPDATE feedback SET created_at = now() - interval '6 months 1 day' WHERE body = 'old'").update();
         jdbc.sql("UPDATE feedback SET created_at = now() - interval '5 months' WHERE body = 'new'").update();
@@ -82,7 +117,7 @@ class FeedbackIntegrationTest {
     void limitsHowFastOneClientCanSend() {
         String message = "{\"category\": \"other\", \"body\": \"hi\"}";
         for (int i = 0; i < 5; i++) {
-            assertThat(send("10.0.2.3", message)).hasStatus(HttpStatus.NO_CONTENT);
+            assertThat(send("10.0.2.3", message)).hasStatus(HttpStatus.CREATED);
         }
         assertThat(send("10.0.2.3", message)).hasStatus(HttpStatus.TOO_MANY_REQUESTS);
     }

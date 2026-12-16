@@ -40,6 +40,7 @@ import { isMobile } from '../device'
 import { heartTotals, isMaxed } from '../friendship'
 import { craftingImage, itemImage } from '../itemImages'
 import { getNewFarm } from '../newFarm'
+import ThemeButton from '../components/ThemeButton'
 import { rememberFarm } from '../recentFarms'
 import { SECTIONS, SECTION_GROUPS, type Section } from '../sections'
 import { useGoals, type Goals } from '../useGoals'
@@ -209,6 +210,7 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
             <Link to="/feedback" state={{ from: pathname }} className="nav-item side-feedback" title={collapsed ? '피드백 보내기' : undefined}>
               <MessageSquare size={16} /><span>피드백 보내기</span>
             </Link>
+            <ThemeButton className="nav-item side-theme" />
             <LiveBadge status={status} />
             <span className="muted small">동기화 {formatAgo(farm?.lastReceivedAt ?? null, now)}</span>
           </div>

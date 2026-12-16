@@ -15,6 +15,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -30,6 +32,9 @@ import com.valleylog.guestbook.GuestbookService;
 import com.valleylog.guide.GuideService;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import tools.jackson.databind.JsonNode;
 
 /** 운영자가 보고 할 수 있는 것. 날짜는 한국 기준이다. 여기서 지운 것은 되돌릴 수 없다. */
@@ -90,7 +95,9 @@ class AdminController {
     record FarmRow(UUID id, String name, Instant createdAt, Instant lastReceivedAt, Boolean viaMod, String modVersion,
                    String gameVersion, String installId, Integer farmers) {}
 
-    record FeedbackRow(UUID id, String category, String body, String email, String page, Instant createdAt) {}
+    /** @param readable 보낸 브라우저가 사이트에서 답변을 볼 수 있는지. 답변 기능이 생기기 전의 피드백은 볼 수 없다 */
+    record FeedbackRow(UUID id, String category, String body, String email, String page, Instant createdAt, String reply,
+                       Instant repliedAt, boolean readable) {}
 
     record AccessRow(long id, Instant at, String kind, UUID farmId, String client, String detail) {}
 
@@ -140,10 +147,24 @@ class AdminController {
     @GetMapping("/feedback")
     Page<FeedbackRow> feedback(@RequestParam(defaultValue = "0") int page) {
         List<FeedbackRow> rows = jdbc.sql("""
-                SELECT id, category, body, contact AS email, page, created_at FROM feedback
+                SELECT id, category, body, contact AS email, page, created_at, reply, replied_at,
+                       reply_token_hash IS NOT NULL AS readable
+                FROM feedback
                 ORDER BY created_at DESC LIMIT :limit OFFSET :offset""")
                 .param("limit", PAGE_SIZE).param("offset", offset(page)).query(FeedbackRow.class).list();
         return new Page<>(rows, Math.max(0, page), PAGE_SIZE, jdbc.sql("SELECT count(*) FROM feedback").query(Long.class).single());
+    }
+
+    record Reply(@NotBlank @Size(max = 5000) String reply) {}
+
+    /** 답변을 쓰거나 고친다. 고치면 보낸 사람에게 다시 새 답변으로 보인다. */
+    @PutMapping("/feedback/{id}/reply")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void reply(@PathVariable UUID id, @Valid @RequestBody Reply reply) {
+        if (jdbc.sql("UPDATE feedback SET reply = ?, replied_at = ? WHERE id = ?")
+                .params(reply.reply().strip(), clock.instant().atOffset(ZoneOffset.UTC), id).update() == 0) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
     }
 
     @GetMapping("/access-log")

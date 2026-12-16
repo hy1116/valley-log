@@ -1,6 +1,7 @@
 import { Check, ChevronLeft, ChevronRight, Copy, RefreshCw } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { formatAgo } from '../format'
+import ThemeButton from '../components/ThemeButton'
 import LinkToasts from './LinkToasts'
 
 interface Summary {
@@ -20,7 +21,12 @@ interface FarmRow {
   installId: string | null
   farmers: number | null
 }
-interface FeedbackRow { id: string; category: string; body: string; email: string | null; page: string | null; createdAt: string }
+interface FeedbackRow { id: string; category: string; body: string; email: string | null; page: string | null; createdAt: string
+  reply: string | null
+  repliedAt: string | null
+  /** 보낸 브라우저가 사이트에서 답변을 볼 수 있는지. */
+  readable: boolean
+}
 interface CommentRow { id: string; itemType: string; itemId: string; itemName: string | null; author: string; body: string; createdAt: string; reply: boolean }
 interface GuideRow { id: string; title: string; author: string; body: string; createdAt: string; comments: number }
 interface AccessRow { id: number; at: string; kind: string; farmId: string | null; client: string; detail: string | null }
@@ -189,12 +195,13 @@ export default function AdminApp() {
           ))}
         </nav>
         <button type="button" className="btn icon" aria-label="다시 불러오기" title="다시 불러오기" onClick={() => setVersion(version + 1)}><RefreshCw size={16} /></button>
+        <ThemeButton />
       </header>
       <main className="stack">
         {tab === 'summary' && <SummaryTab version={version} />}
         {tab === 'farms' && <FarmsTab version={version} onLog={(id) => { setFarm(id); setTab('access') }} onAction={setAction} />}
         {tab === 'posts' && <PostsTab version={version} onAction={setAction} />}
-        {tab === 'feedback' && <FeedbackTab version={version} />}
+        {tab === 'feedback' && <FeedbackTab version={version} onReplied={() => setVersion((v) => v + 1)} />}
         {tab === 'errors' && <ModErrorsTab version={version} onAction={setAction} />}
         {tab === 'access' && <AccessTab key={farm} version={version} farm={farm} onAll={() => setFarm(null)} />}
         {tab === 'traffic' && <TrafficTab version={version} />}
@@ -523,7 +530,64 @@ function withLogLinks(text: string): ReactNode[] {
     i % 2 === 1 ? <a key={i} href={part} target="_blank" rel="noopener noreferrer">{part}</a> : part)
 }
 
-function FeedbackTab({ version }: { version: number }) {
+/** 답변을 쓰는 칸. 답변은 보낸 사람의 브라우저에 보이고, 이메일을 남겼으면 메일 앱으로도 보낼 수 있다. */
+function FeedbackReply({ feedback: f, onReplied }: { feedback: FeedbackRow; onReplied: () => void }) {
+  const [text, setText] = useState<string | null>(null)
+  const [working, setWorking] = useState(false)
+  const [failed, setFailed] = useState(false)
+
+  async function send(e: FormEvent) {
+    e.preventDefault()
+    if (!text?.trim()) return
+    setWorking(true)
+    setFailed(false)
+    try {
+      const response = await fetch(`/api/admin/feedback/${f.id}/reply`, {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ reply: text.trim() }),
+      })
+      if (!response.ok) throw new Error(String(response.status))
+      setText(null)
+      onReplied()
+    } catch {
+      setFailed(true)
+    } finally {
+      setWorking(false)
+    }
+  }
+
+  if (!f.readable && !f.email) return <span className="muted small">답변 기능이 생기기 전에 이메일 없이 보낸 피드백이라 답변을 전할 수 없어요.</span>
+  if (text != null) {
+    return (
+      <form className="comment-form admin-reply-form" onSubmit={send}>
+        <textarea value={text} rows={5} maxLength={5000} autoFocus aria-label="답변" placeholder="답변을 적어 주세요" onChange={(e) => setText(e.target.value)} />
+        {failed && <p className="alert error" role="alert">저장하지 못했어요. 잠시 뒤에 다시 시도하고, 계속 안 되면 답변을 복사해 둔 뒤 새로고침해서 로그인해 주세요.</p>}
+        <div className="admin-dialog-foot">
+          <button type="button" className="btn" disabled={working} onClick={() => setText(null)}>취소</button>
+          <button type="submit" className="btn primary" disabled={working || !text.trim()}>{working ? '저장 중…' : '답변 저장'}</button>
+        </div>
+      </form>
+    )
+  }
+  return (
+    <>
+      {f.reply && (
+        <div className="feedback-reply">
+          <span className="small"><strong>답변</strong> <span className="muted">{when(f.repliedAt!)}</span></span>
+          <p>{f.reply}</p>
+        </div>
+      )}
+      <div className="admin-reply-actions">
+        <button type="button" className="btn" onClick={() => setText(f.reply ?? '')}>{f.reply ? '답변 고치기' : '답변하기'}</button>
+        {f.reply && f.email && (
+          <a className="btn" href={`mailto:${encodeURIComponent(f.email)}?subject=${encodeURIComponent('Valley Log 피드백 답변')}&body=${encodeURIComponent(f.reply)}`}>이메일로 보내기</a>
+        )}
+        {!f.readable && <span className="muted small">사이트에서는 답변을 볼 수 없는 예전 피드백이에요. 저장한 뒤 이메일로 보내 주세요.</span>}
+      </div>
+    </>
+  )
+}
+
+function FeedbackTab({ version, onReplied }: { version: number; onReplied: () => void }) {
   const [page, setPage] = useState(0)
   const { data, failed } = useAdmin<Page<FeedbackRow>>(`feedback?page=${page}`, version)
   if (!data) return <Loading failed={failed} />
@@ -534,7 +598,8 @@ function FeedbackTab({ version }: { version: number }) {
         <article key={f.id} className="card admin-message">
           <span className="muted small">{CATEGORIES[f.category] ?? f.category} · {when(f.createdAt)}{f.page && <> · {f.page}</>}</span>
           <p>{withLogLinks(f.body)}</p>
-          {f.email && <span className="small">답장: {f.email}</span>}
+          {f.email && <span className="small">이메일: {f.email}</span>}
+          <FeedbackReply feedback={f} onReplied={onReplied} />
         </article>
       ))}
       <Pager page={data} onPage={setPage} />

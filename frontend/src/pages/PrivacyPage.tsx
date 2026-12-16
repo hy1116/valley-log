@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import Brand from '../components/Brand'
+import ThemeButton from '../components/ThemeButton'
 
 /** 개인정보 처리방침. 서버의 AccessLog, FeedbackRetention과 내용을 맞춘다. */
 export default function PrivacyPage() {
@@ -10,6 +11,7 @@ export default function PrivacyPage() {
         <nav className="home-nav-links">
           <Link to="/notices" className="home-nav-link">공지</Link>
           <Link to="/feedback" state={{ from: '/privacy' }} className="home-nav-link">피드백</Link>
+          <ThemeButton />
         </nav>
       </header>
       <main className="guide-page stack-lg policy">
@@ -31,7 +33,7 @@ export default function PrivacyPage() {
           </ul>
           <p>대시보드나 글을 보기만 하는 것은 기록하지 않아요.</p>
           <h3 className="group-title">피드백에 적은 이메일 · 6개월</h3>
-          <p>답장할 때만 써요. 적지 않아도 피드백을 보낼 수 있어요. 피드백 내용은 사이트를 고치는 데 쓰려고 계속 보관하니, 내용에는 개인정보를 적지 말아 주세요.</p>
+          <p>답장할 때만 써요. 적지 않아도 피드백을 보낼 수 있어요. 피드백 내용과 운영자의 답변은 사이트를 고치고 답변을 보여 주는 데 쓰려고 계속 보관하고, 운영자와 피드백을 보낸 브라우저에서만 볼 수 있어요. 계속 보관하니, 내용에는 개인정보를 적지 말아 주세요.</p>
           <h3 className="group-title">농장 정보 · 지워 달라고 할 때까지</h3>
           <p>모드나 세이브 파일로 보낸 농부 이름, 진행도, 설치된 모드 목록, 대시보드에서 정한 목표와 달성한 날짜 등이에요. 대시보드를 보여 주는 데 쓰고, 농장 주소를 아는 사람은 누구나 볼 수 있어요.</p>
           <h3 className="group-title">댓글과 공략 · 지울 때까지</h3>
@@ -67,7 +69,7 @@ export default function PrivacyPage() {
         </section>
         <section className="stack-sm">
           <h2 className="title-sm">6. 브라우저에 저장하는 것</h2>
-          <p>최근 본 농장, 화면 설정, 내 농장의 이름으로 글을 쓰거나, 내가 쓴 글을 지우거나, 내 농장의 목표와 방명록을 관리할 때 필요한 값은 이 브라우저에만 저장돼요. 브라우저의 사이트 데이터를 지우면 사라져요. 광고나 방문 분석 도구는 쓰지 않아요.</p>
+          <p>최근 본 농장, 화면 설정, 보낸 피드백의 답변을 볼 때나 내 농장의 이름으로 글을 쓰거나, 내가 쓴 글을 지우거나, 내 농장의 목표와 방명록을 관리할 때 필요한 값은 이 브라우저에만 저장돼요. 브라우저의 사이트 데이터를 지우면 사라져요. 광고나 방문 분석 도구는 쓰지 않아요.</p>
         </section>
         <section className="stack-sm">
           <h2 className="title-sm">7. 안전하게 지키는 방법</h2>

@@ -4,6 +4,7 @@ import { BrowserRouter, Route, Routes } from 'react-router'
 import './index.css'
 import './appInstall'
 import NoticeBanner from './components/NoticeBanner'
+import ReplyBanner from './components/ReplyBanner'
 import AppPage from './pages/AppPage'
 import FarmPage from './pages/FarmPage'
 import FeedbackPage from './pages/FeedbackPage'
@@ -17,6 +18,7 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
       <NoticeBanner />
+      <ReplyBanner />
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/guides" element={<GuidesPage />} />

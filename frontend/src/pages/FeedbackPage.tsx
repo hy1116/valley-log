@@ -2,7 +2,10 @@ import { ArrowLeft, Check } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link, useLocation } from 'react-router'
 import Brand from '../components/Brand'
+import ThemeButton from '../components/ThemeButton'
+import SentFeedback from '../components/SentFeedback'
 import { ApiError, api, type FeedbackCategory } from '../api'
+import { rememberFeedback } from '../myFeedback'
 
 const CATEGORIES: [id: FeedbackCategory, label: string][] = [
   ['bug', '버그'],
@@ -46,7 +49,8 @@ export default function FeedbackPage() {
     setWorking(true)
     setError(null)
     try {
-      await api.sendFeedback({ category, body: [link && `SMAPI 로그: ${link}`, body.trim()].filter(Boolean).join('\n\n'), contact: contact.trim() || null, page: from?.slice(0, 200) ?? null })
+      const { id, token } = await api.sendFeedback({ category, body: [link && `SMAPI 로그: ${link}`, body.trim()].filter(Boolean).join('\n\n'), contact: contact.trim() || null, page: from?.slice(0, 200) ?? null })
+      rememberFeedback(id, token)
       setBody('')
       setLogLink('')
       setSent(true)
@@ -64,6 +68,7 @@ export default function FeedbackPage() {
         <nav className="home-nav-links">
           <Link to="/guides" className="home-nav-link">공략 게시판</Link>
           <Link to="/feedback" state={{ from }} className="home-nav-link">피드백</Link>
+          <ThemeButton />
         </nav>
       </header>
       <main className="guide-page stack">
@@ -75,7 +80,7 @@ export default function FeedbackPage() {
         {error && <p className="alert error" role="alert">{error}</p>}
         {sent ? (
           <>
-            <p className="alert success" role="status"><Check size={16} /> 잘 받았어요. 고마워요!</p>
+            <p className="alert success" role="status"><Check size={16} /> 잘 받았어요. 고마워요! 답변이 오면 이 브라우저로 사이트에 들어왔을 때 알려 드릴게요.</p>
             <div><button type="button" className="btn" onClick={() => setSent(false)}>하나 더 보내기</button></div>
           </>
         ) : (
@@ -104,9 +109,9 @@ export default function FeedbackPage() {
               placeholder={askLog ? '어디까지 했는지, 어떤 오류가 보였는지 적어 주세요. (로그 링크가 있으면 선택)' : category === 'bug' ? '무엇을 했을 때 어떤 문제가 생겼는지 적어 주세요.' : '내용을 적어 주세요.'}
               onChange={(e) => setBody(e.target.value)} />
             <input type="email" value={contact} maxLength={100} autoComplete="email" aria-label="이메일 (선택)"
-              aria-describedby="email-note" placeholder="답장받을 이메일 (선택)" onChange={(e) => setContact(e.target.value)} />
+              aria-describedby="email-note" placeholder="이메일로도 답장받으려면 적어 주세요 (선택)" onChange={(e) => setContact(e.target.value)} />
             <p id="email-note" className="muted small">
-              이메일은 답장할 때만 쓰고 6개월 뒤에 자동으로 지워요. 적지 않아도 보낼 수 있고, 만 14세 미만은 적지 말아 주세요. <Link to="/privacy" target="_blank">개인정보 처리방침</Link>
+              답변은 이 화면에서 볼 수 있어요. 이메일은 답장할 때만 쓰고 6개월 뒤에 자동으로 지워요. 적지 않아도 보낼 수 있고, 만 14세 미만은 적지 말아 주세요. <Link to="/privacy" target="_blank">개인정보 처리방침</Link>
             </p>
             {from && <p className="muted small">보던 화면의 주소도 함께 보내요: <span className="mono feedback-from">{from}</span></p>}
             <div className="comment-form-foot">
@@ -115,6 +120,8 @@ export default function FeedbackPage() {
             </div>
           </form>
         )}
+        {/* 보낸 뒤에는 새 피드백까지 다시 불러온다. */}
+        <SentFeedback key={String(sent)} />
       </main>
     </div>
   )

@@ -63,7 +63,7 @@ class AdminFilter extends OncePerRequestFilter {
             return;
         }
         request.setAttribute(LOGGED_IN, true);
-        if (path.startsWith(API) || path.startsWith("/assets/") || path.equals("/favicon.svg")) {
+        if (path.startsWith(API) || path.startsWith("/assets/") || path.equals("/favicon.svg") || path.equals("/theme.js")) {
             chain.doFilter(request, response);
         } else if (path.startsWith("/api/") || path.equals("/ws")) {
             response.sendError(HttpStatus.NOT_FOUND.value());

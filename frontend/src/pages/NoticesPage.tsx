@@ -2,6 +2,7 @@ import { ArrowLeft } from 'lucide-react'
 import { useEffect } from 'react'
 import { Link, useLocation } from 'react-router'
 import Brand from '../components/Brand'
+import ThemeButton from '../components/ThemeButton'
 import { NOTICES } from '../notices'
 
 export default function NoticesPage() {
@@ -20,6 +21,7 @@ export default function NoticesPage() {
         <nav className="home-nav-links">
           <Link to="/guides" className="home-nav-link">공략 게시판</Link>
           <Link to="/feedback" state={{ from: '/notices' }} className="home-nav-link">피드백</Link>
+          <ThemeButton />
         </nav>
       </header>
       <main className="guide-page stack">
