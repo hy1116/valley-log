@@ -1,7 +1,7 @@
 import { ArrowRight, Cake, Check, ChevronLeft, ChevronRight, Clock, Coins, CookingPot, Download, ExternalLink, Fish, Gift, Hammer, Heart, Backpack, Landmark, Megaphone, Menu, MessageSquare, Nut, Package, Puzzle, Search, Sprout, Swords, TrendingUp, Truck, Wheat, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation, useParams, useSearchParams } from 'react-router'
-import { ApiError, MOD_UPDATE_URL, api, type Catalog, type FarmerProgress, type InstalledMod, type SaveProgress } from '../api'
+import { ApiError, MOD_UPDATE_URL, api, type Catalog, type FarmerProgress, type Friendship, type InstalledMod, type SaveProgress } from '../api'
 import Brand from '../components/Brand'
 import Filters from '../components/Filters'
 import { STATUS_FILTERS, matches, type StatusFilter } from '../filters'
@@ -326,6 +326,14 @@ function TodayPanel({ base, catalog, progress, farmer }: { base: string; catalog
     && catchableNow(catalog.details.fish[f.id], conditions)).length
   const birthdays = upcomingBirthdays(catalog, progress.date)
   const ready = progress.itemsOwned ? fillable(catalog, progress, farmer, progress.itemsOwned) : null
+  // Only what has something to fill.
+  const readyRows = ready
+    ? [
+        { label: '박물관 기증', path: '/museum?owned=1&status=missing', count: ready.museum.length, unit: '개' },
+        { label: '출하', path: '/shipping?owned=1&status=missing', count: ready.shipping.length, unit: '개' },
+        { label: '마을회관 꾸러미', path: '/bundles?owned=1', count: ready.bundleSlots, unit: '칸' },
+      ].filter((row) => row.count > 0)
+    : []
   return (
     <div className={`today-grid${ready ? ' three' : ''}`}>
       <Link to={`${base}/fish?now=1&status=missing`} className="card today-card">
@@ -340,11 +348,15 @@ function TodayPanel({ base, catalog, progress, farmer }: { base: string; catalog
       {ready && (
         <div className="card today-card">
           <span className="stat-label"><Backpack size={14} /> 가지고 있는 걸로 채울 수 있어요</span>
-          <ul className="ready-list">
-            <li><Link to={`${base}/museum?owned=1&status=missing`}>박물관 기증 <strong>{ready.museum.length}개</strong></Link></li>
-            {farmer.shipping && <li><Link to={`${base}/shipping?owned=1&status=missing`}>출하 <strong>{ready.shipping.length}개</strong></Link></li>}
-            {progress.communityCenter && <li><Link to={`${base}/bundles?owned=1`}>마을회관 꾸러미 <strong>{ready.bundleSlots}칸</strong></Link></li>}
-          </ul>
+          {readyRows.length === 0 ? (
+            <span className="muted small">지금은 채울 게 없어요.</span>
+          ) : (
+            <ul className="ready-list">
+              {readyRows.map((row) => (
+                <li key={row.label}><Link to={base + row.path}>{row.label} <strong>{row.count}{row.unit}</strong></Link></li>
+              ))}
+            </ul>
+          )}
           <span className="muted small">소지품과 상자 기준</span>
         </div>
       )}
@@ -664,20 +676,50 @@ function MuseumSection({ base, catalog, progress, flash }: { base: string; catal
   )
 }
 
+type FriendSort = 'hearts' | 'name'
+
+const FRIEND_SORTS: { value: FriendSort; label: string }[] = [
+  { value: 'hearts', label: '호감도순' },
+  { value: 'name', label: '이름순' },
+]
+
 function FriendsSection({ base, catalog, farmer, flash }: { base: string; catalog: Catalog; farmer: FarmerProgress; flash: Set<string> }) {
   const f = useFilter()
+  const [params, setParams] = useSearchParams()
+  const sort: FriendSort = params.get('sort') === 'name' ? 'name' : 'hearts'
+  // Kept in the URL like the search, so it survives a visit to a villager's page.
+  const setSort = (value: FriendSort) => setParams((current) => {
+    const next = new URLSearchParams(current)
+    if (value === 'hearts') next.delete('sort')
+    else next.set('sort', value)
+    return next
+  }, { replace: true })
   const marriageable = new Set(catalog.villagers.filter((v) => v.marriageable).map((v) => v.id))
   const [hearts, totalHearts] = heartTotals(farmer.friendships)
   const maxed = farmer.friendships.filter(isMaxed).length
   const nameOf = (x: { villagerId: string; name: string }) => catalog.details.villagers[x.villagerId]?.nameKo ?? x.name
+  const byName = (a: Friendship, b: Friendship) => nameOf(a).localeCompare(nameOf(b), 'ko')
+  const shown = farmer.friendships
+    .filter((x) => matches([nameOf(x), x.name], isMaxed(x), f.query, f.status))
+    .sort((a, b) => (sort === 'hearts' ? b.points - a.points : 0) || byName(a, b))
   return (
     <section className="stack">
       <SectionHeader title="주민 호감도" done={hearts} total={totalHearts} unit="하트">
         <p className="muted small">최고 하트에 도달한 주민 {maxed} / {farmer.friendships.length}명</p>
         <Filters query={f.query} onQuery={f.setQuery} status={f.status} onStatus={f.setStatus} placeholder="주민 검색 (한글·영어)" />
+        <div className="now-filter">
+          <div className="segmented" role="radiogroup" aria-label="정렬">
+            {FRIEND_SORTS.map((o) => (
+              <button key={o.value} type="button" role="radio" aria-checked={sort === o.value}
+                className={sort === o.value ? 'active' : ''} onClick={() => setSort(o.value)}>
+                {o.label}
+              </button>
+            ))}
+          </div>
+        </div>
       </SectionHeader>
       <FriendshipList
-        friendships={farmer.friendships.filter((x) => matches([nameOf(x), x.name], isMaxed(x), f.query, f.status))}
+        friendships={shown}
         marriageable={marriageable}
         highlightIds={flash}
         nameOf={nameOf}
