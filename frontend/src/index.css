@@ -175,6 +175,7 @@ button, input, select { font: inherit; color: inherit; }
 .home-grid { display: flex; flex-direction: column; gap: 1rem; max-width: 480px; margin: 0 auto; }
 .home-hint { margin-top: 1.5rem; text-align: center; }
 .home-hint a, .policy a, #email-note a { text-decoration: underline; }
+.text-button { padding: 0; border: 0; background: none; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; }
 .first-farm { display: flex; gap: 0.5rem; }
 .first-farm a { flex: 1; min-width: 0; }
 .first-farm span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

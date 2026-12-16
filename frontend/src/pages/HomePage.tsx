@@ -3,12 +3,15 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { ApiError, api } from '../api'
 import Brand from '../components/Brand'
+import SendToPc from '../components/SendToPc'
+import { isMobile } from '../device'
 import { downloadMod } from '../modDownload'
 import { setNewFarm, type NewFarm } from '../newFarm'
 import { forgetFarm, loadRecentFarms, rememberFarm, type RecentFarm } from '../recentFarms'
 import { SECTIONS } from '../sections'
 
 export default function HomePage() {
+  const [mobile] = useState(isMobile)
   const navigate = useNavigate()
   const [working, setWorking] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -93,17 +96,32 @@ export default function HomePage() {
         )}
 
         <section className="card stack">
-          <div>
-            <h2 className="title-sm">{hasOwn ? '새 농장 만들기' : '시작하기'}</h2>
-            <p className="muted small">
-              {hasOwn
-                ? '다른 세이브를 따로 기록하거나, 연결하기 전에 받은 ZIP을 잃어버렸을 때만 받으세요. 모드 버전만 올리려면 내 농장의 모드 탭에서 업데이트를 받으세요.'
-                : '내 농장 전용 모드를 받아요. 연동 설정이 미리 들어 있고, 받으면 내 대시보드가 바로 열려요.'}
-            </p>
-          </div>
-          <button type="button" className={`btn${hasOwn ? '' : ' primary'}`} disabled={working} onClick={register}>
-            <Download size={16} /> {working ? '준비 중…' : hasOwn ? '새 농장 모드 다운로드' : '모드 다운로드'}
-          </button>
+          {mobile ? (
+            <>
+              <div>
+                <h2 className="title-sm">모드는 PC에서 받아야 해요</h2>
+                <p className="muted small">스타듀밸리와 SMAPI가 설치된 PC에서 이 사이트를 열고 모드를 받으세요. 연동한 뒤에는 휴대폰에서도 진행도를 볼 수 있어요.</p>
+              </div>
+              <SendToPc />
+              <p className="muted small">
+                PC로 직접 옮길 수 있다면 <button type="button" className="text-button" disabled={working} onClick={register}>{working ? '준비 중…' : '이 기기에 모드 받기'}</button>
+              </p>
+            </>
+          ) : (
+            <>
+              <div>
+                <h2 className="title-sm">{hasOwn ? '새 농장 만들기' : '시작하기'}</h2>
+                <p className="muted small">
+                  {hasOwn
+                    ? '다른 세이브를 따로 기록하거나, 연결하기 전에 받은 ZIP을 잃어버렸을 때만 받으세요. 모드 버전만 올리려면 내 농장의 모드 탭에서 업데이트를 받으세요.'
+                    : '내 농장 전용 모드를 받아요. 연동 설정이 미리 들어 있고, 받으면 내 대시보드가 바로 열려요.'}
+                </p>
+              </div>
+              <button type="button" className={`btn${hasOwn ? '' : ' primary'}`} disabled={working} onClick={register}>
+                <Download size={16} /> {working ? '준비 중…' : hasOwn ? '새 농장 모드 다운로드' : '모드 다운로드'}
+              </button>
+            </>
+          )}
         </section>
       </div>
       <p className="muted small home-hint">

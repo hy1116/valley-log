@@ -27,11 +27,13 @@ import ReplaceKey from '../components/ReplaceKey'
 import { installedVersion, useLatestModVersion } from '../modVersion'
 import { canFillBundleSlot, craftableTimes, fillable, lacksKitchen, ownedCount, type ItemsOwned } from '../owned'
 import ProgressBar from '../components/ProgressBar'
+import SendToPc from '../components/SendToPc'
 import SkillsPanel from '../components/SkillsPanel'
 import ShareButton from '../components/ShareButton'
 import { SEASONS, formatAgo, formatGameDate, formatGold, percent } from '../format'
 import { defaultSettings, forecast } from '../crops'
 import { WEATHER_LABELS, catchableNow, conditionsOf, formatGameTime, upcomingBirthdays } from '../today'
+import { isMobile } from '../device'
 import { heartTotals, isMaxed } from '../friendship'
 import { craftingImage, itemImage } from '../itemImages'
 import { getNewFarm } from '../newFarm'
@@ -239,6 +241,15 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
         {waiting && (
           <div className="stack waiting">
             <WaitingForData />
+            {isMobile() && (
+              <section className="card stack">
+                <div>
+                  <h2 className="title-sm">모드는 PC에 설치해야 해요</h2>
+                  <p className="muted small">휴대폰에 받은 ZIP은 PC로 옮겨서 압축을 푸세요. 옮기기 어렵다면 PC에서 이 사이트를 열고 새로 받으세요. 이때는 새 농장이 만들어져요.</p>
+                </div>
+                <SendToPc />
+              </section>
+            )}
             {newFarm && <NewFarmSetup farm={newFarm} />}
             <details className="details card">
               <summary>연결이 안 되나요?</summary>
