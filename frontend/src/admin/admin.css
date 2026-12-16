@@ -27,3 +27,18 @@
 .admin-dialog p { margin: 0; line-height: 1.6; }
 .admin-dialog > * + * { margin-top: 0.9rem; }
 .admin-dialog-foot { display: flex; justify-content: flex-end; gap: 0.5rem; }
+.admin-gap { width: 0.75rem; }
+.traffic-bars { display: flex; height: 190px; margin: 0; padding: 0; list-style: none; }
+.traffic-bars li { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.3rem; }
+.traffic-plot { flex: 1; min-height: 0; display: flex; align-items: flex-end; justify-content: center; padding: 0 1px; border-bottom: 1px solid var(--border); }
+.traffic-plot span { width: 100%; max-width: 28px; border-radius: 4px 4px 0 0; background: var(--chart); }
+.traffic-bars li:hover .traffic-plot, .traffic-bars li:focus-visible .traffic-plot { background: var(--hover); }
+.traffic-label { height: 1.1rem; align-self: center; font-size: 0.714rem; color: var(--muted); white-space: nowrap; }
+.traffic-tip { display: none; position: absolute; top: 0; left: 100%; z-index: 1; padding: 0.4rem 0.6rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12); white-space: nowrap; pointer-events: none; }
+.traffic-tip.left { left: auto; right: 100%; }
+.traffic-tip .small { display: block; }
+.traffic-bars li:hover .traffic-tip, .traffic-bars li:focus-visible .traffic-tip { display: block; }
+.admin-toasts { position: fixed; right: 1rem; bottom: 1rem; z-index: 10; width: min(380px, calc(100vw - 2rem)); display: flex; flex-direction: column; gap: 0.5rem; }
+.admin-toast { display: flex; align-items: center; gap: 0.6rem; padding: 0.75rem 0.9rem; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16); }
+.admin-toast > svg { flex: none; color: var(--success); }
+.admin-toast > div { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }

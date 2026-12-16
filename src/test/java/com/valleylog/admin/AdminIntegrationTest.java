@@ -32,6 +32,7 @@ import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
 import com.sun.net.httpserver.HttpServer;
+import com.valleylog.ApiTraffic;
 import com.valleylog.TestcontainersConfiguration;
 
 import tools.jackson.databind.JsonNode;
@@ -50,6 +51,7 @@ class AdminIntegrationTest {
     @Autowired MockMvcTester mvc;
     @Autowired JdbcClient jdbc;
     @Autowired JsonMapper json;
+    @Autowired ApiTraffic traffic;
 
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) {
@@ -244,5 +246,72 @@ class AdminIntegrationTest {
                 .hasPathSatisfying("$.total", v -> v.assertThat().isEqualTo(1))
                 .hasPathSatisfying("$.items[0].client", v -> v.assertThat().isEqualTo("9.9.9.9"));
         assertThat(get(HOST, "/api/admin/access-log", owner())).hasStatusOk();
+    }
+
+    private MvcTestResult sync(String key, String extra) {
+        return mvc.put().uri("/api/ingest/snapshot").contentType(MediaType.APPLICATION_JSON).header("Authorization", "Bearer " + key)
+                .content("""
+                        {"farmName": "Fresh", %s "date": {"year": 1, "season": "spring", "day": 3}, "museumDonations": [],
+                         "farmers": [{"uniqueId": 42, "name": "A", "host": true, "money": 1, "totalMoneyEarned": 1,
+                          "fishCaught": {}, "friendshipPoints": {}, "recipesCooked": {}, "cookingRecipesKnown": []}]}
+                        """.formatted(extra)).exchange();
+    }
+
+    @Test
+    void tellsAboutNewlyLinkedFarmsOnce() throws Exception {
+        JsonNode farm = post("/api/farms", "{}");
+        String key = farm.get("ingestToken").asString();
+        String start = now();
+        assertThat(sync(key, "")).hasStatusOk(); // like an uploaded save: no time of day
+        assertThat(links(start)).doesNotContain(farm.get("farmId").asString());
+        assertThat(sync(key, "\"timeOfDay\": 600,")).hasStatusOk();
+        assertThat(links(start)).contains(farm.get("farmId").asString(), "Fresh");
+        String later = now();
+        assertThat(sync(key, "\"timeOfDay\": 700,")).hasStatusOk();
+        assertThat(links(later)).doesNotContain(farm.get("farmId").asString());
+    }
+
+    private String now() throws Exception {
+        var body = json.readTree(get(HOST, "/api/admin/links", owner()).getResponse().getContentAsByteArray());
+        assertThat(body.get("farms").size()).isZero();
+        return body.get("now").asString();
+    }
+
+    private String links(String after) throws Exception {
+        var result = get(HOST, "/api/admin/links?after=" + after, owner());
+        assertThat(result).hasStatusOk();
+        return result.getResponse().getContentAsString(StandardCharsets.UTF_8);
+    }
+
+    @Test
+    void countsApiTraffic() throws Exception {
+        traffic.flush();
+        jdbc.sql("DELETE FROM api_traffic").update();
+        String key = post("/api/farms", "{}").get("ingestToken").asString();
+        mvc.get().uri("/api/farms/" + UUID.randomUUID()).exchange();
+        mvc.get().uri("/api/farms/" + UUID.randomUUID()).exchange();
+        mvc.get().uri("/api/made-up/" + UUID.randomUUID()).exchange();
+        sync(key, "");
+        sync("vl_wrong", "");
+        traffic.flush();
+        mvc.get().uri("/api/farms/" + UUID.randomUUID()).exchange(); // added to the same row
+        jdbc.sql("INSERT INTO api_traffic VALUES (now() - interval '3 days', 'GET', '/api/farms/{farmId}', 10, 0, 2, 50000, 9000)").update();
+
+        for (String days : new String[] {"false", "true"}) {
+            int old = days.equals("true") ? 10 : 0;
+            assertThat(get(HOST, "/api/admin/traffic?days=" + days, owner())).hasStatusOk().bodyJson()
+                    .hasPathSatisfying("$.points.length()", v -> v.assertThat().isEqualTo(old > 0 ? 14 : 24))
+                    .hasPathSatisfying("$.routes.length()", v -> v.assertThat().isEqualTo(3))
+                    .hasPathSatisfying("$.routes[0].route", v -> v.assertThat().isEqualTo("/api/farms/{farmId}"))
+                    .hasPathSatisfying("$.routes[0].requests", v -> v.assertThat().isEqualTo(3 + old))
+                    .hasPathSatisfying("$.routes[0].clientErrors", v -> v.assertThat().isEqualTo(3))
+                    .hasPathSatisfying("$.routes[0].errors", v -> v.assertThat().isEqualTo(old > 0 ? 2 : 0))
+                    .hasPathSatisfying("$.routes[*].route", v -> v.assertThat().asArray()
+                            .containsExactlyInAnyOrder("/api/farms/{farmId}", "/api/farms", "(unknown)"));
+        }
+        assertThat(get(HOST, "/api/admin/traffic?sync=true", owner())).bodyJson()
+                .hasPathSatisfying("$.routes.length()", v -> v.assertThat().isEqualTo(1))
+                .hasPathSatisfying("$.routes[0].requests", v -> v.assertThat().isEqualTo(2))
+                .hasPathSatisfying("$.routes[0].clientErrors", v -> v.assertThat().isEqualTo(1));
     }
 }

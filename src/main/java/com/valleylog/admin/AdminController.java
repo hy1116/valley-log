@@ -1,7 +1,9 @@
 package com.valleylog.admin;
 
+import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -20,6 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.valleylog.AccessLog;
+import com.valleylog.ApiTraffic;
 import com.valleylog.catalog.GameCatalog;
 import com.valleylog.comment.CommentService;
 import com.valleylog.farm.FarmService;
@@ -44,15 +47,19 @@ class AdminController {
     private final GuideService guides;
     private final GameCatalog catalog;
     private final AccessLog accessLog;
+    private final ApiTraffic traffic;
+    private final Clock clock;
 
     AdminController(JdbcClient jdbc, FarmService farms, CommentService comments, GuideService guides, GameCatalog catalog,
-                    AccessLog accessLog) {
+                    AccessLog accessLog, ApiTraffic traffic, Clock clock) {
         this.jdbc = jdbc;
         this.farms = farms;
         this.comments = comments;
         this.guides = guides;
         this.catalog = catalog;
         this.accessLog = accessLog;
+        this.traffic = traffic;
+        this.clock = clock;
     }
 
     /** Runs before every handler here: whatever path led to it, the request must have passed the login. */
@@ -134,6 +141,53 @@ class AdminController {
         long total = jdbc.sql("SELECT count(*) FROM access_log WHERE CAST(:farm AS uuid) IS NULL OR farm_id = :farm")
                 .param("farm", farm, java.sql.Types.OTHER).query(Long.class).single();
         return new Page<>(rows, Math.max(0, page), PAGE_SIZE, total);
+    }
+
+    record LinkedFarm(UUID id, String name) {}
+
+    /** @param now to ask from next time */
+    record Links(Instant now, List<LinkedFarm> farms) {}
+
+    /** Farms whose game connected for the first time after the given moment; none without one. */
+    @GetMapping("/links")
+    Links links(@RequestParam(required = false) Instant after) {
+        Instant now = clock.instant();
+        return new Links(now, after == null ? List.of() : jdbc.sql("""
+                SELECT id, coalesce(name, snapshot ->> 'farmName') AS name FROM farms
+                WHERE linked_at > ? ORDER BY linked_at LIMIT 50""")
+                .param(after.atOffset(ZoneOffset.UTC)).query(LinkedFarm.class).list());
+    }
+
+    /** @param at start of the hour or Korean day */
+    record TrafficPoint(Instant at, long requests, long errors) {}
+
+    /** Times are in milliseconds. @param errors failures of the server (5xx); clientErrors are refused requests (4xx) */
+    record TrafficRoute(String method, String route, long requests, long clientErrors, long errors, double average, double slowest) {}
+
+    record Traffic(List<TrafficPoint> points, List<TrafficRoute> routes) {}
+
+    /**
+     * API requests of the last 24 hours by hour, or of the last 14 days by day. Mods sync every few seconds and would
+     * drown out everything else, so those are shown on their own.
+     */
+    @GetMapping("/traffic")
+    Traffic traffic(@RequestParam(defaultValue = "false") boolean sync, @RequestParam(defaultValue = "false") boolean days) {
+        traffic.flush();
+        String unit = days ? "day" : "hour";
+        String step = days ? "interval '1 day'" : "interval '1 hour'";
+        String chosen = "(method = 'PUT' AND route = '/api/ingest/snapshot') = :sync";
+        String end = "date_trunc('" + unit + "', now(), 'Asia/Seoul')";
+        String start = end + " - " + (days ? 13 : 23) + " * " + step;
+        List<TrafficPoint> points = jdbc.sql("SELECT p.at, coalesce(sum(t.requests), 0) AS requests, coalesce(sum(t.server_errors), 0) AS errors"
+                + " FROM generate_series(" + start + ", " + end + ", " + step + ") AS p(at)"
+                + " LEFT JOIN api_traffic t ON t.hour >= p.at AND t.hour < p.at + " + step + " AND " + chosen
+                + " GROUP BY p.at ORDER BY p.at").param("sync", sync).query(TrafficPoint.class).list();
+        List<TrafficRoute> routes = jdbc.sql("""
+                SELECT method, route, sum(requests) AS requests, sum(client_errors) AS client_errors, sum(server_errors) AS errors,
+                       sum(total_micros) / sum(requests) / 1000.0 AS average, max(max_micros) / 1000.0 AS slowest
+                FROM api_traffic WHERE hour >= """ + " " + start + " AND " + chosen
+                + " GROUP BY method, route ORDER BY requests DESC, route, method").param("sync", sync).query(TrafficRoute.class).list();
+        return new Traffic(points, routes);
     }
 
     record CommentRow(UUID id, String itemType, String itemId, String itemName, String author, String body, Instant createdAt) {}

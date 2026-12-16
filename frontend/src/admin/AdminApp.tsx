@@ -1,6 +1,7 @@
 import { Check, ChevronLeft, ChevronRight, Copy, RefreshCw } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { formatAgo } from '../format'
+import LinkToasts from './LinkToasts'
 
 interface Summary {
   totals: { farms: number; linked: number; syncedToday: number; syncedThisWeek: number; feedback: number; comments: number; guides: number }
@@ -23,8 +24,11 @@ interface FeedbackRow { id: string; category: string; body: string; email: strin
 interface CommentRow { id: string; itemType: string; itemId: string; itemName: string | null; author: string; body: string; createdAt: string }
 interface GuideRow { id: string; title: string; author: string; body: string; createdAt: string; comments: number }
 interface AccessRow { id: number; at: string; kind: string; farmId: string | null; client: string; detail: string | null }
+/** Times are in milliseconds. */
+interface TrafficRoute { method: string; route: string; requests: number; clientErrors: number; errors: number; average: number; slowest: number }
+interface Traffic { points: { at: string; requests: number; errors: number }[]; routes: TrafficRoute[] }
 
-const TABS = [['summary', '현황'], ['farms', '농장'], ['posts', '글'], ['feedback', '피드백'], ['access', '접속 기록']] as const
+const TABS = [['summary', '현황'], ['farms', '농장'], ['posts', '글'], ['feedback', '피드백'], ['access', '접속 기록'], ['traffic', '트래픽']] as const
 type Tab = (typeof TABS)[number][0]
 
 const SITE = 'https://valleylog.hypepia.com'
@@ -173,7 +177,9 @@ export default function AdminApp() {
         {tab === 'posts' && <PostsTab version={version} onAction={setAction} />}
         {tab === 'feedback' && <FeedbackTab version={version} />}
         {tab === 'access' && <AccessTab key={farm} version={version} farm={farm} onAll={() => setFarm(null)} />}
+        {tab === 'traffic' && <TrafficTab version={version} />}
       </main>
+      <LinkToasts onLinked={() => setVersion((v) => v + 1)} onShow={() => { setTab('farms'); setFarm(null) }} />
       {action && <ConfirmDialog action={action} onClose={() => setAction(null)} onDone={() => setVersion((v) => v + 1)} />}
     </div>
   )
@@ -212,6 +218,87 @@ function SummaryTab({ version }: { version: number }) {
           ))}
         </ol>
       </section>
+    </>
+  )
+}
+
+const ms = (n: number) => (n < 10 ? n.toFixed(1) : count(Math.round(n))) + 'ms'
+const share = (part: number, all: number) => (part === 0 ? '0%' : part / all < 0.001 ? '0.1% 미만' : `${((part / all) * 100).toFixed(1)}%`)
+
+function TrafficTab({ version }: { version: number }) {
+  const [sync, setSync] = useState(false)
+  const [days, setDays] = useState(false)
+  const { data, failed } = useAdmin<Traffic>(`traffic?sync=${sync}&days=${days}`, version)
+  return (
+    <>
+      <div className="now-filter">
+        {([[false, '사이트·API'], [true, '모드 동기화']] as const).map(([value, label]) => (
+          <button key={label} type="button" className={`chip-toggle${sync === value ? ' active' : ''}`} aria-pressed={sync === value} onClick={() => setSync(value)}>{label}</button>
+        ))}
+        <span className="admin-gap" aria-hidden />
+        {([[false, '24시간'], [true, '14일']] as const).map(([value, label]) => (
+          <button key={label} type="button" className={`chip-toggle${days === value ? ' active' : ''}`} aria-pressed={days === value} onClick={() => setDays(value)}>{label}</button>
+        ))}
+      </div>
+      {!data ? <Loading failed={failed} /> : <TrafficView data={data} days={days} />}
+    </>
+  )
+}
+
+function TrafficView({ data, days }: { data: Traffic; days: boolean }) {
+  const sum = (of: (r: TrafficRoute) => number) => data.routes.reduce((total, r) => total + of(r), 0)
+  const requests = sum((r) => r.requests)
+  const errors = sum((r) => r.errors)
+  const most = Math.max(1, ...data.points.map((p) => p.requests))
+  const label = (at: string, long: boolean) => new Date(at).toLocaleString('ko-KR', {
+    timeZone: 'Asia/Seoul', ...(days || long ? { month: 'numeric', day: 'numeric' } : {}), ...(days ? {} : { hour: 'numeric', hourCycle: 'h23' }),
+  })
+  const stats: [string, string][] = [
+    ['요청', count(requests)],
+    ['서버 오류 (5xx)', errors === 0 ? '0' : `${count(errors)} (${share(errors, requests)})`],
+    ['거절 (4xx)', count(sum((r) => r.clientErrors))],
+    ['평균 응답', requests === 0 ? '—' : ms(sum((r) => r.average * r.requests) / requests)],
+  ]
+  return (
+    <>
+      <div className="admin-stats">
+        {stats.map(([name, value]) => (
+          <div key={name} className="card admin-stat"><span className="muted small">{name}</span><strong>{value}</strong></div>
+        ))}
+      </div>
+      <section className="card stack">
+        <div className="section-title">
+          <h2 className="title-sm">{days ? '날짜별 요청' : '시간별 요청'}</h2>
+          <span className="muted small">가장 많을 때 {count(Math.max(0, ...data.points.map((p) => p.requests)))}</span>
+        </div>
+        <ol className="traffic-bars">
+          {data.points.map((p, i) => (
+            <li key={p.at} tabIndex={0} aria-label={`${label(p.at, true)}: 요청 ${count(p.requests)}, 서버 오류 ${count(p.errors)}`}>
+              <div className="traffic-plot" aria-hidden><span style={{ height: `${(p.requests / most) * 100}%` }} /></div>
+              <span className="traffic-label" aria-hidden>{(data.points.length - 1 - i) % (days ? 3 : 4) === 0 ? label(p.at, false) : ''}</span>
+              <div className={`traffic-tip${i >= data.points.length / 2 ? ' left' : ''}`} aria-hidden>
+                <strong>{count(p.requests)}</strong> 요청
+                <span className="muted small">{label(p.at, true)} · 서버 오류 {count(p.errors)}</span>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+      {data.routes.length === 0 ? <p className="empty">아직 기록이 없어요.</p> : (
+        <Table head={['API', '요청', '서버 오류', '거절', '평균', '최대']}>
+          {data.routes.map((r) => (
+            <tr key={`${r.method} ${r.route}`}>
+              <td className="mono">{r.method} {r.route === '(unknown)' ? '없는 주소' : r.route}</td>
+              <td>{count(r.requests)}</td>
+              <td>{count(r.errors)}</td>
+              <td>{count(r.clientErrors)}</td>
+              <td>{ms(r.average)}</td>
+              <td>{ms(r.slowest)}</td>
+            </tr>
+          ))}
+        </Table>
+      )}
+      <p className="muted small">방문자 정보 없이 횟수와 시간만 90일 동안 보관해요. 관리자 화면의 요청은 세지 않아요.</p>
     </>
   )
 }
