@@ -47,7 +47,7 @@ dotnet test mod/ValleyLog.Tests                    # the mod's sync code; does n
 - `-PskipFrontend` leaves out `npm ci` and the Vite build, which otherwise run as part of `processResources`.
 - The frontend has no tests.
 - The server listens on 18080 (`PORT`). On the machine that hosts the site that port is the live app with the real database, also for `npm run dev`'s proxy: there, run a local server with another `PORT` and point the proxy in `frontend/vite.config.ts` at it.
-- Building the mod itself (`mod/ValleyLog`) needs Stardew Valley 1.6 and SMAPI 4 installed; see `mod/README.md`. `tools/CatalogGen` and `tools/ItemImages` read the installed game too.
+- Building the mod itself (`mod/ValleyLog`) needs Stardew Valley 1.6 and SMAPI 4 installed; see `mod/README.md`. A plain Release build overwrites the release zip in `mod/dist` and the mod installed in the game: to only check that it compiles, use `dotnet build mod/ValleyLog -c Release -p:EnableModZip=false -p:EnableModDeploy=false`. `tools/CatalogGen` and `tools/ItemImages` read the installed game too.
 
 ## Deployment
 
