@@ -40,6 +40,9 @@ valleylog:
   limits:
     farms-per-hour: 10
     save-uploads-per-hour: 20
+  # The operator's site. Who may log in is set outside the repository (AdminProperties); until then nobody can.
+  admin:
+    host: valleylog-admin.hypepia.com
   mod:
     dist-dir: mod/dist
     public-url: ${PUBLIC_URL:}

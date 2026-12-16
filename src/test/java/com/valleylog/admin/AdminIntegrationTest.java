@@ -1,0 +1,182 @@
+package com.valleylog.admin;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.util.Date;
+import java.util.UUID;
+
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.web.servlet.assertj.MockMvcTester;
+import org.springframework.test.web.servlet.assertj.MvcTestResult;
+
+import com.nimbusds.jose.JWSAlgorithm;
+import com.nimbusds.jose.JWSHeader;
+import com.nimbusds.jose.crypto.RSASSASigner;
+import com.nimbusds.jose.jwk.JWKSet;
+import com.nimbusds.jose.jwk.RSAKey;
+import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
+import com.nimbusds.jwt.JWTClaimsSet;
+import com.nimbusds.jwt.SignedJWT;
+import com.sun.net.httpserver.HttpServer;
+import com.valleylog.TestcontainersConfiguration;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@Import(TestcontainersConfiguration.class)
+class AdminIntegrationTest {
+
+    private static final String HOST = "admin.test";
+    private static final RSAKey KEY = key();
+    private static final HttpServer CLOUDFLARE = cloudflare();
+    private static final String ISSUER = "http://localhost:" + CLOUDFLARE.getAddress().getPort();
+
+    @Autowired MockMvcTester mvc;
+    @Autowired JdbcClient jdbc;
+
+    @DynamicPropertySource
+    static void properties(DynamicPropertyRegistry registry) {
+        registry.add("valleylog.admin.host", () -> HOST);
+        registry.add("valleylog.admin.issuer", () -> ISSUER);
+        registry.add("valleylog.admin.audience", () -> "our-app");
+        registry.add("valleylog.admin.emails", () -> "owner@example.com");
+    }
+
+    private static RSAKey key() {
+        try {
+            return new RSAKeyGenerator(2048).keyID("k1").generate();
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static HttpServer cloudflare() {
+        try {
+            HttpServer server = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
+            byte[] keys = new JWKSet(KEY.toPublicJWK()).toString().getBytes(StandardCharsets.UTF_8);
+            server.createContext("/cdn-cgi/access/certs", exchange -> {
+                exchange.getResponseHeaders().add("Content-Type", "application/json");
+                exchange.sendResponseHeaders(200, keys.length);
+                exchange.getResponseBody().write(keys);
+                exchange.close();
+            });
+            server.start();
+            return server;
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    @AfterAll
+    static void stop() {
+        CLOUDFLARE.stop(0);
+    }
+
+    private static String login(RSAKey key, String issuer, String audience, String email, long secondsLeft) throws Exception {
+        var jwt = new SignedJWT(new JWSHeader.Builder(JWSAlgorithm.RS256).keyID("k1").build(), new JWTClaimsSet.Builder()
+                .issuer(issuer).audience(audience).claim("email", email)
+                .issueTime(Date.from(Instant.now().minusSeconds(7200)))
+                .expirationTime(Date.from(Instant.now().plusSeconds(secondsLeft))).build());
+        jwt.sign(new RSASSASigner(key));
+        return jwt.serialize();
+    }
+
+    private static String owner() throws Exception {
+        return login(KEY, ISSUER, "our-app", "Owner@example.com", 600);
+    }
+
+    private MvcTestResult get(String host, String path, String login) {
+        var request = mvc.get().uri(path).header("Host", host);
+        return (login == null ? request : request.header(AccessLogin.HEADER, login)).exchange();
+    }
+
+    @Test
+    void refusesEveryoneButTheOperator() throws Exception {
+        for (String path : new String[] {"/", "/api/admin/summary", "/assets/x.js", "/api/farms"}) {
+            assertThat(get(HOST, path, null)).as(path).hasStatus(HttpStatus.FORBIDDEN);
+        }
+        String[] refused = {
+                "nonsense",
+                login(key(), ISSUER, "our-app", "owner@example.com", 600), // signed by someone else
+                login(KEY, "https://other.example", "our-app", "owner@example.com", 600),
+                login(KEY, ISSUER, "other-app", "owner@example.com", 600),
+                login(KEY, ISSUER, "our-app", "guest@example.com", 600),
+                login(KEY, ISSUER, "our-app", null, 600),
+                login(KEY, ISSUER, "our-app", "owner@example.com", -600),
+        };
+        for (String token : refused) {
+            assertThat(get(HOST, "/api/admin/summary", token)).hasStatus(HttpStatus.FORBIDDEN);
+        }
+        assertThat(get(HOST, "/api/admin/summary", owner())).hasStatusOk();
+        assertThat(get(HOST + ":443", "/api/admin/summary", owner())).hasStatusOk();
+        assertThat(get(HOST, "/", owner())).hasStatusOk().hasForwardedUrl("/admin.html");
+        assertThat(get(HOST, "/api/farms/" + UUID.randomUUID(), owner())).hasStatus(HttpStatus.NOT_FOUND);
+    }
+
+    @Test
+    void doesNotExistOnOtherHosts() throws Exception {
+        for (String path : new String[] {"/api/admin/summary", "/api/admin/farms", "/api//admin/summary", "/api/admin;x/summary",
+                "/admin.html"}) {
+            assertThat(get("valleylog.hypepia.com", path, owner()).getResponse().getStatus()).as(path).isIn(400, 404);
+        }
+        assertThat(mvc.get().uri("/api/admin/summary").header("Host", "valleylog.hypepia.com")
+                .header("X-Forwarded-Host", HOST).header(AccessLogin.HEADER, owner())).hasStatus(HttpStatus.NOT_FOUND);
+    }
+
+    @Test
+    void showsFarmsFeedbackAndTheAccessLog() throws Exception {
+        jdbc.sql("DELETE FROM farms").update();
+        jdbc.sql("DELETE FROM feedback").update();
+        UUID linked = UUID.randomUUID();
+        UUID save = UUID.randomUUID();
+        UUID unlinked = UUID.randomUUID();
+        for (UUID id : new UUID[] {linked, save, unlinked}) {
+            jdbc.sql("INSERT INTO farms (id, ingest_token_hash, created_at) VALUES (?, ?, now())").params(id, id.toString()).update();
+        }
+        String mod = "{\"farmName\":\"Moonlight\",\"timeOfDay\":600,\"installId\":\"VL-1\",\"farmers\":[{},{}],\"mods\":[{\"id\":\"a\",\"version\":\"9\"},{\"id\":\"ValleyLog.Sync\",\"version\":\"1.5.0\"}]}";
+        jdbc.sql("UPDATE farms SET snapshot = ?::jsonb, snapshot_received_at = now() WHERE id = ?").params(mod, linked).update();
+        jdbc.sql("UPDATE farms SET snapshot = ?::jsonb, snapshot_received_at = now() - interval '3 days' WHERE id = ?")
+                .params("{\"farmName\":\"Old\",\"timeOfDay\":null,\"mods\":null,\"farmers\":[{}]}", save).update();
+        jdbc.sql("INSERT INTO feedback (id, category, body, contact, created_at) VALUES (?, 'bug', 'b', 'a@example.com', now())")
+                .param(UUID.randomUUID()).update();
+        jdbc.sql("INSERT INTO access_log (at, kind, farm_id, client) VALUES (now(), 'FARM_CREATED', ?, '9.9.9.9')").param(linked).update();
+
+        assertThat(get(HOST, "/api/admin/summary", owner())).hasStatusOk().bodyJson()
+                .hasPathSatisfying("$.totals.farms", v -> v.assertThat().isEqualTo(3))
+                .hasPathSatisfying("$.totals.linked", v -> v.assertThat().isEqualTo(2))
+                .hasPathSatisfying("$.totals.syncedToday", v -> v.assertThat().isEqualTo(1))
+                .hasPathSatisfying("$.totals.syncedThisWeek", v -> v.assertThat().isEqualTo(2))
+                .hasPathSatisfying("$.days.length()", v -> v.assertThat().isEqualTo(14))
+                .hasPathSatisfying("$.days[13].created", v -> v.assertThat().isEqualTo(3))
+                .hasPathSatisfying("$.days[13].linked", v -> v.assertThat().isEqualTo(2));
+        assertThat(get(HOST, "/api/admin/farms", owner())).hasStatusOk().bodyJson()
+                .hasPathSatisfying("$.total", v -> v.assertThat().isEqualTo(3))
+                .hasPathSatisfying("$.items[0].name", v -> v.assertThat().isEqualTo("Moonlight"))
+                .hasPathSatisfying("$.items[0].viaMod", v -> v.assertThat().isEqualTo(true))
+                .hasPathSatisfying("$.items[0].modVersion", v -> v.assertThat().isEqualTo("1.5.0"))
+                .hasPathSatisfying("$.items[0].farmers", v -> v.assertThat().isEqualTo(2))
+                .hasPathSatisfying("$.items[1].viaMod", v -> v.assertThat().isEqualTo(false))
+                .hasPathSatisfying("$.items[2].viaMod", v -> v.assertThat().isNull());
+        assertThat(get(HOST, "/api/admin/farms?linked=false", owner())).bodyJson()
+                .hasPathSatisfying("$.items.length()", v -> v.assertThat().isEqualTo(1))
+                .hasPathSatisfying("$.items[0].id", v -> v.assertThat().isEqualTo(unlinked.toString()));
+        assertThat(get(HOST, "/api/admin/feedback", owner())).bodyJson()
+                .hasPathSatisfying("$.items[0].email", v -> v.assertThat().isEqualTo("a@example.com"));
+        assertThat(get(HOST, "/api/admin/access-log?farm=" + linked, owner())).bodyJson()
+                .hasPathSatisfying("$.total", v -> v.assertThat().isEqualTo(1))
+                .hasPathSatisfying("$.items[0].client", v -> v.assertThat().isEqualTo("9.9.9.9"));
+        assertThat(get(HOST, "/api/admin/access-log", owner())).hasStatusOk();
+    }
+}

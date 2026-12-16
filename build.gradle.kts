@@ -25,6 +25,8 @@ dependencies {
 	implementation("org.springframework.boot:spring-boot-starter-webmvc")
 	implementation("org.springframework.boot:spring-boot-starter-websocket")
 	implementation("org.flywaydb:flyway-database-postgresql")
+	// Only to check Cloudflare Access logins (admin/AccessLogin); Spring Security itself is not used.
+	implementation("org.springframework.security:spring-security-oauth2-jose")
 	compileOnly("org.projectlombok:lombok")
 	runtimeOnly("org.postgresql:postgresql")
 	annotationProcessor("org.projectlombok:lombok")
@@ -67,6 +69,7 @@ val npmBuild by tasks.registering(Exec::class) {
 	inputs.dir(frontendDir.dir("public"))
 	inputs.files(
 		frontendDir.file("index.html"),
+		frontendDir.file("admin.html"),
 		frontendDir.file("package.json"),
 		frontendDir.file("vite.config.ts"),
 		frontendDir.file("tsconfig.json"),
