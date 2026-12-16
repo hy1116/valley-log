@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Sends newly linked farms to a Discord channel. Copy the channel's webhook address (Edit Channel > Integrations >
-# Webhooks > Copy Webhook URL), then run this: it takes the address from the clipboard, sends a test message and keeps
-# the address outside the repository. The running app uses it right away. Stop with: scripts/setup-discord.sh --off
+# Webhooks > Copy Webhook URL), then run this: it takes the address from the clipboard, or asks for it (over SSH the
+# clipboard is the other computer's). It sends a test message and keeps the address outside the repository. The running
+# app uses it right away. Stop with: scripts/setup-discord.sh --off
 set -euo pipefail
 
 FILE="$HOME/Library/Application Support/valley-log/discord-webhook"
@@ -12,9 +13,15 @@ if [[ "${1:-}" == "--off" ]]; then
   exit 0
 fi
 
-URL="$(pbpaste | tr -d '[:space:]')"
-if ! [[ "$URL" =~ ^https://([a-z]+\.)?discord(app)?\.com/api/webhooks/[0-9]+/[A-Za-z0-9_-]+$ ]]; then
-  echo "클립보드에 디스코드 웹훅 주소가 없어요. 채널 편집 > 연동 > 웹후크에서 URL을 복사한 뒤 다시 실행하세요." >&2
+PATTERN='^https://([a-z]+\.)?discord(app)?\.com/api/webhooks/[0-9]+/[A-Za-z0-9_-]+$'
+URL="$(pbpaste 2>/dev/null | tr -d '[:space:]' || true)"
+if ! [[ "$URL" =~ $PATTERN ]] && [[ -t 0 ]]; then
+  read -rsp "디스코드 웹후크 URL을 붙여 넣고 엔터를 누르세요 (화면에는 안 보여요): " URL
+  echo
+  URL="$(tr -d '[:space:]' <<< "$URL")"
+fi
+if ! [[ "$URL" =~ $PATTERN ]]; then
+  echo "디스코드 웹훅 주소가 아니에요. 채널 편집 > 연동 > 웹후크에서 URL을 복사하고, SSH라면 터미널에서 직접 실행해 붙여 넣으세요." >&2
   exit 1
 fi
 
