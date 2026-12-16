@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.util.UUID;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestAttribute;
@@ -20,8 +21,12 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
-/** Takes errors from the mod, with the farm's key. Write-only: the operator sees them on the operator's site. */
+/**
+ * Takes errors from the mod, with the farm's key. Write-only: the operator sees them on the operator's site. Off until
+ * the privacy page and a notice say that mods send them.
+ */
 @RestController
+@ConditionalOnProperty("valleylog.mod-errors.enabled")
 class ModErrorController {
 
     static final int MAX_PER_HOUR = 20;

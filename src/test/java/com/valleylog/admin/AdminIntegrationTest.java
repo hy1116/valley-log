@@ -38,7 +38,7 @@ import com.valleylog.TestcontainersConfiguration;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-@SpringBootTest
+@SpringBootTest(properties = "valleylog.mod-errors.enabled=true")
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
 class AdminIntegrationTest {

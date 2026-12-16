@@ -25,7 +25,7 @@ import com.valleylog.mod.ModErrorController.ModError;
 
 import tools.jackson.databind.json.JsonMapper;
 
-@SpringBootTest
+@SpringBootTest(properties = "valleylog.mod-errors.enabled=true")
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
 class ModErrorIntegrationTest {

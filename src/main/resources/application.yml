@@ -46,6 +46,9 @@ valleylog:
   mod:
     dist-dir: mod/dist
     public-url: ${PUBLIC_URL:}
+  # Off for now: see TODO.md before turning it on (and SHOW_MOD_ERRORS in the admin app).
+  mod-errors:
+    enabled: false
   live:
     allowed-origins:
       - https://valleylog.hypepia.com
