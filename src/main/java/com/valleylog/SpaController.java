@@ -17,7 +17,7 @@ class SpaController {
         return "forward:/index.html";
     }
 
-    @GetMapping({"/feedback", "/install", "/notices", "/privacy"})
+    @GetMapping({"/app", "/feedback", "/install", "/notices", "/privacy"})
     String page() {
         return "forward:/index.html";
     }

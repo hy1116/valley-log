@@ -2,7 +2,9 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Route, Routes } from 'react-router'
 import './index.css'
+import './appInstall'
 import NoticeBanner from './components/NoticeBanner'
+import AppPage from './pages/AppPage'
 import FarmPage from './pages/FarmPage'
 import FeedbackPage from './pages/FeedbackPage'
 import GuidesPage from './pages/GuidesPage'
@@ -19,6 +21,7 @@ createRoot(document.getElementById('root')!).render(
         <Route path="/" element={<HomePage />} />
         <Route path="/guides" element={<GuidesPage />} />
         <Route path="/guides/:guideId" element={<GuidesPage />} />
+        <Route path="/app" element={<AppPage />} />
         <Route path="/install" element={<InstallPage />} />
         <Route path="/notices" element={<NoticesPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />

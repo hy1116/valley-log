@@ -113,7 +113,7 @@ export default function HomePage() {
       </p>
       <footer className="muted small home-hint">
         <p>스타듀밸리를 좋아하는 이용자가 만든 비공식 팬 사이트예요. ConcernedApe와 관련이 없고, 게임 이름과 이미지의 권리는 ConcernedApe에 있어요.</p>
-        <p><Link to="/privacy">개인정보 처리방침</Link></p>
+        <p><Link to="/app">앱으로 설치</Link> · <Link to="/privacy">개인정보 처리방침</Link></p>
       </footer>
     </div>
   )

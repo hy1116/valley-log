@@ -1,4 +1,4 @@
-import { ArrowRight, Cake, Check, ChevronLeft, ChevronRight, Clock, Coins, CookingPot, Download, ExternalLink, Fish, Gift, Hammer, Heart, Backpack, Landmark, Megaphone, Menu, MessageSquare, Nut, Package, Puzzle, Search, Sprout, Swords, TrendingUp, Truck, Wheat, X, type LucideIcon } from 'lucide-react'
+import { ArrowRight, Cake, Check, ChevronLeft, ChevronRight, Clock, Coins, CookingPot, Download, ExternalLink, Fish, Gift, Hammer, Heart, Backpack, Landmark, Megaphone, Menu, MessageSquare, Nut, Package, Puzzle, Search, Smartphone, Sprout, Swords, TrendingUp, Truck, Wheat, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation, useParams, useSearchParams } from 'react-router'
 import { ApiError, MOD_UPDATE_URL, api, type Catalog, type FarmerProgress, type Friendship, type InstalledMod, type SaveProgress } from '../api'
@@ -6,6 +6,7 @@ import Brand from '../components/Brand'
 import Filters from '../components/Filters'
 import { STATUS_FILTERS, matches, type StatusFilter } from '../filters'
 import ItemDetail, { type DetailSection } from './ItemDetail'
+import { isInstalledApp, useOpenAppHere } from '../appInstall'
 import BuildingsSection from '../components/BuildingsSection'
 import { buildingStatuses } from '../buildings'
 import FarmingSection from '../components/FarmingSection'
@@ -67,6 +68,7 @@ const DETAIL_SECTIONS: Section[] = ['fish', 'cooking', 'museum', 'friends', 'shi
 function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: Section; itemId?: string }) {
   const { pathname } = useLocation()
   const { farm, status, error } = useLiveFarm(farmId)
+  useOpenAppHere()
   const [catalog, setCatalog] = useState<Catalog | null>(null)
   const [farmerIndex, setFarmerIndex] = useState(0)
   const [flash, setFlash] = useState<Set<string>>(new Set())
@@ -183,6 +185,11 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
             <Link to="/notices" state={{ from: pathname }} className="nav-item side-notices" title={collapsed ? '공지' : undefined}>
               <Megaphone size={16} /><span>공지</span>
             </Link>
+            {!isInstalledApp() && (
+              <Link to="/app" state={{ from: pathname }} className="nav-item side-notices" title={collapsed ? '앱으로 설치' : undefined}>
+                <Smartphone size={16} /><span>앱으로 설치</span>
+              </Link>
+            )}
             <Link to="/feedback" state={{ from: pathname }} className="nav-item side-feedback" title={collapsed ? '피드백 보내기' : undefined}>
               <MessageSquare size={16} /><span>피드백 보내기</span>
             </Link>
