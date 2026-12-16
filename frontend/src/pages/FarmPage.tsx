@@ -27,6 +27,7 @@ import ReplaceKey from '../components/ReplaceKey'
 import { installedVersion, useLatestModVersion } from '../modVersion'
 import { canFillBundleSlot, craftableTimes, fillable, lacksKitchen, ownedCount, type ItemsOwned } from '../owned'
 import ProgressBar from '../components/ProgressBar'
+import FarmCardButton from '../components/FarmCardButton'
 import SendToPc from '../components/SendToPc'
 import SkillsPanel from '../components/SkillsPanel'
 import ShareButton from '../components/ShareButton'
@@ -45,6 +46,8 @@ const SIDEBAR_KEY = 'valleylog.sidebarCollapsed'
 
 const FISH_TAGS: Record<string, string> = { CRAB_POT: '통발', LEGENDARY: '전설' }
 const FLASH_MS = 4000
+/** What the picture of the farm shows, in this order. */
+const CARD_SECTIONS: Section[] = ['fish', 'cooking', 'crafting', 'shipping', 'museum', 'bundles', 'friends', 'monsters']
 
 /** Ids that became completed between two progress states, briefly highlighted on live updates. */
 function newlyDone(previous: SaveProgress | null, next: SaveProgress, farmerIndex: number): Set<string> {
@@ -225,6 +228,19 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
           <div className="header-actions">
             {/* The link leads to the overview, so it is offered there only. */}
             {farm && section === 'overview' && <ShareButton farmId={farm.id} farmName={farmName} />}
+            {progress && farmer && section === 'overview' && (
+              <FarmCardButton data={{
+                farmName,
+                farmerName: progress.farmers.length > 1 ? farmer.name : null,
+                date: progress.date,
+                money: farmer.money,
+                totalMoneyEarned: farmer.totalMoneyEarned,
+                collections: CARD_SECTIONS.flatMap((id) => {
+                  const numbers = counts[id]
+                  return numbers ? [{ label: SECTIONS.find((s) => s.id === id)!.label, done: numbers[0], total: numbers[1] }] : []
+                }),
+              }} />
+            )}
             {progress && progress.farmers.length > 1 && (
               <label className="select">
                 <span className="sr-only">농부 선택</span>
