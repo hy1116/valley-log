@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(git pull --ff-only)",
+      "Bash(./gradlew test -PskipFrontend)",
+      "Bash(./gradlew test -PskipFrontend --tests *)",
+      "Bash(npm run build)",
+      "Bash(npm run lint)",
+      "Bash(dotnet test mod/ValleyLog.Tests)",
+      "Bash(curl -s https://valleylog.hypepia.com/actuator/info)"
+    ]
+  }
+}
