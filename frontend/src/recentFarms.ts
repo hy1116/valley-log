@@ -6,6 +6,8 @@ export interface RecentFarm {
   name: string | null
   /** Made in this browser, rather than only looked at. */
   mine?: boolean
+  /** Had progress from the game when last opened. */
+  linked?: boolean
 }
 
 export function loadRecentFarms(): RecentFarm[] {

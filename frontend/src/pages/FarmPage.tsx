@@ -104,7 +104,7 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
   const farmName = farm?.name ?? progress?.farmName ?? (progress ? '이름 없는 농장' : '새 농장')
 
   useEffect(() => {
-    if (farm) rememberFarm({ id: farm.id, name: farmName })
+    if (farm) rememberFarm({ id: farm.id, name: farmName, linked: farm.progress != null })
   }, [farm, farmName])
 
   useEffect(() => {
@@ -190,7 +190,8 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
             <Link to="/notices" state={{ from: pathname }} className="nav-item side-notices" title={collapsed ? '공지' : undefined}>
               <Megaphone size={16} /><span>공지</span>
             </Link>
-            {!isInstalledApp() && (
+            {/* Before the game is connected it is easily mistaken for installing the mod. */}
+            {progress && !isInstalledApp() && (
               <Link to="/app" state={{ from: pathname }} className="nav-item side-notices" title={collapsed ? '앱으로 설치' : undefined}>
                 <Smartphone size={16} /><span>앱으로 설치</span>
               </Link>

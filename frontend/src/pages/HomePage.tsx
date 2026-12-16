@@ -13,8 +13,9 @@ export default function HomePage() {
   const [working, setWorking] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [recent, setRecent] = useState(loadRecentFarms)
-  const mine = recent.filter((farm) => farm.mine)
-  const others = recent.filter((farm) => !farm.mine)
+  const hasOwn = recent.some((farm) => farm.mine)
+  // The player's own farms come before those only looked at.
+  const [first, ...rest] = [...recent.filter((farm) => farm.mine), ...recent.filter((farm) => !farm.mine)]
   const forget = (id: string) => setRecent(forgetFarm(id))
 
   /** Makes a farm, downloads its mod and opens its dashboard, which waits for the game. */
@@ -72,40 +73,36 @@ export default function HomePage() {
       {error && <p className="alert error">{error}</p>}
 
       <div className="home-grid">
-        {mine.length > 0 && (
+        {first && (
           <section className="card stack">
             <div>
-              <h2 className="title-sm">내 농장</h2>
-              <p className="muted small">이 브라우저에서 만든 농장이에요. 목록에서 지워도 농장은 그대로 있어요.</p>
+              <h2 className="title-sm">농장 이어보기</h2>
+              <p className="muted small">이 브라우저에서 만들거나 열어 본 농장이에요. 목록에서 지워도 농장은 그대로 있어요.</p>
             </div>
-            <Link to={`/farms/${mine[0].id}`} className="btn primary my-farm">
-              <span>{mine[0].name ?? '내 농장'} 대시보드 열기</span> <ArrowRight size={16} />
-            </Link>
-            <FarmList farms={mine} onForget={forget} />
-          </section>
-        )}
-
-        {others.length > 0 && (
-          <section className="card stack">
-            <div>
-              <h2 className="title-sm">최근 본 농장</h2>
-              <p className="muted small">이 브라우저에서 열어 본 농장이에요. 목록에서 지워도 농장은 그대로 있어요.</p>
+            <div className="first-farm">
+              <Link to={`/farms/${first.id}`} className="btn primary">
+                <span>{first.name ?? first.id} 대시보드 열기</span> <ArrowRight size={16} />
+              </Link>
+              <button type="button" className="btn icon" onClick={() => forget(first.id)}
+                aria-label={`${first.name ?? first.id} 목록에서 삭제`} title="목록에서 삭제">
+                <X size={14} />
+              </button>
             </div>
-            <FarmList farms={others} onForget={forget} />
+            {rest.length > 0 && <FarmList farms={rest} onForget={forget} />}
           </section>
         )}
 
         <section className="card stack">
           <div>
-            <h2 className="title-sm">{mine.length > 0 ? '새 농장 만들기' : '시작하기'}</h2>
+            <h2 className="title-sm">{hasOwn ? '새 농장 만들기' : '시작하기'}</h2>
             <p className="muted small">
-              {mine.length > 0
+              {hasOwn
                 ? '다른 세이브를 따로 기록하거나, 연결하기 전에 받은 ZIP을 잃어버렸을 때만 받으세요. 모드 버전만 올리려면 내 농장의 모드 탭에서 업데이트를 받으세요.'
                 : '내 농장 전용 모드를 받아요. 연동 설정이 미리 들어 있고, 받으면 내 대시보드가 바로 열려요.'}
             </p>
           </div>
-          <button type="button" className={`btn${mine.length > 0 ? '' : ' primary'}`} disabled={working} onClick={register}>
-            <Download size={16} /> {working ? '준비 중…' : mine.length > 0 ? '새 농장 모드 다운로드' : '모드 다운로드'}
+          <button type="button" className={`btn${hasOwn ? '' : ' primary'}`} disabled={working} onClick={register}>
+            <Download size={16} /> {working ? '준비 중…' : hasOwn ? '새 농장 모드 다운로드' : '모드 다운로드'}
           </button>
         </section>
       </div>
@@ -114,7 +111,7 @@ export default function HomePage() {
       </p>
       <footer className="muted small home-hint">
         <p>스타듀밸리를 좋아하는 이용자가 만든 비공식 팬 사이트예요. ConcernedApe와 관련이 없고, 게임 이름과 이미지의 권리는 ConcernedApe에 있어요.</p>
-        <p><Link to="/app">앱으로 설치</Link> · <Link to="/privacy">개인정보 처리방침</Link></p>
+        <p>{recent.some((farm) => farm.linked) && <><Link to="/app">앱으로 설치</Link> · </>}<Link to="/privacy">개인정보 처리방침</Link></p>
       </footer>
     </div>
   )
