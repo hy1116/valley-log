@@ -638,8 +638,7 @@ a.bundle-item:hover { background: var(--hover); }
 /* Growth */
 .growth-card { display: flex; flex-direction: column; gap: 0.75rem; min-width: 0; }
 .growth-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 1rem; }
-.growth-table summary { cursor: pointer; }
-.table-scroll { overflow: auto; max-height: 24rem; margin-top: 0.5rem; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.table-scroll { overflow: auto; max-height: 24rem; border: 1px solid var(--border); border-radius: var(--radius-sm); }
 .growth-table table { border-collapse: collapse; width: 100%; white-space: nowrap; font-size: 0.857rem; font-variant-numeric: tabular-nums; }
 .growth-table th, .growth-table td { padding: 0.35rem 0.7rem; text-align: right; font-weight: 400; border-bottom: 1px solid var(--border); }
 .growth-table th:first-child { text-align: left; }

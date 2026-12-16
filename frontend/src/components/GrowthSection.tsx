@@ -118,11 +118,11 @@ function HeartsGrowth({ days, from, to, farmer }: ChartsProps & { farmer: Farmer
   )
 }
 
-/** The charts' numbers, for those who cannot use the charts. */
+/** Every recorded number by day, latest first. */
 function DayTable({ days }: { days: GrowthDay[] }) {
   return (
-    <details className="growth-table">
-      <summary className="muted small">숫자를 표로 보기</summary>
+    <div className="card growth-card growth-table">
+      <h3 className="title-sm">날짜별 기록</h3>
       <div className="table-scroll">
         <table>
           <thead>
@@ -149,7 +149,7 @@ function DayTable({ days }: { days: GrowthDay[] }) {
           </tbody>
         </table>
       </div>
-    </details>
+    </div>
   )
 }
 
