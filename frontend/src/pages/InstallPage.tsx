@@ -46,6 +46,7 @@ export default function InstallPage() {
         <Step number={2} title="Valley Log 모드 받기">
           <p>게임이 있는 PC에서 <Link to="/">홈</Link>을 열고 <strong>모드 다운로드</strong>를 누르세요. 내 농장 전용 설정이 들어 있어서 따로 입력할 것이 없어요.</p>
           <p className="muted small">ZIP에는 내 농장 열쇠가 들어 있으니 다른 사람과 공유하지 마세요. 이미 보냈다면 농장의 모드 탭에서 열쇠를 새로 발급할 수 있어요.</p>
+          <p className="muted small">받은 지 30일 안에 게임과 연결해 주세요. 그때까지 연결하지 않은 농장은 자동으로 지워져서 모드를 다시 받아야 해요.</p>
         </Step>
 
         <Step number={3} title="Mods 폴더에 넣기">

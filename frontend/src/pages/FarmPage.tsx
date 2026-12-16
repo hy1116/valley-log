@@ -125,7 +125,7 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
       <div className="center-page">
         <div className="card narrow">
           <h1 className="title-sm">농장을 찾을 수 없어요</h1>
-          <p className="muted">주소의 농장 ID를 확인해 주세요.</p>
+          <p className="muted">주소의 농장 ID를 확인해 주세요. 모드를 받고 30일 동안 게임과 연결하지 않은 농장은 자동으로 지워져요.</p>
           <Link to="/" className="btn">처음으로</Link>
         </div>
       </div>

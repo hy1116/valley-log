@@ -12,6 +12,7 @@ export default function InstallSteps() {
         <li>SMAPI로 게임을 켜고 <strong>세이브 열기</strong></li>
         <li>게임에 <strong>“Valley Log 연결됨”</strong> 알림이 뜨면 완료</li>
       </ol>
+      <p className="muted small">받은 지 30일 안에 연결해 주세요. 그때까지 연결하지 않은 농장은 자동으로 지워져요.</p>
       <Link to="/install" className="small install-link">설치 가이드 자세히 보기</Link>
     </div>
   )

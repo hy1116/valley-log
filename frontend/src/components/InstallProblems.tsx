@@ -30,7 +30,7 @@ export default function InstallProblems() {
         </Problem>
         <Problem question="“토큰이 거부됐어요”라고 떠요">
           <p>농장 열쇠를 새로 발급했다면 <code>config.json</code>의 IngestToken을 새 열쇠로 바꿔 주세요.</p>
-          <p>그런 적이 없다면 모드의 설정이 맞지 않아요. 홈에서 모드를 새로 받아 ValleyLog 폴더를 통째로 바꿔 주세요. 새 농장으로 시작하니 대시보드 주소도 바뀌어요.</p>
+          <p>그런 적이 없다면 모드를 받고 30일 넘게 연결하지 않아 농장이 지워졌거나, 모드의 설정이 맞지 않는 거예요. 홈에서 모드를 새로 받아 ValleyLog 폴더를 통째로 바꿔 주세요. 새 농장으로 시작하니 대시보드 주소도 바뀌어요.</p>
         </Problem>
         <Problem question="멀티플레이에서는 누가 설치하나요?">
           <p>농장 주인(호스트)만 설치하면 모든 농부의 진행도가 함께 나와요. 손님으로 참여한 쪽에서는 보내지 않아요.</p>
