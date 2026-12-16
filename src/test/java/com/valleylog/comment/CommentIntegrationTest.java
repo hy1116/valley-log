@@ -2,6 +2,10 @@ package com.valleylog.comment;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.Map;
+import java.util.UUID;
+
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -9,10 +13,13 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
 import com.valleylog.TestcontainersConfiguration;
+import com.valleylog.farm.FarmOwners;
+import com.valleylog.farm.FarmService;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -24,10 +31,21 @@ class CommentIntegrationTest {
 
     @Autowired MockMvcTester mvc;
     @Autowired JsonMapper json;
+    @Autowired JdbcClient jdbc;
+    @Autowired FarmService farms;
+    @Autowired FarmOwners owners;
+
+    private UUID mint;
+
+    @BeforeEach
+    void farm() {
+        mint = farms.create(null).farmId();
+        jdbc.sql("UPDATE farms SET snapshot = '{\"farmName\": \"Mint\"}' WHERE id = ?").param(mint).update();
+    }
 
     @Test
     void postsListsAndDeletesComments() {
-        MvcTestResult created = post("/api/comments/fish/159", "Hana", "  비 오는 여름날 부두 끝에서 잡았어요  ", "10.0.0.1");
+        MvcTestResult created = post("/api/comments/fish/159", mint, "  비 오는 여름날 부두 끝에서 잡았어요  ", "10.0.0.1");
         assertThat(created).hasStatus(HttpStatus.CREATED);
         JsonNode body = json.readTree(created.getResponse().getContentAsByteArray());
         String id = body.get("comment").get("id").asString();
@@ -36,7 +54,7 @@ class CommentIntegrationTest {
         assertThat(mvc.get().uri("/api/comments/fish/159"))
                 .hasStatusOk()
                 .bodyJson()
-                .hasPathSatisfying("$[0].author", v -> v.assertThat().isEqualTo("Hana"))
+                .hasPathSatisfying("$[0].author", v -> v.assertThat().isEqualTo("Mint"))
                 .hasPathSatisfying("$[0].body", v -> v.assertThat().isEqualTo("비 오는 여름날 부두 끝에서 잡았어요"))
                 .doesNotHavePath("$[0].deleteTokenHash");
         assertThat(mvc.get().uri("/api/comments/fish/128")).bodyJson()
@@ -55,26 +73,48 @@ class CommentIntegrationTest {
         assertThat(mvc.get().uri("/api/comments/fish/not-a-fish")).hasStatus(HttpStatus.NOT_FOUND);
         assertThat(mvc.get().uri("/api/comments/weapons/1")).hasStatus(HttpStatus.NOT_FOUND);
         assertThat(mvc.get().uri("/api/comments/items/24")).as("name tables have no pages").hasStatus(HttpStatus.NOT_FOUND);
-        assertThat(post("/api/comments/fish/not-a-fish", "Hana", "hi", "10.0.0.2")).hasStatus(HttpStatus.NOT_FOUND);
-        assertThat(post("/api/comments/fish/128", " ", "hi", "10.0.0.2")).hasStatus(HttpStatus.BAD_REQUEST);
-        assertThat(post("/api/comments/fish/128", "Hana", "x".repeat(1001), "10.0.0.2")).hasStatus(HttpStatus.BAD_REQUEST);
+        assertThat(post("/api/comments/fish/not-a-fish", mint, "hi", "10.0.0.2")).hasStatus(HttpStatus.NOT_FOUND);
+        assertThat(post("/api/comments/fish/128", mint, " ", "10.0.0.2")).hasStatus(HttpStatus.BAD_REQUEST);
+        assertThat(post("/api/comments/fish/128", mint, "x".repeat(1001), "10.0.0.2")).hasStatus(HttpStatus.BAD_REQUEST);
     }
 
     @Test
     void limitsPostsPerClient() {
         for (int i = 0; i < CommentRateLimiter.MAX_PER_WINDOW; i++) {
-            assertThat(post("/api/comments/cooking/223", "Joon", "comment " + i, "10.0.0.3")).hasStatus(HttpStatus.CREATED);
+            assertThat(post("/api/comments/cooking/223", mint, "comment " + i, "10.0.0.3")).hasStatus(HttpStatus.CREATED);
         }
-        assertThat(post("/api/comments/cooking/223", "Joon", "one more", "10.0.0.3")).hasStatus(HttpStatus.TOO_MANY_REQUESTS);
+        assertThat(post("/api/comments/cooking/223", mint, "one more", "10.0.0.3")).hasStatus(HttpStatus.TOO_MANY_REQUESTS);
     }
 
-    private MvcTestResult post(String uri, String author, String body, String clientIp) {
-        String content = json.writeValueAsString(java.util.Map.of("author", author, "body", body));
-        return mvc.post().uri(uri)
-                .with(request -> {
-                    request.setRemoteAddr(clientIp);
-                    return request;
+    @Test
+    void onlyOwnersOfPlayedFarmsWrite() {
+        UUID other = farms.create("Other").farmId();
+        String uri = "/api/comments/fish/129";
+        assertThat(post(uri, mint, null, "hi", "10.0.0.4")).hasStatus(HttpStatus.FORBIDDEN);
+        assertThat(post(uri, mint, "wrong", "hi", "10.0.0.4")).hasStatus(HttpStatus.FORBIDDEN);
+        assertThat(post(uri, mint, owners.add(other), "hi", "10.0.0.4")).as("another farm's").hasStatus(HttpStatus.FORBIDDEN);
+        assertThat(post(uri, other, "hi", "10.0.0.4")).as("no data yet").hasStatus(HttpStatus.CONFLICT);
+        assertThat(mvc.get().uri(uri)).bodyJson().hasPathSatisfying("$.length()", v -> v.assertThat().isEqualTo(0));
+
+        String longName = "농".repeat(100);
+        jdbc.sql("UPDATE farms SET snapshot = jsonb_build_object('farmName', ?::text) WHERE id = ?").params(longName, mint).update();
+        assertThat(post(uri, mint, "hi", "10.0.0.4")).hasStatus(HttpStatus.CREATED);
+        assertThat(mvc.get().uri(uri)).bodyJson()
+                .hasPathSatisfying("$[0].author", v -> v.assertThat().isEqualTo(longName))
+                .doesNotHavePath("$[0].farmId");
+    }
+
+    private MvcTestResult post(String uri, UUID farm, String body, String clientIp) {
+        return post(uri, farm, owners.add(farm), body, clientIp);
+    }
+
+    private MvcTestResult post(String uri, UUID farm, String ownerToken, String body, String clientIp) {
+        var request = mvc.post().uri(uri)
+                .with(r -> {
+                    r.setRemoteAddr(clientIp);
+                    return r;
                 })
-                .contentType(MediaType.APPLICATION_JSON).content(content).exchange();
+                .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("farmId", farm, "body", body)));
+        return (ownerToken == null ? request : request.header(FarmOwners.TOKEN_HEADER, ownerToken)).exchange();
     }
 }

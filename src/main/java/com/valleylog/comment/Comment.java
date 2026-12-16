@@ -22,7 +22,8 @@ public class Comment {
     @Column(name = "item_id", nullable = false, length = 64)
     private String itemId;
 
-    @Column(nullable = false, length = 30)
+    /** 댓글을 쓸 때의 농장 이름. 농장 주인만 쓸 수 있게 되기 전의 댓글은 닉네임이다. */
+    @Column(nullable = false, length = 100)
     private String author;
 
     @Column(nullable = false, length = 1000)

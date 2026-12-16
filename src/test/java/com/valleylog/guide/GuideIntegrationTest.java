@@ -9,10 +9,13 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
 import com.valleylog.TestcontainersConfiguration;
+import com.valleylog.farm.FarmOwners;
+import com.valleylog.farm.FarmService;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -24,6 +27,9 @@ class GuideIntegrationTest {
 
     @Autowired MockMvcTester mvc;
     @Autowired JsonMapper json;
+    @Autowired JdbcClient jdbc;
+    @Autowired FarmService farms;
+    @Autowired FarmOwners owners;
 
     @Test
     void writesSearchesEditsAndDeletesGuides() {
@@ -45,9 +51,12 @@ class GuideIntegrationTest {
         assertThat(mvc.get().uri("/api/guides").param("q", "통나무").param("category", "farming")).bodyJson()
                 .hasPathSatisfying("$.total", v -> v.assertThat().isEqualTo(0));
 
+        var farm = farms.create("Mint").farmId();
+        jdbc.sql("UPDATE farms SET snapshot = '{}' WHERE id = ?").param(farm).update();
         assertThat(mvc.post().uri("/api/comments/guides/{id}", id).contentType(MediaType.APPLICATION_JSON)
+                .header(FarmOwners.TOKEN_HEADER, owners.add(farm))
                 .with(r -> { r.setRemoteAddr("10.0.1.2"); return r; })
-                .content("{\"author\": \"Joon\", \"body\": \"고마워요\"}")).hasStatus(HttpStatus.CREATED);
+                .content("{\"farmId\": \"" + farm + "\", \"body\": \"고마워요\"}")).hasStatus(HttpStatus.CREATED);
         assertThat(mvc.get().uri("/api/guides").param("q", "통나무")).bodyJson()
                 .hasPathSatisfying("$.items[0].comments", v -> v.assertThat().isEqualTo(1));
 

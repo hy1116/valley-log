@@ -10,6 +10,7 @@ import com.valleylog.comment.CommentNotFoundException;
 import com.valleylog.comment.CommentRateLimitedException;
 import com.valleylog.farm.FarmNotFoundException;
 import com.valleylog.farm.FarmRateLimitedException;
+import com.valleylog.farm.FarmWithoutDataException;
 import com.valleylog.guestbook.GuestbookClosedException;
 import com.valleylog.guestbook.GuestbookEntryNotFoundException;
 import com.valleylog.guide.GuideForbiddenException;
@@ -88,6 +89,11 @@ class ApiExceptionHandler {
     @ExceptionHandler(NotFarmOwnerException.class)
     ProblemDetail notFarmOwner(NotFarmOwnerException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, e.getMessage());
+    }
+
+    @ExceptionHandler(FarmWithoutDataException.class)
+    ProblemDetail farmWithoutData(FarmWithoutDataException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
     }
 
     @ExceptionHandler(InvalidGoalException.class)

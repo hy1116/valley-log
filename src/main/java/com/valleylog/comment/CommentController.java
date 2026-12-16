@@ -18,16 +18,19 @@ import com.valleylog.AccessLog;
 import com.valleylog.ClientAddress;
 import com.valleylog.comment.CommentService.CommentView;
 import com.valleylog.comment.CommentService.CreatedComment;
+import com.valleylog.farm.FarmOwners;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 /**
  * 모든 농장이 함께 보는 댓글. 카탈로그 항목({@code itemType}은 "fish", "museum", "cooking", "villagers", "shipping", "crafting",
  * "bundleItems")과 공략("guides", 공략 id별)에 달린다.
- * 누구나 쓸 수 있고, 쓸 때 돌려준 토큰이 있어야만 지울 수 있다.
+ * 누구나 읽을 수 있고, {@link FarmOwners 농장 주인}으로 확인된 브라우저만 그 농장의 이름으로 쓸 수 있다. 쓸 때 돌려준 토큰이
+ * 있어야만 지울 수 있다.
  */
 @RestController
 @RequestMapping("/api/comments")
@@ -43,7 +46,7 @@ public class CommentController {
         this.accessLog = accessLog;
     }
 
-    public record NewComment(@NotBlank @Size(max = 30) String author, @NotBlank @Size(max = 1000) String body) {}
+    public record NewComment(@NotNull UUID farmId, @NotBlank @Size(max = 1000) String body) {}
 
     @GetMapping("/{itemType}/{itemId}")
     public List<CommentView> list(@PathVariable String itemType, @PathVariable String itemId) {
@@ -53,9 +56,12 @@ public class CommentController {
     @PostMapping("/{itemType}/{itemId}")
     @ResponseStatus(HttpStatus.CREATED)
     public CreatedComment create(@PathVariable String itemType, @PathVariable String itemId,
-                                 @Valid @RequestBody NewComment comment, HttpServletRequest request) {
-        CreatedComment created = service.create(itemType, itemId, comment.author(), comment.body(), ClientAddress.of(request));
-        accessLog.record(AccessLog.Kind.COMMENT_CREATED, null, request, created.comment().id().toString());
+                                 @Valid @RequestBody NewComment comment,
+                                 @RequestHeader(name = FarmOwners.TOKEN_HEADER, required = false) String ownerToken,
+                                 HttpServletRequest request) {
+        CreatedComment created = service.create(itemType, itemId, comment.farmId(), ownerToken, comment.body(),
+                ClientAddress.of(request));
+        accessLog.record(AccessLog.Kind.COMMENT_CREATED, comment.farmId(), request, created.comment().id().toString());
         return created;
     }
 

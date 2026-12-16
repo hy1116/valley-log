@@ -26,7 +26,7 @@ export default function ClaimOwner({ farmId }: { farmId: string }) {
     <details className="details card">
       <summary>농장 주인인가요?</summary>
       <form className="stack-sm details-body" onSubmit={claim}>
-        <p className="muted small">농장 열쇠로 한 번만 확인하면 이 브라우저에서 목표를 정하고 방명록을 관리할 수 있어요. 열쇠는 브라우저에 저장하지 않아요.</p>
+        <p className="muted small">농장 열쇠로 한 번만 확인하면 이 브라우저에서 댓글을 쓰고, 목표를 정하고, 방명록을 관리할 수 있어요. 열쇠는 브라우저에 저장하지 않아요.</p>
         <label className="field">
           <span className="small">농장 열쇠 <span className="muted">(Mods/ValleyLog/config.json의 IngestToken 값)</span></span>
           <input type="password" value={key} autoComplete="off" spellCheck={false} placeholder="vl_…" onChange={(e) => setKey(e.target.value)} />

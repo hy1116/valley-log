@@ -79,6 +79,7 @@ export type CommentItemType = 'fish' | 'museum' | 'cooking' | 'villagers' | 'shi
 
 export interface Comment {
   id: string
+  /** 쓸 때의 농장 이름. 예전 댓글은 닉네임이다. */
   author: string
   body: string
   createdAt: string
@@ -626,7 +627,7 @@ export const api = {
     if (!response.ok) throw new ApiError(response.status, response.statusText)
   },
 
-  /** 농장 열쇠를 방명록과 목표만 관리하는 주인 토큰으로 바꿔 준다. */
+  /** 농장 열쇠를 방명록과 목표를 관리하고 댓글을 쓰는 주인 토큰으로 바꿔 준다. */
   addOwner: (farmId: string, key: string) =>
     request<{ ownerToken: string }>(`/api/ingest/owner?farmId=${encodeURIComponent(farmId)}`, {
       method: 'POST',
@@ -666,12 +667,12 @@ export const api = {
   getComments: (type: CommentItemType, itemId: string) =>
     request<Comment[]>(`/api/comments/${type}/${encodeURIComponent(itemId)}`),
 
-  /** 댓글과, 나중에 지울 때 필요한 토큰을 돌려준다. */
-  postComment: (type: CommentItemType, itemId: string, author: string, body: string) =>
+  /** 농장의 이름으로 쓴다. 댓글과, 나중에 지울 때 필요한 토큰을 돌려준다. */
+  postComment: (type: CommentItemType, itemId: string, farmId: string, ownerToken: string, body: string) =>
     request<{ comment: Comment; deleteToken: string }>(`/api/comments/${type}/${encodeURIComponent(itemId)}`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ author, body }),
+      headers: { 'Content-Type': 'application/json', 'X-Farm-Owner': ownerToken },
+      body: JSON.stringify({ farmId, body }),
     }),
 
   deleteComment: async (id: string, deleteToken: string) => {

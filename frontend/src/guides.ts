@@ -1,4 +1,4 @@
-/** 댓글이나 공략에 마지막으로 쓴 닉네임. 다음에 입력칸을 미리 채운다. */
+/** 방명록이나 공략에 마지막으로 쓴 닉네임. 다음에 입력칸을 미리 채운다. */
 export const AUTHOR_KEY = 'valleylog.commentAuthor'
 
 const TOKENS_KEY = 'valleylog.guideTokens'

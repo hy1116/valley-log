@@ -12,6 +12,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.valleylog.SecretTokens;
 import com.valleylog.catalog.GameCatalog;
+import com.valleylog.farm.FarmOwners;
+import com.valleylog.farm.FarmRepository;
+import com.valleylog.farm.FarmWithoutDataException;
 import com.valleylog.guide.GuideRepository;
 
 @Service
@@ -31,12 +34,16 @@ public class CommentService {
     private final CommentRateLimiter rateLimiter;
     private final Clock clock;
     private final GuideRepository guides;
+    private final FarmOwners owners;
+    private final FarmRepository farms;
 
     public CommentService(CommentRepository comments, GameCatalog catalog, CommentRateLimiter rateLimiter, Clock clock,
-                          GuideRepository guides) {
+                          GuideRepository guides, FarmOwners owners, FarmRepository farms) {
         this.comments = comments;
         this.catalog = catalog;
         this.guides = guides;
+        this.owners = owners;
+        this.farms = farms;
         this.rateLimiter = rateLimiter;
         this.clock = clock;
     }
@@ -57,9 +64,12 @@ public class CommentService {
                 .stream().map(CommentView::of).toList();
     }
 
+    /** 농장 주인만 쓸 수 있다. 이름은 브라우저가 보내지 않고 농장에서 가져와서 다른 농장인 척할 수 없다. */
     @Transactional
-    public CreatedComment create(String itemType, String itemId, String author, String body, String client) {
+    public CreatedComment create(String itemType, String itemId, UUID farmId, String ownerToken, String body, String client) {
         requireItem(itemType, itemId);
+        owners.require(farmId, ownerToken);
+        String author = farms.findNameIfPlayed(farmId).orElseThrow(FarmWithoutDataException::new);
         if (!rateLimiter.tryAcquire(client)) {
             throw new CommentRateLimitedException();
         }

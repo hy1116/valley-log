@@ -34,6 +34,7 @@ import com.nimbusds.jwt.SignedJWT;
 import com.sun.net.httpserver.HttpServer;
 import com.valleylog.ApiTraffic;
 import com.valleylog.TestcontainersConfiguration;
+import com.valleylog.farm.FarmOwners;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -52,6 +53,7 @@ class AdminIntegrationTest {
     @Autowired JdbcClient jdbc;
     @Autowired JsonMapper json;
     @Autowired ApiTraffic traffic;
+    @Autowired FarmOwners owners;
 
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) {
@@ -186,8 +188,10 @@ class AdminIntegrationTest {
                 .query(String.class).list()).containsExactly("KEY_REPLACED", "FARM_DELETED");
 
         String guide = post("/api/guides", "{\"category\":\"general\",\"title\":\"t\",\"author\":\"a\",\"body\":\"b\"}").get("guide").get("id").asString();
-        post("/api/comments/guides/" + guide, "{\"author\":\"a\",\"body\":\"on the guide\"}");
-        String comment = post("/api/comments/fish/128", "{\"author\":\"a\",\"body\":\"on the fish\"}").get("comment").get("id").asString();
+        UUID writer = UUID.fromString(post("/api/farms", "{\"name\":\"Moon\"}").get("farmId").asString());
+        jdbc.sql("UPDATE farms SET snapshot = '{}' WHERE id = ?").param(writer).update();
+        comment("guides/" + guide, writer);
+        String comment = comment("fish/128", writer);
         assertThat(get(HOST, "/api/admin/comments", owner())).bodyJson()
                 .hasPathSatisfying("$.items[0].itemName", v -> v.assertThat().isEqualTo("복어"))
                 .hasPathSatisfying("$.items[1].itemName", v -> v.assertThat().isEqualTo("t"));
@@ -207,6 +211,14 @@ class AdminIntegrationTest {
                 .hasPathSatisfying("$.items[0].farmName", v -> v.assertThat().isEqualTo("Mint"));
         assertThat(change(HttpMethod.DELETE, "/api/admin/guestbook/" + entry, site, owner())).hasStatus(HttpStatus.NO_CONTENT);
         assertThat(change(HttpMethod.DELETE, "/api/admin/guestbook/" + entry, site, owner())).hasStatus(HttpStatus.NOT_FOUND);
+    }
+
+    private String comment(String item, UUID farm) {
+        var result = mvc.post().uri("/api/comments/" + item).contentType(MediaType.APPLICATION_JSON)
+                .header(FarmOwners.TOKEN_HEADER, owners.add(farm))
+                .content("{\"farmId\":\"" + farm + "\",\"body\":\"hi\"}").exchange();
+        assertThat(result).hasStatus(HttpStatus.CREATED);
+        return json.readTree(result.getResponse().getContentAsByteArray()).get("comment").get("id").asString();
     }
 
     private MvcTestResult replaceKey(String farm, String key) {
