@@ -1,3 +1,5 @@
+using StardewModdingAPI.Utilities;
+
 namespace ValleyLog
 {
     /// <summary>config.json에 저장되는 모드 설정. 내려받은 모드에는 웹사이트가 값을 채워 둔다.</summary>
@@ -29,5 +31,11 @@ namespace ValleyLog
 
         /// <summary>플레이 중 변경을 확인하는 간격(초). 바뀌지 않은 상태는 다시 보내지 않는다.</summary>
         public int SyncIntervalSeconds { get; set; } = 5;
+
+        /// <summary>농장 대시보드를 브라우저로 여는 키. "None"으로 바꾸면 끈다.</summary>
+        public KeybindList OpenDashboardKey { get; set; } = KeybindList.Parse("F8");
+
+        /// <summary>대시보드를 열지 이미 물어봤는지. 처음 연결됐을 때 한 번만 묻는다.</summary>
+        public bool AskedToOpenDashboard { get; set; }
     }
 }

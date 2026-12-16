@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.Globalization;
+using System.Threading.Tasks;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewValley;
@@ -17,9 +19,13 @@ namespace ValleyLog
     {
         private ModConfig config = new();
         private Synchronizer? synchronizer;
+        private SyncClient? client;
         private readonly ConcurrentQueue<SyncResult> results = new();
         private int secondsUntilCheck;
         private bool announcedConnection;
+        /// <summary>이 세이브가 연결된 뒤 대시보드를 열지 물을 차례다.</summary>
+        private bool readyToAsk;
+        private volatile bool openingDashboard;
         private bool warnedFarmhand;
         private bool warnedOtherSave;
 
@@ -35,8 +41,14 @@ namespace ValleyLog
             {
                 warnedFarmhand = false;
                 warnedOtherSave = false;
+                readyToAsk = false;
             };
             helper.Events.GameLoop.OneSecondUpdateTicked += OnOneSecondUpdateTicked;
+            helper.Events.Input.ButtonsChanged += (_, _) =>
+            {
+                if (config.OpenDashboardKey.JustPressed() && !IsTyping())
+                    OpenDashboard();
+            };
 
             helper.ConsoleCommands.Add("valleylog_sync", "Sends the current farm state to Valley Log now.", (_, _) =>
             {
@@ -65,7 +77,8 @@ namespace ValleyLog
 
             try
             {
-                var sync = new Synchronizer(new SyncClient(config.ServerUrl, config.IngestToken.Trim()));
+                client = new SyncClient(config.ServerUrl, config.IngestToken.Trim());
+                var sync = new Synchronizer(client);
                 sync.Completed += results.Enqueue; // 게임 스레드에서 처리한다
                 LogIdentity(LogLevel.Info);
                 return sync;
@@ -81,6 +94,7 @@ namespace ValleyLog
         {
             while (results.TryDequeue(out SyncResult? result))
                 Report(result);
+            AskToOpenDashboard();
 
             if (--secondsUntilCheck <= 0)
             {
@@ -166,10 +180,11 @@ namespace ValleyLog
             if (result.Success)
             {
                 Monitor.Log(result.Message, LogLevel.Trace);
+                readyToAsk = Context.IsWorldReady;
                 if (!announcedConnection)
                 {
                     announcedConnection = true;
-                    Game1.addHUDMessage(new HUDMessage(Helper.Translation.Get("hud.connected").ToString(), HUDMessage.newQuest_type));
+                    Game1.addHUDMessage(new HUDMessage(ConnectedMessage(), HUDMessage.newQuest_type));
                 }
                 return;
             }
@@ -187,6 +202,81 @@ namespace ValleyLog
                     Monitor.Log($"{result.Message} Will retry.", LogLevel.Debug);
                     break;
             }
+        }
+
+        private string ConnectedMessage()
+        {
+            return config.OpenDashboardKey.IsBound && DashboardUrl.Build(config.ServerUrl, config.FarmId) != null
+                ? Helper.Translation.Get("hud.connected-key", new { key = config.OpenDashboardKey.ToString() }).ToString()
+                : Helper.Translation.Get("hud.connected").ToString();
+        }
+
+        /// <summary>처음 연결됐을 때 한 번만 묻는다. 이벤트, 메뉴, 낚시 등이 끝나서 움직일 수 있을 때까지 기다린다.</summary>
+        private void AskToOpenDashboard()
+        {
+            if (!readyToAsk || config.AskedToOpenDashboard || !Context.CanPlayerMove
+                || DashboardUrl.Build(config.ServerUrl, config.FarmId) == null)
+                return;
+            RememberAsked();
+            GameLocation location = Game1.currentLocation;
+            location.createQuestionDialogue(Helper.Translation.Get("ask.open-dashboard").ToString(), location.createYesNoResponses(),
+                (_, answer) =>
+                {
+                    if (answer == "Yes")
+                        OpenDashboard();
+                });
+        }
+
+        private void RememberAsked()
+        {
+            if (config.AskedToOpenDashboard)
+                return;
+            config.AskedToOpenDashboard = true;
+            Helper.WriteConfig(config);
+        }
+
+        /// <summary>채팅이나 이름 칸처럼 글자를 입력하는 중.</summary>
+        private static bool IsTyping()
+        {
+            return Game1.keyboardDispatcher?.Subscriber?.Selected == true || Game1.chatBox?.isActive() == true;
+        }
+
+        /// <summary>
+        /// 기본 브라우저로 대시보드를 연다. 가능하면 그 브라우저를 주인으로 확인하는 코드를 붙인다.
+        /// 서버와 브라우저를 기다리는 동안 게임이 멈추지 않도록 백그라운드에서 한다.
+        /// </summary>
+        private void OpenDashboard()
+        {
+            string? plainUrl = DashboardUrl.Build(config.ServerUrl, config.FarmId);
+            if (plainUrl == null)
+            {
+                Monitor.Log("No dashboard to open: ServerUrl or FarmId is missing in config.json. Download the mod from the Valley Log website.", LogLevel.Warn);
+                if (Context.IsWorldReady)
+                    Game1.addHUDMessage(new HUDMessage(Helper.Translation.Get("hud.no-farm").ToString(), HUDMessage.error_type));
+                return;
+            }
+            if (openingDashboard)
+                return;
+            openingDashboard = true;
+            RememberAsked(); // 스스로 열었으면 물어볼 필요가 없다
+            Task.Run(async () =>
+            {
+                try
+                {
+                    string? code = client == null ? null : await client.GetOwnerCodeAsync().ConfigureAwait(false);
+                    string url = DashboardUrl.Build(config.ServerUrl, config.FarmId, code) ?? plainUrl;
+                    Process.Start(new ProcessStartInfo(url) { UseShellExecute = true })?.Dispose();
+                }
+                catch (Exception e)
+                {
+                    // 코드는 비밀이라 로그에는 코드 없는 주소만 남긴다.
+                    Monitor.Log($"Could not open the browser ({e.GetType().Name}). Open this address yourself: {plainUrl}", LogLevel.Warn);
+                }
+                finally
+                {
+                    openingDashboard = false;
+                }
+            });
         }
 
         /// <summary>플레이어가 농장을 찾을 수 있도록 설치 ID와 대시보드 링크를 출력한다.</summary>

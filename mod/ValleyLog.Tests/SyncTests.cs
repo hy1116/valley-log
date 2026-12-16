@@ -244,6 +244,37 @@ namespace ValleyLog.Tests
             Assert.Throws<ArgumentException>(() => new SyncClient(url, "vl_abc"));
         }
 
+        [Fact]
+        public async Task GetsOwnerCodeWithTheToken()
+        {
+            HttpRequestMessage? seen = null;
+            var client = new SyncClient("https://example.test", "vl_abc", new StubHandler(req =>
+            {
+                seen = req;
+                return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{\"code\":\"abc-_1\"}") };
+            }));
+
+            Assert.Equal("abc-_1", await client.GetOwnerCodeAsync());
+            Assert.Equal(HttpMethod.Post, seen!.Method);
+            Assert.Equal("https://example.test/api/ingest/owner-code", seen.RequestUri!.ToString());
+            Assert.Equal("Bearer vl_abc", seen.Headers.Authorization!.ToString());
+        }
+
+        [Fact]
+        public async Task OwnerCodeIsOptional()
+        {
+            Func<HttpRequestMessage, HttpResponseMessage>[] failures =
+            {
+                _ => new HttpResponseMessage(HttpStatusCode.NotFound), // 코드를 모르는 서버
+                _ => new HttpResponseMessage(HttpStatusCode.Unauthorized),
+                _ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("<html>") },
+                _ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{}") },
+                _ => throw new HttpRequestException("down"),
+            };
+            foreach (var failure in failures)
+                Assert.Null(await new SyncClient("https://example.test", "vl_abc", new StubHandler(failure)).GetOwnerCodeAsync());
+        }
+
         /// <summary>VALLEYLOG_IT_URL과 VALLEYLOG_IT_TOKEN이 설정되면 실제 서버를 상대로 실행한다.</summary>
         [Fact]
         public async Task LiveServerAcceptsSnapshot()
@@ -263,6 +294,32 @@ namespace ValleyLog.Tests
 
             protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
                 => Task.FromResult(respond(request));
+        }
+    }
+
+    public class DashboardUrlTests
+    {
+        private const string Farm = "0b5cbd6e-3a52-4a41-9d0a-6a52f1c9a001";
+
+        [Fact]
+        public void PutsTheCodeBehindTheHash()
+        {
+            Assert.Equal($"https://example.test/farms/{Farm}", DashboardUrl.Build("https://example.test", Farm));
+            Assert.Equal($"https://example.test/farms/{Farm}", DashboardUrl.Build(" https://example.test/ ", $" {Farm} ", ""));
+            Assert.Equal($"https://example.test/farms/{Farm}#owner=a-_1", DashboardUrl.Build("https://example.test", Farm, "a-_1"));
+        }
+
+        [Theory]
+        [InlineData("https://example.test", "")]
+        [InlineData("https://example.test", null)]
+        [InlineData("https://example.test", "../admin")]
+        [InlineData("", Farm)]
+        [InlineData(null, Farm)]
+        [InlineData("file:///C:/Windows", Farm)]
+        [InlineData("calc.exe", Farm)]
+        public void OpensOnlyFarmsOnTheWeb(string? server, string? farm)
+        {
+            Assert.Null(DashboardUrl.Build(server, farm));
         }
     }
 

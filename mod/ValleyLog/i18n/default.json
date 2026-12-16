@@ -1,5 +1,8 @@
 {
   "hud.connected": "Valley Log connected",
+  "hud.connected-key": "Valley Log connected: press {{key}} to open your dashboard",
+  "hud.no-farm": "Valley Log: this mod has no farm yet. Download it from the website",
+  "ask.open-dashboard": "Valley Log is connected. Open your farm's dashboard in the browser?",
   "hud.unauthorized": "Valley Log: the token was rejected",
   "hud.other-save": "Valley Log: this save is not linked to your farm, so it is not synced"
 }

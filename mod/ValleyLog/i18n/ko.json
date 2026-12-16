@@ -1,5 +1,8 @@
 {
   "hud.connected": "Valley Log 연결됨",
+  "hud.connected-key": "Valley Log 연결됨: {{key}} 키로 대시보드 열기",
+  "hud.no-farm": "Valley Log: 연결된 농장이 없어요. 웹사이트에서 모드를 받아 주세요",
+  "ask.open-dashboard": "Valley Log에 연결됐어요. 브라우저에서 내 농장 대시보드를 열까요?",
   "hud.unauthorized": "Valley Log: 토큰이 거부됐어요",
   "hud.other-save": "Valley Log: 연결된 세이브가 아니라서 동기화하지 않아요"
 }

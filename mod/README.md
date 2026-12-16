@@ -11,6 +11,16 @@ SMAPI mod list to the Valley Log server while you play. Only the host sends data
 
 On startup the SMAPI console shows the install ID of this download and the dashboard link.
 
+## Opening the dashboard
+
+**F8** opens the farm's dashboard in the default browser (`OpenDashboardKey` in `config.json`: any SMAPI keybind,
+`None` turns it off). It does nothing while typing, e.g. in the chat. The first time the game connects, the mod also asks
+once whether to open it (`AskedToOpenDashboard`).
+
+The mod asks the server for a single-use code (`POST /api/ingest/owner-code`, valid for 5 minutes) and puts it behind the
+`#` of the address, so that browser becomes an owner of the farm without entering the key. Without a code (offline,
+older server) the dashboard opens all the same.
+
 ## One save per farm
 
 The first save that syncs is linked to the farm (`SaveId` in `config.json`). Other saves loaded later are
@@ -70,7 +80,8 @@ Copy the mod folder into `Mods`, run the game once to create `config.json`, then
   "InstallId": "",
   "SaveId": "",
   "ShareModList": true,
-  "SyncIntervalSeconds": 5
+  "SyncIntervalSeconds": 5,
+  "OpenDashboardKey": "F8"
 }
 ```
 

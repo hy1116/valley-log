@@ -4,6 +4,7 @@ using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace ValleyLog.Sync
@@ -38,8 +39,11 @@ namespace ValleyLog.Sync
     /// <summary>PUT /api/ingest/snapshot을 부르는 HTTP 클라이언트.</summary>
     public sealed class SyncClient : ISnapshotSender
     {
+        private static readonly TimeSpan OwnerCodeTimeout = TimeSpan.FromSeconds(4);
+
         private readonly HttpClient http;
         private readonly Uri endpoint;
+        private readonly Uri ownerCodeEndpoint;
         private readonly string token;
 
         public SyncClient(string serverUrl, string token, HttpMessageHandler? handler = null)
@@ -50,9 +54,33 @@ namespace ValleyLog.Sync
                 throw new ArgumentException($"ServerUrl '{serverUrl}' is not a valid http(s) URL.", nameof(serverUrl));
             }
             this.endpoint = new Uri(baseUri, "api/ingest/snapshot");
+            this.ownerCodeEndpoint = new Uri(baseUri, "api/ingest/owner-code");
             this.token = token;
             this.http = handler == null ? new HttpClient() : new HttpClient(handler);
             this.http.Timeout = TimeSpan.FromSeconds(15);
+        }
+
+        /// <summary>
+        /// 대시보드를 여는 브라우저를 농장 주인으로 확인하는 1회용 코드를 받는다. 없어도 대시보드는 열 수 있으므로
+        /// 실패하면 예외 대신 null을 돌려주고, 플레이어가 기다리지 않게 일찍 포기한다.
+        /// </summary>
+        public async Task<string?> GetOwnerCodeAsync()
+        {
+            try
+            {
+                using var timeout = new CancellationTokenSource(OwnerCodeTimeout);
+                using var request = new HttpRequestMessage(HttpMethod.Post, ownerCodeEndpoint);
+                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                using HttpResponseMessage response = await http.SendAsync(request, timeout.Token).ConfigureAwait(false);
+                if (!response.IsSuccessStatusCode)
+                    return null;
+                using JsonDocument doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync().ConfigureAwait(false));
+                return doc.RootElement.GetProperty("code").GetString();
+            }
+            catch (Exception)
+            {
+                return null;
+            }
         }
 
         public async Task<bool> SendAsync(string snapshotJson)
