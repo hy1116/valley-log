@@ -48,5 +48,19 @@ export async function claimFarm(farmId: string, key: string) {
   save(farmId, (await api.addOwner(farmId, key)).ownerToken)
 }
 
+/**
+ * 게임에서 F8로 연 주소(`/farms/{id}#owner={코드}`)면 이 브라우저를 주인의 것으로 기억한다. 코드는 주소를 복사해
+ * 공유할 때 따라가지 않도록 바로 지운다. 실패해도 대시보드는 그대로 볼 수 있으니 알리지 않는다.
+ */
+export function claimFromAddress() {
+  const farmId = /^\/farms\/([^/]+)/.exec(location.pathname)?.[1]
+  const code = /^#owner=([\w-]+)$/.exec(location.hash)?.[1]
+  if (!farmId || !code) return
+  history.replaceState(history.state, '', location.pathname + location.search)
+  // 이미 주인이면 새로 받지 않는다. 주인 수에 한도가 있어서, 열 때마다 받으면 다른 기기가 권한을 잃는다.
+  if (load()[farmId]) return
+  api.redeemOwnerCode(farmId, code).then(({ ownerToken }) => save(farmId, ownerToken)).catch(() => {})
+}
+
 /** 열쇠가 바뀌어 서버가 토큰을 더는 받지 않을 때. */
 export const dropOwnerToken = (farmId: string) => save(farmId, null)

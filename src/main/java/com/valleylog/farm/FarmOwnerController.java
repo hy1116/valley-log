@@ -29,14 +29,18 @@ import jakarta.validation.constraints.Size;
 public class FarmOwnerController {
 
     private final FarmOwners owners;
+    private final OwnerCodes codes;
     private final FarmGoals goals;
 
-    FarmOwnerController(FarmOwners owners, FarmGoals goals) {
+    FarmOwnerController(FarmOwners owners, OwnerCodes codes, FarmGoals goals) {
         this.owners = owners;
+        this.codes = codes;
         this.goals = goals;
     }
 
     public record Owner(String ownerToken) {}
+
+    public record OwnerCode(@NotBlank @Size(max = 100) String code) {}
 
     public record NewGoal(@NotNull Double farmerId, @NotBlank @Size(max = 16) String section, @NotBlank @Size(max = 100) String itemId) {}
 
@@ -52,6 +56,19 @@ public class FarmOwnerController {
             throw new InvalidIngestTokenException();
         }
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(new Owner(owners.add(farmId)));
+    }
+
+    /** 모드가 대시보드를 열 때 주소에 붙일 {@link OwnerCodes 코드}를 준다. */
+    @PostMapping("/api/ingest/owner-code")
+    public ResponseEntity<OwnerCode> createCode(@RequestAttribute(IngestAuthInterceptor.FARM_ID_ATTRIBUTE) UUID farmId,
+                                                @RequestAttribute(IngestAuthInterceptor.TOKEN_ATTRIBUTE) String key) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(new OwnerCode(codes.create(farmId, key)));
+    }
+
+    /** 게임에서 열린 브라우저가 코드를 주인의 비밀값으로 바꾼다. */
+    @PostMapping("/api/farms/{farmId}/owner")
+    public ResponseEntity<Owner> redeemCode(@PathVariable UUID farmId, @Valid @RequestBody OwnerCode code) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(new Owner(codes.redeem(farmId, code.code())));
     }
 
     @GetMapping("/api/farms/{farmId}/goals")

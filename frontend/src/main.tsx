@@ -5,6 +5,7 @@ import './index.css'
 import './appInstall'
 import NoticeBanner from './components/NoticeBanner'
 import ReplyBanner from './components/ReplyBanner'
+import { claimFromAddress } from './owners'
 import AppPage from './pages/AppPage'
 import FarmPage from './pages/FarmPage'
 import FeedbackPage from './pages/FeedbackPage'
@@ -13,6 +14,9 @@ import HomePage from './pages/HomePage'
 import InstallPage from './pages/InstallPage'
 import NoticesPage from './pages/NoticesPage'
 import PrivacyPage from './pages/PrivacyPage'
+
+// 라우터가 주소를 읽기 전에 코드를 지운다.
+claimFromAddress()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

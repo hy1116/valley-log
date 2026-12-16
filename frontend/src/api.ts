@@ -642,6 +642,14 @@ export const api = {
       headers: { Authorization: `Bearer ${key}` },
     }),
 
+  /** 게임에서 열 때 주소에 붙어 온 1회용 코드를 주인 토큰으로 바꿔 준다. */
+  redeemOwnerCode: (farmId: string, code: string) =>
+    request<{ ownerToken: string }>(`/api/farms/${encodeURIComponent(farmId)}/owner`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code }),
+    }),
+
   getGoals: (farmId: string) => request<Goal[]>(`/api/farms/${encodeURIComponent(farmId)}/goals`),
 
   addGoal: (farmId: string, goal: { farmerId: number; section: string; itemId: string }, ownerToken: string) =>
