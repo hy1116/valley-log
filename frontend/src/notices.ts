@@ -1,13 +1,13 @@
-// Announcements, newest first. To post one, add it at the top and push to main: the site updates itself in a few minutes.
+// 공지, 최신순. 올리려면 맨 위에 추가하고 main에 push한다. 몇 분 안에 사이트가 스스로 갱신된다.
 export interface Notice {
-  /** Never reuse or change it: browsers remember which banners were closed by it. */
+  /** 다시 쓰거나 바꾸지 않는다. 브라우저가 이 값으로 닫은 배너를 기억한다. */
   id: string
-  /** Day it was posted, e.g. '2026-12-15'. */
+  /** 올린 날. 예: '2026-12-15'. */
   date: string
   title: string
-  /** One entry per paragraph. */
+  /** 항목 하나가 문단 하나다. */
   body: string[]
-  /** Also show the title in a banner on every page, through this day (Korean time). Leave it out for ordinary news. */
+  /** 이날까지(한국 시각) 모든 페이지의 배너에도 제목을 보여 준다. 평범한 소식이면 뺀다. */
   bannerUntil?: string
 }
 
@@ -15,11 +15,12 @@ export const NOTICES: Notice[] = [
   {
     id: '2026-12-16-guestbook',
     date: '2026-12-16',
-    title: '12월 17일부터 농장에 방명록이 생겨요',
+    title: '12월 17일부터 농장에 방명록과 목표가 생겨요',
     body: [
       '친구 농장을 구경하고 한마디 남겨 보세요. 로그인 없이 닉네임만 적으면 되고, 글을 쓸 때의 농장 속 날짜가 함께 남아요.',
       '농장 주소를 아는 사람은 누구나 방명록을 읽고 쓸 수 있어요. 농장 주인은 글을 지우거나 방명록을 닫을 수 있어요.',
-      '이에 맞춰 개인정보 처리방침이 12월 17일부터 바뀌어요. 방명록의 닉네임과 내용을 지울 때까지 보관하고, 글을 쓰거나 지울 때와 방명록을 열고 닫을 때 다른 글처럼 IP 주소를 30일 동안 기록해요.',
+      '물고기나 요리 같은 항목의 상세 페이지에서 목표를 정할 수 있어요. 게임에서 달성하면 자동으로 체크되고 달성한 날짜가 남아요. 목표도 농장 주소를 아는 사람은 누구나 볼 수 있고, 농장 주인만 바꿀 수 있어요.',
+      '이에 맞춰 개인정보 처리방침이 12월 17일부터 바뀌어요. 목표와 달성한 날짜는 다른 농장 정보와 함께, 방명록의 닉네임과 내용은 지울 때까지 보관해요. 방명록에 글을 쓰거나 지울 때와 방명록을 열고 닫을 때 다른 글처럼 IP 주소를 30일 동안 기록해요.',
     ],
   },
   {
@@ -53,14 +54,14 @@ function closedNotices(): string[] {
   }
 }
 
-/** The newest announcement to show in the banner: not over, and not closed in this browser. */
+/** 배너에 보여 줄 가장 새로운 공지: 기간이 남았고 이 브라우저에서 닫지 않은 것. */
 export function currentBanner(now = new Date()): Notice | null {
   const closed = closedNotices()
   return NOTICES.find((n) => n.bannerUntil && now < new Date(`${n.bannerUntil}T24:00:00+09:00`) && !closed.includes(n.id)) ?? null
 }
 
 export function closeBanner(id: string) {
-  // Only ids still listed are kept, so this does not grow forever.
+  // 목록에 남은 id만 보관해서 끝없이 늘어나지 않게 한다.
   const closed = closedNotices().filter((c) => NOTICES.some((n) => n.id === c))
   localStorage.setItem(KEY, JSON.stringify([...closed, id]))
 }
