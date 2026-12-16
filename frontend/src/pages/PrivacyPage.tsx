@@ -16,7 +16,7 @@ export default function PrivacyPage() {
         <div>
           <h1 className="title">개인정보 처리방침</h1>
           <p className="muted">Valley Log는 개인이 운영하는 비공식 팬 사이트예요. 회원가입이 없고, 아래 정보만 다뤄요.</p>
-          <p className="muted small">2026년 12월 16일부터 적용</p>
+          <p className="muted small">2026년 12월 17일부터 적용</p>
         </div>
         <section className="stack-sm">
           <h2 className="title-sm">1. 무엇을, 왜, 언제까지 보관하나요</h2>
@@ -26,6 +26,7 @@ export default function PrivacyPage() {
             <li>농장 만들기, 모드 다운로드, 열쇠 새로 발급, 세이브 파일 업로드</li>
             <li>게임 동기화를 처음 했거나 동기화하는 IP가 바뀌었을 때</li>
             <li>댓글·공략 쓰기, 고치기, 지우기</li>
+            <li>농장 방명록 쓰기, 지우기, 열고 닫기</li>
             <li>잘못된 열쇠를 썼거나 너무 자주 요청해서 거절됐을 때</li>
           </ul>
           <p>대시보드나 글을 보기만 하는 것은 기록하지 않아요.</p>
@@ -35,6 +36,8 @@ export default function PrivacyPage() {
           <p>모드나 세이브 파일로 보낸 농부 이름, 진행도, 설치된 모드 목록 등이에요. 대시보드를 보여 주는 데 쓰고, 농장 주소를 아는 사람은 누구나 볼 수 있어요.</p>
           <h3 className="group-title">댓글과 공략 · 지울 때까지</h3>
           <p>닉네임과 내용은 누구나 볼 수 있어요. 글을 쓴 브라우저에서 직접 지울 수 있어요.</p>
+          <h3 className="group-title">농장 방명록 · 지울 때까지</h3>
+          <p>닉네임과 내용, 글을 쓸 때의 농장 속 날짜를 보관하고, 농장 주소를 아는 사람은 누구나 볼 수 있어요. 글을 쓴 브라우저에서 직접 지울 수 있고, 농장 주인도 지울 수 있어요. 농장을 지우면 함께 지워져요.</p>
         </section>
         <section className="stack-sm">
           <h2 className="title-sm">2. 어떻게 지우나요</h2>
@@ -64,7 +67,7 @@ export default function PrivacyPage() {
         </section>
         <section className="stack-sm">
           <h2 className="title-sm">6. 브라우저에 저장하는 것</h2>
-          <p>최근 본 농장, 화면 설정, 내가 쓴 글을 지울 때 필요한 값은 이 브라우저에만 저장돼요. 브라우저의 사이트 데이터를 지우면 사라져요. 광고나 방문 분석 도구는 쓰지 않아요.</p>
+          <p>최근 본 농장, 화면 설정, 내가 쓴 글을 지우거나 내 농장의 방명록을 관리할 때 필요한 값은 이 브라우저에만 저장돼요. 브라우저의 사이트 데이터를 지우면 사라져요. 광고나 방문 분석 도구는 쓰지 않아요.</p>
         </section>
         <section className="stack-sm">
           <h2 className="title-sm">7. 안전하게 지키는 방법</h2>
