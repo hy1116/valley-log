@@ -3,7 +3,7 @@ import { ApiError } from '../api'
 import { claimFarm } from '../owners'
 
 /** 브라우저가 아직 주인인지 모를 때 쓴다: 주인 확인이 생기기 전에 만든 농장이거나 다른 기기인 경우. */
-export default function ClaimOwner({ farmId, summary = '농장 주인인가요?' }: { farmId: string; summary?: string }) {
+export default function ClaimOwner({ farmId }: { farmId: string }) {
   const [key, setKey] = useState('')
   const [working, setWorking] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -24,7 +24,7 @@ export default function ClaimOwner({ farmId, summary = '농장 주인인가요?'
 
   return (
     <details className="details card">
-      <summary>{summary}</summary>
+      <summary>농장 주인인가요?</summary>
       <form className="stack-sm details-body" onSubmit={claim}>
         <p className="muted small">농장 열쇠로 한 번만 확인하면 이 브라우저에서 목표를 정하고 방명록을 관리할 수 있어요. 열쇠는 브라우저에 저장하지 않아요.</p>
         <label className="field">

@@ -5,7 +5,6 @@ import type { Catalog, FarmerProgress, Goal, SaveProgress } from '../api'
 import { formatGameDate } from '../format'
 import { goalStatus } from '../goals'
 import type { Goals } from '../useGoals'
-import ClaimOwner from './ClaimOwner'
 import ListImage, { ImageCredit } from './ListImage'
 
 /** 접지 않고 보여 주는, 최근에 달성한 목표 수. */
@@ -34,14 +33,14 @@ export function GoalButton({ section, itemId, goals, catalog, progress, farmer }
 }
 
 /** 개요에 보여 주는 농부의 목표. 게임에서 달성하면 실시간으로 체크되고, 달성한 날짜와 함께 계속 남는다. */
-export function GoalsCard({ base, farmId, goals, catalog, progress, farmer }: Props & { base: string; farmId: string }) {
+export function GoalsCard({ base, goals, catalog, progress, farmer }: Props & { base: string }) {
   const [hasImages, setHasImages] = useState(false)
   if (!goals.all) return null
   const mine = goals.all.filter((g) => g.farmerId === farmer.uniqueId)
   if (mine.length === 0) {
     return goals.owner
       ? <p className="muted small"><Target size={14} className="inline-icon" />물고기나 요리 같은 항목의 상세 페이지에서 &ldquo;목표에 추가&rdquo;를 누르면 여기에 모이고, 달성하면 자동으로 체크돼요.</p>
-      : <ClaimOwner farmId={farmId} summary="농장 주인이라면 목표를 정해 보세요" />
+      : null
   }
   const open = mine.filter((g) => !g.doneAt)
   const done = mine.filter((g) => g.doneAt).sort((a, b) => b.doneAt!.localeCompare(a.doneAt!))
