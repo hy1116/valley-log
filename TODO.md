@@ -11,7 +11,7 @@
 - [x] **이미지 뽑기:** `dotnet run --project tools/ItemImages`. 게임을 켜지 않고 원본 파일에서 바로 잘라서, 설치된 모드가 바꾼 그림이 섞이지 않는다.
 - [x] **옮기기:** 사용자 폴더에 생긴 `valley-log-item-images` 안의 내용(`crafting`, `villagers` 폴더 포함)을 Mac의 `~/Library/Application Support/valley-log/item-images/`로 옮긴다(push하지 않기). 다시 배포할 필요는 없다.
 - [ ] **확인:** 사이트의 도감 목록과 상세 페이지에 이미지가 나오는지 본다.
-- [ ] **꾸러미 보상 이미지 옮기기:** 새로 뽑은 5장(`517`, `518`, `749`, `StardropTea`, `big/104`)도 같은 곳에 옮긴다.
+- [x] **꾸러미 보상 이미지 옮기기:** 새로 뽑은 5장(`517`, `518`, `749`, `StardropTea`, `big/104`)도 같은 곳에 옮긴다.
 - [x] **도감 목록:** 상세 페이지뿐 아니라 도감 목록의 항목에도 이미지를 넣는다.
 - [x] **제작·주민:** 제작 도감(큰 제작품은 다른 이미지 파일)과 주민 초상화도 넣는다.
 
@@ -20,7 +20,7 @@
 - [x] **화면:** 가격 탭(`PricesSection`)과 농사 탭(`FarmingSection`)의 이름 앞에 이미지를 넣는다. 서버에 없는 이미지는 이름만 나온다.
 - [x] **추출 도구:** `tools/ItemImages`가 `catalog/prices.json`의 아이템도 뽑게 한다. 게임이 없는 PC에서 고쳐서 아직 실행하지 않았다.
 - [x] **이미지 뽑기:** 게임이 있는 PC에서 `dotnet run --project tools/ItemImages`로 862장을 뽑았다(새로 생긴 것 264장). 가격 탭의 680개 중 슬라임 상자(`925`), 캠핑용 스토브(`927`), 생울타리(`929`)는 게임에도 그림이 비어 있어서 이름만 나온다.
-- [ ] **옮기기:** 사용자 폴더의 `valley-log-item-images` 안의 내용을 폴더째 Mac의 `~/Library/Application Support/valley-log/item-images/`로 옮긴다(push하지 않기). 위의 꾸러미 보상 이미지도 함께 들어 있다. 다시 배포할 필요는 없다.
+- [x] **옮기기:** 사용자 폴더의 `valley-log-item-images` 안의 내용을 폴더째 Mac의 `~/Library/Application Support/valley-log/item-images/`로 옮긴다(push하지 않기). 위의 꾸러미 보상 이미지도 함께 들어 있다. 다시 배포할 필요는 없다.
 - [ ] **확인:** 가격 탭에서 씨앗을 검색해 이미지가 나오는지 본다.
 
 ### 설치 가이드 스크린샷
