@@ -184,6 +184,8 @@ export interface GoldenWalnuts {
   held: number
   /** 개수가 정해진 곳에서 찾은 호두. 예: IslandFishing → 3(5개 중). */
   limitedDrops: Record<string, number> | null
+  /** 한 번씩 얻는 자리 중 찾은 곳의 키(walnuts.ts). 모르면 null(1.9.0까지의 모드). */
+  collected?: string[] | null
 }
 
 export interface BundleItem {

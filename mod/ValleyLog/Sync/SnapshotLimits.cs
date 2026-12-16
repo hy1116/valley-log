@@ -53,6 +53,10 @@ namespace ValleyLog.Sync
                     Found = Math.Clamp(snapshot.GoldenWalnuts.Found, 0, MaxWalnuts),
                     Held = Math.Clamp(snapshot.GoldenWalnuts.Held, 0, MaxWalnuts),
                     LimitedDrops = Limit(snapshot.GoldenWalnuts.LimitedDrops, MaxWalnutSources),
+                    Collected = snapshot.GoldenWalnuts.Collected?
+                        .Where(key => IsValidKey(key, MaxKeyLength))
+                        .Take(MaxWalnutSpots)
+                        .ToList(),
                 },
                 Crops = snapshot.Crops?
                     .Where(c => IsValidKey(c.Location, MaxShortTextLength) && IsValidKey(c.SeedId, MaxKeyLength)
@@ -85,6 +89,7 @@ namespace ValleyLog.Sync
         /// <summary>모드가 호두를 늘릴 수는 있지만 이만큼은 아니다.</summary>
         public const int MaxWalnuts = 1000;
         public const int MaxWalnutSources = 100;
+        public const int MaxWalnutSpots = 500;
 
         public const int MaxBundles = 200;
         public const int MaxBundleKeyLength = 100;

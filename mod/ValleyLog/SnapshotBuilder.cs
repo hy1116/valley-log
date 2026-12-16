@@ -116,7 +116,10 @@ namespace ValleyLog
             var drops = new SortedDictionary<string, int>(StringComparer.Ordinal);
             foreach (KeyValuePair<string, int> pair in Game1.player.team.limitedNutDrops.Pairs)
                 drops[pair.Key] = pair.Value;
-            return new GoldenWalnutData(Game1.netWorldState.Value.GoldenWalnutsFound, Game1.netWorldState.Value.GoldenWalnuts, drops);
+            var collected = new SortedSet<string>(Game1.player.team.collectedNutTracker, StringComparer.Ordinal);
+            if (Game1.netWorldState.Value.GoldenCoconutCracked)
+                collected.Add("GoldenCoconut"); // 게임은 이것만 따로 기록한다
+            return new GoldenWalnutData(Game1.netWorldState.Value.GoldenWalnutsFound, Game1.netWorldState.Value.GoldenWalnuts, drops, collected.ToList());
         }
 
         private static CommunityCenterData ReadCommunityCenter()

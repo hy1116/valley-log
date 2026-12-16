@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.function.IntFunction;
 import java.util.stream.Collectors;
 
@@ -75,6 +76,7 @@ public class SaveFileParser {
         XmlNode bundleData = null;
         XmlNode bundleProgress = null;
         XmlNode limitedNutDrops = null;
+        XmlNode collectedNuts = null;
         // 지금 읽는 장소(SaveGame/locations/GameLocation)와 그곳의 갈아 놓은 땅.
         String locationName = null;
         XmlNode terrainFeatures = null;
@@ -135,6 +137,8 @@ public class SaveFileParser {
                 terrainFeatures = readSubtree(reader);
             } else if (depth == 2 && name.equals("limitedNutDrops")) {
                 limitedNutDrops = readSubtree(reader);
+            } else if (depth == 2 && name.equals("collectedNutTracker")) {
+                collectedNuts = readSubtree(reader);
             } else if (depth == 2 && ROOT_FIELDS.contains(name)) {
                 rootFields.put(name, reader.getElementText());
             } else {
@@ -161,7 +165,7 @@ public class SaveFileParser {
         String farmName = player.childText("farmName").orElse("");
         return new FarmSnapshot(null, rootFields.get("gameVersion"), farmName, date, List.copyOf(farmers), Set.copyOf(museum),
                 null, null, null, communityCenter(bundleData, bundleProgress, player), weather(rootFields), null, null,
-                goldenWalnuts(rootFields, limitedNutDrops), groupCrops(cropTiles), buildings(player, farmBuildings), unlockedAreas(player));
+                goldenWalnuts(rootFields, limitedNutDrops, collectedNuts), groupCrops(cropTiles), buildings(player, farmBuildings), unlockedAreas(player));
     }
 
     private static final Set<String> BUILDING_FIELDS = Set.of("buildingType", "daysOfConstructionLeft", "daysUntilUpgrade");
@@ -292,13 +296,31 @@ public class SaveFileParser {
                 c.regrowDays(), c.fertilizer(), c.watered(), c.dead());
     }
 
-    /** 루트에 있는 {@code <goldenWalnutsFound>}, {@code <goldenWalnuts>}, {@code <limitedNutDrops>}. 오래된 세이브에는 없다. */
-    private static GoldenWalnutData goldenWalnuts(Map<String, String> root, XmlNode limitedNutDrops) {
+    /** 루트에 있는 {@code <goldenWalnutsFound>}, {@code <goldenWalnuts>}, {@code <limitedNutDrops>}, {@code <collectedNutTracker>}. 오래된 세이브에는 없다. */
+    private static GoldenWalnutData goldenWalnuts(Map<String, String> root, XmlNode limitedNutDrops, XmlNode collectedNuts) {
         if (!root.containsKey("goldenWalnutsFound")) {
             return null;
         }
         Map<String, Integer> drops = limitedNutDrops == null ? Map.of() : readIntDictionary(limitedNutDrops);
-        return new GoldenWalnutData(parseInt(root.get("goldenWalnutsFound")), parseInt(root.get("goldenWalnuts")), drops);
+        return new GoldenWalnutData(parseInt(root.get("goldenWalnutsFound")), parseInt(root.get("goldenWalnuts")), drops, collectedNuts(root, collectedNuts));
+    }
+
+    /** 1.6은 문자열 목록이고, 1.5는 string→boolean 딕셔너리다. */
+    private static List<String> collectedNuts(Map<String, String> root, XmlNode tracker) {
+        if (tracker == null) {
+            return null;
+        }
+        Set<String> keys = new TreeSet<>();
+        tracker.children("string").stream().map(XmlNode::text).map(String::strip).filter(k -> !k.isEmpty()).forEach(keys::add);
+        for (XmlNode item : tracker.children("item")) {
+            if (item.child("value").flatMap(XmlNode::firstChildText).filter("true"::equals).isPresent()) {
+                item.child("key").flatMap(XmlNode::firstChildText).ifPresent(keys::add);
+            }
+        }
+        if ("true".equals(root.get("goldenCoconutCracked"))) {
+            keys.add("GoldenCoconut"); // 게임은 이것만 따로 기록한다
+        }
+        return List.copyOf(keys);
     }
 
     /** 세이브는 밤사이에 쓰이므로, 세이브를 열었을 때 시작되는 날의 날씨가 들어 있다. */
@@ -346,7 +368,8 @@ public class SaveFileParser {
     }
 
     private static final Set<String> ROOT_FIELDS = Set.of("year", "currentSeason", "dayOfMonth", "gameVersion",
-            "isRaining", "isLightning", "isSnowing", "isDebrisWeather", "goldenWalnuts", "goldenWalnutsFound");
+            "isRaining", "isLightning", "isSnowing", "isDebrisWeather", "goldenWalnuts", "goldenWalnutsFound",
+            "goldenCoconutCracked");
 
     private FarmerData toFarmer(XmlNode farmer, boolean host, Set<String> hostFlags) {
         return new FarmerData(

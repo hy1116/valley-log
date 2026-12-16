@@ -78,7 +78,8 @@ namespace ValleyLog.Sync
     /// <param name="Found">지금까지 찾은 호두(기본 게임은 130개).</param>
     /// <param name="Held">아직 쓰지 않은 호두.</param>
     /// <param name="LimitedDrops">개수가 정해진 곳에서 지금까지 찾은 호두(예: "IslandFishing" → 5개 중 3).</param>
-    public sealed record GoldenWalnutData(int Found, int Held, IReadOnlyDictionary<string, int> LimitedDrops);
+    /// <param name="Collected">한 번씩 얻는 자리 중 찾은 곳(예: "Bush_IslandEast_17_37"). 처음 깬 황금 코코넛은 "GoldenCoconut"이다.</param>
+    public sealed record GoldenWalnutData(int Found, int Held, IReadOnlyDictionary<string, int> LimitedDrops, IReadOnlyList<string>? Collected = null);
 
     /// <summary>
     /// 이 세이브의 마을회관 꾸러미. 섞이거나 모드로 바뀔 수 있다.

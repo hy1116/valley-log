@@ -18,7 +18,7 @@ import com.valleylog.farm.FarmSnapshot.GoldenWalnutData;
 
 class UnlockedAreasTest {
 
-    private static final GoldenWalnutData NO_WALNUTS = new GoldenWalnutData(0, 0, Map.of());
+    private static final GoldenWalnutData NO_WALNUTS = new GoldenWalnutData(0, 0, Map.of(), null);
 
     @Test
     void guessesFromTheCommunityCenterWhenTheModDoesNotSay() {
@@ -34,7 +34,7 @@ class UnlockedAreasTest {
     void havingBeenThereIsProof() {
         CommunityCenterData closed = center(false, false, false);
         var both = new UnlockedAreas(true, true);
-        assertThat(areas(closed, new GoldenWalnutData(1, 0, Map.of()))).isEqualTo(both);
+        assertThat(areas(closed, new GoldenWalnutData(1, 0, Map.of(), null))).isEqualTo(both);
         assertThat(of(farm(closed, NO_WALNUTS, Map.of("838", 1), Map.of(), List.of(), null))).isEqualTo(both);
         assertThat(of(farm(closed, NO_WALNUTS, Map.of(), Map.of("Leo", 20), List.of(), null))).isEqualTo(both);
         assertThat(of(farm(closed, NO_WALNUTS, Map.of("164", 1), Map.of(), List.of(), null))).isEqualTo(new UnlockedAreas(true, false));

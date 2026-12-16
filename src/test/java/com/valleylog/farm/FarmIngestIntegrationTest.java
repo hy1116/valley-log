@@ -107,6 +107,7 @@ class FarmIngestIntegrationTest {
                 .hasPathSatisfying("$.progress.itemsOwned.24[2]", v -> v.assertThat().isEqualTo(2))
                 .hasPathSatisfying("$.progress.goldenWalnuts.found", v -> v.assertThat().isEqualTo(42))
                 .hasPathSatisfying("$.progress.goldenWalnuts.limitedDrops.IslandFishing", v -> v.assertThat().isEqualTo(3))
+                .hasPathSatisfying("$.progress.goldenWalnuts.collected[0]", v -> v.assertThat().isEqualTo("Mermaid"))
                 .hasPathSatisfying("$.progress.unlockedAreas.island", v -> v.assertThat().isEqualTo(true))
                 .hasPathSatisfying("$.progress.crops[0].tiles", v -> v.assertThat().isEqualTo(12))
                 .hasPathSatisfying("$.progress.buildings.farm[0].type", v -> v.assertThat().isEqualTo("Coop"))
@@ -272,7 +273,7 @@ class FarmIngestIntegrationTest {
                   "weather": "rainy",
                   "timeOfDay": 1400,
                   "itemsOwned": {"24": [3, 0, 2, 0]},
-                  "goldenWalnuts": {"found": 42, "held": 7, "limitedDrops": {"IslandFishing": 3}},
+                  "goldenWalnuts": {"found": 42, "held": 7, "limitedDrops": {"IslandFishing": 3}, "collected": ["Mermaid"]},
                   "crops": [{"location": "Farm", "seedId": "472", "harvestId": "24", "name": "파스닙", "price": 35, "tiles": 12,
                              "daysToHarvest": 2, "regrowDays": 0, "fertilizer": "368", "watered": true, "dead": false}],
                   "buildings": {"houseUpgradeLevel": 1, "farm": [{"type": "Coop"}], "pamHouse": false, "shortcuts": false},

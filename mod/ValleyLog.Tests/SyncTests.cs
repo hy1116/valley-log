@@ -52,6 +52,7 @@ namespace ValleyLog.Tests
             Assert.Equal(42, walnuts.GetProperty("found").GetInt32());
             Assert.Equal(7, walnuts.GetProperty("held").GetInt32());
             Assert.Equal(3, walnuts.GetProperty("limitedDrops").GetProperty("IslandFishing").GetInt32());
+            Assert.Equal("GoldenCoconut", walnuts.GetProperty("collected")[1].GetString());
             Assert.Equal(5, farmer.GetProperty("professions")[1].GetInt32());
             Assert.Equal(24, farmer.GetProperty("achievements")[0].GetInt32());
             Assert.Equal("RustyKey", farmer.GetProperty("powers")[1].GetString());
@@ -538,7 +539,8 @@ namespace ValleyLog.Tests
                 Weather: "rainy",
                 TimeOfDay: 1400,
                 ItemsOwned: new SortedDictionary<string, IReadOnlyList<int>>(StringComparer.Ordinal) { ["24"] = new[] { 3, 0, 2, 0 } },
-                GoldenWalnuts: new GoldenWalnutData(42, 7, new SortedDictionary<string, int>(StringComparer.Ordinal) { ["IslandFishing"] = 3 }),
+                GoldenWalnuts: new GoldenWalnutData(42, 7, new SortedDictionary<string, int>(StringComparer.Ordinal) { ["IslandFishing"] = 3 },
+                    new[] { "Bush_IslandEast_17_37", "GoldenCoconut" }),
                 Crops: new[] { new PlantedCrop("Farm", "472", "24", "파스닙", 35, 12, 2, 0, "368", true, false) },
                 Buildings: new BuildingsData(1, null, new[] { new FarmBuilding("Coop"), new FarmBuilding("Barn", UpgradeDaysLeft: 2) },
                     PamHouse: false, Shortcuts: true),

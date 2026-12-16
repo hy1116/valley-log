@@ -117,11 +117,14 @@ public record FarmSnapshot(
      * @param found        지금까지 찾은 호두(기본 게임은 130개이고 모드가 늘릴 수 있다)
      * @param held         아직 쓰지 않은 호두
      * @param limitedDrops 개수가 정해진 곳에서 지금까지 찾은 호두. 예: "IslandFishing" → 3(5개 중)
+     * @param collected    한 번씩 얻는 자리 중 찾은 곳. 예: "Bush_IslandEast_17_37". 처음 깬 황금 코코넛은 "GoldenCoconut".
+     *                     모르면 null(1.9.0까지의 모드)
      */
     public record GoldenWalnutData(
             @Min(0) @Max(1000) int found,
             @Min(0) @Max(1000) int held,
-            @Size(max = 100) Map<@NotBlank @Size(max = 64) String, @NotNull @Min(0) Integer> limitedDrops) {}
+            @Size(max = 100) Map<@NotBlank @Size(max = 64) String, @NotNull @Min(0) Integer> limitedDrops,
+            @Size(max = 500) List<@NotBlank @Size(max = 64) String> collected) {}
 
     /**
      * 세이브가 정의하는 그대로의 꾸러미. 섞이거나 모드로 바뀔 수 있어서 카탈로그에는 없다.

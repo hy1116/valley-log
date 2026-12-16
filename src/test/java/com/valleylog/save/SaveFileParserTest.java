@@ -57,7 +57,8 @@ class SaveFileParserTest {
         assertThat(save.communityCenter().joja()).isFalse();
 
         assertThat(save.goldenWalnuts()).isEqualTo(
-                new FarmSnapshot.GoldenWalnutData(37, 4, Map.of("IslandFishing", 2, "VolcanoMining", 5)));
+                new FarmSnapshot.GoldenWalnutData(37, 4, Map.of("IslandFishing", 2, "VolcanoMining", 5),
+                        List.of("Bush_IslandEast_17_37", "GoldenCoconut", "Mermaid")));
 
         assertThat(host.professions()).containsExactly(1, 5);
         assertThat(host.achievements()).containsExactly(6, 0);
