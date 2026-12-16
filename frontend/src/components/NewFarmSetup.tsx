@@ -4,6 +4,9 @@ import { ApiError, api } from '../api'
 import { downloadMod } from '../modDownload'
 import { setNewFarm, type NewFarm } from '../newFarm'
 
+/** Manual setup and importing a save are hidden for now. Manual setup still shows without a mod build: it is the only way then. */
+const SHOW_ADVANCED: boolean = false
+
 /** What needs the key of a farm just made in this tab: downloading again, manual setup and importing a save. */
 export default function NewFarmSetup({ farm: created }: { farm: NewFarm }) {
   const [farm, setFarm] = useState(created)
@@ -80,27 +83,31 @@ export default function NewFarmSetup({ farm: created }: { farm: NewFarm }) {
         </>
       )}
 
-      <details className="details" open={farm.download === 'unavailable' || undefined}>
-        <summary>고급: 직접 설정하기</summary>
-        <div className="stack-sm details-body">
-          <p className="muted small">토큰은 이 창을 닫거나 새로고침하면 다시 볼 수 없어요.</p>
-          <div className="token-row">
-            <code className="code-inline token">{farm.ingestToken}</code>
-            <button type="button" className="btn icon" onClick={copy} aria-label="토큰 복사">
-              {copied ? <Check size={16} /> : <Copy size={16} />}
-            </button>
+      {(SHOW_ADVANCED || farm.download === 'unavailable') && (
+        <details className="details" open={farm.download === 'unavailable' || undefined}>
+          <summary>고급: 직접 설정하기</summary>
+          <div className="stack-sm details-body">
+            <p className="muted small">토큰은 이 창을 닫거나 새로고침하면 다시 볼 수 없어요.</p>
+            <div className="token-row">
+              <code className="code-inline token">{farm.ingestToken}</code>
+              <button type="button" className="btn icon" onClick={copy} aria-label="토큰 복사">
+                {copied ? <Check size={16} /> : <Copy size={16} />}
+              </button>
+            </div>
+            <pre className="code-block">{configJson}</pre>
           </div>
-          <pre className="code-block">{configJson}</pre>
-        </div>
-      </details>
+        </details>
+      )}
 
-      <details className="details">
-        <summary>기존 진행도 가져오기 (세이브 파일)</summary>
-        <div className="stack-sm details-body">
-          <input type="file" aria-label="세이브 파일" onChange={(e) => importSave(e.target.files?.[0])} />
-          {importState && <p className="muted small" role="status">{importState}</p>}
-        </div>
-      </details>
+      {SHOW_ADVANCED && (
+        <details className="details">
+          <summary>기존 진행도 가져오기 (세이브 파일)</summary>
+          <div className="stack-sm details-body">
+            <input type="file" aria-label="세이브 파일" onChange={(e) => importSave(e.target.files?.[0])} />
+            {importState && <p className="muted small" role="status">{importState}</p>}
+          </div>
+        </details>
+      )}
     </section>
   )
 }
