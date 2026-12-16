@@ -530,6 +530,17 @@ function withLogLinks(text: string): ReactNode[] {
     i % 2 === 1 ? <a key={i} href={part} target="_blank" rel="noopener noreferrer">{part}</a> : part)
 }
 
+/** 피드백의 고유 ID. 누르면 복사해서 Claude Code의 /handle-feedback에 넣을 수 있다. */
+function FeedbackId({ id }: { id: string }) {
+  const [copied, setCopied] = useState(false)
+  return (
+    <button type="button" className="admin-id" title="ID 복사" aria-label={`피드백 ID ${id} 복사`}
+      onClick={() => { void navigator.clipboard.writeText(id).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000) }) }}>
+      <span className="mono">{id}</span> {copied ? <Check size={13} /> : <Copy size={13} />}
+    </button>
+  )
+}
+
 /** 답변을 쓰는 칸. 답변은 보낸 사람의 브라우저에 보이고, 이메일을 남겼으면 메일 앱으로도 보낼 수 있다. */
 function FeedbackReply({ feedback: f, onReplied }: { feedback: FeedbackRow; onReplied: () => void }) {
   const [text, setText] = useState<string | null>(null)
@@ -596,7 +607,10 @@ function FeedbackTab({ version, onReplied }: { version: number; onReplied: () =>
     <>
       {data.items.map((f) => (
         <article key={f.id} className="card admin-message">
-          <span className="muted small">{CATEGORIES[f.category] ?? f.category} · {when(f.createdAt)}{f.page && <> · {f.page}</>}</span>
+          <div className="admin-message-head">
+            <span className="muted small">{CATEGORIES[f.category] ?? f.category} · {when(f.createdAt)}{f.page && <> · {f.page}</>}</span>
+            <FeedbackId id={f.id} />
+          </div>
           <p>{withLogLinks(f.body)}</p>
           {f.email && <span className="small">이메일: {f.email}</span>}
           <FeedbackReply feedback={f} onReplied={onReplied} />
