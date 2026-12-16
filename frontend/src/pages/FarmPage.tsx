@@ -206,7 +206,8 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
             )}
           </div>
           <div className="header-actions">
-            {farm && <ShareButton farmId={farm.id} farmName={farmName} />}
+            {/* The link leads to the overview, so it is offered there only. */}
+            {farm && section === 'overview' && <ShareButton farmId={farm.id} farmName={farmName} />}
             {progress && progress.farmers.length > 1 && (
               <label className="select">
                 <span className="sr-only">농부 선택</span>
