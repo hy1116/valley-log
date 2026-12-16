@@ -39,10 +39,11 @@ public class FeedbackController {
         this.clock = clock;
     }
 
+    /** @param contact email address for a reply, if one is wanted; kept for a while only ({@link FeedbackRetention}) */
     public record NewFeedback(
             @NotNull @Pattern(regexp = "bug|idea|other") String category,
             @NotBlank @Size(max = 5000) String body,
-            @Size(max = 100) String contact,
+            @Size(max = 100) @Pattern(regexp = "\\s*|\\s*[^\\s@]+@[^\\s@]+\\.[^\\s@]+\\s*") String contact,
             @Size(max = 200) String page) {}
 
     @PostMapping

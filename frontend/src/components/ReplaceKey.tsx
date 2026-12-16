@@ -63,7 +63,7 @@ export default function ReplaceKey({ farmId }: { farmId: string }) {
               <div><button type="submit" className="btn" disabled={working || !key.trim().startsWith('vl_')}>{working ? '발급 중…' : '새로 발급'}</button></div>
             </form>
             <p className="muted small">
-              지금 열쇠를 모르거나 거부된다면 <Link to="/feedback" state={{ from: pathname }}>피드백</Link>으로 연락처와 함께 알려 주세요.
+              지금 열쇠를 모르거나 거부된다면 <Link to="/feedback" state={{ from: pathname }}>피드백</Link>에 답장받을 이메일과 함께 알려 주세요.
             </p>
           </>
         ) : (

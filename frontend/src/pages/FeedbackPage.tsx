@@ -14,7 +14,7 @@ const MAX_BODY = 5000
 function errorMessage(e: unknown) {
   if (e instanceof ApiError) {
     if (e.status === 429) return '너무 빨리 보내고 있어요. 1분 뒤에 다시 시도해 주세요.'
-    if (e.status === 400) return '내용을 확인해 주세요.'
+    if (e.status === 400) return '내용과 이메일 주소를 확인해 주세요.'
   }
   return '보내지 못했어요. 잠시 뒤에 다시 시도해 주세요.'
 }
@@ -77,8 +77,11 @@ export default function FeedbackPage() {
             <textarea value={body} maxLength={MAX_BODY} rows={10} aria-label="내용"
               placeholder={category === 'bug' ? '무엇을 했을 때 어떤 문제가 생겼는지 적어 주세요.' : '내용을 적어 주세요.'}
               onChange={(e) => setBody(e.target.value)} />
-            <input value={contact} maxLength={100} aria-label="연락처 (선택)" placeholder="답장받을 이메일이나 디스코드 (선택)"
-              onChange={(e) => setContact(e.target.value)} />
+            <input type="email" value={contact} maxLength={100} autoComplete="email" aria-label="이메일 (선택)"
+              aria-describedby="email-note" placeholder="답장받을 이메일 (선택)" onChange={(e) => setContact(e.target.value)} />
+            <p id="email-note" className="muted small">
+              이메일은 답장할 때만 쓰고 6개월 뒤에 자동으로 지워요. 적지 않아도 보낼 수 있고, 만 14세 미만은 적지 말아 주세요. <Link to="/privacy" target="_blank">개인정보 처리방침</Link>
+            </p>
             {from && <p className="muted small">보던 화면의 주소도 함께 보내요: <span className="mono feedback-from">{from}</span></p>}
             <div className="comment-form-foot">
               <span className="muted small">{body.length.toLocaleString('ko-KR')} / {MAX_BODY.toLocaleString('ko-KR')}</span>

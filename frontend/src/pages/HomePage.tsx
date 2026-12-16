@@ -111,7 +111,10 @@ export default function HomePage() {
       <p className="muted small home-hint">
         농장 주소를 잊으셨나요? 게임을 켜면 SMAPI 콘솔의 <strong>Valley Log dashboard</strong> 옆에 나와요. <Link to="/install">설치 가이드</Link>
       </p>
-      <p className="muted small home-hint"><Link to="/privacy">개인정보 안내</Link></p>
+      <footer className="muted small home-hint">
+        <p>스타듀밸리를 좋아하는 이용자가 만든 비공식 팬 사이트예요. ConcernedApe와 관련이 없고, 게임 이름과 이미지의 권리는 ConcernedApe에 있어요.</p>
+        <p><Link to="/privacy">개인정보 처리방침</Link></p>
+      </footer>
     </div>
   )
 }

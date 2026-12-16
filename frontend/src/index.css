@@ -174,7 +174,7 @@ button, input, select { font: inherit; color: inherit; }
 .feature-row .beta-tag { margin-left: 0; }
 .home-grid { display: flex; flex-direction: column; gap: 1rem; max-width: 480px; margin: 0 auto; }
 .home-hint { margin-top: 1.5rem; text-align: center; }
-.home-hint a { text-decoration: underline; }
+.home-hint a, .policy a, #email-note a { text-decoration: underline; }
 .link-list { list-style: none; padding: 0; margin: 0; border: 1px solid var(--border); border-radius: var(--radius-sm); }
 .link-list li + li { border-top: 1px solid var(--border); }
 .link-list li { display: flex; }

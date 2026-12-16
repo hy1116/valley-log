@@ -1,6 +1,7 @@
 package com.valleylog.feedback;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -10,6 +11,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
@@ -22,6 +24,8 @@ class FeedbackIntegrationTest {
 
     @Autowired MockMvcTester mvc;
     @Autowired FeedbackRepository feedback;
+    @Autowired FeedbackRetention retention;
+    @Autowired JdbcClient jdbc;
 
     @BeforeEach
     void clear() {
@@ -55,6 +59,23 @@ class FeedbackIntegrationTest {
         assertThat(send("10.0.2.2", "{\"body\": \"b\"}")).hasStatus(HttpStatus.BAD_REQUEST);
         assertThat(send("10.0.2.2", "{\"category\": \"idea\", \"body\": \" \"}")).hasStatus(HttpStatus.BAD_REQUEST);
         assertThat(feedback.count()).isZero();
+    }
+
+    @Test
+    void takesOnlyEmailAddressesAndForgetsThemAfterSixMonths() {
+        for (String contact : new String[] {"discord#1234", "010-1234-5678", "a@b", "a b@example.com"}) {
+            assertThat(send("10.0.2.4", "{\"category\": \"idea\", \"body\": \"b\", \"contact\": \"" + contact + "\"}"))
+                    .as(contact).hasStatus(HttpStatus.BAD_REQUEST);
+        }
+        for (String name : new String[] {"old", "new"}) {
+            assertThat(send("10.0.2.4", "{\"category\": \"idea\", \"body\": \"" + name + "\", \"contact\": \" " + name + "@example.com \"}"))
+                    .hasStatus(HttpStatus.NO_CONTENT);
+        }
+        jdbc.sql("UPDATE feedback SET created_at = now() - interval '6 months 1 day' WHERE body = 'old'").update();
+        jdbc.sql("UPDATE feedback SET created_at = now() - interval '5 months' WHERE body = 'new'").update();
+        retention.forgetEmails();
+        assertThat(feedback.findAll()).extracting(Feedback::getBody, Feedback::getContact)
+                .containsExactlyInAnyOrder(tuple("old", null), tuple("new", "new@example.com"));
     }
 
     @Test

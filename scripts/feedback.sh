@@ -13,5 +13,5 @@ docker run --rm --network host -e PGPASSWORD="${DB_PASSWORD:-password}" postgres
   psql -h localhost -U "${DB_USERNAME:-postgres}" -d valleylog -P pager=off -x -c "
     SELECT to_char(created_at AT TIME ZONE 'Asia/Seoul', 'YYYY-MM-DD HH24:MI') AS \"받은 때\",
            CASE category WHEN 'bug' THEN '버그' WHEN 'idea' THEN '제안' ELSE '기타' END AS \"분류\",
-           body AS \"내용\", contact AS \"연락처\", page AS \"화면\"
+           body AS \"내용\", contact AS \"이메일\", page AS \"화면\"
     FROM feedback ORDER BY created_at DESC LIMIT $COUNT"
