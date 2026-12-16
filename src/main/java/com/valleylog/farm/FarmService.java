@@ -58,6 +58,24 @@ public class FarmService {
         return token;
     }
 
+    /** For the operator: a new ingest token without the old one, for an owner who lost it or was locked out. */
+    @Transactional
+    public String resetToken(UUID farmId) {
+        String token = IngestTokens.generate();
+        if (farms.resetTokenHash(farmId, IngestTokens.hash(token)) == 0) {
+            throw new FarmNotFoundException(farmId);
+        }
+        return token;
+    }
+
+    /** For the operator: deletes the farm with its history. Its mod is refused from then on. */
+    @Transactional
+    public void delete(UUID farmId) {
+        if (farms.deleteFarm(farmId) == 0) {
+            throw new FarmNotFoundException(farmId);
+        }
+    }
+
     /** Resolves the farm an ingest token belongs to. */
     @Transactional(readOnly = true)
     public UUID authenticate(String token) {

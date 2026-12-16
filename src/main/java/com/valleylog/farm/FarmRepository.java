@@ -36,6 +36,16 @@ public interface FarmRepository extends JpaRepository<Farm, UUID> {
                       @Param("capturedAt") Instant capturedAt,
                       @Param("receivedAt") Instant receivedAt);
 
+    /** Whatever the old key was. @return 1 if replaced, 0 if there is no such farm */
+    @Modifying(clearAutomatically = true)
+    @Query("UPDATE Farm f SET f.ingestTokenHash = :newHash WHERE f.id = :id")
+    int resetTokenHash(@Param("id") UUID id, @Param("newHash") String newHash);
+
+    /** Deletes the farm and its history. @return 1 if deleted, 0 if there is no such farm */
+    @Modifying(clearAutomatically = true)
+    @Query("DELETE FROM Farm f WHERE f.id = :id")
+    int deleteFarm(@Param("id") UUID id);
+
     /** @return 1 if replaced, 0 if the old key was not (or no longer) the farm's */
     @Modifying(clearAutomatically = true)
     @Query("UPDATE Farm f SET f.ingestTokenHash = :newHash WHERE f.id = :id AND f.ingestTokenHash = :oldHash")

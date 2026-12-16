@@ -3,30 +3,56 @@ package com.valleylog.admin;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
-import jakarta.servlet.http.HttpServletRequest;
+import com.valleylog.AccessLog;
+import com.valleylog.catalog.GameCatalog;
+import com.valleylog.comment.CommentService;
+import com.valleylog.farm.FarmService;
+import com.valleylog.guide.GuideService;
 
-/** What the operator sees. Read only. Days are Korean ones. */
+import jakarta.servlet.http.HttpServletRequest;
+import tools.jackson.databind.JsonNode;
+
+/** What the operator sees and can do. Days are Korean ones. What is deleted here cannot be brought back. */
 @RestController
 @RequestMapping("/api/admin")
 class AdminController {
 
     static final int PAGE_SIZE = 50;
 
-    private final JdbcClient jdbc;
+    /** Tells the operator's actions from visitors' in the access log. */
+    private static final String BY_OPERATOR = "관리자";
 
-    AdminController(JdbcClient jdbc) {
+    private final JdbcClient jdbc;
+    private final FarmService farms;
+    private final CommentService comments;
+    private final GuideService guides;
+    private final GameCatalog catalog;
+    private final AccessLog accessLog;
+
+    AdminController(JdbcClient jdbc, FarmService farms, CommentService comments, GuideService guides, GameCatalog catalog,
+                    AccessLog accessLog) {
         this.jdbc = jdbc;
+        this.farms = farms;
+        this.comments = comments;
+        this.guides = guides;
+        this.catalog = catalog;
+        this.accessLog = accessLog;
     }
 
     /** Runs before every handler here: whatever path led to it, the request must have passed the login. */
@@ -108,6 +134,69 @@ class AdminController {
         long total = jdbc.sql("SELECT count(*) FROM access_log WHERE CAST(:farm AS uuid) IS NULL OR farm_id = :farm")
                 .param("farm", farm, java.sql.Types.OTHER).query(Long.class).single();
         return new Page<>(rows, Math.max(0, page), PAGE_SIZE, total);
+    }
+
+    record CommentRow(UUID id, String itemType, String itemId, String itemName, String author, String body, Instant createdAt) {}
+
+    record GuideRow(UUID id, String title, String author, String body, Instant createdAt, long comments) {}
+
+    @GetMapping("/comments")
+    Page<CommentRow> comments(@RequestParam(defaultValue = "0") int page) {
+        List<CommentRow> rows = jdbc.sql("""
+                SELECT c.id, c.item_type, c.item_id, g.title AS item_name, c.author, c.body, c.created_at
+                FROM comments c LEFT JOIN guides g ON c.item_type = 'guides' AND g.id::text = c.item_id
+                ORDER BY c.created_at DESC LIMIT :limit OFFSET :offset""")
+                .param("limit", PAGE_SIZE).param("offset", offset(page)).query(CommentRow.class).list().stream()
+                .map(c -> c.itemName() != null ? c : new CommentRow(c.id(), c.itemType(), c.itemId(), catalogName(c.itemType(), c.itemId()),
+                        c.author(), c.body(), c.createdAt()))
+                .toList();
+        return new Page<>(rows, Math.max(0, page), PAGE_SIZE, jdbc.sql("SELECT count(*) FROM comments").query(Long.class).single());
+    }
+
+    private String catalogName(String type, String id) {
+        JsonNode entry = catalog.details().getOrDefault(type, Map.of()).get(id);
+        return entry == null ? null : entry.path("nameKo").asString(null);
+    }
+
+    @GetMapping("/guides")
+    Page<GuideRow> guides(@RequestParam(defaultValue = "0") int page) {
+        List<GuideRow> rows = jdbc.sql("""
+                SELECT g.id, g.title, g.author, left(g.body, 300) AS body, g.created_at,
+                       (SELECT count(*) FROM comments c WHERE c.item_type = 'guides' AND c.item_id = g.id::text) AS comments
+                FROM guides g ORDER BY g.created_at DESC LIMIT :limit OFFSET :offset""")
+                .param("limit", PAGE_SIZE).param("offset", offset(page)).query(GuideRow.class).list();
+        return new Page<>(rows, Math.max(0, page), PAGE_SIZE, jdbc.sql("SELECT count(*) FROM guides").query(Long.class).single());
+    }
+
+    @DeleteMapping("/farms/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void deleteFarm(@PathVariable UUID id, HttpServletRequest request) {
+        farms.delete(id);
+        accessLog.record(AccessLog.Kind.FARM_DELETED, id, request, BY_OPERATOR);
+    }
+
+    record NewKey(String ingestToken) {}
+
+    /** The new key is only ever in this answer. */
+    @PostMapping("/farms/{id}/key")
+    NewKey resetKey(@PathVariable UUID id, HttpServletRequest request) {
+        String token = farms.resetToken(id);
+        accessLog.record(AccessLog.Kind.KEY_REPLACED, id, request, BY_OPERATOR);
+        return new NewKey(token);
+    }
+
+    @DeleteMapping("/comments/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void deleteComment(@PathVariable UUID id, HttpServletRequest request) {
+        comments.deleteAsOperator(id);
+        accessLog.record(AccessLog.Kind.COMMENT_DELETED, null, request, BY_OPERATOR + " " + id);
+    }
+
+    @DeleteMapping("/guides/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void deleteGuide(@PathVariable UUID id, HttpServletRequest request) {
+        guides.deleteAsOperator(id);
+        accessLog.record(AccessLog.Kind.GUIDE_DELETED, null, request, BY_OPERATOR + " " + id);
     }
 
     private static long offset(int page) {

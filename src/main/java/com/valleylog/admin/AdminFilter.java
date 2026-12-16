@@ -56,6 +56,12 @@ class AdminFilter extends OncePerRequestFilter {
             response.getWriter().write("로그인이 필요해요.");
             return;
         }
+        // The login is a cookie, so other sites could make the operator's browser send requests: changes must come from here.
+        if (!request.getMethod().equals("GET") && !request.getMethod().equals("HEAD")
+                && !("https://" + properties.host()).equalsIgnoreCase(request.getHeader(HttpHeaders.ORIGIN))) {
+            response.sendError(HttpStatus.FORBIDDEN.value());
+            return;
+        }
         request.setAttribute(LOGGED_IN, true);
         if (path.startsWith(API) || path.startsWith("/assets/") || path.equals("/favicon.svg")) {
             chain.doFilter(request, response);

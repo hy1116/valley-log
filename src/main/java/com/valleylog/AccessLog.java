@@ -29,6 +29,8 @@ public class AccessLog {
         /** A farm synced from another address than before; the detail is the one before. */
         SYNC_ADDRESS,
         COMMENT_CREATED, COMMENT_DELETED, GUIDE_CREATED, GUIDE_UPDATED, GUIDE_DELETED,
+        /** Deleted by the operator. */
+        FARM_DELETED,
         KEY_REJECTED, RATE_LIMITED
     }
 

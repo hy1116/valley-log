@@ -105,8 +105,17 @@ public class GuideService {
     /** Deletes the guide and its comments. */
     @Transactional
     public void delete(UUID id, String editToken) {
-        Guide guide = owned(id, editToken);
-        comments.deleteByItemTypeAndItemId(CommentService.GUIDES, id.toString());
+        deleteWithComments(owned(id, editToken));
+    }
+
+    /** For the operator, who needs no token. */
+    @Transactional
+    public void deleteAsOperator(UUID id) {
+        deleteWithComments(guides.findById(id).orElseThrow(GuideNotFoundException::new));
+    }
+
+    private void deleteWithComments(Guide guide) {
+        comments.deleteByItemTypeAndItemId(CommentService.GUIDES, guide.getId().toString());
         guides.delete(guide);
     }
 

@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -33,6 +34,9 @@ import com.nimbusds.jwt.SignedJWT;
 import com.sun.net.httpserver.HttpServer;
 import com.valleylog.TestcontainersConfiguration;
 
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
 @SpringBootTest
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
@@ -45,6 +49,7 @@ class AdminIntegrationTest {
 
     @Autowired MockMvcTester mvc;
     @Autowired JdbcClient jdbc;
+    @Autowired JsonMapper json;
 
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) {
@@ -133,6 +138,67 @@ class AdminIntegrationTest {
         }
         assertThat(mvc.get().uri("/api/admin/summary").header("Host", "valleylog.hypepia.com")
                 .header("X-Forwarded-Host", HOST).header(AccessLogin.HEADER, owner())).hasStatus(HttpStatus.NOT_FOUND);
+    }
+
+    private MvcTestResult change(HttpMethod method, String path, String origin, String login) {
+        var request = mvc.method(method).uri(path).header("Host", HOST);
+        if (origin != null) request = request.header("Origin", origin);
+        return (login == null ? request : request.header(AccessLogin.HEADER, login)).exchange();
+    }
+
+    private JsonNode post(String path, String body) {
+        var result = mvc.post().uri(path).contentType(MediaType.APPLICATION_JSON).content(body)
+                .with(r -> { r.setRemoteAddr("10.9.0.1"); return r; }).exchange();
+        assertThat(result).hasStatus(HttpStatus.CREATED);
+        return json.readTree(result.getResponse().getContentAsByteArray());
+    }
+
+    @Test
+    void managesFarmsAndPosts() throws Exception {
+        String site = "https://" + HOST;
+        JsonNode farm = post("/api/farms", "{}");
+        String id = farm.get("farmId").asString();
+        String path = "/api/admin/farms/" + id;
+
+        assertThat(change(HttpMethod.DELETE, path, site, null)).hasStatus(HttpStatus.FORBIDDEN);
+        for (String origin : new String[] {null, "null", "https://evil.example", "https://valleylog.hypepia.com"}) {
+            assertThat(change(HttpMethod.DELETE, path, origin, owner())).as("from " + origin).hasStatus(HttpStatus.FORBIDDEN);
+            assertThat(change(HttpMethod.POST, path + "/key", origin, owner())).as("from " + origin).hasStatus(HttpStatus.FORBIDDEN);
+        }
+        assertThat(mvc.delete().uri(path).header("Host", "valleylog.hypepia.com").header("Origin", site)
+                .header(AccessLogin.HEADER, owner())).hasStatus(HttpStatus.NOT_FOUND);
+        assertThat(mvc.get().uri("/api/farms/" + id)).hasStatusOk();
+
+        var reset = change(HttpMethod.POST, path + "/key", site, owner());
+        assertThat(reset).hasStatusOk().headers().hasValue("Cache-Control", "no-store");
+        String key = json.readTree(reset.getResponse().getContentAsByteArray()).get("ingestToken").asString();
+        assertThat(replaceKey(id, farm.get("ingestToken").asString())).hasStatus(HttpStatus.UNAUTHORIZED);
+        assertThat(replaceKey(id, key)).hasStatusOk();
+
+        jdbc.sql("INSERT INTO farm_days (farm_id, save_id, day, captured_at, record) VALUES (?, 1, 1, now(), '{}')").param(UUID.fromString(id)).update();
+        assertThat(change(HttpMethod.DELETE, path, site, owner())).hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(change(HttpMethod.DELETE, path, site, owner())).hasStatus(HttpStatus.NOT_FOUND);
+        assertThat(change(HttpMethod.POST, path + "/key", site, owner())).hasStatus(HttpStatus.NOT_FOUND);
+        assertThat(mvc.get().uri("/api/farms/" + id)).hasStatus(HttpStatus.NOT_FOUND);
+        assertThat(jdbc.sql("SELECT kind FROM access_log WHERE farm_id = ? AND detail = '관리자' ORDER BY id").param(UUID.fromString(id))
+                .query(String.class).list()).containsExactly("KEY_REPLACED", "FARM_DELETED");
+
+        String guide = post("/api/guides", "{\"category\":\"general\",\"title\":\"t\",\"author\":\"a\",\"body\":\"b\"}").get("guide").get("id").asString();
+        post("/api/comments/guides/" + guide, "{\"author\":\"a\",\"body\":\"on the guide\"}");
+        String comment = post("/api/comments/fish/128", "{\"author\":\"a\",\"body\":\"on the fish\"}").get("comment").get("id").asString();
+        assertThat(get(HOST, "/api/admin/comments", owner())).bodyJson()
+                .hasPathSatisfying("$.items[0].itemName", v -> v.assertThat().isEqualTo("복어"))
+                .hasPathSatisfying("$.items[1].itemName", v -> v.assertThat().isEqualTo("t"));
+        assertThat(get(HOST, "/api/admin/guides", owner())).bodyJson()
+                .hasPathSatisfying("$.items[0].comments", v -> v.assertThat().isEqualTo(1));
+        assertThat(change(HttpMethod.DELETE, "/api/admin/comments/" + comment, site, owner())).hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(change(HttpMethod.DELETE, "/api/admin/guides/" + guide, site, owner())).hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(change(HttpMethod.DELETE, "/api/admin/guides/" + guide, site, owner())).hasStatus(HttpStatus.NOT_FOUND);
+        assertThat(jdbc.sql("SELECT count(*) FROM comments").query(Long.class).single()).as("the guide's comment goes too").isZero();
+    }
+
+    private MvcTestResult replaceKey(String farm, String key) {
+        return mvc.post().uri("/api/ingest/key?farmId=" + farm).header("Authorization", "Bearer " + key).exchange();
     }
 
     @Test

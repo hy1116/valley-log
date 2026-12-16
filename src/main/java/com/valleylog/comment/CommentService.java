@@ -79,6 +79,12 @@ public class CommentService {
         comments.delete(comment);
     }
 
+    /** For the operator, who needs no token. */
+    @Transactional
+    public void deleteAsOperator(UUID id) {
+        comments.delete(comments.findById(id).orElseThrow(CommentNotFoundException::new));
+    }
+
     /** Only entries the site shows can have comments, so the table cannot fill with arbitrary keys. */
     private void requireItem(String itemType, String itemId) {
         if (GUIDES.equals(itemType)) {
