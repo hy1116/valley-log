@@ -336,7 +336,7 @@ export interface MuseumDetails extends BaseDetails {
 }
 
 export interface CookingDetails extends BaseDetails {
-  ingredients: { name: string; count: number }[]
+  ingredients: RecipeIngredient[]
   /** How to learn the recipe. */
   sources: Source[]
 }
@@ -373,8 +373,8 @@ export interface ShippingDetails extends BaseDetails {
   price?: number
 }
 
-export interface CraftingIngredient {
-  /** Unqualified object id; "-4" any fish, "-777" any wild seeds, "(BC)…" a machine. */
+export interface RecipeIngredient {
+  /** Unqualified object id; "-4" any fish, "-5" any egg, "-6" any milk, "-777" any wild seeds, "(BC)…" a machine. */
   id: string
   name: string
   count: number
@@ -385,7 +385,7 @@ export interface CraftingDetails {
   description?: string
   /** Items made per craft, when more than one. */
   yield?: number
-  ingredients: CraftingIngredient[]
+  ingredients: RecipeIngredient[]
   sources: Source[]
 }
 

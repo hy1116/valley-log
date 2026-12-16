@@ -76,16 +76,18 @@ class GameCatalogTest {
     }
 
     @Test
-    void craftingIngredientsHaveItemIds() {
+    void recipeIngredientsHaveItemIds() {
         var items = catalog.details().get("items");
-        assertThat(catalog.details().get("crafting")).allSatisfy((recipe, details) ->
-                assertThat(details.get("ingredients")).as(recipe).isNotEmpty().allSatisfy(ingredient -> {
-                    String id = ingredient.get("id").asString();
-                    assertThat(ingredient.get("name").asString()).as(recipe).isNotBlank().doesNotContain("(");
-                    if (!id.startsWith("-") && !id.startsWith("(BC)")) {
-                        assertThat(items.get(id).asString()).as(recipe).isEqualTo(ingredient.get("name").asString());
-                    }
-                }));
+        for (String recipes : List.of("crafting", "cooking")) {
+            assertThat(catalog.details().get(recipes)).allSatisfy((recipe, details) ->
+                    assertThat(details.get("ingredients")).as(recipe).isNotEmpty().allSatisfy(ingredient -> {
+                        String id = ingredient.get("id").asString();
+                        assertThat(ingredient.get("name").asString()).as(recipe).isNotBlank().doesNotContain("(");
+                        if (!id.startsWith("-") && !id.startsWith("(BC)")) {
+                            assertThat(items.get(id).asString()).as(recipe).isEqualTo(ingredient.get("name").asString());
+                        }
+                    }));
+        }
         assertThat(catalog.details().get("crafting").get("Furnace").get("ingredients"))
                 .extracting(i -> i.get("id").asString()).containsExactly("378", "390");
     }

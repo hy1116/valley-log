@@ -1,7 +1,7 @@
 import { ArrowLeft, Check } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
-import type { BundleItemSource, Catalog, CommentItemType, FarmerProgress, SaveProgress, Source } from '../api'
+import type { BundleItemSource, Catalog, CommentItemType, FarmerProgress, RecipeIngredient, SaveProgress, Source } from '../api'
 import { QUALITY, ROOM_NAMES, bundleName } from '../bundles'
 import Comments from '../components/Comments'
 import { Hearts } from '../components/FriendshipList'
@@ -9,7 +9,7 @@ import VillagerGrowth from '../components/VillagerGrowth'
 import { SEASONS, formatChance, formatSeasons } from '../format'
 import { isMaxed } from '../friendship'
 import { craftingImage, itemImage, villagerImage } from '../itemImages'
-import { craftableTimes, ingredientCount, ownedCount } from '../owned'
+import { craftableTimes, ingredientCount, lacksKitchen, ownedCount, type ItemsOwned } from '../owned'
 
 export type DetailSection = 'fish' | 'cooking' | 'museum' | 'friends' | 'shipping' | 'crafting' | 'bundles'
 
@@ -163,19 +163,14 @@ function renderDetail(farmId: string, section: DetailSection, id: string, catalo
       if (!recipe || !d) return null
       const cooked = farmer.cooking.cooked.completedIds.includes(id)
       const known = farmer.cooking.knownIds.includes(id)
+      const owned = progress.itemsOwned
       return (
         <>
           <DetailHeader image={itemImage(id)} name={d.nameKo} englishName={recipe.name} description={d.description}
             status={cooked ? { done: true, label: '만들어 봄' } : { done: false, label: known ? '레시피 보유 · 아직 안 만듦' : '레시피 없음' }} />
+          {owned && <Craftable times={craftableTimes(catalog, owned, d.ingredients)} known={known} cooking noKitchen={lacksKitchen(progress, farmer)} />}
           <Block title="재료">
-            <ul className="info-list">
-              {d.ingredients.map((i) => (
-                <li key={i.name}>
-                  <span>{i.name}</span>
-                  <span className="muted">×{i.count}</span>
-                </li>
-              ))}
-            </ul>
+            <Ingredients ingredients={d.ingredients} catalog={catalog} owned={owned} />
           </Block>
           <Block title="레시피 얻는 법">
             {d.sources.length > 0 ? <SourceList sources={d.sources} /> : <p className="muted">알려진 방법이 없어요.</p>}
@@ -238,22 +233,9 @@ function renderDetail(farmId: string, section: DetailSection, id: string, catalo
             status={farmer.crafting
               ? crafted ? { done: true, label: '만들어 봄' } : { done: false, label: known ? '레시피 보유 · 아직 안 만듦' : '레시피 없음' }
               : undefined} />
-          {owned && <Craftable times={craftableTimes(catalog, owned, id)} known={farmer.crafting ? known : null} />}
+          {owned && <Craftable times={craftableTimes(catalog, owned, d.ingredients)} known={farmer.crafting ? known : null} />}
           <Block title={d.yield ? `재료 (한 번에 ${d.yield}개)` : '재료'}>
-            <ul className="info-list">
-              {d.ingredients.map((i) => {
-                const held = owned ? ingredientCount(catalog, owned, i.id) : null
-                return (
-                  <li key={i.id}>
-                    <span>{i.name}</span>
-                    <span className="muted">
-                      {held != null && <span className={held >= i.count ? 'owned-note' : undefined}>보유 {held.toLocaleString('ko-KR')}</span>}
-                      {held != null ? ` / 필요 ${i.count}` : `×${i.count}`}
-                    </span>
-                  </li>
-                )
-              })}
-            </ul>
+            <Ingredients ingredients={d.ingredients} catalog={catalog} owned={owned} />
           </Block>
           <Block title="레시피 얻는 법">
             {d.sources.length > 0 ? <SourceList sources={d.sources} /> : <p className="muted">알려진 방법이 없어요.</p>}
@@ -328,11 +310,32 @@ function DetailHeader({ image, name, englishName, description, status, tag }: He
 }
 
 /** Whether a recipe can be made with what is in inventories and chests. */
-function Craftable({ times, known }: { times: number | null; known: boolean | null }) {
+function Craftable({ times, known, cooking = false, noKitchen = false }: { times: number | null; known: boolean | null; cooking?: boolean; noKitchen?: boolean }) {
   if (times == null) return <p className="muted small">기계 재료는 보유 수를 알 수 없어서 제작 가능 여부를 확인할 수 없어요.</p>
   if (times === 0) return <p className="muted small">소지품·상자에 있는 재료로는 부족해요.</p>
   if (!known) return <p className="muted small">재료는 충분하지만 {known == null ? '레시피를 배웠는지 알 수 없어요' : '아직 레시피가 없어요'}.</p>
-  return <p className="small owned-note"><Check size={13} /> 제작 가능 · 소지품·상자 재료로 {times.toLocaleString('ko-KR')}번 만들 수 있어요</p>
+  if (noKitchen) return <p className="muted small">재료는 {times.toLocaleString('ko-KR')}번 만들 만큼 있지만 아직 부엌이 없어요. 집을 업그레이드하거나 야외 요리 키트를 써야 해요.</p>
+  return <p className="small owned-note"><Check size={13} /> {cooking ? '요리' : '제작'} 가능 · 소지품·상자 재료로 {times.toLocaleString('ko-KR')}번 만들 수 있어요</p>
+}
+
+/** A recipe's ingredients, with how many are held when known. */
+function Ingredients({ ingredients, catalog, owned }: { ingredients: RecipeIngredient[]; catalog: Catalog; owned: ItemsOwned | null | undefined }) {
+  return (
+    <ul className="info-list">
+      {ingredients.map((i) => {
+        const held = owned ? ingredientCount(catalog, owned, i.id) : null
+        return (
+          <li key={i.id}>
+            <span>{i.name}</span>
+            <span className="muted">
+              {held != null && <span className={held >= i.count ? 'owned-note' : undefined}>보유 {held.toLocaleString('ko-KR')}</span>}
+              {held != null ? ` / 필요 ${i.count}` : `×${i.count}`}
+            </span>
+          </li>
+        )
+      })}
+    </ul>
+  )
 }
 
 function Facts({ facts }: { facts: [string, string][] }) {

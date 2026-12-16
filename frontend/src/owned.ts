@@ -1,4 +1,4 @@
-import type { BundleItem, Catalog, FarmerProgress, SaveProgress } from './api'
+import type { BundleItem, Catalog, FarmerProgress, RecipeIngredient, SaveProgress } from './api'
 
 /** Held objects: unqualified id → count per quality (normal, silver, gold, iridium). */
 export type ItemsOwned = Record<string, number[]>
@@ -42,19 +42,25 @@ export function fillable(catalog: Catalog, progress: SaveProgress, farmer: Farme
   }
 }
 
-/** The four seasons' wild seeds, which the "any wild seeds" ingredient takes. */
-const WILD_SEEDS = ['495', '496', '497', '498']
+/** What the ingredients that take any of a kind accept; any fish ("-4") comes from the catalog. */
+const ANY_OF: Record<string, string[]> = {
+  // Chicken (white, brown, large), void, duck, ostrich and golden eggs. Dinosaur eggs are artifacts.
+  '-5': ['176', '174', '180', '182', '305', '442', '289', '928'],
+  // Cow and goat milk, and the large ones.
+  '-6': ['184', '186', '436', '438'],
+  // The four seasons' wild seeds.
+  '-777': ['495', '496', '497', '498'],
+}
 
-/** How many of a crafting ingredient are held; null for machines, which the mod does not report. */
+/** How many of a recipe's ingredient are held; null for machines, which the mod does not report. */
 export function ingredientCount(catalog: Catalog, owned: ItemsOwned, id: string): number | null {
   if (id.startsWith('(')) return null
-  const ids = id === '-4' ? catalog.fish.map((f) => f.id) : id === '-777' ? WILD_SEEDS : [id]
+  const ids = id === '-4' ? catalog.fish.map((f) => f.id) : ANY_OF[id] ?? [id]
   return ids.reduce((sum, i) => sum + ownedCount(owned, i), 0)
 }
 
 /** How many times a recipe's ingredients are held; null when that can't be told. Ignores whether it is learned. */
-export function craftableTimes(catalog: Catalog, owned: ItemsOwned | null | undefined, recipeId: string): number | null {
-  const ingredients = catalog.details.crafting[recipeId]?.ingredients
+export function craftableTimes(catalog: Catalog, owned: ItemsOwned | null | undefined, ingredients: RecipeIngredient[] | undefined): number | null {
   if (!owned || !ingredients?.length) return null
   const times = ingredients.map((i) => {
     const held = ingredientCount(catalog, owned, i.id)
@@ -63,4 +69,9 @@ export function craftableTimes(catalog: Catalog, owned: ItemsOwned | null | unde
   // One missing ingredient settles it, even if another is unknown.
   if (times.includes(0)) return 0
   return times.includes(null) ? null : Math.min(...(times as number[]))
+}
+
+/** The host's farmhouse has no kitchen yet. False when unknown, as for farmhands, whose cabins are not reported. */
+export function lacksKitchen(progress: SaveProgress, farmer: FarmerProgress) {
+  return farmer.host && progress.buildings?.houseUpgradeLevel === 0
 }

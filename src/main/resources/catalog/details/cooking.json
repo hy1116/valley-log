@@ -4,6 +4,7 @@
     "description": "한쪽만 익힌 계란 프라이.",
     "ingredients": [
       {
+        "id": "-5",
         "name": "아무 달걀",
         "count": 1
       }
@@ -20,10 +21,12 @@
     "description": "매우 푹신푹신합니다.",
     "ingredients": [
       {
+        "id": "-5",
         "name": "아무 달걀",
         "count": 1
       },
       {
+        "id": "-6",
         "name": "아무 우유",
         "count": 1
       }
@@ -44,14 +47,17 @@
     "description": "건강한 야채샐러드",
     "ingredients": [
       {
+        "id": "20",
         "name": "리크",
         "count": 1
       },
       {
+        "id": "22",
         "name": "민들레",
         "count": 1
       },
       {
+        "id": "419",
         "name": "식초",
         "count": 1
       }
@@ -68,10 +74,12 @@
     "description": "냄새가 너무 좋습니다!",
     "ingredients": [
       {
+        "id": "190",
         "name": "콜리플라워",
         "count": 1
       },
       {
+        "id": "424",
         "name": "치즈",
         "count": 1
       }
@@ -88,14 +96,17 @@
     "description": "허브를 깔고 구운 생선.",
     "ingredients": [
       {
+        "id": "145",
         "name": "선피쉬",
         "count": 1
       },
       {
+        "id": "132",
         "name": "도미",
         "count": 1
       },
       {
+        "id": "246",
         "name": "밀가루",
         "count": 1
       }
@@ -112,14 +123,17 @@
     "description": "신선하고 든든합니다.",
     "ingredients": [
       {
+        "id": "24",
         "name": "파스닙",
         "count": 1
       },
       {
+        "id": "-6",
         "name": "아무 우유",
         "count": 1
       },
       {
+        "id": "419",
         "name": "식초",
         "count": 1
       }
@@ -136,10 +150,12 @@
     "description": "영양분이 아주 많습니다.",
     "ingredients": [
       {
+        "id": "256",
         "name": "토마토",
         "count": 1
       },
       {
+        "id": "284",
         "name": "사탕무",
         "count": 1
       }
@@ -156,18 +172,22 @@
     "description": "세상 모든 일을 해낼 수 있을 것 같은 기분입니다!",
     "ingredients": [
       {
+        "id": "194",
         "name": "계란 프라이",
         "count": 1
       },
       {
+        "id": "-6",
         "name": "아무 우유",
         "count": 1
       },
       {
+        "id": "210",
         "name": "해시브라운",
         "count": 1
       },
       {
+        "id": "211",
         "name": "팬케이크",
         "count": 1
       }
@@ -184,14 +204,17 @@
     "description": "너무 쫄깃쫄깃합니다.",
     "ingredients": [
       {
+        "id": "151",
         "name": "오징어",
         "count": 1
       },
       {
+        "id": "246",
         "name": "밀가루",
         "count": 1
       },
       {
+        "id": "247",
         "name": "기름",
         "count": 1
       }
@@ -208,14 +231,17 @@
     "description": "안에 무엇이 들었을까?",
     "ingredients": [
       {
+        "id": "246",
         "name": "밀가루",
         "count": 1
       },
       {
+        "id": "722",
         "name": "충알고둥",
         "count": 1
       },
       {
+        "id": "308",
         "name": "공허 마요네즈",
         "count": 1
       }
@@ -232,14 +258,17 @@
     "description": "특별한 작은 식사.",
     "ingredients": [
       {
+        "id": "154",
         "name": "해삼",
         "count": 1
       },
       {
+        "id": "229",
         "name": "또띠아",
         "count": 1
       },
       {
+        "id": "597",
         "name": "푸른 재즈",
         "count": 1
       }
@@ -260,14 +289,17 @@
     "description": "진한 대지의 향기가 납니다.",
     "ingredients": [
       {
+        "id": "404",
         "name": "흔한 버섯",
         "count": 1
       },
       {
+        "id": "257",
         "name": "곰보버섯",
         "count": 1
       },
       {
+        "id": "247",
         "name": "기름",
         "count": 1
       }
@@ -284,14 +316,17 @@
     "description": "여러 가지 타당한 이유로 인기있는 음식.",
     "ingredients": [
       {
+        "id": "246",
         "name": "밀가루",
         "count": 1
       },
       {
+        "id": "256",
         "name": "토마토",
         "count": 1
       },
       {
+        "id": "424",
         "name": "치즈",
         "count": 1
       }
@@ -312,6 +347,7 @@
     "description": "확실히 건강한 음식입니다.",
     "ingredients": [
       {
+        "id": "188",
         "name": "완두콩",
         "count": 2
       }
@@ -328,10 +364,12 @@
     "description": "달콤하고 만족스럽습니다... 설탕에서 캐러멜의 향이 납니다.",
     "ingredients": [
       {
+        "id": "280",
         "name": "참마",
         "count": 1
       },
       {
+        "id": "245",
         "name": "설탕",
         "count": 1
       }
@@ -348,6 +386,7 @@
     "description": "기름지고 별다른 맛은 없습니다.",
     "ingredients": [
       {
+        "id": "142",
         "name": "잉어",
         "count": 4
       }
@@ -364,10 +403,12 @@
     "description": "바삭하고 황금빛 도는 갈색입니다!",
     "ingredients": [
       {
+        "id": "192",
         "name": "감자",
         "count": 1
       },
       {
+        "id": "247",
         "name": "기름",
         "count": 1
       }
@@ -388,10 +429,12 @@
     "description": "폭신하고 부드러운 팬케이크 두개.",
     "ingredients": [
       {
+        "id": "246",
         "name": "밀가루",
         "count": 1
       },
       {
+        "id": "-5",
         "name": "아무 달걀",
         "count": 1
       }
@@ -412,14 +455,17 @@
     "description": "레몬을 뿌려서 특별하게 즐기세요.",
     "ingredients": [
       {
+        "id": "139",
         "name": "연어",
         "count": 1
       },
       {
+        "id": "300",
         "name": "아마란스",
         "count": 1
       },
       {
+        "id": "250",
         "name": "케일",
         "count": 1
       }
@@ -436,18 +482,22 @@
     "description": "맛있는 향이 납니다.",
     "ingredients": [
       {
+        "id": "130",
         "name": "참치",
         "count": 1
       },
       {
+        "id": "229",
         "name": "또띠아",
         "count": 1
       },
       {
+        "id": "266",
         "name": "붉은 양배추",
         "count": 1
       },
       {
+        "id": "306",
         "name": "마요네즈",
         "count": 1
       }
@@ -464,14 +514,17 @@
     "description": "와우, 브레딩이 완벽합니다.",
     "ingredients": [
       {
+        "id": "136",
         "name": "큰입우럭",
         "count": 1
       },
       {
+        "id": "246",
         "name": "밀가루",
         "count": 1
       },
       {
+        "id": "247",
         "name": "기름",
         "count": 1
       }
@@ -488,10 +541,12 @@
     "description": "치즈로 채운 매콤한 피망을 브레딩 한 요리.",
     "ingredients": [
       {
+        "id": "260",
         "name": "매운 고추",
         "count": 1
       },
       {
+        "id": "424",
         "name": "치즈",
         "count": 1
       }
@@ -508,6 +563,7 @@
     "description": "껍질이 딱딱한 바게트",
     "ingredients": [
       {
+        "id": "246",
         "name": "밀가루",
         "count": 1
       }
@@ -528,14 +584,17 @@
     "description": "믿을 수 없는 맛입니다!",
     "ingredients": [
       {
+        "id": "88",
         "name": "코코넛",
         "count": 1
       },
       {
+        "id": "720",
         "name": "새우",
         "count": 1
       },
       {
+        "id": "404",
         "name": "흔한 버섯",
         "count": 1
       }
@@ -552,10 +611,12 @@
     "description": "꽤 짭니다.",
     "ingredients": [
       {
+        "id": "138",
         "name": "무지개송어",
         "count": 1
       },
       {
+        "id": "153",
         "name": "녹조류",
         "count": 1
       }
@@ -572,14 +633,17 @@
     "description": "진하고 촉촉하고, 두꺼운 퍼지 아이싱이 올라가 있습니다.",
     "ingredients": [
       {
+        "id": "246",
         "name": "밀가루",
         "count": 1
       },
       {
+        "id": "245",
         "name": "설탕",
         "count": 1
       },
       {
+        "id": "-5",
         "name": "아무 달걀",
         "count": 1
       }
@@ -596,18 +660,22 @@
     "description": "작은 하트 모양 사탕이 올려져 있습니다.",
     "ingredients": [
       {
+        "id": "254",
         "name": "멜론",
         "count": 1
       },
       {
+        "id": "246",
         "name": "밀가루",
         "count": 1
       },
       {
+        "id": "245",
         "name": "설탕",
         "count": 1
       },
       {
+        "id": "-5",
         "name": "아무 달걀",
         "count": 1
       }
@@ -624,14 +692,17 @@
     "description": "으음, 톡 쏘는 단맛!",
     "ingredients": [
       {
+        "id": "252",
         "name": "대황",
         "count": 1
       },
       {
+        "id": "246",
         "name": "밀가루",
         "count": 1
       },
       {
+        "id": "245",
         "name": "설탕",
         "count": 1
       }
@@ -648,14 +719,17 @@
     "description": "쫀득쫀득합니다.",
     "ingredients": [
       {
+        "id": "246",
         "name": "밀가루",
         "count": 1
       },
       {
+        "id": "245",
         "name": "설탕",
         "count": 1
       },
       {
+        "id": "-5",
         "name": "아무 달걀",
         "count": 1
       }
@@ -672,10 +746,12 @@
     "description": "예로부터 많이들 좋아한 요리.",
     "ingredients": [
       {
+        "id": "246",
         "name": "밀가루",
         "count": 1
       },
       {
+        "id": "256",
         "name": "토마토",
         "count": 1
       }
@@ -692,10 +768,12 @@
     "description": "기름지지만 향이 깊습니다.",
     "ingredients": [
       {
+        "id": "148",
         "name": "장어",
         "count": 1
       },
       {
+        "id": "247",
         "name": "기름",
         "count": 1
       }
@@ -712,10 +790,12 @@
     "description": "정말 맵습니다! 조심하세요.",
     "ingredients": [
       {
+        "id": "148",
         "name": "장어",
         "count": 1
       },
       {
+        "id": "260",
         "name": "매운 고추",
         "count": 1
       }
@@ -732,6 +812,7 @@
     "description": "얇게 뜬 날 생선.",
     "ingredients": [
       {
+        "id": "-4",
         "name": "아무 물고기",
         "count": 1
       }
@@ -748,14 +829,17 @@
     "description": "생선과 쌀을 해초로 감싸서 만든 요리.",
     "ingredients": [
       {
+        "id": "-4",
         "name": "아무 물고기",
         "count": 1
       },
       {
+        "id": "152",
         "name": "해초",
         "count": 1
       },
       {
+        "id": "423",
         "name": "쌀",
         "count": 1
       }
@@ -776,6 +860,7 @@
     "description": "다른 음식을 담거나 따로 먹을 수도 있습니다.",
     "ingredients": [
       {
+        "id": "270",
         "name": "옥수수",
         "count": 1
       }
@@ -796,10 +881,12 @@
     "description": "항산화물질이 가득합니다.",
     "ingredients": [
       {
+        "id": "266",
         "name": "붉은 양배추",
         "count": 1
       },
       {
+        "id": "264",
         "name": "무",
         "count": 1
       }
@@ -816,10 +903,12 @@
     "description": "톡 쏘는 치즈 향이 훌륭합니다.",
     "ingredients": [
       {
+        "id": "272",
         "name": "가지",
         "count": 1
       },
       {
+        "id": "256",
         "name": "토마토",
         "count": 1
       }
@@ -836,14 +925,17 @@
     "description": "크림 같고 달달하고 먹는 재미가 있습니다.",
     "ingredients": [
       {
+        "id": "-6",
         "name": "아무 우유",
         "count": 1
       },
       {
+        "id": "245",
         "name": "설탕",
         "count": 1
       },
       {
+        "id": "423",
         "name": "쌀",
         "count": 1
       }
@@ -860,10 +952,12 @@
     "description": "이건 싫어하는 사람이 거의 없습니다.",
     "ingredients": [
       {
+        "id": "-6",
         "name": "아무 우유",
         "count": 1
       },
       {
+        "id": "245",
         "name": "설탕",
         "count": 1
       }
@@ -880,18 +974,22 @@
     "description": "은은하고 상큼합니다.",
     "ingredients": [
       {
+        "id": "258",
         "name": "블루베리",
         "count": 1
       },
       {
+        "id": "246",
         "name": "밀가루",
         "count": 1
       },
       {
+        "id": "245",
         "name": "설탕",
         "count": 1
       },
       {
+        "id": "-5",
         "name": "아무 달걀",
         "count": 1
       }
@@ -908,10 +1006,12 @@
     "description": "한 계절의 풍미.",
     "ingredients": [
       {
+        "id": "280",
         "name": "참마",
         "count": 1
       },
       {
+        "id": "276",
         "name": "호박",
         "count": 1
       }
@@ -928,10 +1028,12 @@
     "description": "인기 있는 계절메뉴.",
     "ingredients": [
       {
+        "id": "276",
         "name": "호박",
         "count": 1
       },
       {
+        "id": "-6",
         "name": "아무 우유",
         "count": 1
       }
@@ -948,14 +1050,17 @@
     "description": "원기보충하기 딱 좋은 식사.",
     "ingredients": [
       {
+        "id": "278",
         "name": "청경채",
         "count": 1
       },
       {
+        "id": "282",
         "name": "크랜베리",
         "count": 1
       },
       {
+        "id": "274",
         "name": "아티초크",
         "count": 1
       }
@@ -972,10 +1077,12 @@
     "description": "축제 기간의 별미.",
     "ingredients": [
       {
+        "id": "282",
         "name": "크랜베리",
         "count": 1
       },
       {
+        "id": "245",
         "name": "설탕",
         "count": 1
       }
@@ -992,14 +1099,17 @@
     "description": "아아... 따뜻한 빵과 세이지 향기.",
     "ingredients": [
       {
+        "id": "216",
         "name": "빵",
         "count": 1
       },
       {
+        "id": "282",
         "name": "크랜베리",
         "count": 1
       },
       {
+        "id": "408",
         "name": "헤이즐넛",
         "count": 1
       }
@@ -1016,10 +1126,12 @@
     "description": "이거면 계속 일할 수 있습니다.",
     "ingredients": [
       {
+        "id": "195",
         "name": "오믈렛",
         "count": 1
       },
       {
+        "id": "24",
         "name": "파스닙",
         "count": 1
       }
@@ -1036,14 +1148,17 @@
     "description": "탐험가를 위한 간편한 간식.",
     "ingredients": [
       {
+        "id": "216",
         "name": "빵",
         "count": 1
       },
       {
+        "id": "78",
         "name": "동굴 당근",
         "count": 1
       },
       {
+        "id": "272",
         "name": "가지",
         "count": 1
       }
@@ -1060,10 +1175,12 @@
     "description": "찬 바닷바람에도 당신을 따뜻하게 해줍니다.",
     "ingredients": [
       {
+        "id": "131",
         "name": "정어리",
         "count": 2
       },
       {
+        "id": "210",
         "name": "해시브라운",
         "count": 1
       }
@@ -1080,14 +1197,17 @@
     "description": "이것으로 에너지를 유지할 수 있습니다.",
     "ingredients": [
       {
+        "id": "78",
         "name": "동굴 당근",
         "count": 2
       },
       {
+        "id": "245",
         "name": "설탕",
         "count": 1
       },
       {
+        "id": "-6",
         "name": "아무 우유",
         "count": 1
       }
@@ -1104,10 +1224,12 @@
     "description": "더 먹기위해 땅을 파게 만드는 맛.",
     "ingredients": [
       {
+        "id": "78",
         "name": "동굴 당근",
         "count": 1
       },
       {
+        "id": "412",
         "name": "겨울뿌리",
         "count": 1
       }
@@ -1124,6 +1246,7 @@
     "description": "일반 커피보다 강력합니다!",
     "ingredients": [
       {
+        "id": "395",
         "name": "커피",
         "count": 3
       }
@@ -1140,14 +1263,17 @@
     "description": "이 거친 푸딩은 당신을 해상 사고 방식으로 이끌 것입니다!",
     "ingredients": [
       {
+        "id": "267",
         "name": "가자미",
         "count": 1
       },
       {
+        "id": "269",
         "name": "자정 잉어",
         "count": 1
       },
       {
+        "id": "814",
         "name": "오징어 먹물",
         "count": 1
       }
@@ -1164,6 +1290,7 @@
     "description": "좀 끈적끈적합니다.",
     "ingredients": [
       {
+        "id": "153",
         "name": "녹조류",
         "count": 4
       }
@@ -1180,6 +1307,7 @@
     "description": "유황 냄새가 살짝 나는 미묘한 죽입니다.",
     "ingredients": [
       {
+        "id": "157",
         "name": "흰 조류",
         "count": 2
       }
@@ -1196,14 +1324,17 @@
     "description": "축제 기간의 전통적인 간식.",
     "ingredients": [
       {
+        "id": "406",
         "name": "야생 자두",
         "count": 2
       },
       {
+        "id": "246",
         "name": "밀가루",
         "count": 1
       },
       {
+        "id": "245",
         "name": "설탕",
         "count": 1
       }
@@ -1220,10 +1351,12 @@
     "description": "시원하고 신선합니다.",
     "ingredients": [
       {
+        "id": "274",
         "name": "아티초크",
         "count": 1
       },
       {
+        "id": "-6",
         "name": "아무 우유",
         "count": 1
       }
@@ -1240,18 +1373,22 @@
     "description": "흰쌀밥 위에 얹은 잘게 썰은 야채 모음.",
     "ingredients": [
       {
+        "id": "78",
         "name": "동굴 당근",
         "count": 1
       },
       {
+        "id": "404",
         "name": "흔한 버섯",
         "count": 1
       },
       {
+        "id": "250",
         "name": "케일",
         "count": 1
       },
       {
+        "id": "247",
         "name": "기름",
         "count": 1
       }
@@ -1268,6 +1405,7 @@
     "description": "굽는 과정 덕분에 진한 숲의 맛이 납니다.",
     "ingredients": [
       {
+        "id": "408",
         "name": "헤이즐넛",
         "count": 3
       }
@@ -1284,18 +1422,22 @@
     "description": "쉽게 부서지는 껍질 속에 든 부드러운 호박 크림.",
     "ingredients": [
       {
+        "id": "276",
         "name": "호박",
         "count": 1
       },
       {
+        "id": "246",
         "name": "밀가루",
         "count": 1
       },
       {
+        "id": "-6",
         "name": "아무 우유",
         "count": 1
       },
       {
+        "id": "245",
         "name": "설탕",
         "count": 1
       }
@@ -1312,14 +1454,17 @@
     "description": "무가 무척 아삭합니다!",
     "ingredients": [
       {
+        "id": "247",
         "name": "기름",
         "count": 1
       },
       {
+        "id": "419",
         "name": "식초",
         "count": 1
       },
       {
+        "id": "264",
         "name": "무",
         "count": 1
       }
@@ -1336,14 +1481,17 @@
     "description": "여름 과일의 맛있는 조합.",
     "ingredients": [
       {
+        "id": "258",
         "name": "블루베리",
         "count": 1
       },
       {
+        "id": "254",
         "name": "멜론",
         "count": 1
       },
       {
+        "id": "634",
         "name": "살구",
         "count": 1
       }
@@ -1360,14 +1508,17 @@
     "description": "이거만 한 게 없습니다.",
     "ingredients": [
       {
+        "id": "410",
         "name": "블랙베리",
         "count": 2
       },
       {
+        "id": "245",
         "name": "설탕",
         "count": 1
       },
       {
+        "id": "246",
         "name": "밀가루",
         "count": 1
       }
@@ -1384,14 +1535,17 @@
     "description": "과일 특유의 쓴맛을 가릴 만큼 달콤합니다.",
     "ingredients": [
       {
+        "id": "282",
         "name": "크랜베리",
         "count": 1
       },
       {
+        "id": "613",
         "name": "사과",
         "count": 1
       },
       {
+        "id": "245",
         "name": "설탕",
         "count": 1
       }
@@ -1408,14 +1562,17 @@
     "description": "바삭한 흰 빵 위에 올린 익힌 토마토.",
     "ingredients": [
       {
+        "id": "216",
         "name": "빵",
         "count": 1
       },
       {
+        "id": "247",
         "name": "기름",
         "count": 1
       },
       {
+        "id": "256",
         "name": "토마토",
         "count": 1
       }
@@ -1432,14 +1589,17 @@
     "description": "가볍고, 신선하고, 아주 건강한 음식.",
     "ingredients": [
       {
+        "id": "266",
         "name": "붉은 양배추",
         "count": 1
       },
       {
+        "id": "419",
         "name": "식초",
         "count": 1
       },
       {
+        "id": "306",
         "name": "마요네즈",
         "count": 1
       }
@@ -1456,14 +1616,17 @@
     "description": "기름에 데친 고사리와 함께 먹는 크리미한 쌀 요리. 약간 맛이 밋밋합니다.",
     "ingredients": [
       {
+        "id": "247",
         "name": "기름",
         "count": 1
       },
       {
+        "id": "259",
         "name": "청나래고사리",
         "count": 1
       },
       {
+        "id": "248",
         "name": "마늘",
         "count": 1
       }
@@ -1480,14 +1643,17 @@
     "description": "마음을 진정시키는 효과가 있습니다.",
     "ingredients": [
       {
+        "id": "376",
         "name": "양귀비",
         "count": 1
       },
       {
+        "id": "246",
         "name": "밀가루",
         "count": 1
       },
       {
+        "id": "245",
         "name": "설탕",
         "count": 1
       }
@@ -1504,10 +1670,12 @@
     "description": "바다에서 추운 밤을 보낸 뒤 몸을 데우는 데 안성맞춤입니다.",
     "ingredients": [
       {
+        "id": "372",
         "name": "조개",
         "count": 1
       },
       {
+        "id": "-6",
         "name": "아무 우유",
         "count": 1
       }
@@ -1524,18 +1692,22 @@
     "description": "바다 냄새가 많이 납니다. 그래도, 냄새보단 맛있습니다.",
     "ingredients": [
       {
+        "id": "716",
         "name": "민물가재",
         "count": 1
       },
       {
+        "id": "719",
         "name": "홍합",
         "count": 1
       },
       {
+        "id": "722",
         "name": "충알고둥",
         "count": 1
       },
       {
+        "id": "256",
         "name": "토마토",
         "count": 1
       }
@@ -1552,10 +1724,12 @@
     "description": "완벽하게 조리된 버터에 절인 달팽이.",
     "ingredients": [
       {
+        "id": "721",
         "name": "달팽이",
         "count": 1
       },
       {
+        "id": "248",
         "name": "마늘",
         "count": 1
       }
@@ -1572,10 +1746,12 @@
     "description": "이 우아한 스프는 윌리네 가족의 비밀 레시피입니다.",
     "ingredients": [
       {
+        "id": "715",
         "name": "바닷가재",
         "count": 1
       },
       {
+        "id": "-6",
         "name": "아무 우유",
         "count": 1
       }
@@ -1596,14 +1772,17 @@
     "description": "두껍게 메이플을 발라서 광택이 나는 달콤한 도넛입니다.",
     "ingredients": [
       {
+        "id": "724",
         "name": "메이플 시럽",
         "count": 1
       },
       {
+        "id": "245",
         "name": "설탕",
         "count": 1
       },
       {
+        "id": "246",
         "name": "밀가루",
         "count": 1
       }
@@ -1620,18 +1799,22 @@
     "description": "게살, 빵가루, 계란으로 반죽을 한 뒤 황금빛 갈색이 되도록 구워낸 요리.",
     "ingredients": [
       {
+        "id": "717",
         "name": "게",
         "count": 1
       },
       {
+        "id": "246",
         "name": "밀가루",
         "count": 1
       },
       {
+        "id": "-5",
         "name": "아무 달걀",
         "count": 1
       },
       {
+        "id": "247",
         "name": "기름",
         "count": 1
       }
@@ -1648,14 +1831,17 @@
     "description": "갓 잡은 새우로 만든 호화로운 전채요리.",
     "ingredients": [
       {
+        "id": "720",
         "name": "새우",
         "count": 1
       },
       {
+        "id": "256",
         "name": "토마토",
         "count": 1
       },
       {
+        "id": "16",
         "name": "야생 고추냉이",
         "count": 1
       }
@@ -1672,10 +1858,12 @@
     "description": "속을 진정시키는 효과가 있는 톡 쏘는 맛의 탄산음료.",
     "ingredients": [
       {
+        "id": "829",
         "name": "생강",
         "count": 3
       },
       {
+        "id": "245",
         "name": "설탕",
         "count": 1
       }
@@ -1692,14 +1880,17 @@
     "description": "환상적인 열대의 맛을 담은 크림 디저트.",
     "ingredients": [
       {
+        "id": "91",
         "name": "바나나",
         "count": 1
       },
       {
+        "id": "-6",
         "name": "아무 우유",
         "count": 1
       },
       {
+        "id": "245",
         "name": "설탕",
         "count": 1
       }
@@ -1716,14 +1907,17 @@
     "description": "달콤한 망고와 코코넛으로 맛을 낸 정말 특별한 쌀 요리.",
     "ingredients": [
       {
+        "id": "834",
         "name": "망고",
         "count": 1
       },
       {
+        "id": "88",
         "name": "코코넛",
         "count": 1
       },
       {
+        "id": "423",
         "name": "쌀",
         "count": 1
       }
@@ -1740,6 +1934,7 @@
     "description": "갓 만들어 먹으면 우아한 단맛이 나는 전통음식.",
     "ingredients": [
       {
+        "id": "830",
         "name": "토란",
         "count": 4
       }
@@ -1756,14 +1951,17 @@
     "description": "파인애플로 만든 접시에 담아 먹는 이국적이고 향긋한 카레.",
     "ingredients": [
       {
+        "id": "88",
         "name": "코코넛",
         "count": 1
       },
       {
+        "id": "832",
         "name": "파인애플",
         "count": 1
       },
       {
+        "id": "260",
         "name": "매운 고추",
         "count": 1
       }
@@ -1780,14 +1978,17 @@
     "description": "디버프 효과를 방지합니다.",
     "ingredients": [
       {
+        "id": "814",
         "name": "오징어 먹물",
         "count": 1
       },
       {
+        "id": "246",
         "name": "밀가루",
         "count": 1
       },
       {
+        "id": "256",
         "name": "토마토",
         "count": 1
       }
@@ -1804,6 +2005,7 @@
     "description": "걸쭉하고 끈적거리지만, 먹을 수 있습니다.",
     "ingredients": [
       {
+        "id": "Moss",
         "name": "이끼",
         "count": 20
       }

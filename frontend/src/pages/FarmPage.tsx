@@ -21,7 +21,7 @@ import LiveBadge from '../components/LiveBadge'
 import BundlesSection from '../components/BundlesSection'
 import ModUpdate from '../components/ModUpdate'
 import { installedVersion, useLatestModVersion } from '../modVersion'
-import { canFillBundleSlot, craftableTimes, fillable, ownedCount, type ItemsOwned } from '../owned'
+import { canFillBundleSlot, craftableTimes, fillable, lacksKitchen, ownedCount, type ItemsOwned } from '../owned'
 import ProgressBar from '../components/ProgressBar'
 import SkillsPanel from '../components/SkillsPanel'
 import ShareButton from '../components/ShareButton'
@@ -237,7 +237,7 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
                   <GrowthSection farmId={farmId} base={base} version={farm?.lastReceivedAt} catalog={catalog} progress={progress} farmer={farmer} />
                 )}
                 {section === 'fish' && catalog && <FishSection base={base} catalog={catalog} farmer={farmer} progress={progress} flash={flash} />}
-                {section === 'cooking' && catalog && <CookingSection base={base} catalog={catalog} farmer={farmer} flash={flash} />}
+                {section === 'cooking' && catalog && <CookingSection base={base} catalog={catalog} farmer={farmer} owned={progress.itemsOwned} flash={flash} noKitchen={lacksKitchen(progress, farmer)} />}
                 {section === 'museum' && catalog && <MuseumSection base={base} catalog={catalog} progress={progress} flash={flash} />}
                 {section === 'friends' && catalog && <FriendsSection base={base} catalog={catalog} farmer={farmer} flash={flash} />}
                 {section === 'bundles' && catalog && <BundlesPage base={base} catalog={catalog} progress={progress} />}
@@ -507,6 +507,27 @@ function OwnedToggle({ on, onToggle, count }: { on: boolean; onToggle: () => voi
   )
 }
 
+/** "Only what I can make" filter for recipes, counting what inventories and chests have the ingredients for. */
+function CraftableToggle({ icon: Icon, label, on, onToggle, craftable, made }: {
+  icon: LucideIcon
+  label: string
+  on: boolean
+  onToggle: () => void
+  craftable: Set<string>
+  made: Set<string>
+}) {
+  return (
+    <div className="now-filter">
+      <button type="button" className={`chip-toggle${on ? ' active' : ''}`} aria-pressed={on} onClick={onToggle}>
+        <Icon size={14} /> {label}
+      </button>
+      <span className="muted small">
+        소지품·상자 재료로 {craftable.size}개 · 그중 아직 안 만든 것 {[...craftable].filter((id) => !made.has(id)).length}개
+      </span>
+    </div>
+  )
+}
+
 /** Catalog entries as grid items: Korean name, with the English one kept for search. */
 interface NamedItem extends Item {
   englishName: string
@@ -561,11 +582,15 @@ function FishSection({ base, catalog, farmer, progress, flash }: FishSectionProp
   )
 }
 
-function CookingSection({ base, catalog, farmer, flash }: { base: string; catalog: Catalog; farmer: FarmerProgress; flash: Set<string> }) {
+function CookingSection({ base, catalog, farmer, owned, flash, noKitchen }: CollectionSectionProps & { noKitchen: boolean }) {
   const f = useFilter()
+  const [craftableOnly, toggleCraftable] = useToggleParam('craftable')
   const cooked = new Set(farmer.cooking.cooked.completedIds)
   const known = new Set(farmer.cooking.knownIds)
   const learnedOnly = farmer.cooking.knownIds.filter((id) => !cooked.has(id)).length
+  // Learned, with every ingredient in inventories, chests and fridges.
+  const craftable = new Set(catalog.cooking.map((r) => r.id)
+    .filter((id) => known.has(id) && (craftableTimes(catalog, owned, catalog.details.cooking[id]?.ingredients) ?? 0) > 0))
   const items = useMemo<NamedItem[]>(
     () => catalog.cooking.map((r) => ({ id: r.id, name: catalog.details.cooking[r.id]?.nameKo ?? r.name, englishName: r.name })),
     [catalog],
@@ -577,12 +602,19 @@ function CookingSection({ base, catalog, farmer, flash }: { base: string; catalo
           레시피만 알고 아직 만들지 않은 요리 {learnedOnly}개 · 모르는 레시피 {catalog.cooking.length - known.size}개
         </p>
         <Filters query={f.query} onQuery={f.setQuery} status={f.status} onStatus={f.setStatus} placeholder="요리 검색 (한글·영어)" />
+        {owned && (
+          <CraftableToggle icon={CookingPot} label={noKitchen ? '재료 있는 것만' : '요리 가능한 것만'}
+            on={craftableOnly} onToggle={toggleCraftable} craftable={craftable} made={cooked} />
+        )}
+        {owned && noKitchen && <p className="muted small">아직 부엌이 없어요. 집을 업그레이드하거나 야외 요리 키트를 써야 요리할 수 있어요.</p>}
       </SectionHeader>
       <ItemGrid
-        items={items.filter((i) => matches([i.name, i.englishName], cooked.has(i.id), f.query, f.status))}
+        items={items.filter((i) => matches([i.name, i.englishName], cooked.has(i.id), f.query, f.status)
+          && (!craftableOnly || !owned || craftable.has(i.id)))}
         doneIds={cooked}
         highlightIds={flash}
         partial={{ ids: known, label: '레시피 보유' }}
+        ready={{ ids: craftable, label: noKitchen ? '재료 있음' : '요리 가능' }}
         linkTo={(id) => `${base}/cooking/${id}`}
         imageOf={itemImage}
       />
@@ -682,7 +714,7 @@ function CraftingSection({ base, catalog, farmer, owned, flash }: CollectionSect
   const learnedOnly = farmer.crafting.knownIds.filter((id) => !crafted.has(id)).length
   // Learned, with every ingredient in inventories and chests.
   const craftable = new Set(catalog.crafting.map((r) => r.id)
-    .filter((id) => known.has(id) && (craftableTimes(catalog, owned, id) ?? 0) > 0))
+    .filter((id) => known.has(id) && (craftableTimes(catalog, owned, catalog.details.crafting[id]?.ingredients) ?? 0) > 0))
   return (
     <section className="stack">
       <SectionHeader title="제작 도감" done={farmer.crafting.crafted.completed} total={farmer.crafting.crafted.total}>
@@ -690,16 +722,7 @@ function CraftingSection({ base, catalog, farmer, owned, flash }: CollectionSect
           레시피만 알고 아직 만들지 않은 제작품 {learnedOnly}개 · 모르는 레시피 {catalog.crafting.length - known.size}개
         </p>
         <Filters query={f.query} onQuery={f.setQuery} status={f.status} onStatus={f.setStatus} placeholder="제작품 검색 (한글·영어)" />
-        {owned && (
-          <div className="now-filter">
-            <button type="button" className={`chip-toggle${craftableOnly ? ' active' : ''}`} aria-pressed={craftableOnly} onClick={toggleCraftable}>
-              <Hammer size={14} /> 제작 가능한 것만
-            </button>
-            <span className="muted small">
-              소지품·상자 재료로 {craftable.size}개 · 그중 아직 안 만든 것 {[...craftable].filter((id) => !crafted.has(id)).length}개
-            </span>
-          </div>
-        )}
+        {owned && <CraftableToggle icon={Hammer} label="제작 가능한 것만" on={craftableOnly} onToggle={toggleCraftable} craftable={craftable} made={crafted} />}
       </SectionHeader>
       <ItemGrid
         items={items.filter((i) => matches([i.name, i.englishName], crafted.has(i.id), f.query, f.status)
