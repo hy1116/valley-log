@@ -691,6 +691,38 @@ a.bundle-item:hover { background: var(--hover); }
 .quest-done { display: flex; align-items: center; gap: 0.35rem; color: var(--success); }
 .tag.soon { color: var(--warning-fg); border-color: var(--warning-border); background: var(--warning-bg); }
 
+/* 친구와 비교 */
+.friend-farms { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.friend-farm { display: inline-flex; align-items: center; max-width: 100%; border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--muted); }
+.friend-farm button { padding: 0.4rem 0.6rem; background: none; border: 0; color: inherit; font: inherit; cursor: pointer; overflow-wrap: anywhere; }
+.friend-farm button:last-child { display: flex; padding-left: 0; }
+.friend-farm.active { border-color: var(--fg); color: var(--fg); font-weight: 500; }
+.compare-add { display: flex; align-items: flex-end; gap: 0.5rem; max-width: 560px; }
+.compare-add .field { flex: 1; min-width: 0; }
+.compare-add .btn { height: 2.25rem; flex: none; }
+.compare-farms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+.compare-farms .stat-label { overflow-wrap: anywhere; }
+.compare-farms .behind { color: var(--muted); }
+.compare-visit { display: inline-flex; align-items: center; gap: 0.25rem; margin-top: 0.25rem; }
+.card.compare-row { padding: 0; }
+.compare-farmer { display: flex; align-items: center; gap: 0.6rem; }
+.compare-toggle { display: flex; flex-direction: column; gap: 0.45rem; width: 100%; padding: 0.8rem 1rem; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.compare-label { display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
+.compare-toggle[aria-expanded='true'] svg { transform: rotate(180deg); }
+.compare-side { display: grid; grid-template-columns: minmax(0, 7rem) minmax(0, 1fr) 6.5rem; align-items: center; gap: 0.6rem; font-size: 0.857rem; color: var(--muted); }
+.compare-side.ahead { color: var(--fg); font-weight: 500; }
+.compare-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.compare-bar { height: 6px; background: var(--hover); border-radius: 999px; overflow: hidden; }
+.compare-bar span { display: block; height: 100%; background: var(--border-strong); border-radius: inherit; }
+.ahead .compare-bar span { background: var(--progress); }
+.compare-count { text-align: right; font-variant-numeric: tabular-nums; }
+.compare-items { padding: 0.25rem 1rem 1rem; border-top: 1px solid var(--border); }
+.compare-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.compare-list li, .compare-list a { display: inline-flex; align-items: center; gap: 0.35rem; }
+.compare-list li { padding: 0.2rem 0.6rem; min-height: 2rem; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 0.857rem; }
+.compare-list .list-image { width: 24px; height: 24px; }
+.compare-list a:hover span { text-decoration: underline; text-underline-offset: 3px; }
+
 /* 성장 */
 .growth-card { display: flex; flex-direction: column; gap: 0.75rem; min-width: 0; }
 .growth-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 1rem; }

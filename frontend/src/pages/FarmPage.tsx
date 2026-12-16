@@ -9,6 +9,7 @@ import ItemDetail, { type DetailSection } from './ItemDetail'
 import { isInstalledApp, useOpenAppHere } from '../appInstall'
 import BuildingsSection from '../components/BuildingsSection'
 import { buildingStatuses } from '../buildings'
+import CompareSection from '../components/CompareSection'
 import FarmName from '../components/FarmName'
 import FarmingSection from '../components/FarmingSection'
 import GrowthSection from '../components/GrowthSection'
@@ -318,6 +319,7 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
                 {section === 'powers' && catalog && <PowersSection catalog={catalog} farmer={farmer} />}
                 {section === 'goals' && catalog && <GoalsSection base={base} goals={goals} catalog={catalog} progress={progress} farmer={farmer} />}
                 {section === 'quests' && catalog && <QuestsSection quests={farmer.quests} />}
+                {section === 'compare' && catalog && <CompareSection farmId={farmId} base={base} name={farmName} catalog={catalog} progress={progress} farmer={farmer} />}
                 {section === 'guestbook' && <Guestbook farmId={farmId} date={progress.date} />}
                 {section === 'guides' && <GuideBoard base={`${base}/guides`} guideId={itemId} />}
                 {section === 'prices' && <PricesSection owned={progress.itemsOwned} catalog={catalog} currentSeason={progress.date?.season} />}
