@@ -512,7 +512,7 @@ a.bundle-item:hover { background: var(--hover); }
 .calc-settings .calc-field:nth-child(2) { grid-column: span 2; }
 .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); }
 .calc-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.calc-table th, .calc-table td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; vertical-align: top; }
+.calc-table th, .calc-table td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; vertical-align: middle; }
 .calc-table tbody tr:last-child td { border-bottom: 0; }
 .calc-table tbody tr:hover { background: var(--hover); }
 .calc-table th { background: var(--bg-subtle); font-weight: 500; color: var(--muted); }
@@ -521,6 +521,7 @@ a.bundle-item:hover { background: var(--hover); }
 .calc-table .num { text-align: right; }
 .calc-table tr.dim td { color: var(--muted); }
 .calc-crop { font-weight: 500; margin-right: 0.4rem; }
+.calc-name { display: flex; align-items: center; gap: 0.5rem; }
 .calc-sub { display: block; }
 .warn-text { display: inline-block; margin-right: 0.5rem; color: var(--warning-fg); font-weight: 500; }
 

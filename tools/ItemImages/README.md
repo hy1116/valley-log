@@ -1,6 +1,7 @@
 # ItemImages
 
-Cuts the images the site shows (fish, museum, cooking, shipping and crafting items, villager portraits) out of
+Cuts the images the site shows (fish, museum, cooking, shipping and crafting items, everything in the
+price list, villager portraits) out of
 the installed game's `Content` folder. It reads the original files, so installed mods do not change the result,
 and the game does not need to run. `tools/item-images.py` makes only the item images, from a Content Patcher export.
 

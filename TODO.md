@@ -17,11 +17,11 @@
 
 ### 가격·농사 탭 이미지
 
-- [ ] **이미지 뽑기:** `tools/ItemImages`에 `catalog/prices.json`의 아이템(키가 아이템 id)을 추가하고 돌린다. 가격 탭의 680개 중 271개(씨앗, 비료 등)가 아직 없다. 다 뽑으면 Mac의 `item-images/`로 옮긴다(push하지 않기).
-- [ ] **가격 탭:** `PricesSection`의 아이템 이름 앞에 넣는다.
-- [ ] **농사 탭:** `FarmingSection`의 이익 계산표와 심은 작물 표에서 작물 이름 앞에 수확물 이미지(`harvestId`)를 넣는다. 카탈로그의 수확물 43개는 이미지가 Mac에 모두 있어서 새로 뽑지 않아도 된다. 모드 작물은 이미지가 없으면 이름만 보여 준다.
-- [ ] **공통:** 도감 목록처럼 `ListImage`와 `itemImage(id)`를 쓰고, 이미지가 보이면 `ImageCredit`도 함께 보여 준다.
-- [ ] **확인:** 휴대폰 폭에서 표와 목록이 넘치지 않는지 본다.
+- [x] **화면:** 가격 탭(`PricesSection`)과 농사 탭(`FarmingSection`)의 이름 앞에 이미지를 넣는다. 서버에 없는 이미지는 이름만 나온다.
+- [x] **추출 도구:** `tools/ItemImages`가 `catalog/prices.json`의 아이템도 뽑게 한다. 게임이 없는 PC에서 고쳐서 아직 실행하지 않았다.
+- [ ] **이미지 뽑기:** 게임이 있는 PC에서 `git pull` 후 `dotnet run --project tools/ItemImages`를 돌린다. 가격 탭의 680개 중 271개(씨앗, 비료 등)가 새로 생긴다. 끝에 `Missing`으로 나온 것이 있는지 본다.
+- [ ] **옮기기:** 사용자 폴더의 `valley-log-item-images` 안의 내용을 폴더째 Mac의 `~/Library/Application Support/valley-log/item-images/`로 옮긴다(push하지 않기). 위의 꾸러미 보상 이미지도 함께 들어 있다. 다시 배포할 필요는 없다.
+- [ ] **확인:** 가격 탭에서 씨앗을 검색해 이미지가 나오는지 본다.
 
 ### 설치 가이드 스크린샷
 

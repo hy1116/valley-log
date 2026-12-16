@@ -6,6 +6,8 @@ import {
   type CropResult, type FertilizerId, type SaleMode, type Settings,
 } from '../crops'
 import { SEASONS, formatGold } from '../format'
+import { itemImage } from '../itemImages'
+import ListImage, { ImageCredit } from './ListImage'
 
 type SortKey = 'name' | 'seed' | 'grow' | 'harvests' | 'profit' | 'perDay' | 'total'
 
@@ -35,6 +37,8 @@ export default function FarmingSection({ catalog, progress, farmer }: { catalog:
   const [settings, setSettings] = useState<Settings>(() => defaultSettings(progress, farmer))
   const [tiles, setTiles] = useState(100)
   const [buyableOnly, setBuyableOnly] = useState(true)
+  const [hasImages, setHasImages] = useState(false)
+  const onImage = () => setHasImages(true)
   const [sort, setSort] = useState<{ key: SortKey; desc: boolean }>({ key: 'perDay', desc: true })
   const set = <K extends keyof Settings>(key: K, value: Settings[K]) => setSettings((s) => ({ ...s, [key]: value }))
   const today = settings.season === farmSeason && settings.startDay === progress.date.day
@@ -60,7 +64,7 @@ export default function FarmingSection({ catalog, progress, farmer }: { catalog:
 
   return (
     <div className="stack-lg">
-      {progress.crops != null && <PlantedCrops catalog={catalog} progress={progress} settings={settings} />}
+      {progress.crops != null && <PlantedCrops catalog={catalog} progress={progress} settings={settings} onImage={onImage} />}
       <section className="stack">
         <div className="section-head">
           <div className="section-title">
@@ -161,9 +165,14 @@ export default function FarmingSection({ catalog, progress, farmer }: { catalog:
                   return (
                     <tr key={r.crop.id} className={short ? 'dim' : ''}>
                       <td>
-                        <span className="calc-crop">{nameOf(r)}</span>
-                        {r.product && <span className="tag">{r.product}</span>}
-                        {r.crop.trellis && <span className="muted small"> · 지지대</span>}
+                        <div className="calc-name">
+                          <ListImage src={itemImage(r.crop.harvestId)} onLoad={onImage} />
+                          <span>
+                            <span className="calc-crop">{nameOf(r)}</span>
+                            {r.product && <span className="tag">{r.product}</span>}
+                            {r.crop.trellis && <span className="muted small"> · 지지대</span>}
+                          </span>
+                        </div>
                       </td>
                       <td className="num">
                         {r.seedPrice == null ? <span className="muted">—</span> : formatGold(r.seedPrice)}
@@ -185,12 +194,18 @@ export default function FarmingSection({ catalog, progress, farmer }: { catalog:
           </div>
         )}
       </section>
+      {hasImages && <ImageCredit />}
     </div>
   )
 }
 
 /** 지금 심어진 작물과 이번 계절에 더 벌어 줄 돈(계산기 설정 기준). */
-function PlantedCrops({ catalog, progress, settings }: { catalog: Catalog; progress: SaveProgress; settings: Settings }) {
+function PlantedCrops({ catalog, progress, settings, onImage }: {
+  catalog: Catalog
+  progress: SaveProgress
+  settings: Settings
+  onImage: () => void
+}) {
   const rows = (progress.crops ?? []).map((c) => forecast(c, catalog, progress, settings))
   const total = rows.reduce((sum, r) => sum + r.revenue, 0)
   const tiles = rows.reduce((sum, r) => sum + r.planted.tiles, 0)
@@ -226,7 +241,12 @@ function PlantedCrops({ catalog, progress, settings }: { catalog: Catalog; progr
                   const p = r.planted
                   return (
                     <tr key={`${p.seedId}-${p.daysToHarvest}-${p.fertilizer}-${p.watered}-${p.dead}`} className={p.dead ? 'dim' : ''}>
-                      <td><span className="calc-crop">{r.name}</span></td>
+                      <td>
+                        <div className="calc-name">
+                          {p.harvestId && <ListImage src={itemImage(p.harvestId)} onLoad={onImage} />}
+                          <span className="calc-crop">{r.name}</span>
+                        </div>
+                      </td>
                       <td className="num">{p.tiles.toLocaleString('ko-KR')}</td>
                       <td className="num">
                         {p.daysToHarvest == null ? '—' : p.daysToHarvest === 0

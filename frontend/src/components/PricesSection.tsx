@@ -2,8 +2,10 @@ import { Search } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { api, type Catalog, type PriceEntry, type SeasonId } from '../api'
 import { SEASONS, formatGold, formatSeasons } from '../format'
+import { itemImage } from '../itemImages'
 import { itemSeasons } from '../seasons'
 import { ownedCount, type ItemsOwned } from '../owned'
+import ListImage, { ImageCredit } from './ListImage'
 
 /** 은·금·이리듐 품질이 있는 아이템 분류. */
 const QUALITY_CATEGORIES = new Set(['채소', '과일', '꽃', '채집물', '물고기', '달걀', '우유', '동물 생산품'])
@@ -27,6 +29,7 @@ export default function PricesSection({ owned, catalog, currentSeason }: {
   const [heldOnly, setHeldOnly] = useState(false)
   const [season, setSeason] = useState<SeasonId | ''>('')
   const [shown, setShown] = useState(PAGE)
+  const [hasImages, setHasImages] = useState(false)
   const seasons = useMemo(() => (catalog ? itemSeasons(catalog) : new Map<string, SeasonId[]>()), [catalog])
 
   useEffect(() => {
@@ -92,6 +95,7 @@ export default function PricesSection({ owned, catalog, currentSeason }: {
             return (
               <li key={id} className="price-row">
                 <div className="price-name">
+                  <ListImage src={itemImage(id)} onLoad={() => setHasImages(true)} />
                   <span className="calc-crop">{p.nameKo}</span>
                   {p.category && <span className="tag">{p.category}</span>}
                   {seasons.has(id) && <span className="muted small">{seasons.get(id)!.length === 4 ? '사계절' : formatSeasons(seasons.get(id))}</span>}
@@ -129,6 +133,7 @@ export default function PricesSection({ owned, catalog, currentSeason }: {
       {prices && matches.length > shown && (
         <button type="button" className="btn" onClick={() => setShown(shown + PAGE)}>더 보기 ({(matches.length - shown).toLocaleString('ko-KR')}개 남음)</button>
       )}
+      {hasImages && <ImageCredit />}
     </section>
   )
 }

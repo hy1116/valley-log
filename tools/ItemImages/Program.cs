@@ -34,7 +34,8 @@ var sheets = new Dictionary<string, Sheet>();
 var missing = new List<string>();
 var written = 0;
 
-foreach (var id in new[] { "fish", "museum", "cooking", "shipping" }.SelectMany(CatalogIds).Concat(BundleItemIds()).Concat(BundleRewardIds("O")).Distinct())
+foreach (var id in new[] { "fish", "museum", "cooking", "shipping" }.SelectMany(CatalogIds).Concat(PriceIds())
+    .Concat(BundleItemIds()).Concat(BundleRewardIds("O")).Distinct())
     Save($"{id}.png", () => ObjectImage(id));
 
 foreach (var id in CatalogIds("crafting"))
@@ -90,6 +91,13 @@ List<string> CatalogIds(string name)
 {
     var path = Path.Combine(repoRoot, "src", "main", "resources", "catalog", name + ".json");
     return JsonNode.Parse(File.ReadAllText(path))!.AsArray().Select(e => (string)e!["id"]!).ToList();
+}
+
+// 가격 탭의 아이템. 씨앗, 비료처럼 도감에 없는 것도 있다.
+List<string> PriceIds()
+{
+    var path = Path.Combine(repoRoot, "src", "main", "resources", "catalog", "prices.json");
+    return JsonNode.Parse(File.ReadAllText(path))!.AsObject().Select(e => e.Key).ToList();
 }
 
 // 음수 id는 분류 전체("아무 달걀")를 뜻하고 이미지가 없다.
