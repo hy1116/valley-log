@@ -11,7 +11,7 @@ import BuildingsSection from '../components/BuildingsSection'
 import { buildingStatuses } from '../buildings'
 import FarmingSection from '../components/FarmingSection'
 import GrowthSection from '../components/GrowthSection'
-import { GoalsCard } from '../components/Goals'
+import { GoalsCard, GoalsSection } from '../components/Goals'
 import Guestbook, { GuestbookPreview } from '../components/Guestbook'
 import GuideBoard from '../components/GuideBoard'
 import PricesSection from '../components/PricesSection'
@@ -160,6 +160,8 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
         ...(progress.goldenWalnuts ? { walnuts: [Math.min(progress.goldenWalnuts.found, TOTAL_WALNUTS), TOTAL_WALNUTS] as [number, number] } : {}),
       }
     : {}
+  const farmerGoals = farmer && goals.all?.filter((g) => g.farmerId === farmer.uniqueId)
+  if (farmerGoals?.length) counts.goals = [farmerGoals.filter((g) => g.doneAt).length, farmerGoals.length]
   const modCount = farm?.mods?.length
   const installedMod = installedVersion(farm?.mods)
   const base = `/farms/${farmId}`
@@ -311,6 +313,7 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
                 {section === 'monsters' && catalog && <MonstersSection catalog={catalog} farmer={farmer} />}
                 {section === 'achievements' && catalog && <AchievementsSection catalog={catalog} farmer={farmer} />}
                 {section === 'powers' && catalog && <PowersSection catalog={catalog} farmer={farmer} />}
+                {section === 'goals' && catalog && <GoalsSection base={base} goals={goals} catalog={catalog} progress={progress} farmer={farmer} />}
                 {section === 'guestbook' && <Guestbook farmId={farmId} date={progress.date} />}
                 {section === 'guides' && <GuideBoard base={`${base}/guides`} guideId={itemId} />}
                 {section === 'prices' && <PricesSection owned={progress.itemsOwned} catalog={catalog} currentSeason={progress.date?.season} />}
