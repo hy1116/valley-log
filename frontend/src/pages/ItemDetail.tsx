@@ -105,6 +105,7 @@ function renderDetail(farmId: string, section: DetailSection, id: string, catalo
               ['잡는 방법', '통발'],
               ['물', d.crabPot === 'ocean' ? '바다 (해변 등)' : '민물 (강·호수)'],
               ['계절', '사계절'],
+              ['기본 판매가', formatPrice(d.price)],
             ]} />
           ) : (
             <Facts facts={[
@@ -113,6 +114,7 @@ function renderDetail(farmId: string, section: DetailSection, id: string, catalo
               ['날씨', WEATHER[d.weather ?? 'any']],
               ['난이도', d.difficulty != null ? String(d.difficulty) : '—'],
               ...(d.minFishingLevel ? [['필요 낚시 레벨', String(d.minFishingLevel)] as [string, string]] : []),
+              ['기본 판매가', formatPrice(d.price)],
             ]} />
           )}
           {d.locations.length > 0 && (
@@ -189,7 +191,7 @@ function renderDetail(farmId: string, section: DetailSection, id: string, catalo
           <DetailHeader image={itemImage(id)} name={d.nameKo} englishName={item.name} description={d.description}
             status={farmer.shipping ? (shipped ? { done: true, label: '출하함' } : { done: false, label: '아직 출하 안 함' }) : undefined} />
           <Facts facts={[
-            ['기본 판매가', d.price ? `${d.price.toLocaleString('ko-KR')}골드` : '—'],
+            ['기본 판매가', formatPrice(d.price)],
           ]} />
         </>
       )
@@ -207,7 +209,7 @@ function renderDetail(farmId: string, section: DetailSection, id: string, catalo
           {!isCategory && (
             <Facts facts={[
               ['계절', formatSeasons(d.seasons)],
-              ['기본 판매가', d.price ? `${d.price.toLocaleString('ko-KR')}골드` : '—'],
+              ['기본 판매가', formatPrice(d.price)],
               ...(owned != null ? [['소지품·상자', `${owned.toLocaleString('ko-KR')}개`] as [string, string]] : []),
             ]} />
           )}
@@ -336,6 +338,10 @@ function Ingredients({ ingredients, catalog, owned }: { ingredients: RecipeIngre
       })}
     </ul>
   )
+}
+
+function formatPrice(price: number | undefined) {
+  return price ? `${price.toLocaleString('ko-KR')}골드` : '—'
 }
 
 function Facts({ facts }: { facts: [string, string][] }) {

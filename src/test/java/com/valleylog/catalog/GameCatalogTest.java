@@ -146,6 +146,14 @@ class GameCatalogTest {
     }
 
     @Test
+    void fishDetailsHaveTheirSellPrice() {
+        assertThat(catalog.fish().all()).allSatisfy(fish ->
+                assertThat(catalog.details().get("fish").get(fish.id()).get("price").asInt()).as(fish.name())
+                        .isPositive()
+                        .isEqualTo(catalog.prices().get(fish.id()).get("price").asInt()));
+    }
+
+    @Test
     void pricesHaveNamesAndShops() {
         assertThat(catalog.prices()).isNotEmpty().allSatisfy((id, entry) ->
                 assertThat(entry.get("nameKo").asString()).as(id).isNotBlank());

@@ -318,6 +318,8 @@ interface BaseDetails {
 }
 
 export interface FishDetails extends BaseDetails {
+  /** Base sell price. */
+  price?: number
   difficulty?: number
   /** e.g. "06:00–19:00"; absent when the fish can be caught at any time. */
   times?: string[]
