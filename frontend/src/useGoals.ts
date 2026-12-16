@@ -1,0 +1,56 @@
+import { useEffect, useState } from 'react'
+import { ApiError, api, type Goal } from './api'
+import { dropOwnerToken, useOwnerToken } from './owners'
+
+export interface Goals {
+  /** 모든 농부의 목표, 정한 순서. 불러오기 전이거나 실패하면 null. */
+  all: Goal[] | null
+  /** 이 브라우저에서 목표를 바꿀 수 있는지. */
+  owner: boolean
+  working: boolean
+  error: string | null
+  add: (farmerId: number, section: string, itemId: string) => void
+  remove: (id: string) => void
+}
+
+/** 농장의 목표. `version`이 바뀌면(새 데이터가 오면) 서버가 달성을 기록했을 수 있으니 다시 불러온다. */
+export function useGoals(farmId: string, version: string | null | undefined): Goals {
+  const owner = useOwnerToken(farmId)
+  const [all, setAll] = useState<Goal[] | null>(null)
+  const [working, setWorking] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    let active = true
+    api.getGoals(farmId).then((goals) => active && setAll(goals)).catch(() => {})
+    return () => { active = false }
+  }, [farmId, version])
+
+  const change = async (action: (token: string) => Promise<void>) => {
+    if (!owner) return
+    setWorking(true)
+    setError(null)
+    try {
+      await action(owner)
+      setAll(await api.getGoals(farmId))
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 403) {
+        dropOwnerToken(farmId)
+        setError('주인 확인이 풀렸어요. 방명록 탭에서 농장 열쇠로 다시 확인해 주세요.')
+      } else {
+        setError('목표를 바꾸지 못했어요. 잠시 뒤에 다시 시도해 주세요.')
+      }
+    } finally {
+      setWorking(false)
+    }
+  }
+
+  return {
+    all,
+    owner: owner != null,
+    working,
+    error,
+    add: (farmerId, section, itemId) => void change(async (token) => { await api.addGoal(farmId, { farmerId, section, itemId }, token) }),
+    remove: (id) => void change((token) => api.deleteGoal(farmId, id, token)),
+  }
+}

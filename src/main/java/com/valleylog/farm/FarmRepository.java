@@ -51,10 +51,10 @@ public interface FarmRepository extends JpaRepository<Farm, UUID> {
     @Query("DELETE FROM Farm f WHERE f.id = :id")
     int deleteFarm(@Param("id") UUID id);
 
-    /** 옛 열쇠로 확인한 브라우저는 더 이상 방명록을 관리할 수 없다. */
+    /** 옛 열쇠로 확인한 브라우저는 더 이상 주인으로 보지 않는다. */
     @Modifying(clearAutomatically = true)
-    @Query(value = "DELETE FROM guestbook_owners WHERE farm_id = :id", nativeQuery = true)
-    void removeGuestbookOwners(@Param("id") UUID id);
+    @Query(value = "DELETE FROM farm_owners WHERE farm_id = :id", nativeQuery = true)
+    void removeOwners(@Param("id") UUID id);
 
     /** @return 바꿨으면 1, 옛 열쇠가 이 농장의 것이 아니면(또는 더는 아니면) 0 */
     @Modifying(clearAutomatically = true)

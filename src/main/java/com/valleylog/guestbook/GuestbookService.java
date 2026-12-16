@@ -14,26 +14,27 @@ import com.valleylog.SecretTokens;
 import com.valleylog.comment.CommentRateLimitedException;
 import com.valleylog.comment.CommentRateLimiter;
 import com.valleylog.farm.FarmNotFoundException;
+import com.valleylog.farm.FarmOwners;
 import com.valleylog.farm.FarmSnapshot.GameDate;
 
 /**
- * 농장마다 하나씩 있는 방명록. 계정이 없어서, 글쓴이는 자기 글을 지울 비밀값을 보관한다. 주인의 브라우저는
- * 농장 열쇠를 확인하고 받은, 방명록만 관리할 수 있는 비밀값을 보관한다.
+ * 농장마다 하나씩 있는 방명록. 계정이 없어서, 글쓴이는 자기 글을 지울 비밀값을 보관한다. 주인은
+ * {@link FarmOwners}로 확인한다.
  */
 @Service
 public class GuestbookService {
 
     /** 보여 주는 글 수, 최신순. */
     static final int PAGE_SIZE = 200;
-    /** 농장 하나의 방명록을 관리할 수 있는 브라우저 수. 넘으면 가장 오래된 것부터 권한을 잃는다. */
-    static final int MAX_OWNERS = 20;
 
     private final JdbcClient jdbc;
+    private final FarmOwners owners;
     private final CommentRateLimiter rateLimiter;
     private final Clock clock;
 
-    GuestbookService(JdbcClient jdbc, CommentRateLimiter rateLimiter, Clock clock) {
+    GuestbookService(JdbcClient jdbc, FarmOwners owners, CommentRateLimiter rateLimiter, Clock clock) {
         this.jdbc = jdbc;
+        this.owners = owners;
         this.rateLimiter = rateLimiter;
         this.clock = clock;
     }
@@ -92,7 +93,7 @@ public class GuestbookService {
         String hash = jdbc.sql("SELECT delete_token_hash FROM guestbook_entries WHERE id = ? AND farm_id = ?")
                 .params(entryId, farmId).query(String.class).optional().orElseThrow(GuestbookEntryNotFoundException::new);
         if (!SecretTokens.matches(deleteToken, hash)) {
-            requireOwner(farmId, ownerToken);
+            owners.require(farmId, ownerToken);
         }
         deleteAsOperator(entryId);
     }
@@ -107,28 +108,8 @@ public class GuestbookService {
 
     @Transactional
     public void setClosed(UUID farmId, boolean closed, String ownerToken) {
-        requireOwner(farmId, ownerToken);
+        owners.require(farmId, ownerToken);
         jdbc.sql("UPDATE farms SET guestbook_closed = ? WHERE id = ?").params(closed, farmId).update();
-    }
-
-    /** 브라우저가 방명록을 관리할 수 있게 한다. 농장 열쇠는 부르는 쪽에서 확인했다. */
-    @Transactional
-    public String addOwner(UUID farmId) {
-        String token = SecretTokens.newToken();
-        jdbc.sql("INSERT INTO guestbook_owners (token_hash, farm_id, created_at) VALUES (?, ?, ?)")
-                .params(SecretTokens.hash(token), farmId, clock.instant().atOffset(ZoneOffset.UTC)).update();
-        jdbc.sql("""
-                DELETE FROM guestbook_owners WHERE token_hash IN (
-                    SELECT token_hash FROM guestbook_owners WHERE farm_id = ? ORDER BY created_at DESC OFFSET ?)""")
-                .params(farmId, MAX_OWNERS).update();
-        return token;
-    }
-
-    private void requireOwner(UUID farmId, String token) {
-        if (token == null || !jdbc.sql("SELECT EXISTS (SELECT 1 FROM guestbook_owners WHERE token_hash = ? AND farm_id = ?)")
-                .params(SecretTokens.hash(token), farmId).query(Boolean.class).single()) {
-            throw new GuestbookForbiddenException();
-        }
     }
 
     private FarmState farm(UUID farmId) {

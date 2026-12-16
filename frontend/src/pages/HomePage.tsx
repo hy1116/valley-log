@@ -6,8 +6,8 @@ import Brand from '../components/Brand'
 import SendToPc from '../components/SendToPc'
 import { isMobile } from '../device'
 import { downloadMod } from '../modDownload'
-import { claimGuestbook } from '../guestbook'
 import { setNewFarm, type NewFarm } from '../newFarm'
+import { claimFarm } from '../owners'
 import { forgetFarm, loadRecentFarms, rememberFarm, type RecentFarm } from '../recentFarms'
 import { SECTIONS } from '../sections'
 
@@ -31,7 +31,7 @@ export default function HomePage() {
       // 대시보드를 열지 못해도 농장을 다시 찾을 수 있도록 바로 목록에 넣는다.
       rememberFarm({ id: farm.farmId, name: '새 농장', mine: true })
       // 덤으로 하는 일이다. 실패해도 주인은 나중에 열쇠로 확인할 수 있다.
-      void claimGuestbook(farm.farmId, farm.ingestToken).catch(() => {})
+      void claimFarm(farm.farmId, farm.ingestToken).catch(() => {})
       let installId: string | null = null
       let download: NewFarm['download'] = 'done'
       try {

@@ -3,8 +3,10 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { ApiError, api, type GameDate, type Guestbook as GuestbookData, type GuestbookEntry } from '../api'
 import { formatAgo, formatGameDate } from '../format'
-import { claimGuestbook, dropOwnerToken, loadEntryTokens, ownerToken, saveEntryToken } from '../guestbook'
+import { loadEntryTokens, saveEntryToken } from '../guestbook'
 import { AUTHOR_KEY } from '../guides'
+import { dropOwnerToken, useOwnerToken } from '../owners'
+import ClaimOwner from './ClaimOwner'
 
 const MAX_AUTHOR = 30
 const MAX_BODY = 300
@@ -23,7 +25,7 @@ function errorMessage(e: unknown) {
 export default function Guestbook({ farmId, date }: { farmId: string; date: GameDate }) {
   const [book, setBook] = useState<GuestbookData | null>(null)
   const [loadError, setLoadError] = useState(false)
-  const [owner, setOwner] = useState(() => ownerToken(farmId))
+  const owner = useOwnerToken(farmId)
   const [tokens, setTokens] = useState(loadEntryTokens)
   const [author, setAuthor] = useState(() => localStorage.getItem(AUTHOR_KEY) ?? '')
   const [body, setBody] = useState('')
@@ -53,7 +55,6 @@ export default function Guestbook({ farmId, date }: { farmId: string; date: Game
       if (err instanceof ApiError && err.status === 403) {
         // 그 사이에 농장 열쇠가 바뀌었다.
         dropOwnerToken(farmId)
-        setOwner(null)
         setError('주인 확인이 풀렸어요. 아래에서 농장 열쇠로 다시 확인해 주세요.')
       } else if (err instanceof ApiError && err.status === 409) {
         setBook((b) => b && { ...b, closed: true })
@@ -138,7 +139,7 @@ export default function Guestbook({ farmId, date }: { farmId: string; date: Game
         </ul>
       )}
 
-      {!owner && <ClaimOwner farmId={farmId} onClaimed={(token) => { setOwner(token); setError(null) }} />}
+      {!owner && <ClaimOwner farmId={farmId} />}
     </section>
   )
 }
@@ -159,42 +160,6 @@ function Entry({ entry, now, onRemove, disabled }: { entry: GuestbookEntry; now:
       </div>
       <p className="comment-body">{entry.body}</p>
     </li>
-  )
-}
-
-/** 브라우저가 아직 주인인지 모를 때 쓴다: 방명록이 생기기 전에 만든 농장이거나 다른 기기인 경우. */
-function ClaimOwner({ farmId, onClaimed }: { farmId: string; onClaimed: (token: string) => void }) {
-  const [key, setKey] = useState('')
-  const [working, setWorking] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-
-  async function claim(e: FormEvent) {
-    e.preventDefault()
-    setWorking(true)
-    setError(null)
-    try {
-      onClaimed(await claimGuestbook(farmId, key.trim()))
-    } catch (err) {
-      setError(err instanceof ApiError && err.status === 401
-        ? '이 농장의 열쇠가 아니에요. config.json의 IngestToken 값을 확인해 주세요.'
-        : '확인하지 못했어요. 잠시 뒤에 다시 시도해 주세요.')
-      setWorking(false)
-    }
-  }
-
-  return (
-    <details className="details card">
-      <summary>농장 주인인가요?</summary>
-      <form className="stack-sm details-body" onSubmit={claim}>
-        <p className="muted small">농장 열쇠로 한 번만 확인하면 이 브라우저에서 글을 지우거나 방명록을 닫을 수 있어요. 열쇠는 브라우저에 저장하지 않아요.</p>
-        <label className="field">
-          <span className="small">농장 열쇠 <span className="muted">(Mods/ValleyLog/config.json의 IngestToken 값)</span></span>
-          <input type="password" value={key} autoComplete="off" spellCheck={false} placeholder="vl_…" onChange={(e) => setKey(e.target.value)} />
-        </label>
-        <div><button type="submit" className="btn" disabled={working || !key.trim().startsWith('vl_')}>{working ? '확인 중…' : '확인'}</button></div>
-        {error && <p className="alert error" role="alert">{error}</p>}
-      </form>
-    </details>
   )
 }
 

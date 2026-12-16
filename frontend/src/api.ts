@@ -290,6 +290,19 @@ export interface Guestbook {
   entries: GuestbookEntry[]
 }
 
+/** 농장 주인이 정한 목표. */
+export interface Goal {
+  id: string
+  farmerId: number
+  /** 대시보드의 섹션과 그 안의 항목 id. */
+  section: string
+  itemId: string
+  createdAt: string
+  /** 서버가 달성을 확인한 시각과 그때의 게임 속 날짜. 아직이면 null. */
+  doneAt: string | null
+  doneDate: GameDate | null
+}
+
 export type FishType = 'ROD' | 'CRAB_POT' | 'LEGENDARY' | 'LEGENDARY_FAMILY'
 
 export interface Fish {
@@ -591,7 +604,7 @@ export const api = {
       method: 'DELETE',
       headers: {
         ...(deleteToken ? { 'X-Delete-Token': deleteToken } : {}),
-        ...(ownerToken ? { 'X-Guestbook-Owner': ownerToken } : {}),
+        ...(ownerToken ? { 'X-Farm-Owner': ownerToken } : {}),
       },
     })
     if (!response.ok) throw new ApiError(response.status, response.statusText)
@@ -600,18 +613,35 @@ export const api = {
   setGuestbookClosed: async (farmId: string, closed: boolean, ownerToken: string) => {
     const response = await fetch(`/api/farms/${encodeURIComponent(farmId)}/guestbook/closed`, {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json', 'X-Guestbook-Owner': ownerToken },
+      headers: { 'Content-Type': 'application/json', 'X-Farm-Owner': ownerToken },
       body: JSON.stringify({ closed }),
     })
     if (!response.ok) throw new ApiError(response.status, response.statusText)
   },
 
-  /** 농장 열쇠를 방명록만 관리하는 토큰으로 바꿔 준다. */
-  addGuestbookOwner: (farmId: string, key: string) =>
-    request<{ ownerToken: string }>(`/api/ingest/guestbook-owner?farmId=${encodeURIComponent(farmId)}`, {
+  /** 농장 열쇠를 방명록과 목표만 관리하는 주인 토큰으로 바꿔 준다. */
+  addOwner: (farmId: string, key: string) =>
+    request<{ ownerToken: string }>(`/api/ingest/owner?farmId=${encodeURIComponent(farmId)}`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${key}` },
     }),
+
+  getGoals: (farmId: string) => request<Goal[]>(`/api/farms/${encodeURIComponent(farmId)}/goals`),
+
+  addGoal: (farmId: string, goal: { farmerId: number; section: string; itemId: string }, ownerToken: string) =>
+    request<Goal>(`/api/farms/${encodeURIComponent(farmId)}/goals`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Farm-Owner': ownerToken },
+      body: JSON.stringify(goal),
+    }),
+
+  deleteGoal: async (farmId: string, id: string, ownerToken: string) => {
+    const response = await fetch(`/api/farms/${encodeURIComponent(farmId)}/goals/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      headers: { 'X-Farm-Owner': ownerToken },
+    })
+    if (!response.ok) throw new ApiError(response.status, response.statusText)
+  },
 
   /** 이 농장의 토큰이 미리 설정된 모드 zip. */
   downloadModPackage: async (token: string): Promise<{ blob: Blob; installId: string | null }> => {

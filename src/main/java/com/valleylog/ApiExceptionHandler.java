@@ -12,11 +12,13 @@ import com.valleylog.farm.FarmNotFoundException;
 import com.valleylog.farm.FarmRateLimitedException;
 import com.valleylog.guestbook.GuestbookClosedException;
 import com.valleylog.guestbook.GuestbookEntryNotFoundException;
-import com.valleylog.guestbook.GuestbookForbiddenException;
 import com.valleylog.guide.GuideForbiddenException;
 import com.valleylog.guide.GuideNotFoundException;
 import com.valleylog.guide.InvalidGuideCategoryException;
+import com.valleylog.farm.GoalNotFoundException;
+import com.valleylog.farm.InvalidGoalException;
 import com.valleylog.farm.InvalidIngestTokenException;
+import com.valleylog.farm.NotFarmOwnerException;
 import com.valleylog.mod.ModPackageUnavailableException;
 import com.valleylog.save.SaveParseException;
 
@@ -83,9 +85,19 @@ class ApiExceptionHandler {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
     }
 
-    @ExceptionHandler(GuestbookForbiddenException.class)
-    ProblemDetail guestbookForbidden(GuestbookForbiddenException e) {
+    @ExceptionHandler(NotFarmOwnerException.class)
+    ProblemDetail notFarmOwner(NotFarmOwnerException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, e.getMessage());
+    }
+
+    @ExceptionHandler(InvalidGoalException.class)
+    ProblemDetail invalidGoal(InvalidGoalException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, e.getMessage());
+    }
+
+    @ExceptionHandler(GoalNotFoundException.class)
+    ProblemDetail goalNotFound(GoalNotFoundException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
     }
 
     @ExceptionHandler(GuestbookEntryNotFoundException.class)

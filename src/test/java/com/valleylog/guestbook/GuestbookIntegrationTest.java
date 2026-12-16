@@ -18,6 +18,7 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
 import com.valleylog.TestcontainersConfiguration;
+import com.valleylog.farm.FarmOwners;
 import com.valleylog.farm.FarmService;
 
 import tools.jackson.databind.JsonNode;
@@ -117,7 +118,7 @@ class GuestbookIntegrationTest {
     @Test
     void remembersOnlySoManyOwners() {
         String first = owner();
-        for (int i = 1; i < GuestbookService.MAX_OWNERS; i++) {
+        for (int i = 1; i < FarmOwners.MAX_OWNERS; i++) {
             owner();
         }
         assertThat(close(true, first)).hasStatus(HttpStatus.NO_CONTENT);
@@ -147,7 +148,7 @@ class GuestbookIntegrationTest {
         owner();
         farms.delete(farm);
         assertThat(count()).isZero();
-        assertThat(jdbc.sql("SELECT count(*) FROM guestbook_owners WHERE farm_id = ?").param(farm).query(Long.class).single()).isZero();
+        assertThat(jdbc.sql("SELECT count(*) FROM farm_owners WHERE farm_id = ?").param(farm).query(Long.class).single()).isZero();
     }
 
     private String url(String path) {
@@ -177,18 +178,18 @@ class GuestbookIntegrationTest {
             request.header(GuestbookController.DELETE_TOKEN_HEADER, deleteToken);
         }
         if (ownerToken != null) {
-            request.header(GuestbookController.OWNER_TOKEN_HEADER, ownerToken);
+            request.header(FarmOwners.TOKEN_HEADER, ownerToken);
         }
         return request.exchange();
     }
 
     private MvcTestResult close(boolean closed, String ownerToken) {
         var request = mvc.put().uri(url("/closed")).contentType(MediaType.APPLICATION_JSON).content("{\"closed\":" + closed + "}");
-        return (ownerToken == null ? request : request.header(GuestbookController.OWNER_TOKEN_HEADER, ownerToken)).exchange();
+        return (ownerToken == null ? request : request.header(FarmOwners.TOKEN_HEADER, ownerToken)).exchange();
     }
 
     private MvcTestResult claim(String key, UUID farmId) {
-        return mvc.post().uri("/api/ingest/guestbook-owner?farmId=" + farmId).header("Authorization", "Bearer " + key).exchange();
+        return mvc.post().uri("/api/ingest/owner?farmId=" + farmId).header("Authorization", "Bearer " + key).exchange();
     }
 
     private String owner() {

@@ -42,6 +42,7 @@ import { craftingImage, itemImage } from '../itemImages'
 import { getNewFarm } from '../newFarm'
 import { rememberFarm } from '../recentFarms'
 import { SECTIONS, SECTION_GROUPS, type Section } from '../sections'
+import { useGoals, type Goals } from '../useGoals'
 import { useLiveFarm } from '../useLiveFarm'
 
 const SIDEBAR_KEY = 'valleylog.sidebarCollapsed'
@@ -78,6 +79,7 @@ const DETAIL_SECTIONS: Section[] = ['fish', 'cooking', 'museum', 'friends', 'shi
 function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: Section; itemId?: string }) {
   const { pathname } = useLocation()
   const { farm, status, error } = useLiveFarm(farmId)
+  const goals = useGoals(farmId, farm?.lastReceivedAt)
   useOpenAppHere()
   const [catalog, setCatalog] = useState<Catalog | null>(null)
   const [farmerIndex, setFarmerIndex] = useState(0)
@@ -282,11 +284,11 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
 
         {progress && farmer && (
           <>
-            {section === 'overview' && <Overview farmId={farmId} base={base} catalog={catalog} progress={progress} farmer={farmer} />}
+            {section === 'overview' && <Overview farmId={farmId} goals={goals} base={base} catalog={catalog} progress={progress} farmer={farmer} />}
             {section !== 'overview' && section !== 'mods' && section !== 'guestbook' && !catalog && <p className="empty">도감 데이터를 불러오는 중…</p>}
             {itemId && catalog && DETAIL_SECTIONS.includes(section) ? (
               <ItemDetail farmId={farmId} section={section as DetailSection} itemId={itemId} catalog={catalog} progress={progress}
-                farmer={farmer} backTo={`${base}/${section}`} />
+                farmer={farmer} goals={goals} backTo={`${base}/${section}`} />
             ) : (
               <>
                 {section === 'growth' && catalog && (
@@ -324,19 +326,20 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
 
 interface OverviewProps {
   farmId: string
+  goals: Goals
   base: string
   catalog: Catalog | null
   progress: SaveProgress
   farmer: FarmerProgress
 }
 
-function Overview({ farmId, base, catalog, progress, farmer }: OverviewProps) {
+function Overview({ farmId, goals, base, catalog, progress, farmer }: OverviewProps) {
   const [hearts, totalHearts] = heartTotals(farmer.friendships)
   const goalsDone = farmer.monsterGoals?.filter((g) => g.complete).length ?? 0
   return (
     <div className="stack-lg">
       {catalog && <MissionLine base={base} catalog={catalog} progress={progress} farmer={farmer} />}
-      {catalog && <GoalsCard key={farmer.uniqueId} base={base} farmId={farmId} catalog={catalog} progress={progress} farmer={farmer} />}
+      {catalog && <GoalsCard base={base} farmId={farmId} goals={goals} catalog={catalog} progress={progress} farmer={farmer} />}
       <div className="stat-grid">
         <Stat icon={Coins} label="보유 골드" value={formatGold(farmer.money)} />
         <Stat icon={TrendingUp} label="총 수익" value={formatGold(farmer.totalMoneyEarned)} />

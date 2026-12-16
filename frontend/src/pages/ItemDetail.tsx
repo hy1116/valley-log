@@ -11,6 +11,7 @@ import { SEASONS, formatChance, formatSeasons } from '../format'
 import { isMaxed } from '../friendship'
 import { craftingImage, itemImage, villagerImage } from '../itemImages'
 import { craftableTimes, ingredientCount, lacksKitchen, ownedCount, type ItemsOwned } from '../owned'
+import type { Goals } from '../useGoals'
 
 export type DetailSection = 'fish' | 'cooking' | 'museum' | 'friends' | 'shipping' | 'crafting' | 'bundles'
 
@@ -61,11 +62,12 @@ interface Props {
   catalog: Catalog
   progress: SaveProgress
   farmer: FarmerProgress
+  goals: Goals
   /** 이 섹션의 목록 페이지. */
   backTo: string
 }
 
-export default function ItemDetail({ farmId, section, itemId, catalog, progress, farmer, backTo }: Props) {
+export default function ItemDetail({ farmId, section, itemId, catalog, progress, farmer, goals, backTo }: Props) {
   const navigate = useNavigate()
   // 중괄호 본문을 쓴다. 최신 브라우저의 scrollTo는 Promise를 돌려주는데, effect가 그것을 반환하면 안 된다.
   useEffect(() => {
@@ -84,10 +86,10 @@ export default function ItemDetail({ farmId, section, itemId, catalog, progress,
           <ArrowLeft size={16} /> {SECTION_TITLES[section]}
         </button>
         {content && (
-          <GoalButton key={`${farmer.uniqueId}/${section}/${itemId}`} goal={{ section, id: itemId }}
-            farmId={farmId} catalog={catalog} progress={progress} farmer={farmer} />
+          <GoalButton section={section} itemId={itemId} goals={goals} catalog={catalog} progress={progress} farmer={farmer} />
         )}
       </div>
+      {goals.error && <p className="alert error" role="alert">{goals.error}</p>}
       {content ?? <p className="empty">항목을 찾을 수 없어요.</p>}
       {content && section !== 'friends' && section !== 'crafting' && <BundleNeeds catalog={catalog} progress={progress} itemId={itemId} />}
       {content && <Comments key={`${section}/${itemId}`} itemType={commentType} itemId={itemId} />}

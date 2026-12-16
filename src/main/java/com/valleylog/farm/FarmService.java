@@ -21,16 +21,18 @@ public class FarmService {
     private final FarmRepository farms;
     private final ProgressCalculator calculator;
     private final FarmHistory history;
+    private final FarmGoals goals;
     private final NexusMods nexusMods;
     private final JsonMapper jsonMapper;
     private final ApplicationEventPublisher events;
     private final Clock clock;
 
-    public FarmService(FarmRepository farms, ProgressCalculator calculator, FarmHistory history, NexusMods nexusMods,
-                       JsonMapper jsonMapper, ApplicationEventPublisher events, Clock clock) {
+    public FarmService(FarmRepository farms, ProgressCalculator calculator, FarmHistory history, FarmGoals goals,
+                       NexusMods nexusMods, JsonMapper jsonMapper, ApplicationEventPublisher events, Clock clock) {
         this.farms = farms;
         this.calculator = calculator;
         this.history = history;
+        this.goals = goals;
         this.nexusMods = nexusMods;
         this.jsonMapper = jsonMapper;
         this.events = events;
@@ -55,7 +57,7 @@ public class FarmService {
         if (farms.replaceTokenHash(farmId, IngestTokens.hash(oldToken), IngestTokens.hash(token)) == 0) {
             throw new InvalidIngestTokenException();
         }
-        farms.removeGuestbookOwners(farmId);
+        farms.removeOwners(farmId);
         return token;
     }
 
@@ -66,7 +68,7 @@ public class FarmService {
         if (farms.resetTokenHash(farmId, IngestTokens.hash(token)) == 0) {
             throw new FarmNotFoundException(farmId);
         }
-        farms.removeGuestbookOwners(farmId);
+        farms.removeOwners(farmId);
         return token;
     }
 
@@ -107,6 +109,7 @@ public class FarmService {
         int updated = farms.applySnapshot(farmId, jsonMapper.writeValueAsString(stamped), stamped.capturedAt(), now);
         if (updated == 1) {
             history.record(farmId, previous, stamped);
+            goals.check(farmId, stamped);
             events.publishEvent(new FarmUpdatedEvent(farmId, stamped.capturedAt()));
             if (fromMod && farm.getLinkedAt() == null && farms.link(farmId, now) == 1) {
                 events.publishEvent(new FarmLinkedEvent(farmId));

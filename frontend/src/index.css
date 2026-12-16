@@ -658,6 +658,7 @@ a.bundle-item:hover { background: var(--hover); }
 .goal-check { flex: none; display: grid; place-items: center; width: 18px; height: 18px; border: 1px solid var(--border-strong); border-radius: 50%; }
 .goal-list .done .goal-check { background: var(--success); border-color: var(--success); color: var(--bg); }
 .goal-list .done .goal-name { color: var(--muted); }
+.goal-list a > :last-child { flex: none; }
 
 /* 성장 */
 .growth-card { display: flex; flex-direction: column; gap: 0.75rem; min-width: 0; }
