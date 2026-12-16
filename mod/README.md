@@ -21,6 +21,16 @@ The mod asks the server for a single-use code (`POST /api/ingest/owner-code`, va
 `#` of the address, so that browser becomes an owner of the farm without entering the key. Without a code (offline,
 older server) the dashboard opens all the same.
 
+## Farm photo
+
+Once per in-game day, while the host is on the farm in daylight, the mod photographs the whole farm and sends it as a
+JPEG (`PUT /api/ingest/photo`, at most 2048 pixels, usually under 300 KB). Anyone with the farm's link can see it; the
+server keeps only the latest one. `"SendFarmPhoto": false` in `config.json` turns it off, and so does **사진 끄기** on the
+dashboard, which also deletes the stored photo.
+
+It draws the farm the way the game's own screenshot feature does, but one 2048-pixel chunk per tick, and compresses it on a
+background thread, so the game does not freeze. It leaves no file on the player's computer. No photos in split-screen.
+
 ## One save per farm
 
 The first save that syncs is linked to the farm (`SaveId` in `config.json`). Other saves loaded later are
@@ -80,6 +90,7 @@ Copy the mod folder into `Mods`, run the game once to create `config.json`, then
   "InstallId": "",
   "SaveId": "",
   "ShareModList": true,
+  "SendFarmPhoto": true,
   "SyncIntervalSeconds": 5,
   "OpenDashboardKey": "F8"
 }

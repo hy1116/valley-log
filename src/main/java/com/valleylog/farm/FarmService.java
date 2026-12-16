@@ -22,17 +22,19 @@ public class FarmService {
     private final ProgressCalculator calculator;
     private final FarmHistory history;
     private final FarmGoals goals;
+    private final FarmPhotos photos;
     private final NexusMods nexusMods;
     private final JsonMapper jsonMapper;
     private final ApplicationEventPublisher events;
     private final Clock clock;
 
     public FarmService(FarmRepository farms, ProgressCalculator calculator, FarmHistory history, FarmGoals goals,
-                       NexusMods nexusMods, JsonMapper jsonMapper, ApplicationEventPublisher events, Clock clock) {
+                       FarmPhotos photos, NexusMods nexusMods, JsonMapper jsonMapper, ApplicationEventPublisher events, Clock clock) {
         this.farms = farms;
         this.calculator = calculator;
         this.history = history;
         this.goals = goals;
+        this.photos = photos;
         this.nexusMods = nexusMods;
         this.jsonMapper = jsonMapper;
         this.events = events;
@@ -137,6 +139,7 @@ public class FarmService {
     public FarmView view(UUID farmId) {
         Farm farm = farms.findById(farmId).orElseThrow(() -> new FarmNotFoundException(farmId));
         FarmSnapshot snapshot = snapshot(farm);
+        FarmPhotos.State photo = photos.state(farmId);
         String name = farm.getName() != null ? farm.getName() : snapshot != null ? snapshot.farmName() : null;
         return new FarmView(
                 farm.getId(),
@@ -146,7 +149,9 @@ public class FarmService {
                 snapshot == null ? null : calculator.calculate(snapshot),
                 snapshot == null ? null : snapshot.smapiVersion(),
                 snapshot == null ? null : withNexusIds(snapshot.mods()),
-                snapshot == null ? null : snapshot.installId());
+                snapshot == null ? null : snapshot.installId(),
+                photo.photo(),
+                photo.off());
     }
 
     /** 모드가 보내지 않은 Nexus 페이지 번호를, 알려진 것이면 채운다. */

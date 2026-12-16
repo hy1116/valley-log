@@ -1,7 +1,7 @@
 import { ArrowRight, Cake, Check, ChevronLeft, ChevronRight, Clock, Coins, CookingPot, Download, ExternalLink, Fish, Gift, Hammer, Heart, Backpack, Landmark, Megaphone, Menu, MessageSquare, Nut, Package, Puzzle, Search, Smartphone, Sprout, Swords, TrendingUp, Trophy, Truck, Wheat, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation, useParams, useSearchParams } from 'react-router'
-import { ApiError, MOD_UPDATE_URL, api, type Catalog, type FarmerProgress, type Friendship, type InstalledMod, type SaveProgress } from '../api'
+import { ApiError, MOD_UPDATE_URL, api, farmPhotoUrl, type Catalog, type FarmerProgress, type Friendship, type InstalledMod, type SaveProgress } from '../api'
 import Brand from '../components/Brand'
 import Filters from '../components/Filters'
 import { STATUS_FILTERS, matches, type StatusFilter } from '../filters'
@@ -30,6 +30,7 @@ import { installedVersion, useLatestModVersion } from '../modVersion'
 import { canFillBundleSlot, craftableTimes, fillable, lacksKitchen, ownedCount, type ItemsOwned } from '../owned'
 import ProgressBar from '../components/ProgressBar'
 import FarmCardButton from '../components/FarmCardButton'
+import FarmPhoto from '../components/FarmPhoto'
 import SendToPc from '../components/SendToPc'
 import SkillsPanel from '../components/SkillsPanel'
 import ShareButton from '../components/ShareButton'
@@ -235,7 +236,7 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
             {/* 링크가 개요로 이어지므로 개요에서만 보여 준다. */}
             {farm && section === 'overview' && <ShareButton farmId={farm.id} farmName={farmName} />}
             {progress && farmer && section === 'overview' && (
-              <FarmCardButton data={{
+              <FarmCardButton photoUrl={farm?.photo ? farmPhotoUrl(farmId, farm.photo) : null} data={{
                 farmName,
                 farmerName: progress.farmers.length > 1 ? farmer.name : null,
                 date: progress.date,
@@ -286,7 +287,8 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
 
         {progress && farmer && (
           <>
-            {section === 'overview' && <Overview farmId={farmId} goals={goals} base={base} catalog={catalog} progress={progress} farmer={farmer} />}
+            {section === 'overview' && <Overview farmId={farmId} goals={goals} base={base} catalog={catalog} progress={progress} farmer={farmer}
+              photo={farm && <FarmPhoto farmId={farmId} photo={farm.photo} off={farm.photoOff} />} />}
             {section !== 'overview' && section !== 'mods' && section !== 'guestbook' && !catalog && <p className="empty">도감 데이터를 불러오는 중…</p>}
             {itemId && catalog && DETAIL_SECTIONS.includes(section) ? (
               <ItemDetail farmId={farmId} section={section as DetailSection} itemId={itemId} catalog={catalog} progress={progress}
@@ -334,9 +336,10 @@ interface OverviewProps {
   catalog: Catalog | null
   progress: SaveProgress
   farmer: FarmerProgress
+  photo: ReactNode
 }
 
-function Overview({ farmId, goals, base, catalog, progress, farmer }: OverviewProps) {
+function Overview({ farmId, goals, base, catalog, progress, farmer, photo }: OverviewProps) {
   const [hearts, totalHearts] = heartTotals(farmer.friendships)
   const goalsDone = farmer.monsterGoals?.filter((g) => g.complete).length ?? 0
   return (
@@ -349,6 +352,7 @@ function Overview({ farmId, goals, base, catalog, progress, farmer }: OverviewPr
       </div>
       {catalog && <TodayPanel base={base} catalog={catalog} progress={progress} farmer={farmer} />}
       {catalog && progress.crops && progress.crops.length > 0 && <CropsSummary base={base} catalog={catalog} progress={progress} farmer={farmer} />}
+      {photo}
       <SkillsPanel skills={farmer.skills} />
       <div className="card-grid">
         <CollectionCard to={`${base}/fish`} icon={Fish} title="물고기" description="낚시·통발로 잡은 물고기"

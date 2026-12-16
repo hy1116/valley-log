@@ -276,6 +276,42 @@ namespace ValleyLog.Tests
                 Assert.Null(await new SyncClient("https://example.test", "vl_abc", new StubHandler(failure)).GetOwnerCodeAsync());
         }
 
+        [Fact]
+        public async Task SendsPhotoWithItsDate()
+        {
+            HttpRequestMessage? seen = null;
+            byte[]? body = null;
+            var client = new SyncClient("https://example.test", "vl_abc", new StubHandler(req =>
+            {
+                seen = req;
+                body = req.Content!.ReadAsByteArrayAsync().Result;
+                return new HttpResponseMessage(HttpStatusCode.NoContent);
+            }));
+
+            Assert.Equal("sent.", await client.SendPhotoAsync(new byte[] { 1, 2, 3 }, new GameDate(2, "fall", 26)));
+            Assert.Equal(HttpMethod.Put, seen!.Method);
+            Assert.Equal("https://example.test/api/ingest/photo?year=2&season=fall&day=26", seen.RequestUri!.ToString());
+            Assert.Equal("Bearer vl_abc", seen.Headers.Authorization!.ToString());
+            Assert.Equal("image/jpeg", seen.Content!.Headers.ContentType!.ToString());
+            Assert.Equal(new byte[] { 1, 2, 3 }, body);
+        }
+
+        [Fact]
+        public async Task PhotoIsOptional()
+        {
+            Func<HttpRequestMessage, HttpResponseMessage>[] failures =
+            {
+                _ => new HttpResponseMessage(HttpStatusCode.NotFound), // 사진을 모르는 서버
+                _ => new HttpResponseMessage(HttpStatusCode.Conflict), // 주인이 껐다
+                _ => throw new HttpRequestException("down"),
+            };
+            foreach (var failure in failures)
+            {
+                var client = new SyncClient("https://example.test", "vl_abc", new StubHandler(failure));
+                Assert.StartsWith("not ", await client.SendPhotoAsync(new byte[] { 1 }, new GameDate(1, "spring", 1)));
+            }
+        }
+
         /// <summary>VALLEYLOG_IT_URL과 VALLEYLOG_IT_TOKEN이 설정되면 실제 서버를 상대로 실행한다.</summary>
         [Fact]
         public async Task LiveServerAcceptsSnapshot()

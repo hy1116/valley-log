@@ -246,7 +246,21 @@ export interface FarmView {
   mods: InstalledMod[] | null
   /** 마지막 데이터를 보낸 모드의 다운로드. */
   installId: string | null
+  /** 최신 농장 사진. 모드 1.8.0부터 보낸다. 아직 없거나 주인이 껐으면 null. */
+  photo: FarmPhoto | null
+  /** 주인이 사진을 껐다. */
+  photoOff: boolean
 }
+
+export interface FarmPhoto {
+  /** 찍었을 때의 농장 속 날짜. */
+  date: GameDate
+  receivedAt: string
+}
+
+/** 사진의 주소. 사진이 바뀌면 주소도 바뀌어서 브라우저가 옛 사진을 보여 주지 않는다. */
+export const farmPhotoUrl = (farmId: string, photo: FarmPhoto) =>
+  `/api/farms/${encodeURIComponent(farmId)}/photo?v=${encodeURIComponent(photo.receivedAt)}`
 
 /** 게임 속 날짜별 농장 성장 기록, 오래된 순. 모드가 돌지 않은 날은 빠져 있다. */
 export interface FarmHistory {
@@ -654,6 +668,16 @@ export const api = {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json', 'X-Farm-Owner': ownerToken },
       body: JSON.stringify({ closed }),
+    })
+    if (!response.ok) throw new ApiError(response.status, response.statusText)
+  },
+
+  /** 끄면 저장된 사진도 지워진다. */
+  setPhotoOff: async (farmId: string, off: boolean, ownerToken: string) => {
+    const response = await fetch(`/api/farms/${encodeURIComponent(farmId)}/photo/off`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'X-Farm-Owner': ownerToken },
+      body: JSON.stringify({ off }),
     })
     if (!response.ok) throw new ApiError(response.status, response.statusText)
   },

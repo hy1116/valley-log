@@ -20,6 +20,7 @@ namespace ValleyLog
         private ModConfig config = new();
         private Synchronizer? synchronizer;
         private SyncClient? client;
+        private FarmPhotographer? photographer;
         private readonly ConcurrentQueue<SyncResult> results = new();
         private int secondsUntilCheck;
         private bool announcedConnection;
@@ -33,6 +34,8 @@ namespace ValleyLog
         {
             config = helper.ReadConfig<ModConfig>();
             synchronizer = CreateSynchronizer();
+            if (synchronizer != null && config.SendFarmPhoto)
+                photographer = new FarmPhotographer(helper.Reflection, Monitor, SendPhoto);
 
             helper.Events.GameLoop.SaveLoaded += (_, _) => Sync(force: true);
             helper.Events.GameLoop.DayStarted += (_, _) => Sync(force: true);
@@ -42,8 +45,14 @@ namespace ValleyLog
                 warnedFarmhand = false;
                 warnedOtherSave = false;
                 readyToAsk = false;
+                photographer?.Cancel();
             };
             helper.Events.GameLoop.OneSecondUpdateTicked += OnOneSecondUpdateTicked;
+            helper.Events.GameLoop.UpdateTicked += (_, _) =>
+            {
+                if (Context.IsMainPlayer)
+                    photographer?.Tick();
+            };
             helper.Events.Input.ButtonsChanged += (_, _) =>
             {
                 if (config.OpenDashboardKey.JustPressed() && !IsTyping())
@@ -95,6 +104,8 @@ namespace ValleyLog
             while (results.TryDequeue(out SyncResult? result))
                 Report(result);
             AskToOpenDashboard();
+            if (CanSendPhoto())
+                photographer?.CheckEverySecond();
 
             if (--secondsUntilCheck <= 0)
             {
@@ -129,6 +140,20 @@ namespace ValleyLog
                 Monitor.Log($"Could not read the farm state: {e}", LogLevel.Error);
                 return false;
             }
+        }
+
+        /// <summary>이 세이브가 농장에 연결되어 잘 동기화되고 있을 때만 사진을 찍는다.</summary>
+        private bool CanSendPhoto()
+        {
+            return Context.IsWorldReady && Context.IsMainPlayer && config.SaveId.Trim() == CurrentSaveId()
+                && synchronizer is { Paused: false, LastResult.Success: true };
+        }
+
+        /// <summary>백그라운드에서 사진을 보낸다. 덤이라서 실패해도 알리지 않고, 다음 날 사진을 기다린다.</summary>
+        private void SendPhoto(byte[] jpeg, GameDate date)
+        {
+            string result = client!.SendPhotoAsync(jpeg, date).GetAwaiter().GetResult();
+            Monitor.Log($"Farm photo ({jpeg.Length / 1024} KB): {result}", LogLevel.Trace);
         }
 
         private static string CurrentSaveId()

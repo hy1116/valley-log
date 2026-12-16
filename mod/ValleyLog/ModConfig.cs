@@ -29,6 +29,9 @@ namespace ValleyLog
         /// <summary>설치된 모드 목록을 함께 보낼지(농장 대시보드에 보인다).</summary>
         public bool ShareModList { get; set; } = true;
 
+        /// <summary>게임 속 하루에 한 번 농장 사진을 찍어 보낼지(농장 링크를 아는 사람이면 볼 수 있다).</summary>
+        public bool SendFarmPhoto { get; set; } = true;
+
         /// <summary>플레이 중 변경을 확인하는 간격(초). 바뀌지 않은 상태는 다시 보내지 않는다.</summary>
         public int SyncIntervalSeconds { get; set; } = 5;
 

@@ -19,7 +19,10 @@ import com.valleylog.guide.InvalidGuideCategoryException;
 import com.valleylog.farm.GoalNotFoundException;
 import com.valleylog.farm.InvalidGoalException;
 import com.valleylog.farm.InvalidIngestTokenException;
+import com.valleylog.farm.InvalidPhotoException;
 import com.valleylog.farm.NotFarmOwnerException;
+import com.valleylog.farm.PhotoNotFoundException;
+import com.valleylog.farm.PhotoOffException;
 import com.valleylog.mod.ModPackageUnavailableException;
 import com.valleylog.save.SaveParseException;
 
@@ -104,6 +107,21 @@ class ApiExceptionHandler {
     @ExceptionHandler(GoalNotFoundException.class)
     ProblemDetail goalNotFound(GoalNotFoundException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
+    }
+
+    @ExceptionHandler(InvalidPhotoException.class)
+    ProblemDetail invalidPhoto(InvalidPhotoException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, e.getMessage());
+    }
+
+    @ExceptionHandler(PhotoNotFoundException.class)
+    ProblemDetail photoNotFound(PhotoNotFoundException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
+    }
+
+    @ExceptionHandler(PhotoOffException.class)
+    ProblemDetail photoOff(PhotoOffException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
     }
 
     @ExceptionHandler(GuestbookEntryNotFoundException.class)

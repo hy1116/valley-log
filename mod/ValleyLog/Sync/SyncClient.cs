@@ -44,6 +44,7 @@ namespace ValleyLog.Sync
         private readonly HttpClient http;
         private readonly Uri endpoint;
         private readonly Uri ownerCodeEndpoint;
+        private readonly Uri photoEndpoint;
         private readonly string token;
 
         public SyncClient(string serverUrl, string token, HttpMessageHandler? handler = null)
@@ -55,6 +56,7 @@ namespace ValleyLog.Sync
             }
             this.endpoint = new Uri(baseUri, "api/ingest/snapshot");
             this.ownerCodeEndpoint = new Uri(baseUri, "api/ingest/owner-code");
+            this.photoEndpoint = new Uri(baseUri, "api/ingest/photo");
             this.token = token;
             this.http = handler == null ? new HttpClient() : new HttpClient(handler);
             this.http.Timeout = TimeSpan.FromSeconds(15);
@@ -80,6 +82,30 @@ namespace ValleyLog.Sync
             catch (Exception)
             {
                 return null;
+            }
+        }
+
+        /// <summary>농장 사진을 보낸다. 없어도 되는 것이라 실패해도 예외를 던지지 않는다.</summary>
+        /// <param name="date">찍었을 때의 농장 속 날짜.</param>
+        /// <returns>로그에 남길 결과.</returns>
+        public async Task<string> SendPhotoAsync(byte[] jpeg, GameDate date)
+        {
+            try
+            {
+                var uri = new Uri(photoEndpoint, $"?year={date.Year}&season={Uri.EscapeDataString(date.Season)}&day={date.Day}");
+                using var request = new HttpRequestMessage(HttpMethod.Put, uri) { Content = new ByteArrayContent(jpeg) };
+                request.Content.Headers.ContentType = new MediaTypeHeaderValue("image/jpeg");
+                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                using HttpResponseMessage response = await http.SendAsync(request).ConfigureAwait(false);
+                if (response.IsSuccessStatusCode)
+                    return "sent.";
+                return response.StatusCode == HttpStatusCode.Conflict
+                    ? "not kept, the owner turned photos off on the dashboard."
+                    : $"not sent, server error {(int)response.StatusCode}.";
+            }
+            catch (Exception e)
+            {
+                return $"not sent, {e.Message}";
             }
         }
 

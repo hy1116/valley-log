@@ -20,12 +20,18 @@ const MUTED = '#71717a'
 const TRACK = '#e4e4e7'
 const DONE = '#16a34a'
 
-/** 다른 곳에 올릴 수 있게 농장 진행도를 정사각형 그림으로 그린다. 사이트 이름은 넣고 농장 주소는 넣지 않는다. */
-export function drawFarmCard(data: FarmCardData): HTMLCanvasElement {
+/**
+ * 다른 곳에 올릴 수 있게 농장 진행도를 정사각형 그림으로 그린다. 농장 사진이 있으면 그 위에 붙인다.
+ * 사이트 이름은 넣고 농장 주소는 넣지 않는다.
+ */
+export function drawFarmCard(data: FarmCardData, photo: HTMLImageElement | null): HTMLCanvasElement {
   const canvas = document.createElement('canvas')
   canvas.width = SIZE
-  canvas.height = SIZE
+  const photoHeight = photo ? Math.round((SIZE * photo.naturalHeight) / photo.naturalWidth) : 0
+  canvas.height = SIZE + photoHeight
   const g = canvas.getContext('2d')!
+  if (photo) g.drawImage(photo, 0, 0, SIZE, photoHeight)
+  g.translate(0, photoHeight)
 
   const text = (value: string, x: number, y: number, size: number, weight: number, color: string, align: CanvasTextAlign = 'left', maxWidth = Infinity) => {
     g.font = `${weight} ${size}px ${FONT}`
