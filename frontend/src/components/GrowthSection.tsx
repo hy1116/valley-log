@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { FarmerProgress, SaveProgress } from '../api'
 import { DAYS_PER_SEASON } from '../crops'
-import { formatGameDate, formatGold, percent } from '../format'
+import { formatGameDate, formatGold } from '../format'
 import { heartTotals } from '../friendship'
 import { DAYS_PER_YEAR, dateOf, dayIndex, growthDays, type GrowthDay } from '../growth'
 import { useFarmHistory } from '../useFarmHistory'
@@ -47,7 +47,7 @@ export default function GrowthSection({ farmId, version, progress, farmer }: Pro
       </div>
 
       <Income {...charts} />
-      <Collections {...charts} progress={progress} farmer={farmer} />
+      <Money {...charts} farmer={farmer} />
       <HeartsGrowth {...charts} farmer={farmer} />
       <DayTable days={shown} />
     </section>
@@ -88,36 +88,17 @@ function Income({ days, from, to }: ChartsProps) {
   )
 }
 
-function Collections({ days, from, to, progress, farmer }: ChartsProps & { progress: SaveProgress; farmer: FarmerProgress }) {
-  const bundleTotal = (progress.communityCenter?.rooms ?? []).reduce((sum, r) => sum + r.bundles.length, 0)
-  const charts: { title: string; total: number; count: (d: GrowthDay) => number | null }[] = [
-    { title: '물고기', total: farmer.fish.total, count: (d) => d.farmer.fish },
-    { title: '요리', total: farmer.cooking.cooked.total, count: (d) => d.farmer.cooking },
-    { title: '제작', total: farmer.crafting?.crafted.total ?? 0, count: (d) => d.farmer.crafting },
-    { title: '출하', total: farmer.shipping?.total ?? 0, count: (d) => d.farmer.shipping },
-    { title: '박물관', total: progress.museum.total, count: (d) => d.museum },
-    { title: '꾸러미', total: bundleTotal, count: (d) => d.bundles },
-  ]
+/** Unlike the income, this also goes down: it shows what was spent. */
+function Money({ days, from, to, farmer }: ChartsProps & { farmer: FarmerProgress }) {
   return (
     <div className="card growth-card">
-      <h3 className="title-sm">도감 완성도</h3>
-      <div className="growth-multiples">
-        {charts.filter((c) => c.total > 0).map(({ title, total, count }) => {
-          const counts = days.flatMap((d) => {
-            const n = count(d)
-            return n == null ? [] : [{ x: d.day, n }]
-          })
-          const text = (n: number) => `${n} / ${total} · ${percent(n, total)}%`
-          return (
-            <div key={title}>
-              <h4 className="chart-title">{title} {counts.length > 0 && <span className="muted">{text(counts[counts.length - 1].n)}</span>}</h4>
-              <TimeChart kind="line" from={from} to={to} max={100} height={120} label={`${title} 완성도(%)`}
-                points={counts.map(({ x, n }) => ({ x, y: (n / total) * 100 }))} format={(p) => text(Math.round((p.y * total) / 100))} />
-            </div>
-          )
-        })}
+      <div className="growth-head">
+        <h3 className="title-sm">보유 골드</h3>
+        <span className="muted small">지금 {formatGold(farmer.money)}</span>
       </div>
-      <p className="muted small">세로축은 완성도(%)예요. 점선은 기록이 없는 날을 이은 거예요.</p>
+      <TimeChart kind="line" from={from} to={to} label="보유 골드" points={days.map((d) => ({ x: d.day, y: d.farmer.money }))}
+        format={(p) => formatGold(p.y)} />
+      <p className="muted small">그날 마지막으로 기록된 골드예요. 점선은 기록이 없는 날을 이은 거예요.</p>
     </div>
   )
 }
