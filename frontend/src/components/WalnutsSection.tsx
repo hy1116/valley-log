@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Check, Download, Nut } from 'lucide-react'
 import { MOD_UPDATE_URL, type GoldenWalnuts } from '../api'
 import { TOTAL_WALNUTS, WALNUT_AREAS, foundAt } from '../walnuts'
+import { KeepFolder } from './ModUpdate'
 import ProgressBar from './ProgressBar'
 
 /** 키 선생의 호두 방이 열리는, 찾은 호두 수. */
@@ -16,6 +17,7 @@ export default function WalnutsSection({ walnuts }: { walnuts: GoldenWalnuts | n
         <h2 className="title-sm">황금 호두 정보가 없어요</h2>
         <p className="muted">Valley Log 모드를 최신 버전으로 업데이트하면 표시돼요. 세이브 파일을 다시 올려도 돼요.</p>
         <a className="btn primary" href={MOD_UPDATE_URL} download><Download size={16} /> 모드 업데이트 받기</a>
+        <KeepFolder />
       </div>
     )
   }
@@ -59,6 +61,7 @@ export default function WalnutsSection({ walnuts }: { walnuts: GoldenWalnuts | n
           <div className="mod-update-text">
             <strong>한 번씩 얻는 호두는 아직 찾았는지 알 수 없어요</strong>
             <span className="muted small">Valley Log 모드를 최신 버전으로 업데이트하거나 세이브 파일을 다시 올리면 자리마다 표시돼요.</span>
+            <KeepFolder />
           </div>
           <a className="btn" href={MOD_UPDATE_URL} download><Download size={16} /> 업데이트 받기</a>
         </div>

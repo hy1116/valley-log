@@ -26,7 +26,7 @@ import NewFarmSetup from '../components/NewFarmSetup'
 import MissionLine from '../components/MissionLine'
 import LiveBadge from '../components/LiveBadge'
 import BundlesSection from '../components/BundlesSection'
-import ModUpdate from '../components/ModUpdate'
+import ModUpdate, { KeepFolder } from '../components/ModUpdate'
 import ReplaceKey from '../components/ReplaceKey'
 import { installedVersion, useLatestModVersion } from '../modVersion'
 import { canFillBundleSlot, craftableTimes, fillable, lacksKitchen, ownedCount, type ItemsOwned } from '../owned'
@@ -827,6 +827,7 @@ function NeedsModUpdate({ icon: Icon, title }: { icon: LucideIcon; title: string
         Valley Log 모드를 최신 버전으로 업데이트하면 표시돼요. 세이브 파일을 다시 올려도 돼요.
       </p>
       <a className="btn primary" href={MOD_UPDATE_URL} download><Download size={16} /> 모드 업데이트 받기</a>
+      <KeepFolder />
     </div>
   )
 }

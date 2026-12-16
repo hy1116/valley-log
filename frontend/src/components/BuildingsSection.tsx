@@ -3,6 +3,7 @@ import { Fragment, useState } from 'react'
 import { MOD_UPDATE_URL, type Catalog, type FarmBuilding, type SaveProgress } from '../api'
 import { buildingStatuses, robinIsBusy, shortfall, type Cost } from '../buildings'
 import { formatGold } from '../format'
+import { KeepFolder } from './ModUpdate'
 import ProgressBar from './ProgressBar'
 
 /** 농가 업그레이드, 순서대로(1~3단계). */
@@ -54,6 +55,7 @@ export default function BuildingsSection({ catalog, progress }: { catalog: Catal
         <h2 className="title-sm">건축물 정보가 없어요</h2>
         <p className="muted">Valley Log 모드를 최신 버전으로 업데이트하면 표시돼요. 세이브 파일을 다시 올려도 돼요.</p>
         <a className="btn primary" href={MOD_UPDATE_URL} download><Download size={16} /> 모드 업데이트 받기</a>
+        <KeepFolder />
       </div>
     )
   }

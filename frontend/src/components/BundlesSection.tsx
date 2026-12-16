@@ -8,6 +8,7 @@ import { bigCraftableImage, craftingImage, itemImage } from '../itemImages'
 import { canFillBundleSlot, type ItemsOwned } from '../owned'
 import Filters from './Filters'
 import ListImage, { ImageCredit } from './ListImage'
+import { KeepFolder } from './ModUpdate'
 import ProgressBar from './ProgressBar'
 
 const BONUS_ROOM = 'Abandoned Joja Mart'
@@ -62,6 +63,7 @@ export default function BundlesSection({ base, catalog, progress, filter: f, own
           세이브 파일로 가져온 경우 1.6 세이브만 지원해요.
         </p>
         <a className="btn primary" href={MOD_UPDATE_URL} download><Download size={16} /> 모드 업데이트 받기</a>
+        <KeepFolder />
       </div>
     )
   }
