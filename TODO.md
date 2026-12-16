@@ -19,7 +19,7 @@
 
 - [x] **화면:** 가격 탭(`PricesSection`)과 농사 탭(`FarmingSection`)의 이름 앞에 이미지를 넣는다. 서버에 없는 이미지는 이름만 나온다.
 - [x] **추출 도구:** `tools/ItemImages`가 `catalog/prices.json`의 아이템도 뽑게 한다. 게임이 없는 PC에서 고쳐서 아직 실행하지 않았다.
-- [ ] **이미지 뽑기:** 게임이 있는 PC에서 `git pull` 후 `dotnet run --project tools/ItemImages`를 돌린다. 가격 탭의 680개 중 271개(씨앗, 비료 등)가 새로 생긴다. 끝에 `Missing`으로 나온 것이 있는지 본다.
+- [x] **이미지 뽑기:** 게임이 있는 PC에서 `dotnet run --project tools/ItemImages`로 862장을 뽑았다(새로 생긴 것 264장). 가격 탭의 680개 중 슬라임 상자(`925`), 캠핑용 스토브(`927`), 생울타리(`929`)는 게임에도 그림이 비어 있어서 이름만 나온다.
 - [ ] **옮기기:** 사용자 폴더의 `valley-log-item-images` 안의 내용을 폴더째 Mac의 `~/Library/Application Support/valley-log/item-images/`로 옮긴다(push하지 않기). 위의 꾸러미 보상 이미지도 함께 들어 있다. 다시 배포할 필요는 없다.
 - [ ] **확인:** 가격 탭에서 씨앗을 검색해 이미지가 나오는지 본다.
 
