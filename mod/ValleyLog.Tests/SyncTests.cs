@@ -53,6 +53,7 @@ namespace ValleyLog.Tests
             Assert.Equal(7, walnuts.GetProperty("held").GetInt32());
             Assert.Equal(3, walnuts.GetProperty("limitedDrops").GetProperty("IslandFishing").GetInt32());
             Assert.Equal(5, farmer.GetProperty("professions")[1].GetInt32());
+            Assert.Equal(24, farmer.GetProperty("achievements")[0].GetInt32());
             JsonElement crop = root.GetProperty("crops")[0];
             Assert.Equal("472", crop.GetProperty("seedId").GetString());
             Assert.Equal(12, crop.GetProperty("tiles").GetInt32());
@@ -441,7 +442,8 @@ namespace ValleyLog.Tests
                 ItemsShipped: new SortedDictionary<string, int>(StringComparer.Ordinal) { ["24"] = 15 },
                 CraftingRecipes: new SortedDictionary<string, int>(StringComparer.Ordinal) { ["Chest"] = 3, ["Sprinkler"] = 0 },
                 MonstersKilled: new SortedDictionary<string, int>(StringComparer.Ordinal) { ["Green Slime"] = 65 },
-                Professions: new[] { 1, 5 });
+                Professions: new[] { 1, 5 },
+                Achievements: new[] { 24 });
             return new FarmSnapshot(
                 CapturedAt: new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero),
                 GameVersion: "1.6.15",

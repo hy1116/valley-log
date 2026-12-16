@@ -57,6 +57,8 @@ class SaveFileParserTest {
                 new FarmSnapshot.GoldenWalnutData(37, 4, Map.of("IslandFishing", 2, "VolcanoMining", 5)));
 
         assertThat(host.professions()).containsExactly(1, 5);
+        assertThat(host.achievements()).containsExactly(6, 0);
+        assertThat(farmhand.achievements()).as("not in the save").isNull();
         // 여기서는 농장의 장소 이름이 땅보다 뒤에 나온다. Town의 땅은 밭이 아니다.
         assertThat(save.crops()).containsExactly(
                 new PlantedCrop("Farm", "472", "24", null, null, 1, 0, null, null, false, false),

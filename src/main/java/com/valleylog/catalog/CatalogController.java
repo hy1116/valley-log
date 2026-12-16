@@ -55,6 +55,11 @@ public class CatalogController {
         return catalog.monsterGoals().all();
     }
 
+    @GetMapping("/achievements")
+    public List<Achievement> achievements() {
+        return catalog.achievements().all();
+    }
+
     /** 씨앗으로 심는 작물. 이익 계산기에서 쓴다. */
     @GetMapping("/crops")
     public List<Crop> crops() {

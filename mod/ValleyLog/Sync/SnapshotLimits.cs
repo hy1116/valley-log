@@ -79,6 +79,7 @@ namespace ValleyLog.Sync
         /// <summary>같은 작물과 상태로 묶은 밭의 수. 농장 하나에 수십 개를 넘는 일은 드물다.</summary>
         public const int MaxCropGroups = 500;
         public const int MaxProfessions = 100;
+        public const int MaxAchievements = 200;
 
         /// <summary>모드가 호두를 늘릴 수는 있지만 이만큼은 아니다.</summary>
         public const int MaxWalnuts = 1000;
@@ -125,6 +126,7 @@ namespace ValleyLog.Sync
                 CraftingRecipes = farmer.CraftingRecipes == null ? null : Limit(farmer.CraftingRecipes, MaxEntries, MaxRecipeNameLength),
                 MonstersKilled = farmer.MonstersKilled == null ? null : Limit(farmer.MonstersKilled),
                 Professions = farmer.Professions?.Take(MaxProfessions).ToList(),
+                Achievements = farmer.Achievements?.Take(MaxAchievements).ToList(),
             };
         }
 

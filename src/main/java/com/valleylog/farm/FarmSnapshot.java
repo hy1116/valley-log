@@ -162,6 +162,7 @@ public record FarmSnapshot(
      * @param craftingRecipes      배운 제작 레시피 이름 → 제작한 횟수. 모르면 null(오래된 클라이언트)
      * @param monstersKilled       몬스터 내부 이름 → 처치한 수. 모르면 null(오래된 클라이언트)
      * @param professions          게임이 쓰는 직업 id(1 경작인, 4 장인, 5 농경학자 …). 모르면 null
+     * @param achievements         달성한 업적의 게임 번호. 모르면 null(1.6.0까지의 모드)
      */
     public record FarmerData(
             long uniqueId,
@@ -177,7 +178,8 @@ public record FarmSnapshot(
             @Size(max = 3000) Map<@Size(max = 64) String, Integer> itemsShipped,
             @Size(max = 1000) Map<@Size(max = 100) String, Integer> craftingRecipes,
             @Size(max = 1000) Map<@Size(max = 64) String, Integer> monstersKilled,
-            @Size(max = 100) List<@NotNull Integer> professions) {}
+            @Size(max = 100) List<@NotNull Integer> professions,
+            @Size(max = 200) List<@NotNull Integer> achievements) {}
 
     public record Skills(
             @NotNull @Valid Skill farming,

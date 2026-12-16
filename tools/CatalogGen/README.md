@@ -7,6 +7,9 @@ them; villager birthdays and gift tastes). It also writes the crop list for the 
 (`catalog/crops.json`: growth days, harvest counts, sell and seed prices, from `Data/Crops`, `Data/Objects`
 and `Data/Shops`), and the farm buildings Robin builds (`catalog/buildings.json`, from `Data/Buildings`).
 
+`catalog/achievements.json` (`Achievements.cs`) lists the achievements from `Data/Achievements`. What each one counts is only in the
+game's code (`Stats.checkFor…Achievements`), so `AchievementGoals` is written by hand: check it after a game update.
+
 It also writes `catalog/prices.json`: every object's sell price and the shops that sell it, for the price search.
 
 For the bundle pages it writes `catalog/details/bundleItems.json` (`BundleItems.cs`): where and in which seasons to

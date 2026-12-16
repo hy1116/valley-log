@@ -34,11 +34,13 @@ var game = new Game(new ContentManager(new GameServiceContainer(), contentDir));
 WriteList("shipping", Generators.ShippingList(game));
 WriteList("crafting", Generators.CraftingList(game));
 WriteList("monsters", Generators.MonsterGoalList(game));
+WriteList("achievements", Generators.AchievementList(game));
 WriteList("crops", Generators.CropList(game));
 WriteList("buildings", Generators.BuildingList(game));
 Write("shipping", Generators.Shipping(game, CatalogIds("shipping")));
 Write("crafting", Generators.Crafting(game, CatalogIds("crafting")));
 Write("monsters", Generators.MonsterGoals(game, CatalogIds("monsters")));
+Write("achievements", Generators.Achievements(game, CatalogIds("achievements")));
 Write("crops", Generators.Crops(game, CatalogIds("crops")));
 Write("buildings", Generators.Buildings(game, CatalogIds("buildings")));
 // 도감이 아니다. 가격 검색에 쓰는 모든 아이템의 가격과 파는 곳.
@@ -393,6 +395,7 @@ static partial class Generators
         foreach (var id in ids)
         {
             var entry = Base(game, id);
+            entry["price"] = game.Objects[id].Price;
             var fields = game.Fish.TryGetValue(id, out var raw) ? raw.Split('/') : System.Array.Empty<string>();
             string[]? fishSeasons = null;
             if (fields.Length > 1 && fields[1] == "trap")
@@ -520,7 +523,8 @@ static partial class Generators
             for (var i = 0; i + 1 < parts.Length; i += 2)
                 ingredients.Add(new JsonObject
                 {
-                    ["name"] = CategoryNames.TryGetValue(parts[i], out var category) ? category : game.ObjectName(parts[i]) ?? parts[i],
+                    ["id"] = parts[i],
+                    ["name"] = CategoryNames.TryGetValue(parts[i], out var category) ? category : game.ItemName(parts[i]) ?? parts[i],
                     ["count"] = int.Parse(parts[i + 1]),
                 });
             entry["ingredients"] = ingredients;
@@ -633,7 +637,8 @@ static partial class Generators
             for (var i = 0; i + 1 < parts.Length; i += 2)
                 ingredients.Add(new JsonObject
                 {
-                    ["name"] = CategoryNames.TryGetValue(parts[i], out var category) ? category : game.ObjectName(parts[i]) ?? parts[i],
+                    ["id"] = parts[i],
+                    ["name"] = CategoryNames.TryGetValue(parts[i], out var category) ? category : game.ItemName(parts[i]) ?? parts[i],
                     ["count"] = int.Parse(parts[i + 1]),
                 });
             entry["ingredients"] = ingredients;

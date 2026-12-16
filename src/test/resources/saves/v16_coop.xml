@@ -42,6 +42,7 @@
       <item><key><string>Wedding Ring</string></key><value><int>1</int></value></item>
     </craftingRecipes>
     <professions><int>1</int><int>5</int></professions>
+    <achievements><int>6</int><int>0</int></achievements>
     <houseUpgradeLevel>2</houseUpgradeLevel>
     <daysUntilHouseUpgrade>-1</daysUntilHouseUpgrade>
     <mailReceived><string>ccPantry</string><string>communityUpgradeShortcuts</string></mailReceived>

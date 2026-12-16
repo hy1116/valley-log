@@ -8,6 +8,7 @@ import java.io.InputStream;
 import org.junit.jupiter.api.Test;
 
 import com.valleylog.catalog.GameCatalog;
+import com.valleylog.progress.SaveProgress.AchievementProgress;
 import com.valleylog.progress.SaveProgress.FarmerProgress;
 import com.valleylog.progress.SaveProgress.Friendship;
 import com.valleylog.progress.SaveProgress.MonsterGoalProgress;
@@ -65,6 +66,23 @@ class ProgressCalculatorTest {
         assertThat(host.monsterGoals()).filteredOn(g -> g.id().equals("Bats")).singleElement()
                 .returns(12, MonsterGoalProgress::kills)
                 .returns(false, MonsterGoalProgress::complete);
+        // 달성 여부는 세이브의 기록(6, 0)을 따르고, 나머지는 얼마나 했는지 센다.
+        assertThat(host.achievements()).hasSize(39);
+        assertThat(host.achievements()).filteredOn(AchievementProgress::achieved).extracting(AchievementProgress::id).containsExactly("0", "6");
+        assertThat(host.achievements()).contains(
+                new AchievementProgress("3", false, 480_000L, 1_000_000L),
+                new AchievementProgress("15", false, 2L, 10L),
+                new AchievementProgress("17", false, 2L, 81L),
+                new AchievementProgress("19", false, 2L, 2L),
+                new AchievementProgress("24", false, 3L, 10L),
+                // 전설 가족(898)은 마릿수에서도 뺀다.
+                new AchievementProgress("27", false, 6L, 100L),
+                new AchievementProgress("28", false, 3L, 40L),
+                new AchievementProgress("40", false, null, null));
+        // 일꾼의 세이브에는 업적이 없어서 달성 여부를 모르고, 농가 단계도 모른다.
+        assertThat(progress.farmers().get(1).achievements()).contains(
+                new AchievementProgress("0", null, 15_000L, 15_000L),
+                new AchievementProgress("18", null, null, null));
         assertThat(progress.weather()).isEqualTo("rainy");
         assertThat(progress.timeOfDay()).as("unknown for save imports").isNull();
         assertThat(progress.itemsOwned()).as("chests are not read from saves").isNull();

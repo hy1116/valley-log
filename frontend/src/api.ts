@@ -48,6 +48,17 @@ export interface FarmerProgress {
   monsterGoals?: MonsterGoalProgress[] | null
   /** 게임이 쓰는 직업 id(1 경작인, 4 장인, 5 농경학자 …). 모르면 null. */
   professions?: number[] | null
+  /** 카탈로그 순서. */
+  achievements: AchievementProgress[]
+}
+
+export interface AchievementProgress {
+  id: string
+  /** 게임이 업적을 줬다. 모르면 null(1.6.0까지의 모드). */
+  achieved: boolean | null
+  /** 지금까지 한 수와 필요한 수. 셀 수 없거나 모르면 둘 다 null. */
+  current: number | null
+  target: number | null
 }
 
 export interface Skill {
@@ -477,6 +488,8 @@ export interface CatalogDetails {
   shipping: Record<string, ShippingDetails>
   crafting: Record<string, CraftingDetails>
   monsters: Record<string, MonsterGoalDetails>
+  /** hats: 달성하면 모자 쥐가 파는 모자. */
+  achievements: Record<string, { nameKo: string; descriptionKo: string; hats: string[] }>
   crops: Record<string, CropDetails>
   buildings: Record<string, { nameKo: string }>
   /** 접두사 없는 id로 찾는 모든 아이템의 한국어 이름. */
@@ -497,9 +510,19 @@ export interface Catalog {
   shipping: { id: string; name: string }[]
   crafting: { id: string; name: string }[]
   monsters: MonsterGoal[]
+  achievements: Achievement[]
   crops: Crop[]
   buildings: FarmBuilding[]
   details: CatalogDetails
+}
+
+export interface Achievement {
+  id: string
+  name: string
+  /** 게임이 달성하기 전에는 무엇인지 알려 주지 않는다. */
+  hidden: boolean
+  /** 무엇을 세는지. 셀 수 없으면 null. 총 수익만 단위가 달라서 구분한다. */
+  metric: string | null
 }
 
 export interface MonsterGoal {
@@ -750,7 +773,7 @@ export const api = {
   getPrices: () => request<Record<string, PriceEntry>>('/api/catalog/prices'),
 
   getCatalog: async (): Promise<Catalog> => {
-    const [fish, museum, villagers, cooking, shipping, crafting, monsters, crops, buildings, details] = await Promise.all([
+    const [fish, museum, villagers, cooking, shipping, crafting, monsters, achievements, crops, buildings, details] = await Promise.all([
       request<Fish[]>('/api/catalog/fish'),
       request<MuseumItem[]>('/api/catalog/museum'),
       request<Villager[]>('/api/catalog/villagers'),
@@ -758,10 +781,11 @@ export const api = {
       request<Catalog['shipping']>('/api/catalog/shipping'),
       request<Catalog['crafting']>('/api/catalog/crafting'),
       request<MonsterGoal[]>('/api/catalog/monsters'),
+      request<Achievement[]>('/api/catalog/achievements'),
       request<Crop[]>('/api/catalog/crops'),
       request<FarmBuilding[]>('/api/catalog/buildings'),
       request<CatalogDetails>('/api/catalog/details'),
     ])
-    return { fish, museum, villagers, cooking, shipping, crafting, monsters, crops, buildings, details }
+    return { fish, museum, villagers, cooking, shipping, crafting, monsters, achievements, crops, buildings, details }
   },
 }

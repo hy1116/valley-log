@@ -49,7 +49,7 @@ class GameCatalogTest {
 
     @Test
     void everyEntryHasKoreanDetails() {
-        var catalogs = java.util.Map.of(
+        var catalogs = new java.util.HashMap<String, List<? extends CatalogEntry>>(java.util.Map.of(
                 "villagers", catalog.villagers().all(),
                 "fish", catalog.fish().all(),
                 "museum", catalog.museum().all(),
@@ -58,7 +58,8 @@ class GameCatalogTest {
                 "crafting", catalog.crafting().all(),
                 "monsters", catalog.monsterGoals().all(),
                 "crops", catalog.crops().all(),
-                "buildings", catalog.buildings().all());
+                "buildings", catalog.buildings().all()));
+        catalogs.put("achievements", catalog.achievements().all());
         catalogs.forEach((name, entries) -> {
             var details = catalog.details().get(name);
             assertThat(entries).as(name).allSatisfy(entry -> {

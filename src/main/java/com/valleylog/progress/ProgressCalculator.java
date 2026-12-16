@@ -35,12 +35,16 @@ public class ProgressCalculator {
 
     public SaveProgress calculate(FarmSnapshot save) {
         CommunityCenterProgress center = save.communityCenter() == null ? null : CommunityCenterProgress.of(save.communityCenter());
+        CollectionProgress museum = collection(catalog.museum(), save.museumDonations());
         return new SaveProgress(
                 save.gameVersion(),
                 save.farmName(),
                 save.date(),
-                collection(catalog.museum(), save.museumDonations()),
-                save.farmers().stream().map(this::farmer).toList(),
+                museum,
+                save.farmers().stream().map(data -> {
+                    FarmerProgress progress = farmer(data);
+                    return progress.withAchievements(AchievementCalculator.of(catalog, save, data, progress, museum));
+                }).toList(),
                 center,
                 save.weather(),
                 save.timeOfDay(),
@@ -65,7 +69,8 @@ public class ProgressCalculator {
                 data.itemsShipped() == null ? null : collection(catalog.shipping(), positive(data.itemsShipped())),
                 data.craftingRecipes() == null ? null : crafting(data.craftingRecipes()),
                 data.monstersKilled() == null ? null : monsterGoals(data.monstersKilled()),
-                data.professions());
+                data.professions(),
+                null);
     }
 
     private CraftingProgress crafting(Map<String, Integer> recipes) {

@@ -1,4 +1,4 @@
-import { ArrowRight, Cake, Check, ChevronLeft, ChevronRight, Clock, Coins, CookingPot, Download, ExternalLink, Fish, Gift, Hammer, Heart, Backpack, Landmark, Megaphone, Menu, MessageSquare, Nut, Package, Puzzle, Search, Smartphone, Sprout, Swords, TrendingUp, Truck, Wheat, X, type LucideIcon } from 'lucide-react'
+import { ArrowRight, Cake, Check, ChevronLeft, ChevronRight, Clock, Coins, CookingPot, Download, ExternalLink, Fish, Gift, Hammer, Heart, Backpack, Landmark, Megaphone, Menu, MessageSquare, Nut, Package, Puzzle, Search, Smartphone, Sprout, Swords, TrendingUp, Trophy, Truck, Wheat, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation, useParams, useSearchParams } from 'react-router'
 import { ApiError, MOD_UPDATE_URL, api, type Catalog, type FarmerProgress, type Friendship, type InstalledMod, type SaveProgress } from '../api'
@@ -150,6 +150,7 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
         ...(farmer.crafting ? { crafting: [farmer.crafting.crafted.completed, farmer.crafting.crafted.total] as [number, number] } : {}),
         ...(farmer.shipping ? { shipping: [farmer.shipping.completed, farmer.shipping.total] as [number, number] } : {}),
         ...(farmer.monsterGoals ? { monsters: [farmer.monsterGoals.filter((g) => g.complete).length, farmer.monsterGoals.length] as [number, number] } : {}),
+        ...(knowsAchievements(farmer) ? { achievements: [farmer.achievements.filter((a) => a.achieved).length, farmer.achievements.length] as [number, number] } : {}),
         ...(progress.communityCenter ? { bundles: [progress.communityCenter.completed, progress.communityCenter.total] as [number, number] } : {}),
         ...(catalog && progress.buildings ? { buildings: reachedCount(catalog, progress) } : {}),
         ...(progress.goldenWalnuts ? { walnuts: [Math.min(progress.goldenWalnuts.found, TOTAL_WALNUTS), TOTAL_WALNUTS] as [number, number] } : {}),
@@ -303,6 +304,7 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
                 {section === 'crafting' && catalog && <CraftingSection base={base} catalog={catalog} farmer={farmer} owned={progress.itemsOwned} flash={flash} />}
                 {section === 'shipping' && catalog && <ShippingSection base={base} catalog={catalog} farmer={farmer} owned={progress.itemsOwned} flash={flash} />}
                 {section === 'monsters' && catalog && <MonstersSection catalog={catalog} farmer={farmer} />}
+                {section === 'achievements' && catalog && <AchievementsSection catalog={catalog} farmer={farmer} />}
                 {section === 'guestbook' && <Guestbook farmId={farmId} date={progress.date} />}
                 {section === 'guides' && <GuideBoard base={`${base}/guides`} guideId={itemId} />}
                 {section === 'prices' && <PricesSection owned={progress.itemsOwned} catalog={catalog} currentSeason={progress.date?.season} />}
@@ -376,6 +378,10 @@ function Overview({ farmId, goals, base, catalog, progress, farmer }: OverviewPr
         {farmer.monsterGoals && (
           <CollectionCard to={`${base}/monsters`} icon={Swords} title="몬스터 처치 목표" description="모험가 길드 목표 달성"
             done={goalsDone} total={farmer.monsterGoals.length} />
+        )}
+        {knowsAchievements(farmer) && (
+          <CollectionCard to={`${base}/achievements`} icon={Trophy} title="업적" description="게임에서 달성한 업적"
+            done={farmer.achievements.filter((a) => a.achieved).length} total={farmer.achievements.length} />
         )}
       </div>
       <GuestbookPreview farmId={farmId} to={`${base}/guestbook`} />
@@ -916,6 +922,77 @@ function MonstersSection({ catalog, farmer }: { catalog: Catalog; farmer: Farmer
               {details?.reward && <p className="muted small bundle-reward"><Gift size={13} /> 보상: {details.reward}</p>}
             </div>
           ))}
+        </div>
+      )}
+    </section>
+  )
+}
+
+/** 1.6.0까지의 모드는 달성한 업적을 보내지 않는다. 그때는 셀 수 있는 진행도만 안다. */
+function knowsAchievements(farmer: FarmerProgress) {
+  return farmer.achievements.some((a) => a.achieved != null)
+}
+
+function AchievementsSection({ catalog, farmer }: { catalog: Catalog; farmer: FarmerProgress }) {
+  const f = useFilter()
+  const known = knowsAchievements(farmer)
+  const info = new Map(catalog.achievements.map((a) => [a.id, a]))
+  const rows = farmer.achievements
+    .map((a) => {
+      const details = catalog.details.achievements[a.id]
+      const full = a.current != null && a.target != null && a.current >= a.target
+      // 게임의 기록을 모르면 조건을 채운 것을 완료로 본다.
+      const done = a.achieved ?? full
+      return { ...a, details, done, secret: !done && info.get(a.id)?.hidden === true, gold: info.get(a.id)?.metric === 'EARNED' }
+    })
+    // 숨겨진 업적은 검색으로도 무엇인지 드러나지 않게 한다.
+    .filter((a) => matches(a.secret ? ['숨겨진 업적'] : [a.details?.nameKo, info.get(a.id)?.name, a.details?.descriptionKo, ...(a.details?.hats ?? [])],
+      a.done, f.query, f.status))
+  const intro = (
+    <>
+      <p className="muted small">업적을 달성하면 잉걸불 수액 숲의 모자 쥐가 새 모자를 팔아요. 게임이 숨기는 업적은 달성한 뒤에 보여 드려요.</p>
+      <Filters query={f.query} onQuery={f.setQuery} status={f.status} onStatus={f.setStatus} placeholder="업적·모자 검색" />
+    </>
+  )
+  return (
+    <section className="stack">
+      {known ? (
+        <SectionHeader title="업적" unit="달성" done={farmer.achievements.filter((a) => a.achieved).length} total={farmer.achievements.length}>
+          {intro}
+        </SectionHeader>
+      ) : (
+        <div className="section-head">
+          <div className="section-title"><h2 className="title-sm">업적</h2></div>
+          <p className="muted small">지금은 셀 수 있는 진행도만 보여요. 어떤 업적을 달성했는지는 모드 1.7.0부터 표시돼요. 세이브 파일을 올려도 볼 수 있어요.</p>
+          {intro}
+        </div>
+      )}
+      {rows.length === 0 ? (
+        <p className="empty">조건에 맞는 업적이 없어요.</p>
+      ) : (
+        <div className="goal-grid">
+          {rows.map((a) => {
+            const number = (n: number) => (a.gold ? formatGold(n) : n.toLocaleString('ko-KR'))
+            const counted = !a.secret && !a.done && a.current != null && a.target != null
+            return (
+              <div key={a.id} className={`card goal${a.done ? ' done' : ''}`}>
+                <div className="bundle-head">
+                  <span className="bundle-name">{a.secret ? '숨겨진 업적' : a.details?.nameKo ?? a.id}</span>
+                  {a.done && <span className="status-pill done"><Check size={12} strokeWidth={3} /> {a.achieved ? '달성' : '조건 채움'}</span>}
+                </div>
+                <p className="muted small">{a.secret ? '달성하면 알 수 있어요.' : a.details?.descriptionKo}</p>
+                {counted && (
+                  <>
+                    <ProgressBar done={Math.min(a.current!, a.target!)} total={a.target!} />
+                    <span className="muted small">{number(Math.min(a.current!, a.target!))} / {number(a.target!)}</span>
+                  </>
+                )}
+                {!a.secret && a.details && a.details.hats.length > 0 && (
+                  <p className="muted small bundle-reward"><Gift size={13} /> 모자: {a.details.hats.join(', ')}</p>
+                )}
+              </div>
+            )
+          })}
         </div>
       )}
     </section>

@@ -208,7 +208,8 @@ namespace ValleyLog
                 ItemsShipped: Sorted(farmer.basicShipped.Pairs, unqualify: true),
                 CraftingRecipes: Sorted(farmer.craftingRecipes.Pairs, unqualify: false),
                 MonstersKilled: Sorted(farmer.stats.specificMonstersKilled, unqualify: false),
-                Professions: farmer.professions.OrderBy(id => id).ToList());
+                Professions: farmer.professions.OrderBy(id => id).ToList(),
+                Achievements: farmer.achievements.OrderBy(id => id).ToList());
         }
 
         private static SortedDictionary<string, int> Sorted(IEnumerable<KeyValuePair<string, int>> pairs, bool unqualify)

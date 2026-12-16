@@ -358,9 +358,13 @@ public class SaveFileParser {
                 readIntDictionary(farmer, "basicShipped"),
                 readIntDictionary(farmer, "craftingRecipes"),
                 farmer.child("stats").map(stats -> readIntDictionary(stats, "specificMonstersKilled")).orElse(Map.of()),
-                farmer.child("professions")
-                        .map(p -> p.children("int").stream().map(XmlNode::text).map(SaveFileParser::parseInt).toList())
-                        .orElse(List.of()));
+                readInts(farmer, "professions").orElse(List.of()),
+                readInts(farmer, "achievements").orElse(null));
+    }
+
+    /** {@code <professions><int>1</int><int>5</int></professions>} */
+    private static Optional<List<Integer>> readInts(XmlNode farmer, String name) {
+        return farmer.child(name).map(p -> p.children("int").stream().map(XmlNode::text).map(SaveFileParser::parseInt).toList());
     }
 
     /** {@code <farmingLevel>} 등과, 기술 순서대로 {@code <int>} 여섯 개가 든 {@code <experiencePoints>}. */

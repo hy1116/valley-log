@@ -50,7 +50,22 @@ public record SaveProgress(
             /** 모험가 길드 목표, 카탈로그 순서. 모르면 null. */
             List<MonsterGoalProgress> monsterGoals,
             /** 직업 id(1 경작인, 4 장인, 5 농경학자 …). 모르면 null. */
-            List<Integer> professions) {}
+            List<Integer> professions,
+            /** 카탈로그 순서. */
+            List<AchievementProgress> achievements) {
+
+        FarmerProgress withAchievements(List<AchievementProgress> achievements) {
+            return new FarmerProgress(uniqueId, name, host, money, totalMoneyEarned, fish, friendships, cooking, skills, shipping, crafting,
+                    monsterGoals, professions, achievements);
+        }
+    }
+
+    /**
+     * @param achieved 게임이 업적을 줬다. 모르면 null(1.6.0까지의 모드)
+     * @param current  지금까지 한 수. 셀 수 없거나 모르면 null
+     * @param target   필요한 수. current가 null이면 null
+     */
+    public record AchievementProgress(String id, Boolean achieved, Long current, Long target) {}
 
     /** @param knownIds 제작 여부와 관계없이 배운 레시피 */
     public record CraftingProgress(CollectionProgress crafted, List<String> knownIds) {}
