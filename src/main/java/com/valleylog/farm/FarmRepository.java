@@ -46,6 +46,11 @@ public interface FarmRepository extends JpaRepository<Farm, UUID> {
     @Query("UPDATE Farm f SET f.ingestTokenHash = :newHash WHERE f.id = :id")
     int resetTokenHash(@Param("id") UUID id, @Param("newHash") String newHash);
 
+    /** 주인이 붙인 별명. null이면 게임 속 이름으로 보인다. */
+    @Modifying(clearAutomatically = true)
+    @Query("UPDATE Farm f SET f.name = :name WHERE f.id = :id")
+    void rename(@Param("id") UUID id, @Param("name") String name);
+
     /** 농장과 그 기록을 지운다. @return 지웠으면 1, 그런 농장이 없으면 0 */
     @Modifying(clearAutomatically = true)
     @Query("DELETE FROM Farm f WHERE f.id = :id")

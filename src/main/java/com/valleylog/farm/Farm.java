@@ -19,6 +19,7 @@ public class Farm {
     @Id
     private UUID id;
 
+    /** 주인이 붙인 별명. 없으면 게임 속 이름으로 보인다. */
     private String name;
 
     @Column(name = "ingest_token_hash", nullable = false, unique = true, length = 64)

@@ -22,6 +22,7 @@ public class FarmService {
     private final ProgressCalculator calculator;
     private final FarmHistory history;
     private final FarmGoals goals;
+    private final FarmOwners owners;
     private final FarmPhotos photos;
     private final NexusMods nexusMods;
     private final JsonMapper jsonMapper;
@@ -29,11 +30,12 @@ public class FarmService {
     private final Clock clock;
 
     public FarmService(FarmRepository farms, ProgressCalculator calculator, FarmHistory history, FarmGoals goals,
-                       FarmPhotos photos, NexusMods nexusMods, JsonMapper jsonMapper, ApplicationEventPublisher events, Clock clock) {
+                       FarmOwners owners, FarmPhotos photos, NexusMods nexusMods, JsonMapper jsonMapper, ApplicationEventPublisher events, Clock clock) {
         this.farms = farms;
         this.calculator = calculator;
         this.history = history;
         this.goals = goals;
+        this.owners = owners;
         this.photos = photos;
         this.nexusMods = nexusMods;
         this.jsonMapper = jsonMapper;
@@ -50,6 +52,25 @@ public class FarmService {
         Farm farm = new Farm(UUID.randomUUID(), name, IngestTokens.hash(token), clock.instant());
         farms.save(farm);
         return new CreatedFarm(farm.getId(), token);
+    }
+
+    /**
+     * 주인이 농장에 별명을 붙인다. 비우면 게임 속 이름으로 돌아간다. 이미 쓴 글의 이름은 쓸 때의 것이 남는다.
+     * 줄바꿈이나 보이지 않는 글자로 화면을 흐트러뜨리거나 빈 이름처럼 보이게 할 수 없도록 지운다.
+     */
+    @Transactional
+    public void rename(UUID farmId, String name, String ownerToken) {
+        owners.require(farmId, ownerToken);
+        farms.rename(farmId, cleanName(name));
+        events.publishEvent(new FarmUpdatedEvent(farmId, clock.instant()));
+    }
+
+    static String cleanName(String name) {
+        if (name == null) {
+            return null;
+        }
+        String clean = name.replaceAll("[\\s\\p{Z}\\p{Cc}]+", " ").replaceAll("[\\p{Cf}\\x{3164}\\x{115F}\\x{1160}\\x{FFA0}]", "").strip();
+        return clean.isEmpty() ? null : clean;
     }
 
     /** 농장에 새 수집 토큰을 주고, 여기서만 돌려준다. 옛 토큰은 바로 쓸 수 없게 된다. */

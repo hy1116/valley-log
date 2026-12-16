@@ -254,6 +254,11 @@ button, input, select { font: inherit; color: inherit; }
 
 .main { min-width: 0; width: 100%; padding: 2rem 2.5rem 4rem; max-width: 1200px; margin: 0 auto; }
 .page-header { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; margin-bottom: 2rem; }
+.farm-name { display: flex; align-items: center; gap: 0.4rem; }
+.farm-name .title { min-width: 0; overflow-wrap: anywhere; }
+.farm-name .btn { width: 2rem; height: 2rem; border-color: transparent; color: var(--muted); }
+.farm-name-form { display: flex; flex-direction: column; gap: 0.6rem; max-width: 480px; margin: 0.75rem 0; }
+.farm-name-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .select select { padding-right: 2rem; cursor: pointer; }
 .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; flex-shrink: 0; }
 .share-btn { height: 2rem; padding: 0 0.7rem; font-size: 0.85rem; color: var(--muted); }

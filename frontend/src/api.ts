@@ -685,6 +685,16 @@ export const api = {
     if (!response.ok) throw new ApiError(response.status, response.statusText)
   },
 
+  /** 이름이 null이면 게임 속 이름으로 돌아간다. */
+  renameFarm: async (farmId: string, name: string | null, ownerToken: string) => {
+    const response = await fetch(`/api/farms/${encodeURIComponent(farmId)}/name`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'X-Farm-Owner': ownerToken },
+      body: JSON.stringify({ name }),
+    })
+    if (!response.ok) throw new ApiError(response.status, response.statusText)
+  },
+
   /** 끄면 저장된 사진도 지워진다. */
   setPhotoOff: async (farmId: string, off: boolean, ownerToken: string) => {
     const response = await fetch(`/api/farms/${encodeURIComponent(farmId)}/photo/off`, {

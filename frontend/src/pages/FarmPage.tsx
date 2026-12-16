@@ -9,6 +9,7 @@ import ItemDetail, { type DetailSection } from './ItemDetail'
 import { isInstalledApp, useOpenAppHere } from '../appInstall'
 import BuildingsSection from '../components/BuildingsSection'
 import { buildingStatuses } from '../buildings'
+import FarmName from '../components/FarmName'
 import FarmingSection from '../components/FarmingSection'
 import GrowthSection from '../components/GrowthSection'
 import { GoalsCard, GoalsSection } from '../components/Goals'
@@ -228,7 +229,7 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
       <div className="main">
         <header className="page-header">
           <div>
-            <h1 className="title">{farm ? farmName : '불러오는 중…'}</h1>
+            {farm ? <FarmName farmId={farmId} name={farmName} gameName={progress?.farmName} /> : <h1 className="title">불러오는 중…</h1>}
             {progress && (
               <p className="subtitle">
                 {formatGameDate(progress.date)}

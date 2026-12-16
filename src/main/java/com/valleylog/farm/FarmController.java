@@ -6,7 +6,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
@@ -50,6 +52,16 @@ public class FarmController {
     @GetMapping("/{farmId}")
     public FarmView get(@PathVariable UUID farmId) {
         return service.view(farmId);
+    }
+
+    /** @param name 비우면 게임 속 이름으로 돌아간다 */
+    public record NewName(@Size(max = 30) String name) {}
+
+    @PutMapping("/{farmId}/name")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void rename(@PathVariable UUID farmId, @Valid @RequestBody NewName change,
+                       @RequestHeader(name = FarmOwners.TOKEN_HEADER, required = false) String ownerToken) {
+        service.rename(farmId, change.name(), ownerToken);
     }
 
     @GetMapping("/{farmId}/history")
