@@ -23,9 +23,9 @@ import jakarta.servlet.http.HttpServletRequest;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * GitHub's push webhook. A push to main only touches a file: launchd watches it and runs the deploy as its own job
- * (scripts/auto-deploy.sh), which outlives this app being restarted. Off unless a deploy directory holding the
- * webhook secret is configured.
+ * GitHub의 push 웹훅. main에 push되면 파일만 건드린다. launchd가 그 파일을 지켜보다가 배포
+ * (scripts/auto-deploy.sh)를 별도 작업으로 실행하므로, 이 앱이 다시 시작돼도 배포는 이어진다.
+ * 웹훅 비밀값이 든 배포 폴더를 설정하지 않으면 꺼져 있다.
  */
 @RestController
 public class DeployHookController {
@@ -33,7 +33,7 @@ public class DeployHookController {
     static final String SECRET_FILE = "webhook-secret";
     static final String TRIGGER_FILE = "deploy-requested";
 
-    /** Push payloads are far smaller; a longer body is cut off and so fails the signature check. */
+    /** push 내용은 훨씬 작다. 더 긴 본문은 잘려서 서명 확인에 실패한다. */
     private static final int MAX_BODY = 5 * 1024 * 1024;
 
     private final String dir;

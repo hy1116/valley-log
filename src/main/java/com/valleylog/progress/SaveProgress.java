@@ -9,26 +9,26 @@ import com.valleylog.farm.FarmSnapshot.GoldenWalnutData;
 import com.valleylog.farm.FarmSnapshot.PlantedCrop;
 import com.valleylog.farm.FarmSnapshot.Skills;
 
-/** Progress of a whole save. Museum donations are shared by all farmers; the rest is per farmer. */
+/** 세이브 전체의 진행도. 박물관 기증은 모든 농부가 함께 쓰고, 나머지는 농부마다 따로다. */
 public record SaveProgress(
         String gameVersion,
         String farmName,
         GameDate date,
         CollectionProgress museum,
         List<FarmerProgress> farmers,
-        /* Shared by all farmers; null when the data came from an older mod version or a 1.5 save. */
+        /* 모든 농부가 함께 쓴다. 오래된 모드나 1.5 세이브의 데이터면 null. */
         CommunityCenterProgress communityCenter,
-        /* Valley weather today (sunny, rainy, greenRain, stormy, snowy, windy); null when unknown. */
+        /* 오늘 마을 날씨(sunny, rainy, greenRain, stormy, snowy, windy). 모르면 null. */
         String weather,
-        /* Game time on the hour (1400 = 2pm); null for save imports. */
+        /* 정시 단위의 게임 시각(1400 = 오후 2시). 세이브를 가져왔으면 null. */
         Integer timeOfDay,
-        /* Objects held in inventories and chests: id → count per quality (normal, silver, gold, iridium); null when unknown. */
+        /* 소지품과 상자에 있는 아이템: id → 품질별 개수(일반, 은, 금, 이리듐). 모르면 null. */
         Map<String, List<Integer>> itemsOwned,
-        /* Ginger Island's golden walnuts, shared by all farmers; null when unknown. */
+        /* 진저섬의 황금 호두. 모든 농부가 함께 쓴다. 모르면 null. */
         GoldenWalnutData goldenWalnuts,
-        /* Planted crops grouped by crop and state, shared by all farmers; null when unknown. */
+        /* 심은 작물을 종류와 상태별로 묶은 것. 모든 농부가 함께 쓴다. 모르면 null. */
         List<PlantedCrop> crops,
-        /* The farm's buildings and Robin's upgrades; null when unknown. */
+        /* 농장 건물과 로빈의 업그레이드. 모르면 null. */
         BuildingsData buildings) {
 
     public record FarmerProgress(
@@ -40,26 +40,26 @@ public record SaveProgress(
             CollectionProgress fish,
             List<Friendship> friendships,
             CookingProgress cooking,
-            /** Null when the data came from an older mod version. */
+            /** 오래된 모드가 보낸 데이터면 null. */
             Skills skills,
-            /** Items shipped at least once; null when the data came from an older mod version. */
+            /** 한 번 이상 출하한 아이템. 오래된 모드가 보낸 데이터면 null. */
             CollectionProgress shipping,
-            /** Recipes crafted at least once (what perfection counts); null when unknown. */
+            /** 한 번 이상 제작한 레시피(완벽 달성에서 세는 기준). 모르면 null. */
             CraftingProgress crafting,
-            /** Adventurer's Guild goals in catalog order; null when unknown. */
+            /** 모험가 길드 목표, 카탈로그 순서. 모르면 null. */
             List<MonsterGoalProgress> monsterGoals,
-            /** Profession ids (1 Tiller, 4 Artisan, 5 Agriculturist …); null when unknown. */
+            /** 직업 id(1 경작인, 4 장인, 5 농경학자 …). 모르면 null. */
             List<Integer> professions) {}
 
-    /** @param knownIds recipes learned, crafted or not */
+    /** @param knownIds 제작 여부와 관계없이 배운 레시피 */
     public record CraftingProgress(CollectionProgress crafted, List<String> knownIds) {}
 
-    /** @param kills kills of the goal's monsters so far */
+    /** @param kills 목표 몬스터를 지금까지 처치한 수 */
     public record MonsterGoalProgress(String id, int kills, int count, boolean complete) {}
 
     /**
-     * @param cooked   dishes cooked at least once (this is what counts for Gourmet Chef)
-     * @param knownIds catalog ids of recipes learned but not necessarily cooked
+     * @param cooked   한 번 이상 만든 요리(미식가 업적에서 세는 기준)
+     * @param knownIds 배운 레시피의 카탈로그 id. 요리한 적이 없을 수도 있다
      */
     public record CookingProgress(CollectionProgress cooked, List<String> knownIds) {}
 

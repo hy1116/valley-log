@@ -1,11 +1,11 @@
-// Generates src/main/resources/catalog/details/*.json from the installed game's content:
-// Korean names and descriptions, and how each catalog entry is obtained.
+// 설치된 게임의 콘텐츠에서 src/main/resources/catalog/details/*.json을 만든다:
+// 한국어 이름과 설명, 카탈로그 항목마다 얻는 방법.
 //
-//   dotnet run --project tools/CatalogGen -- [<game Content folder>] [<repo root>]
+//   dotnet run --project tools/CatalogGen -- [<게임 Content 폴더>] [<저장소 루트>]
 //
-// For fish, museum, cooking and villagers only the ids already in src/main/resources/catalog/*.json are
-// written; those files stay the source of truth for what counts. The shipping, crafting and monster goal
-// lists follow the game's own rules, so they are generated as well.
+// 물고기, 박물관, 요리, 주민은 src/main/resources/catalog/*.json에 이미 있는 id만 쓴다.
+// 무엇을 셀지는 계속 그 파일들이 정한다. 출하, 제작, 몬스터 목표 목록은
+// 게임 자체의 규칙을 따르므로 함께 만든다.
 
 using System.Text.Encodings.Web;
 using System.Text.Json;
@@ -30,7 +30,7 @@ var outDir = Path.Combine(catalogDir, "details");
 Directory.CreateDirectory(outDir);
 
 var game = new Game(new ContentManager(new GameServiceContainer(), contentDir));
-// These collections follow the game's own rules, so their lists are generated too.
+// 이 도감들은 게임 자체의 규칙을 따르므로 목록도 만든다.
 WriteList("shipping", Generators.ShippingList(game));
 WriteList("crafting", Generators.CraftingList(game));
 WriteList("monsters", Generators.MonsterGoalList(game));
@@ -41,13 +41,13 @@ Write("crafting", Generators.Crafting(game, CatalogIds("crafting")));
 Write("monsters", Generators.MonsterGoals(game, CatalogIds("monsters")));
 Write("crops", Generators.Crops(game, CatalogIds("crops")));
 Write("buildings", Generators.Buildings(game, CatalogIds("buildings")));
-// Not a collection: every object's price and where to buy it, for the price search.
+// 도감이 아니다. 가격 검색에 쓰는 모든 아이템의 가격과 파는 곳.
 WriteTo(Path.Combine(catalogDir, "prices.json"), Generators.Prices(game));
 Write("fish", Generators.Fish(game, CatalogIds("fish")));
 Write("museum", Generators.Museum(game, CatalogIds("museum")));
 Write("cooking", Generators.Cooking(game, CatalogIds("cooking")));
 Write("villagers", Generators.Villagers(game, CatalogIds("villagers")));
-// For community center bundles, whose items and names come from each save (they can be remixed or modded).
+// 아이템과 이름이 세이브마다 다른 마을회관 꾸러미용(섞이거나 모드로 바뀔 수 있다).
 Write("items", Generators.ItemNames(game));
 Write("bundles", Generators.BundleNames(game));
 Write("bundleItems", Generators.BundleItems(game, Generators.BundleItemIds(game)
@@ -72,7 +72,7 @@ void Write(string name, JsonObject details)
 void WriteTo(string path, JsonObject data)
 {
     var options = new JsonSerializerOptions { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
-    // One item per line: small enough to diff, without the size of an indented file.
+    // 한 줄에 항목 하나씩. 들여쓴 파일만큼 크지 않으면서 diff를 보기 좋다.
     var lines = data.Select(p => $"  {JsonSerializer.Serialize(p.Key)}: {p.Value!.ToJsonString(options)}");
     File.WriteAllText(path, "{\n" + string.Join(",\n", lines) + "\n}\n");
     Console.WriteLine($"{Path.GetFileName(path)}: {data.Count} entries");
@@ -93,7 +93,7 @@ static string FindRepoRoot()
     throw new InvalidOperationException("Run inside the repository or pass the repo root.");
 }
 
-/// <summary>Game data, with tokenized text resolved to Korean.</summary>
+/// <summary>토큰이 든 글자를 한국어로 바꾼 게임 데이터.</summary>
 sealed class Game
 {
     private static readonly Regex LocalizedText = new(@"\[LocalizedText ([^:\]]+):([^\]\s]+)[^\]]*\]");
@@ -131,7 +131,7 @@ sealed class Game
     public Dictionary<string, WeaponData> Weapons { get; }
     public Dictionary<string, string> Hats { get; }
 
-    /// <summary>Korean name of a qualified item id of the common types; unqualified ids are objects.</summary>
+    /// <summary>흔한 종류의 접두사 있는 아이템 id로 찾는 한국어 이름. 접두사가 없으면 일반 아이템이다.</summary>
     public string? ItemName(string id)
     {
         if (id.StartsWith("(BC)"))
@@ -143,7 +143,7 @@ sealed class Game
         return ObjectName(id);
     }
 
-    /// <summary>Korean monster name from Data/Monsters, or the internal name.</summary>
+    /// <summary>Data/Monsters의 한국어 몬스터 이름. 없으면 내부 이름.</summary>
     public string MonsterName(string id) =>
         Monsters.TryGetValue(id, out var raw) && raw.Split('/') is { Length: > 14 } f && f[14].Length > 0 ? f[14] : id;
 
@@ -157,17 +157,17 @@ sealed class Game
     public Dictionary<string, string> GiftTastes { get; }
     public Dictionary<string, string> Monsters { get; }
 
-    /// <summary>Resolves [LocalizedText Strings\File:Key] tokens to Korean.</summary>
+    /// <summary>[LocalizedText Strings\File:Key] 토큰을 한국어로 바꾼다.</summary>
     public string Text(string? text) =>
         text == null ? "" : LocalizedText.Replace(text, m => String(m.Groups[1].Value, m.Groups[2].Value) ?? m.Value).Replace("^", "\n").Trim();
 
     public T Load<T>(string asset) => content.Load<T>(asset);
 
-    /// <summary>Standard bundle definitions ("Room/index" → "name/reward/items/..."), English or Korean.</summary>
+    /// <summary>기본 꾸러미 정의("방/번호" → "name/reward/items/..."), 영어 또는 한국어.</summary>
     public Dictionary<string, string> Bundles(bool localized) =>
         content.Load<Dictionary<string, string>>(localized ? "Data/Bundles.ko-KR" : "Data/Bundles");
 
-    /// <summary>A whole Korean string table, e.g. Strings/BundleNames.</summary>
+    /// <summary>한국어 문자열 테이블 전체. 예: Strings/BundleNames.</summary>
     public Dictionary<string, string> StringTable(string file)
     {
         String(file, "");
@@ -183,8 +183,8 @@ sealed class Game
     }
 
     /// <summary>
-    /// Items named after what they were made from (e.g. "말린 사과"). Their Korean display name is only the prefix
-    /// ("말린") and their description has a "{0}" for the ingredient, so the generic item gets a name of its own.
+    /// 만든 재료의 이름을 따는 아이템(예: "말린 사과"). 한국어 표시 이름은 앞부분("말린")뿐이고 설명에는 재료가 들어갈
+    /// "{0}"이 있어서, 재료가 정해지지 않은 아이템에 따로 이름을 붙인다.
     /// </summary>
     private static readonly Dictionary<string, (string Name, string Ingredient)> FlavoredItems = new()
     {
@@ -193,7 +193,7 @@ sealed class Game
         ["SmokedFish"] = ("훈제 생선", "생선"),
     };
 
-    /// <summary>Korean display name of an unqualified or qualified object id, or null for other item types.</summary>
+    /// <summary>접두사가 있거나 없는 일반 아이템 id의 한국어 표시 이름. 다른 종류의 아이템이면 null.</summary>
     public string? ObjectName(string id)
     {
         if (id.StartsWith("(O)")) id = id[3..];
@@ -202,7 +202,7 @@ sealed class Game
         return Objects.TryGetValue(id, out var data) ? Text(data.DisplayName) : null;
     }
 
-    /// <summary>Korean description of an unqualified object id, with the ingredient of flavored items filled in.</summary>
+    /// <summary>접두사 없는 아이템 id의 한국어 설명. 재료 맛이 붙는 아이템은 재료를 채운다.</summary>
     public string ObjectDescription(string id)
     {
         var text = Objects.TryGetValue(id, out var data) ? Text(data.Description) : "";
@@ -223,7 +223,7 @@ static partial class Generators
 {
     private static readonly string[] Seasons = { "spring", "summer", "fall", "winter" };
 
-    /// <summary>Fishing spots, named by location id; areas give the part of the map (e.g. Forest river vs lake).</summary>
+    /// <summary>장소 id로 이름 붙인 낚시 장소. 구역은 지도의 어느 부분인지 알려 준다(예: 숲의 강과 호수).</summary>
     private static readonly Dictionary<string, string> LocationNames = new()
     {
         ["Town"] = "펠리컨 마을",
@@ -266,13 +266,13 @@ static partial class Generators
         ["Desert/TopPond"] = "위쪽 연못",
     };
 
-    /// <summary>Locations whose fish are hidden from players (minigames, farm types, aliases).</summary>
+    /// <summary>플레이어에게 물고기를 보여 주지 않는 장소(미니게임, 농장 종류, 별칭).</summary>
     private static readonly HashSet<string> IgnoredLocations = new()
     {
         "Default", "Temp", "fishingGame", "DesertFestival", "BeachNightMarket", "BoatTunnel", "IslandFarmCave",
     };
 
-    /// <summary>Fish the game spawns in code rather than through Data/Locations.</summary>
+    /// <summary>Data/Locations가 아니라 게임 코드에서 나오는 물고기.</summary>
     private static readonly Dictionary<string, string[]> FishNotes = new()
     {
         ["156"] = new[] { "광산 20층·60층 웅덩이", "광산의 유령에게서 떨어지기도 함" },
@@ -301,7 +301,7 @@ static partial class Generators
 
     private static string[] BoneNotes => new[] { "뼈 노드 (진저 섬·화산 던전)", "낚시 보물 상자" };
 
-    /// <summary>Museum items the game drops from code (mining, fishing chests) rather than data.</summary>
+    /// <summary>데이터가 아니라 게임 코드에서 나오는 박물관 아이템(채광, 낚시 보물 상자).</summary>
     private static readonly Dictionary<string, string[]> MuseumNotes = new()
     {
         ["60"] = new[] { "광산 보석 노드 (40층 이상)" },
@@ -357,12 +357,12 @@ static partial class Generators
 
     public static JsonObject Fish(Game game, List<string> ids)
     {
-        // Location spawns per fish id: location name -> seasons (null = whatever the fish data says).
-        // Spots that ignore the fish data (legendary fish) give their own seasons, which replace the fish's.
+        // 물고기 id별로 나오는 장소: 장소 이름 -> 계절(null = 물고기 데이터를 따른다).
+        // 물고기 데이터를 무시하는 곳(전설 물고기)은 자체 계절을 주고, 그것이 물고기의 계절을 대신한다.
         var spawns = new Dictionary<string, Dictionary<string, HashSet<string>?>>();
         var overrides = new HashSet<(string id, string place)>();
         var islandPlaces = new HashSet<string>();
-        // Fish whose spot ignores Data/Fish time and weather: id -> whether the spot needs rain.
+        // Data/Fish의 시간과 날씨를 무시하는 곳에서 나오는 물고기: id -> 그곳에 비가 필요한지.
         var legendaryRain = new Dictionary<string, bool>();
         foreach (var (locationId, location) in game.Locations)
         {
@@ -418,7 +418,7 @@ static partial class Generators
             if (spawns.TryGetValue(id, out var places))
                 foreach (var (place, seasons) in places)
                 {
-                    // A spot's seasons narrow the fish's seasons; when the fish has none (legendary ones), use the spot's.
+                    // 장소의 계절로 물고기의 계절을 좁힌다. 물고기에 계절이 없으면(전설 물고기) 장소의 계절을 쓴다.
                     var effective = seasons == null ? fishSeasons
                         : fishSeasons == null || overrides.Contains((id, place)) ? seasons.ToArray()
                         : fishSeasons.Where(seasons.Contains).ToArray();
@@ -426,7 +426,7 @@ static partial class Generators
                     var location = new JsonObject { ["name"] = place };
                     if (islandPlaces.Contains(place))
                     {
-                        // Ginger Island is always summer: its fish are there all year, if at all.
+                        // 진저섬은 늘 여름이라, 그곳에 있는 물고기는 일 년 내내 있다.
                         if (effective != null && !effective.Contains("summer")) continue;
                     }
                     else if (effective != null && effective.Length < 4) location["seasons"] = Array(Seasons.Where(effective.Contains));
@@ -436,7 +436,7 @@ static partial class Generators
             var valley = locations.Where(l => !islandPlaces.Contains((string)l!["name"]!)).ToList();
             if (valley.Count > 0 && fishSeasons != null)
             {
-                // The fish's seasons in the valley are those in which some spot there has it.
+                // 마을에서 물고기가 잡히는 계절은 그곳의 어느 장소에서든 나오는 계절이다.
                 var caught = valley.SelectMany(l => l!["seasons"]?.AsArray().Select(s => (string)s!) ?? Seasons).ToHashSet();
                 entry["seasons"] = Array(Seasons.Where(caught.Contains));
             }
@@ -455,7 +455,7 @@ static partial class Generators
                 foreach (var (location, chance) in spots.OrderByDescending(s => s.Value))
                     sources[id].Add(Source("artifactSpot", LocationName(game, location, null, null), chance));
 
-        // Geodes, artifact troves and golden coconuts.
+        // 지오드, 유물 보관함, 황금 코코넛.
         foreach (var (containerId, container) in game.Objects)
         {
             if (container.GeodeDrops == null) continue;
@@ -472,7 +472,7 @@ static partial class Generators
             var fields = raw.Split('/');
             var drops = fields[6].Split(' ', StringSplitOptions.RemoveEmptyEntries);
             var name = fields.Length > 14 && fields[14].Length > 0 ? fields[14] : monster;
-            if (name.All(char.IsAscii)) continue; // untranslated variants (e.g. "Wilderness Golem") repeat a translated monster
+            if (name.All(char.IsAscii)) continue; // 번역되지 않은 변종(예: "Wilderness Golem")은 번역된 몬스터와 겹친다
             for (var i = 0; i + 1 < drops.Length; i += 2)
                 if (sources.TryGetValue(drops[i], out var list) && !list.Any(s => (string?)s!["label"] == name))
                     list.Add(Source("monster", name, double.Parse(drops[i + 1], System.Globalization.CultureInfo.InvariantCulture)));
@@ -574,10 +574,10 @@ static partial class Generators
         return result;
     }
 
-    /// <summary>Items that count for the shipping collection, by the game's own rule.</summary>
+    /// <summary>게임 자체의 규칙에 따라 출하 도감에 들어가는 아이템.</summary>
     public static IEnumerable<JsonObject> ShippingList(Game game)
     {
-        StardewValley.Game1.objectData = game.Objects; // read by isPotentialBasicShipped
+        StardewValley.Game1.objectData = game.Objects; // isPotentialBasicShipped가 읽는다
         return game.Objects
             .Where(o => StardewValley.Object.isPotentialBasicShipped(o.Key, o.Value.Category, o.Value.Type))
             .OrderBy(o => int.TryParse(o.Key, out var n) ? n : int.MaxValue).ThenBy(o => o.Key, StringComparer.Ordinal)
@@ -596,14 +596,14 @@ static partial class Generators
         return result;
     }
 
-    /// <summary>Crafting recipes by the name saves use; the Wedding Ring does not count toward perfection.</summary>
+    /// <summary>세이브가 쓰는 이름별 제작 레시피. 결혼반지는 완벽 달성에 세지 않는다.</summary>
     public static IEnumerable<JsonObject> CraftingList(Game game) =>
         game.CraftingRecipes.Keys.Where(k => k != "Wedding Ring")
             .Select(k => new JsonObject { ["id"] = k, ["name"] = k });
 
     public static JsonObject Crafting(Game game, List<string> ids)
     {
-        // Recipes sold in shops, by the qualified id of what they make.
+        // 상점에서 파는 레시피, 만들어지는 아이템의 접두사 있는 id별.
         var shops = new Dictionary<string, List<(string shop, int price)>>();
         foreach (var (shopId, shop) in game.Shops)
             foreach (var item in shop.Items ?? new())
@@ -666,7 +666,7 @@ static partial class Generators
         return result;
     }
 
-    /// <summary>Monster Eradication Goals at the Adventurer's Guild.</summary>
+    /// <summary>모험가 길드의 몬스터 처치 목표.</summary>
     public static IEnumerable<JsonObject> MonsterGoalList(Game game) =>
         game.MonsterSlayerQuests.Select(q => new JsonObject
         {
@@ -694,15 +694,15 @@ static partial class Generators
         return result;
     }
 
-    /// <summary>Shops whose seed prices the profit calculator offers, by the id the server uses.</summary>
+    /// <summary>이익 계산기에 씨앗 가격을 보여 주는 상점, 서버가 쓰는 id별.</summary>
     private static readonly Dictionary<string, string> SeedShops = new()
     {
         ["SeedShop"] = "SeedShop", ["Joja"] = "Joja", ["Sandy"] = "Sandy", ["Festival_EggFestival_Pierre"] = "EggFestival",
     };
 
     /// <summary>
-    /// Crops planted from seeds (Data/Crops), skipping those that only grow in garden pots or have no sell price
-    /// (Cactus, Fiber, Qi Beans and the like) and wild seeds, which grow into random forage, with seed prices from the shops in <see cref="SeedShops"/>.
+    /// 씨앗으로 심는 작물(Data/Crops)과 <see cref="SeedShops"/> 상점의 씨앗 가격. 화분에서만 자라거나 판매가가 없는 것
+    /// (선인장, 섬유, 키 콩 등)과, 무작위 채집물로 자라는 야생 씨앗은 뺀다.
     /// </summary>
     public static IEnumerable<JsonObject> CropList(Game game)
     {
@@ -726,7 +726,7 @@ static partial class Generators
         {
             var harvestId = crop.HarvestItemId?.StartsWith("(O)") == true ? crop.HarvestItemId[3..] : crop.HarvestItemId;
             if (harvestId == null || !game.Objects.TryGetValue(harvestId, out var harvest) || harvest.Price <= 1) continue;
-            if (crop.Seasons.Count == 0 || seedId is "QiBean" or "802" || WildSeeds.ContainsKey(seedId)) continue; // 802: Cactus
+            if (crop.Seasons.Count == 0 || seedId is "QiBean" or "802" || WildSeeds.ContainsKey(seedId)) continue; // 802: 선인장
             yield return new JsonObject
             {
                 ["id"] = seedId,
@@ -747,14 +747,14 @@ static partial class Generators
         }
     }
 
-    /// <summary>What the shop asks for an item, to someone without a Joja membership.</summary>
+    /// <summary>조자 회원권이 없는 사람에게 상점이 받는 아이템 가격.</summary>
     private static int ShopPrice(ShopData shop, ShopItemData item, int price)
     {
         var own = ApplyModifiers(price, item.PriceModifiers);
         return (int)(item.IgnoreShopPriceModifiers ? own : ApplyModifiers(own, shop.PriceModifiers));
     }
 
-    /// <summary>Applies the modifiers that have no condition (conditional ones depend on the save), and Joja's markup.</summary>
+    /// <summary>조건이 없는 가격 변경(조건이 있는 것은 세이브에 따라 다르다)과 조자의 추가 요금을 적용한다.</summary>
     private static float ApplyModifiers(float value, List<QuantityModifier>? modifiers)
     {
         foreach (var modifier in modifiers ?? new())
@@ -789,7 +789,7 @@ static partial class Generators
         return result;
     }
 
-    /// <summary>Shop ids that aren't in <see cref="ShopNames"/>, for the price search.</summary>
+    /// <summary>가격 검색에 쓰는, <see cref="ShopNames"/>에 없는 상점 id.</summary>
     private static readonly Dictionary<string, string> MoreShopNames = new()
     {
         ["Sandy"] = "오아시스",
@@ -805,8 +805,8 @@ static partial class Generators
     };
 
     /// <summary>
-    /// Every object with a name: its base sell price and the shops that sell it (for gold, or traded for another
-    /// item). Shops whose stock depends on the day show what they can sell, not what they sell today.
+    /// 이름이 있는 모든 아이템의 기본 판매가와 파는 상점(골드로 팔거나 다른 아이템과 교환). 날마다 물건이 바뀌는 상점은
+    /// 오늘 파는 것이 아니라 팔 수 있는 것을 보여 준다.
     /// </summary>
     public static JsonObject Prices(Game game)
     {
@@ -824,7 +824,7 @@ static partial class Generators
         return result;
     }
 
-    /// <summary>The shops that sell each object, by unqualified id.</summary>
+    /// <summary>접두사 없는 id별로, 각 아이템을 파는 상점.</summary>
     private static Dictionary<string, List<JsonObject>> ShopOffers(Game game)
     {
         var shops = new Dictionary<string, List<JsonObject>>();
@@ -849,7 +849,7 @@ static partial class Generators
                 else
                 {
                     var price = item.Price >= 0 ? item.Price : obj.Price * 2;
-                    // The traveling cart picks some prices at random: those offers have none.
+                    // 떠돌이 상인은 일부 가격을 무작위로 정한다. 그런 물건에는 가격이 없다.
                     if (item.PriceModifiers?.Any(m => m.RandomAmount is { Count: > 0 }) != true)
                         offer["price"] = ShopPrice(shop, item, price);
                 }
@@ -869,7 +869,7 @@ static partial class Generators
         [-22] = "낚시 도구", [-28] = "몬스터 전리품", [-25] = "재료", [0] = "기타",
     };
 
-    /// <summary>Farm buildings Robin builds, each followed by its upgrades, with costs and what each upgrades.</summary>
+    /// <summary>로빈이 짓는 농장 건물. 건물 뒤에 그 업그레이드가 이어지고, 비용과 무엇을 업그레이드하는지 담는다.</summary>
     public static IEnumerable<JsonObject> BuildingList(Game game) =>
         WithUpgrades(game, null).Select(b => new JsonObject
         {
@@ -899,7 +899,7 @@ static partial class Generators
         return result;
     }
 
-    /// <summary>Korean name of every object, by unqualified id.</summary>
+    /// <summary>접두사 없는 id별 모든 아이템의 한국어 이름.</summary>
     public static JsonObject ItemNames(Game game)
     {
         var result = new JsonObject();
@@ -911,10 +911,10 @@ static partial class Generators
         return result;
     }
 
-    /// <summary>Korean bundle names by the English name saves use (first field of a bundle definition).</summary>
+    /// <summary>세이브가 쓰는 영어 이름(꾸러미 정의의 첫 필드)별 한국어 꾸러미 이름.</summary>
     public static JsonObject BundleNames(Game game)
     {
-        // Remixed bundles are named in Strings/BundleNames; standard ones by the last field of Data/Bundles.ko-KR.
+        // 섞인 꾸러미의 이름은 Strings/BundleNames에, 기본 꾸러미의 이름은 Data/Bundles.ko-KR의 마지막 필드에 있다.
         var names = new Dictionary<string, string>(game.StringTable("Strings/BundleNames"));
         var english = game.Bundles(localized: false);
         var korean = game.Bundles(localized: true);
@@ -946,7 +946,7 @@ static partial class Generators
 
     private static JsonArray Array(IEnumerable<string> values) => new(values.Select(v => (JsonNode)v!).ToArray());
 
-    /// <summary>Gift items by Korean name; categories and context tags are skipped.</summary>
+    /// <summary>한국어 이름으로 나타낸 선물 아이템. 분류와 컨텍스트 태그는 건너뛴다.</summary>
     private static List<string> Gifts(Game game, string items) =>
         items.Split(' ', StringSplitOptions.RemoveEmptyEntries)
             .Select(game.ObjectName).Where(n => !string.IsNullOrEmpty(n)).Select(n => n!).Distinct().ToList();
@@ -976,7 +976,7 @@ static partial class Generators
 
     private static string Clock(int time) => $"{time / 100 % 24:00}:{time % 100:00}";
 
-    /// <summary>The Queen of Sauce airs week N's recipe on Sundays of years 1–2 (weeks 1–16, then 17–32), repeating after.</summary>
+    /// <summary>요리의 여왕은 1~2년차 일요일마다 N번째 주의 레시피를 방송하고(1~16주, 그다음 17~32주) 그 뒤로 되풀이한다.</summary>
     private static string TvDate(int week)
     {
         var index = (week - 1) % 16;

@@ -27,7 +27,7 @@ import com.valleylog.save.SaveFileParser;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 
-/** Endpoints the SMAPI mod (or a save upload) uses to push farm state. Authenticated by {@link IngestAuthInterceptor}. */
+/** SMAPI 모드(또는 세이브 업로드)가 농장 상태를 보내는 엔드포인트. {@link IngestAuthInterceptor}가 인증한다. */
 @RestController
 @RequestMapping("/api/ingest")
 public class IngestController {
@@ -54,7 +54,7 @@ public class IngestController {
         return result;
     }
 
-    /** Imports progress from a main save file, e.g. before the mod is installed. */
+    /** 메인 세이브 파일에서 진행도를 가져온다. 예: 모드를 설치하기 전. */
     @PostMapping("/save")
     public IngestResult save(@RequestAttribute(IngestAuthInterceptor.FARM_ID_ATTRIBUTE) UUID farmId,
                              @RequestParam("file") MultipartFile file, HttpServletRequest request) throws IOException {
@@ -68,10 +68,10 @@ public class IngestController {
     public record NewKey(String ingestToken) {}
 
     /**
-     * Replaces the farm's key, for when it got into other hands. Holding the current key is all the proof there is, as
-     * farms have no accounts; the operator can win back a farm with {@code scripts/reset-farm-key.sh}.
+     * 농장 열쇠가 다른 사람 손에 들어갔을 때 바꾼다. 농장에는 계정이 없어서 지금 열쇠를 가진 것이 유일한 증명이다.
+     * 운영자는 {@code scripts/reset-farm-key.sh}로 농장을 되찾아 줄 수 있다.
      *
-     * @param expected the farm the visitor means, so that another farm's key is not replaced by mistake
+     * @param expected 방문자가 바꾸려는 농장. 실수로 다른 농장의 열쇠를 바꾸지 않게 한다
      */
     @PostMapping("/key")
     public ResponseEntity<NewKey> replaceKey(@RequestAttribute(IngestAuthInterceptor.FARM_ID_ATTRIBUTE) UUID farmId,
@@ -86,8 +86,8 @@ public class IngestController {
     }
 
     /**
-     * Downloads the mod preconfigured for this farm (server URL and ingest token in config.json).
-     * POST because the response contains the secret token and must not be cached or linked.
+     * 이 농장에 맞게 설정된 모드를 내려받는다(config.json에 서버 URL과 수집 토큰이 들어 있다).
+     * 응답에 비밀 토큰이 있어서 캐시하거나 링크로 걸 수 없도록 POST를 쓴다.
      */
     @PostMapping("/mod-package")
     public ResponseEntity<byte[]> modPackage(@RequestAttribute(IngestAuthInterceptor.FARM_ID_ATTRIBUTE) UUID farmId,

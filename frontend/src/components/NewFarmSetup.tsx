@@ -4,10 +4,10 @@ import { ApiError, api } from '../api'
 import { downloadMod } from '../modDownload'
 import { setNewFarm, type NewFarm } from '../newFarm'
 
-/** Manual setup and importing a save are hidden for now. Manual setup still shows without a mod build: it is the only way then. */
+/** 직접 설정과 세이브 가져오기는 지금 숨겨 둔다. 모드 빌드가 없으면 다른 방법이 없으니 직접 설정은 보여 준다. */
 const SHOW_ADVANCED: boolean = false
 
-/** What needs the key of a farm just made in this tab: downloading again, manual setup and importing a save. */
+/** 이 탭에서 방금 만든 농장의 열쇠가 필요한 일: 다시 받기, 직접 설정, 세이브 가져오기. */
 export default function NewFarmSetup({ farm: created }: { farm: NewFarm }) {
   const [farm, setFarm] = useState(created)
   const [working, setWorking] = useState(false)

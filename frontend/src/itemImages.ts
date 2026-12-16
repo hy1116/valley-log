@@ -1,13 +1,13 @@
-// Images cut from the game by tools/ItemImages. The server may not have them, or may miss some.
-// Browsers keep an image for a day: raise VERSION after changing images on the server. New ones need nothing.
+// tools/ItemImages로 게임에서 잘라 낸 이미지. 서버에 없거나 일부만 있을 수 있다.
+// 브라우저가 하루 동안 보관하니 서버의 이미지를 바꾸면 VERSION을 올린다. 새로 넣을 때는 올리지 않아도 된다.
 const VERSION = 2
 const path = (name: string) => `/api/item-images/${name}.png?v=${VERSION}`
 
-// Recipe names have characters that file names cannot ("Warp Totem: Farm"). Same rule as tools/ItemImages.
+// 레시피 이름에는 파일 이름에 쓸 수 없는 글자가 있다("Warp Totem: Farm"). tools/ItemImages와 같은 규칙을 쓴다.
 const fileName = (id: string) => id.replace(/[^A-Za-z0-9]+/g, '_')
 
 export const itemImage = (id: string) => path(encodeURIComponent(id))
 export const craftingImage = (id: string) => path(`crafting/${fileName(id)}`)
-/** A big craftable that has no crafting recipe, by id: those ids overlap with the ids of other items. */
+/** 제작 레시피가 없는 큰 제작품, id별. 이 id는 다른 아이템의 id와 겹친다. */
 export const bigCraftableImage = (id: string) => path(`big/${encodeURIComponent(id)}`)
 export const villagerImage = (id: string) => path(`villagers/${fileName(id)}`)

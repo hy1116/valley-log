@@ -17,13 +17,13 @@ import com.valleylog.guide.GuideRepository;
 @Service
 public class CommentService {
 
-    /** Comments shown per entry, newest first. */
+    /** 항목마다 보여 주는 댓글 수, 최신순. */
     static final int PAGE_SIZE = 200;
 
-    /** Catalogs whose entries have a detail page with comments. */
+    /** 댓글이 있는 상세 페이지를 가진 카탈로그. */
     static final Set<String> ITEM_TYPES = Set.of("fish", "museum", "cooking", "villagers", "shipping", "crafting", "bundleItems");
 
-    /** Comments on a guide use this type, with the guide's id. */
+    /** 공략 댓글은 이 종류와 공략 id를 쓴다. */
     public static final String GUIDES = "guides";
 
     private final CommentRepository comments;
@@ -47,7 +47,7 @@ public class CommentService {
         }
     }
 
-    /** @param deleteToken secret the writer keeps to delete the comment later; returned only here */
+    /** @param deleteToken 글쓴이가 나중에 댓글을 지우려고 보관하는 비밀값. 여기서만 돌려준다 */
     public record CreatedComment(CommentView comment, String deleteToken) {}
 
     @Transactional(readOnly = true)
@@ -79,13 +79,13 @@ public class CommentService {
         comments.delete(comment);
     }
 
-    /** For the operator, who needs no token. */
+    /** 토큰이 필요 없는 운영자용. */
     @Transactional
     public void deleteAsOperator(UUID id) {
         comments.delete(comments.findById(id).orElseThrow(CommentNotFoundException::new));
     }
 
-    /** Only entries the site shows can have comments, so the table cannot fill with arbitrary keys. */
+    /** 사이트에 보이는 항목에만 댓글을 달 수 있어서, 아무 키로나 테이블을 채울 수 없다. */
     private void requireItem(String itemType, String itemId) {
         if (GUIDES.equals(itemType)) {
             if (!guides.existsById(parseUuid(itemId))) {

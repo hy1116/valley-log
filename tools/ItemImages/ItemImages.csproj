@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Cuts the item, crafting and villager images the site shows out of the installed game. -->
+  <!-- 사이트에 보여 주는 아이템, 제작, 주민 이미지를 설치된 게임에서 잘라 낸다. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net11.0</TargetFramework>

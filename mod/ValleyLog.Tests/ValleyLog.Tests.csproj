@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Tests the game-independent sync code (ValleyLog/Sync) without needing Stardew Valley installed. -->
+  <!-- 스타듀밸리를 설치하지 않아도 되는, 게임과 무관한 동기화 코드(ValleyLog/Sync)를 테스트한다. -->
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>

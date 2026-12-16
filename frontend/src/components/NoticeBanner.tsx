@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { closeBanner, currentBanner } from '../notices'
 
-/** One line above every page for an important announcement, until it is over or closed. */
+/** 중요한 공지를 모든 페이지 위에 한 줄로 보여 준다. 기간이 끝나거나 닫을 때까지 나온다. */
 export default function NoticeBanner() {
   const [notice, setNotice] = useState(() => currentBanner())
   if (!notice) return null

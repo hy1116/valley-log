@@ -10,13 +10,13 @@ import com.valleylog.progress.SaveProgress;
 import com.valleylog.progress.SaveProgress.FarmerProgress;
 
 /**
- * What a farm had at the end of an in-game day (so far, for today), stored as JSON in {@code farm_days}.
+ * 게임 속 하루가 끝났을 때(오늘이면 지금까지) 농장에 있던 것. {@code farm_days}에 JSON으로 저장한다.
  *
- * @param opening     total earned when the day was first seen; normally at 6am, after last night's shipping was paid
- * @param openingTime game time of {@code opening}
- * @param time        game time of the latest snapshot of the day
- * @param earned      total earned by the farm: the game shares it between players
- * @param bundles     indexes of completed bundles; null when unknown
+ * @param opening     그날을 처음 봤을 때의 총 수입. 보통 전날 밤 출하 대금이 들어온 뒤인 오전 6시다
+ * @param openingTime {@code opening}의 게임 시각
+ * @param time        그날 마지막 스냅샷의 게임 시각
+ * @param earned      농장이 번 총액. 게임에서 플레이어들이 함께 쓴다
+ * @param bundles     완료한 꾸러미 번호. 모르면 null
  */
 record DayRecord(
         long opening,
@@ -27,13 +27,13 @@ record DayRecord(
         List<Integer> bundles,
         List<FarmerDay> farmers) {
 
-    /** Save files are written overnight and open at 6am. */
+    /** 세이브 파일은 밤사이에 쓰이고 오전 6시에 열린다. */
     static final int MORNING = 600;
 
     /**
-     * @param crafting null when unknown, like {@code shipping} and {@code levels}
-     * @param hearts   villager id → hearts, up to the villager's normal cap; villagers without hearts are left out
-     * @param levels   skill → level
+     * @param crafting {@code shipping}, {@code levels}처럼 모르면 null
+     * @param hearts   주민 id → 하트(주민의 일반 한도까지). 하트가 없는 주민은 뺀다
+     * @param levels   기술 → 레벨
      */
     record FarmerDay(
             long id,
@@ -56,7 +56,7 @@ record DayRecord(
                 progress.farmers().stream().map(DayRecord::farmer).toList());
     }
 
-    /** This newer state of the same day, with the day's opening kept unless the day was started over. */
+    /** 같은 날의 더 새로운 상태. 하루를 처음부터 다시 시작하지 않았으면 그날의 시작값을 유지한다. */
     DayRecord after(DayRecord earlier) {
         boolean restarted = time < earlier.time || earned < earlier.opening;
         return restarted ? this

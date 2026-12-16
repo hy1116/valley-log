@@ -9,9 +9,9 @@ using ValleyLog.Sync;
 namespace ValleyLog
 {
     /// <summary>
-    /// Sends the farm state to Valley Log when a save loads, each day starts, after saving, and every few
-    /// seconds while playing if anything changed. Only the host sends: it has every farmer's data, and only
-    /// from the save the farm is bound to (<see cref="ModConfig.SaveId"/>), so other saves never overwrite it.
+    /// 세이브를 열 때, 하루가 시작될 때, 저장한 뒤, 그리고 플레이 중 몇 초마다 바뀐 것이 있으면 농장 상태를
+    /// Valley Log로 보낸다. 모든 농부의 데이터를 가진 호스트만 보내고, 농장이 연결된 세이브
+    /// (<see cref="ModConfig.SaveId"/>)만 보내므로 다른 세이브가 덮어쓰지 않는다.
     /// </summary>
     internal sealed class ModEntry : Mod
     {
@@ -66,7 +66,7 @@ namespace ValleyLog
             try
             {
                 var sync = new Synchronizer(new SyncClient(config.ServerUrl, config.IngestToken.Trim()));
-                sync.Completed += results.Enqueue; // handled on the game thread
+                sync.Completed += results.Enqueue; // 게임 스레드에서 처리한다
                 LogIdentity(LogLevel.Info);
                 return sync;
             }
@@ -89,7 +89,7 @@ namespace ValleyLog
             }
         }
 
-        /// <summary>Builds a snapshot on the game thread and hands it to the synchronizer.</summary>
+        /// <summary>게임 스레드에서 스냅샷을 만들어 synchronizer에 넘긴다.</summary>
         private bool Sync(bool force)
         {
             if (synchronizer == null || !Context.IsWorldReady)
@@ -122,7 +122,7 @@ namespace ValleyLog
             return Game1.uniqueIDForThisGame.ToString(CultureInfo.InvariantCulture);
         }
 
-        /// <summary>Binds the first save that syncs to the farm; afterwards only that save is sent.</summary>
+        /// <summary>처음 동기화하는 세이브를 농장에 연결한다. 그 뒤로는 그 세이브만 보낸다.</summary>
         private bool IsBoundSave()
         {
             string current = CurrentSaveId();
@@ -189,7 +189,7 @@ namespace ValleyLog
             }
         }
 
-        /// <summary>Prints the install id and dashboard link so players can find their farm.</summary>
+        /// <summary>플레이어가 농장을 찾을 수 있도록 설치 ID와 대시보드 링크를 출력한다.</summary>
         private void LogIdentity(LogLevel level)
         {
             string installId = string.IsNullOrWhiteSpace(config.InstallId) ? "(none)" : config.InstallId;

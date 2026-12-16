@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.Collection;
 
-/** Checks the login Cloudflare Access adds to requests, so that the operator's site does not rely on the tunnel alone. */
+/** Cloudflare Access가 요청에 붙이는 로그인을 확인한다. 운영자 사이트가 터널에만 기대지 않게 한다. */
 @Component
 @EnableConfigurationProperties(AdminProperties.class)
 class AccessLogin {
@@ -23,7 +23,7 @@ class AccessLogin {
     private static final Logger log = LoggerFactory.getLogger(AccessLogin.class);
 
     private final AdminProperties properties;
-    /** Null when the login is not set up. */
+    /** 로그인이 설정되지 않았으면 null. */
     private final NimbusJwtDecoder decoder;
 
     AccessLogin(AdminProperties properties) {
@@ -32,7 +32,7 @@ class AccessLogin {
     }
 
     private static NimbusJwtDecoder decoder(AdminProperties properties) {
-        // Fetches the keys on first use, and again when Cloudflare changes them. Only RS256 is accepted.
+        // 처음 쓸 때 키를 가져오고, Cloudflare가 키를 바꾸면 다시 가져온다. RS256만 받는다.
         NimbusJwtDecoder decoder = NimbusJwtDecoder.withJwkSetUri(properties.issuer() + "/cdn-cgi/access/certs").build();
         decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(
                 JwtValidators.createDefaultWithIssuer(properties.issuer()),
@@ -40,7 +40,7 @@ class AccessLogin {
         return decoder;
     }
 
-    /** Whether the token is a valid login of someone who may enter. */
+    /** 토큰이 들어올 수 있는 사람의 유효한 로그인인지. */
     boolean accepts(String token) {
         if (decoder == null || token == null || token.isBlank()) {
             return false;

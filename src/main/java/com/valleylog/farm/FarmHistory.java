@@ -24,8 +24,8 @@ import com.valleylog.progress.ProgressCalculator;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Keeps one record per in-game day of a save. Nothing is deleted when a player goes back to an earlier day: records of
- * the abandoned days are left out when reading, and written over once those days are played again.
+ * 세이브의 게임 속 하루마다 기록을 하나씩 둔다. 플레이어가 이전 날로 돌아가도 아무것도 지우지 않는다.
+ * 버려진 날의 기록은 읽을 때 빼고, 그날을 다시 플레이하면 덮어쓴다.
  */
 @Component
 class FarmHistory {
@@ -34,7 +34,7 @@ class FarmHistory {
 
     private static final List<String> SEASONS = List.of("spring", "summer", "fall", "winter");
     private static final int DAYS_PER_SEASON = 28;
-    /** Later days are not recorded, which bounds what one farm can store. */
+    /** 이보다 뒤의 날은 기록하지 않아서, 농장 하나가 저장할 수 있는 양에 한도가 생긴다. */
     static final int MAX_DAY = 50 * 4 * DAYS_PER_SEASON;
     static final int MAX_RECORDS = 2 * MAX_DAY;
 
@@ -56,11 +56,10 @@ class FarmHistory {
     }
 
     /**
-     * Records the day of a snapshot. Call it in the transaction that stored the snapshot: its lock on the farm keeps
-     * days from being written twice at once. The charts are an extra, so a failure is logged and undone without
-     * failing that transaction.
+     * 스냅샷의 날을 기록한다. 스냅샷을 저장한 트랜잭션 안에서 부른다. 그 트랜잭션이 농장을 잠그고 있어서 같은 날이
+     * 동시에 두 번 쓰이지 않는다. 차트는 덤이므로, 실패하면 로그를 남기고 되돌릴 뿐 트랜잭션을 실패시키지 않는다.
      *
-     * @param previous the snapshot it replaced, or null. Farms from before days were recorded start with it.
+     * @param previous 이번에 바뀌기 전의 스냅샷 또는 null. 날짜 기록이 생기기 전의 농장은 여기서 시작한다.
      */
     void record(UUID farmId, FarmSnapshot previous, FarmSnapshot snapshot) {
         jdbc.sql("SAVEPOINT farm_history").update();
@@ -99,7 +98,7 @@ class FarmHistory {
                 .update();
     }
 
-    /** The days that led to a snapshot. */
+    /** 이 스냅샷에 이르기까지의 날들. */
     HistoryView view(UUID farmId, FarmSnapshot current) {
         int today = dayIndex(current.date());
         if (today < 0) {
@@ -116,7 +115,7 @@ class FarmHistory {
         return compare(withoutAbandoned(stored));
     }
 
-    /** The total earned never goes down, so an earlier day with more is from a time line the player went back from. */
+    /** 총 수입은 줄지 않는다. 그래서 더 많이 번 이전 날은 플레이어가 되돌아가며 버린 흐름의 것이다. */
     static List<StoredDay> withoutAbandoned(List<StoredDay> days) {
         List<StoredDay> kept = new ArrayList<>();
         long limit = Long.MAX_VALUE;
@@ -190,7 +189,7 @@ class FarmHistory {
                 newLevels);
     }
 
-    /** Nothing counts as new when either side is unknown. */
+    /** 어느 한쪽이라도 모르면 새로 한 것으로 세지 않는다. */
     private static <T> List<T> added(Collection<T> before, Collection<T> now) {
         if (before == null || now == null) {
             return List.of();

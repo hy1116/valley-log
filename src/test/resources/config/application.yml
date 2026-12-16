@@ -1,4 +1,4 @@
-# Tests register many farms from one address; AbuseLimitsIntegrationTest sets its own limits.
+# 테스트는 한 주소에서 농장을 많이 등록한다. AbuseLimitsIntegrationTest는 자체 한도를 설정한다.
 valleylog:
   limits:
     farms-per-hour: 1000

@@ -18,26 +18,26 @@ export default function HomePage() {
   const [error, setError] = useState<string | null>(null)
   const [recent, setRecent] = useState(loadRecentFarms)
   const hasOwn = recent.some((farm) => farm.mine)
-  // The player's own farms come before those only looked at.
+  // 플레이어 자신의 농장을 구경만 한 농장보다 앞에 둔다.
   const [first, ...rest] = [...recent.filter((farm) => farm.mine), ...recent.filter((farm) => !farm.mine)]
   const forget = (id: string) => setRecent(forgetFarm(id))
 
-  /** Makes a farm, downloads its mod and opens its dashboard, which waits for the game. */
+  /** 농장을 만들고 모드를 내려받은 뒤, 게임을 기다리는 대시보드를 연다. */
   async function register() {
     setWorking(true)
     setError(null)
     try {
       const farm = await api.createFarm()
-      // Listed right away, so the farm can be found again even if its dashboard is never opened.
+      // 대시보드를 열지 못해도 농장을 다시 찾을 수 있도록 바로 목록에 넣는다.
       rememberFarm({ id: farm.farmId, name: '새 농장', mine: true })
-      // An extra: without it the owner can still prove it with the key later.
+      // 덤으로 하는 일이다. 실패해도 주인은 나중에 열쇠로 확인할 수 있다.
       void claimGuestbook(farm.farmId, farm.ingestToken).catch(() => {})
       let installId: string | null = null
       let download: NewFarm['download'] = 'done'
       try {
         installId = await downloadMod(farm.ingestToken)
       } catch (err) {
-        // The farm exists by now: its dashboard offers the download again, or manual setup without a mod build (503).
+        // 이때 농장은 이미 있다. 대시보드에서 다시 받거나, 모드 빌드가 없으면(503) 직접 설정할 수 있다.
         download = err instanceof ApiError && err.status === 503 ? 'unavailable' : 'failed'
       }
       setNewFarm({ ...farm, installId, download })

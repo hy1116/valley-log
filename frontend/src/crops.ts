@@ -1,5 +1,5 @@
-// Crop profit, following the game's own formulas (Crop.harvest, HoeDirt.applySpeedIncreases, Object.sellToStorePrice).
-// Extra harvests and quality are random, so the results are expected (average) values.
+// 게임의 계산식(Crop.harvest, HoeDirt.applySpeedIncreases, Object.sellToStorePrice)을 따른 작물 이익 계산.
+// 추가 수확과 품질은 무작위라서 결과는 기댓값(평균)이다.
 
 import type { Catalog, Crop, FarmerProgress, PlantedCrop, SaveProgress, SeasonId } from './api'
 
@@ -10,11 +10,11 @@ export type FertilizerId = 'none' | 'basic' | 'quality' | 'deluxe' | 'speed' | '
 
 export interface Fertilizer {
   label: string
-  /** 1 basic, 2 quality, 3 deluxe (deluxe also makes every crop at least silver). */
+  /** 1 기본, 2 고급, 3 디럭스(디럭스는 모든 작물을 은 이상으로 만든다). */
   quality: number
-  /** Share of the growth days removed. */
+  /** 줄어드는 성장 일수의 비율. */
   speed: number
-  /** Pierre's price; 0 for those not sold for gold (Qi's shop). */
+  /** 피에르의 판매가. 골드로 팔지 않으면(키의 상점) 0. */
   cost: number
 }
 
@@ -41,9 +41,9 @@ export const SHOP_NAMES: Record<string, string> = {
 
 export interface Settings {
   season: SeasonId
-  /** Day of the season the seeds go in (1–28). */
+  /** 씨앗을 심는 날(계절의 1~28일). */
   startDay: number
-  /** Greenhouse or Ginger Island: any crop, any season. */
+  /** 온실이나 진저섬: 모든 작물을 모든 계절에 심는다. */
   anywhere: boolean
   farmingLevel: number
   fertilizer: FertilizerId
@@ -55,27 +55,27 @@ export interface Settings {
 
 export interface CropResult {
   crop: Crop
-  /** Days from planting to the first harvest, after fertilizer and Agriculturist. */
+  /** 비료와 농경학자를 반영한, 심은 날부터 첫 수확까지의 일수. */
   growDays: number
   harvests: number
-  /** Times seeds are bought: once for crops that regrow. */
+  /** 씨앗을 사는 횟수. 다시 자라는 작물은 한 번이다. */
   plantings: number
   seedPrice: number | null
   seedShop: string | null
-  /** What is sold, e.g. "와인"; null when sold as harvested. */
+  /** 파는 물건. 예: "와인". 수확한 그대로 팔면 null. */
   product: string | null
-  /** Expected gold per harvest of one tile. */
+  /** 한 칸에서 한 번 수확할 때의 예상 골드. */
   perHarvest: number
   profit: number
-  /** Profit per day of the days left until the crop dies. */
+  /** 작물이 죽을 때까지 남은 날의 하루당 이익. */
   perDay: number
-  /** Days from the start until the last day the crop can grow. */
+  /** 시작일부터 작물이 자랄 수 있는 마지막 날까지의 일수. */
   days: number
 }
 
 /**
- * Days to the first harvest after fertilizer and Agriculturist: the days removed are spread over the phases the
- * way the game does, in the game's float math (e.g. 10 days × 10% removes exactly 1 day).
+ * 비료와 농경학자를 반영한, 첫 수확까지의 일수. 줄어든 일수는 게임과 같은 방식으로 성장 단계에 나누고
+ * 게임의 float 계산을 따른다(예: 10일 × 10%는 정확히 1일을 줄인다).
  */
 export function growDays(phaseDays: number[], fertilizerSpeed: number, agriculturist: boolean): number {
   const phases = [...phaseDays]
@@ -93,7 +93,7 @@ export function growDays(phaseDays: number[], fertilizerSpeed: number, agricultu
   return phases.reduce((a, b) => a + b, 0)
 }
 
-/** Chances of normal, silver, gold and iridium for the first item of a harvest. */
+/** 수확의 첫 아이템이 일반·은·금·이리듐이 될 확률. */
 export function qualityChances(farmingLevel: number, fertilizerQuality: number): [number, number, number, number] {
   const gold = Math.min(1, 0.2 * (farmingLevel / 10) + 0.2 * fertilizerQuality * ((farmingLevel + 2) / 12) + 0.01)
   const silver = Math.min(0.75, gold * 2)
@@ -108,18 +108,18 @@ export function qualityChances(farmingLevel: number, fertilizerQuality: number):
 
 const QUALITY_MULTIPLIERS = [1, 1.25, 1.5, 2]
 
-/** Expected items per harvest: a random count between min and max, then each extra chance repeated. */
+/** 한 번 수확할 때의 예상 개수: 최소와 최대 사이의 무작위 개수에, 되풀이되는 추가 확률을 더한다. */
 export function itemsPerHarvest(crop: Crop): number {
   const chance = Math.min(0.9, crop.extraHarvestChance)
   return (crop.harvestMin + Math.max(crop.harvestMin, crop.harvestMax)) / 2 + chance / (1 - chance)
 }
 
-/** Keg or jar product of a crop, by the game's machine rules; null when the machine does not take it. */
+/** 게임의 기계 규칙에 따라 술통이나 병조림으로 만든 물건. 기계가 받지 않으면 null. */
 export function artisanProduct(crop: Crop, sale: SaleMode): { name: string; price: number; artisan: boolean } | null {
   if (sale === 'keg') {
     if (crop.harvestId === '304') return { name: '페일 에일', price: 300, artisan: true }
     if (crop.harvestId === '262') return { name: '맥주', price: 200, artisan: true }
-    // Five beans make one coffee.
+    // 콩 5개로 커피 1잔을 만든다.
     if (crop.harvestId === '433') return { name: '커피', price: 150 / 5, artisan: false }
     if (crop.category === 'fruit') return { name: '와인', price: crop.price * 3, artisan: true }
     if (crop.category === 'vegetable') return { name: '주스', price: Math.floor(crop.price * 2.25), artisan: true }
@@ -131,7 +131,7 @@ export function artisanProduct(crop: Crop, sale: SaleMode): { name: string; pric
   return null
 }
 
-/** Expected gold for one harvest of one tile, and the artisan good sold, if any. */
+/** 한 칸에서 한 번 수확할 때의 예상 골드와, 장인 물품으로 팔면 그 이름. */
 export function harvestValue(crop: Crop, s: Settings): { perHarvest: number; product: string | null } {
   const items = itemsPerHarvest(crop)
   const product = artisanProduct(crop, s.sale)
@@ -142,15 +142,15 @@ export function harvestValue(crop: Crop, s: Settings): { perHarvest: number; pro
   const sell = (quality: number) => Math.floor(crop.price * QUALITY_MULTIPLIERS[quality] * bonus)
   const chances = qualityChances(s.farmingLevel, FERTILIZERS[s.fertilizer].quality)
   const first = chances.reduce((sum, chance, quality) => sum + chance * sell(quality), 0)
-  // Only the first item gets a quality roll; the extra ones are normal quality.
+  // 첫 아이템만 품질을 뽑고, 추가로 나온 것은 일반 품질이다.
   return { perHarvest: first + (items - 1) * sell(0), product: null }
 }
 
-/** Seasons in a row, from the given one, that the crop survives outdoors. */
+/** 주어진 계절부터 작물이 밖에서 살아남는, 이어진 계절들. */
 function seasonsInARow(crop: Crop, season: SeasonId): number {
   let count = 0
   for (let i = SEASON_ORDER.indexOf(season); i < SEASON_ORDER.length && crop.seasons.includes(SEASON_ORDER[i]); i++) count++
-  // Winter ends the year, but a crop that also grows in spring would carry on; no vanilla crop does.
+  // 겨울로 한 해가 끝나지만 봄에도 자라는 작물이면 이어진다. 기본 게임에는 그런 작물이 없다.
   return count
 }
 
@@ -161,7 +161,7 @@ export function cheapestSeed(crop: Crop): { price: number; shop: string } | null
   return { price, shop }
 }
 
-/** Null when the crop cannot be planted in this season outdoors. */
+/** 이 계절에 밖에서 심을 수 없으면 null. */
 export function cropProfit(crop: Crop, s: Settings): CropResult | null {
   const seasons = s.anywhere ? 1 : seasonsInARow(crop, s.season)
   if (seasons === 0) return null
@@ -200,12 +200,12 @@ export function cropProfit(crop: Crop, s: Settings): CropResult | null {
   }
 }
 
-// Profession ids the game uses (Farmer.tiller etc.).
+// 게임이 쓰는 직업 id(Farmer.tiller 등).
 export const TILLER = 1
 export const ARTISAN = 4
 export const AGRICULTURIST = 5
 
-/** The calculator's starting point: today, and the farmer's level and professions. */
+/** 계산기의 초기값: 오늘 날짜와 농부의 레벨과 직업. */
 export function defaultSettings(progress: SaveProgress, farmer: FarmerProgress): Settings {
   const professions = new Set(farmer.professions ?? [])
   return {
@@ -225,7 +225,7 @@ export function isSeason(value: string): value is SeasonId {
   return (SEASON_ORDER as string[]).includes(value)
 }
 
-/** Fertilizer item ids → calculator fertilizers. */
+/** 비료 아이템 id → 계산기의 비료. */
 const FERTILIZER_ITEMS: Record<string, FertilizerId> = {
   '368': 'basic', '369': 'quality', '919': 'deluxe', '465': 'speed', '466': 'deluxeSpeed', '918': 'hyperSpeed',
 }
@@ -237,18 +237,18 @@ export interface PlantedForecast {
   crop: Crop
   name: string
   fertilizer: string | null
-  /** Harvests from today until the crop dies or the season ends. */
+  /** 오늘부터 작물이 죽거나 계절이 끝날 때까지의 수확 횟수. */
   harvests: number
   revenue: number
-  /** Outdoors, it will not be ready before it dies at the end of its last season. */
+  /** 밖에서는 마지막 계절이 끝나 죽기 전에 다 자라지 못한다. */
   tooLate: boolean
-  /** Needs water today and has not had it. */
+  /** 오늘 물이 필요한데 아직 주지 않았다. */
   thirsty: boolean
 }
 
 /**
- * Expected harvests and gold from today until the season ends (outdoors: until the crop dies; the greenhouse and
- * the island farm have no seasons, so until the end of this one). Seeds are already planted, so nothing is spent.
+ * 오늘부터 계절이 끝날 때까지 예상되는 수확과 골드(밖에서는 작물이 죽을 때까지. 온실과 섬 농장은 계절이
+ * 없으니 이번 계절이 끝날 때까지). 씨앗은 이미 심었으니 비용은 없다.
  */
 export function forecast(planted: PlantedCrop, catalog: Catalog, progress: SaveProgress, s: Settings): PlantedForecast {
   const known = catalog.crops.find((c) => c.id === planted.seedId)

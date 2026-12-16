@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Shows who changed what in the last 30 days, newest first.
-# Usage: scripts/access-log.sh [count, default 50] [farm id]
+# 최근 30일 동안 누가 무엇을 바꿨는지 최신순으로 보여 준다.
+# 사용법: scripts/access-log.sh [개수, 기본 50] [농장 id]
 set -euo pipefail
 
 COUNT="${1:-50}"

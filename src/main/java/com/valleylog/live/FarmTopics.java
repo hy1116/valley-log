@@ -3,7 +3,7 @@ package com.valleylog.live;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
-/** Topic naming for live farm updates. */
+/** 실시간 농장 갱신에 쓰는 토픽 이름. */
 final class FarmTopics {
 
     static final String PREFIX = "/topic";

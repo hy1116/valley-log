@@ -14,12 +14,12 @@ public interface FarmRepository extends JpaRepository<Farm, UUID> {
     Optional<Farm> findByIngestTokenHash(String ingestTokenHash);
 
     /**
-     * Stores a snapshot unless a newer one is already stored. Atomic, so concurrent or
-     * out-of-order uploads can never replace newer state with older state.
+     * 더 새로운 스냅샷이 저장되어 있지 않으면 저장한다. 원자적이라서 동시에 오거나 순서가 바뀐 업로드가
+     * 새 상태를 옛 상태로 바꿀 수 없다.
      *
-     * <p>A stored time that is still to come (from before such times were corrected) does not block newer state.
+     * <p>아직 오지 않은 시각으로 저장된 것(그런 시각을 바로잡기 전의 데이터)은 새 상태를 막지 않는다.
      *
-     * @return 1 if stored, 0 if ignored as stale
+     * @return 저장했으면 1, 오래되어 무시했으면 0
      */
     @Modifying(clearAutomatically = true)
     @Query(value = """
@@ -36,27 +36,27 @@ public interface FarmRepository extends JpaRepository<Farm, UUID> {
                       @Param("capturedAt") Instant capturedAt,
                       @Param("receivedAt") Instant receivedAt);
 
-    /** @return 1 the first time, 0 if the farm was already linked */
+    /** @return 처음이면 1, 이미 연동된 농장이면 0 */
     @Modifying(clearAutomatically = true)
     @Query(value = "UPDATE farms SET linked_at = :at WHERE id = :id AND linked_at IS NULL", nativeQuery = true)
     int link(@Param("id") UUID id, @Param("at") Instant at);
 
-    /** Whatever the old key was. @return 1 if replaced, 0 if there is no such farm */
+    /** 옛 열쇠가 무엇이든 바꾼다. @return 바꿨으면 1, 그런 농장이 없으면 0 */
     @Modifying(clearAutomatically = true)
     @Query("UPDATE Farm f SET f.ingestTokenHash = :newHash WHERE f.id = :id")
     int resetTokenHash(@Param("id") UUID id, @Param("newHash") String newHash);
 
-    /** Deletes the farm and its history. @return 1 if deleted, 0 if there is no such farm */
+    /** 농장과 그 기록을 지운다. @return 지웠으면 1, 그런 농장이 없으면 0 */
     @Modifying(clearAutomatically = true)
     @Query("DELETE FROM Farm f WHERE f.id = :id")
     int deleteFarm(@Param("id") UUID id);
 
-    /** Browsers that were let in with the old key can no longer manage the guestbook. */
+    /** 옛 열쇠로 확인한 브라우저는 더 이상 방명록을 관리할 수 없다. */
     @Modifying(clearAutomatically = true)
     @Query(value = "DELETE FROM guestbook_owners WHERE farm_id = :id", nativeQuery = true)
     void removeGuestbookOwners(@Param("id") UUID id);
 
-    /** @return 1 if replaced, 0 if the old key was not (or no longer) the farm's */
+    /** @return 바꿨으면 1, 옛 열쇠가 이 농장의 것이 아니면(또는 더는 아니면) 0 */
     @Modifying(clearAutomatically = true)
     @Query("UPDATE Farm f SET f.ingestTokenHash = :newHash WHERE f.id = :id AND f.ingestTokenHash = :oldHash")
     int replaceTokenHash(@Param("id") UUID id, @Param("oldHash") String oldHash, @Param("newHash") String newHash);

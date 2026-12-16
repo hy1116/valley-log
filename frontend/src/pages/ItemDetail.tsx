@@ -33,7 +33,7 @@ const COMMENT_TYPES: Record<DetailSection, CommentItemType> = {
   bundles: 'bundleItems',
 }
 
-/** How to get a bundle item, most useful first. */
+/** 꾸러미 아이템을 얻는 방법, 쓸모 있는 순서. */
 const SOURCE_GROUPS: [BundleItemSource['kind'], string][] = [
   ['any', '넣을 수 있는 것'],
   ['crop', '재배'],
@@ -60,20 +60,20 @@ interface Props {
   catalog: Catalog
   progress: SaveProgress
   farmer: FarmerProgress
-  /** The section's list page. */
+  /** 이 섹션의 목록 페이지. */
   backTo: string
 }
 
 export default function ItemDetail({ farmId, section, itemId, catalog, progress, farmer, backTo }: Props) {
   const navigate = useNavigate()
-  // Block body: newer browsers return a Promise from scrollTo, and an effect must not return one.
+  // 중괄호 본문을 쓴다. 최신 브라우저의 scrollTo는 Promise를 돌려주는데, effect가 그것을 반환하면 안 된다.
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [section, itemId])
-  // Go back in history when we came from the list, so its search and filter are kept.
+  // 목록에서 왔으면 검색어와 필터가 남도록 브라우저 기록으로 돌아간다.
   const back = () => ((window.history.state?.idx ?? 0) > 0 ? navigate(-1) : navigate(backTo))
 
-  // Items also in the shipping collection share its comments.
+  // 출하 도감에도 있는 아이템은 그쪽 댓글을 함께 쓴다.
   const commentType = section === 'bundles' && catalog.details.shipping[itemId] ? 'shipping' : COMMENT_TYPES[section]
   const content = renderDetail(farmId, section, itemId, catalog, progress, farmer)
   return (
@@ -275,7 +275,7 @@ function renderDetail(farmId: string, section: DetailSection, id: string, catalo
 }
 
 interface HeaderProps {
-  /** Path of the image, shown if the server has it. */
+  /** 이미지 경로. 서버에 있으면 보여 준다. */
   image?: string
   name: string
   englishName: string
@@ -285,7 +285,7 @@ interface HeaderProps {
 }
 
 function DetailHeader({ image, name, englishName, description, status, tag }: HeaderProps) {
-  // Hidden until it loads: the server may not have the images.
+  // 서버에 이미지가 없을 수 있으니 불러올 때까지 숨긴다.
   const [shown, setShown] = useState(false)
   return (
     <div className="detail-head">
@@ -311,7 +311,7 @@ function DetailHeader({ image, name, englishName, description, status, tag }: He
   )
 }
 
-/** Whether a recipe can be made with what is in inventories and chests. */
+/** 소지품과 상자에 있는 것으로 레시피를 만들 수 있는지. */
 function Craftable({ times, known, cooking = false, noKitchen = false }: { times: number | null; known: boolean | null; cooking?: boolean; noKitchen?: boolean }) {
   if (times == null) return <p className="muted small">기계 재료는 보유 수를 알 수 없어서 제작 가능 여부를 확인할 수 없어요.</p>
   if (times === 0) return <p className="muted small">소지품·상자에 있는 재료로는 부족해요.</p>
@@ -320,7 +320,7 @@ function Craftable({ times, known, cooking = false, noKitchen = false }: { times
   return <p className="small owned-note"><Check size={13} /> {cooking ? '요리' : '제작'} 가능 · 소지품·상자 재료로 {times.toLocaleString('ko-KR')}번 만들 수 있어요</p>
 }
 
-/** A recipe's ingredients, with how many are held when known. */
+/** 레시피 재료와, 알 수 있으면 가진 개수. */
 function Ingredients({ ingredients, catalog, owned }: { ingredients: RecipeIngredient[]; catalog: Catalog; owned: ItemsOwned | null | undefined }) {
   return (
     <ul className="info-list">
@@ -366,7 +366,7 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
   )
 }
 
-/** The farm's bundles that ask for the item. */
+/** 이 아이템이 필요한 농장의 꾸러미. */
 function BundleNeeds({ catalog, progress, itemId }: { catalog: Catalog; progress: SaveProgress; itemId: string }) {
   const needs = (progress.communityCenter?.rooms ?? []).flatMap((room) => room.bundles.flatMap((bundle) =>
     bundle.items.filter((item) => item.id === itemId).map((item) => ({ room, bundle, item }))))

@@ -3,7 +3,7 @@ package com.valleylog;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
-/** Serves the React app for its client-side routes so they survive a page reload or a shared link. */
+/** React 앱의 클라이언트 경로에서 앱을 내보내서, 새로고침하거나 공유한 링크로 열어도 동작하게 한다. */
 @Controller
 class SpaController {
 

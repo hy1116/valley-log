@@ -8,7 +8,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-/** A guide (공략) on the board, shared by every farm. */
+/** 모든 농장이 함께 쓰는 게시판의 공략. */
 @Entity
 @Table(name = "guides")
 public class Guide {

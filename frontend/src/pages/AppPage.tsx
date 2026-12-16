@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router'
 import { isInstalledApp, useInstallPrompt } from '../appInstall'
 import Brand from '../components/Brand'
 
-/** How to install the site as an app, with a button where the browser allows it. */
+/** 사이트를 앱으로 설치하는 방법. 브라우저가 지원하면 버튼도 보여 준다. */
 export default function AppPage() {
   const from = (useLocation().state as { from?: string } | null)?.from
   const install = useInstallPrompt()

@@ -10,15 +10,15 @@ import jakarta.servlet.ServletRequest;
 import jakarta.servlet.ServletRequestWrapper;
 import jakarta.servlet.http.HttpServletRequest;
 
-/** The visitor's address, for rate limits; behind the local Cloudflare tunnel, the one Cloudflare reports. */
+/** 횟수 제한에 쓰는 방문자의 주소. 로컬 Cloudflare 터널 뒤에서는 Cloudflare가 알려 주는 주소를 쓴다. */
 public final class ClientAddress {
 
     private ClientAddress() {
     }
 
     public static String of(HttpServletRequest request) {
-        // The connection's own address: Spring's forwarded-header wrapper reports the first X-Forwarded-For entry,
-        // which visitors can make up. Cloudflare sets CF-Connecting-IP itself.
+        // 연결 자체의 주소. Spring의 전달 헤더 래퍼는 방문자가 지어낼 수 있는 X-Forwarded-For의 첫 항목을 알려 준다.
+        // CF-Connecting-IP는 Cloudflare가 직접 넣는다.
         ServletRequest connection = request;
         while (connection instanceof ServletRequestWrapper wrapper) {
             connection = wrapper.getRequest();
@@ -31,13 +31,13 @@ public final class ClientAddress {
         return network(remote);
     }
 
-    /** One visitor usually holds a whole IPv6 /64 and can switch addresses within it, so those count as one. */
+    /** 방문자 한 명이 보통 IPv6 /64 전체를 갖고 그 안에서 주소를 바꿀 수 있으니, 이를 하나로 센다. */
     private static String network(String address) {
         if (address == null || !address.matches("[0-9a-fA-F:.]*:[0-9a-fA-F:.]*")) {
             return address;
         }
         try {
-            // An address with a colon is never looked up by name.
+            // 콜론이 있는 주소는 이름으로 조회하지 않는다.
             return InetAddress.getByName(address) instanceof Inet6Address v6
                     ? HexFormat.ofDelimiter(":").formatHex(Arrays.copyOf(v6.getAddress(), 8)) + "/64"
                     : address;

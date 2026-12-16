@@ -6,7 +6,7 @@ import { downloadMod } from '../modDownload'
 import { claimGuestbook } from '../guestbook'
 import { dropNewFarm } from '../newFarm'
 
-/** Replaces the farm's key, which needs the current one: the dashboard itself is open to anyone with the link. */
+/** 농장 열쇠를 바꾼다. 대시보드는 링크만 알면 누구나 열 수 있어서 지금 열쇠가 필요하다. */
 export default function ReplaceKey({ farmId }: { farmId: string }) {
   const { pathname } = useLocation()
   const [key, setKey] = useState('')
@@ -23,7 +23,7 @@ export default function ReplaceKey({ farmId }: { farmId: string }) {
     try {
       const { ingestToken } = await api.replaceKey(farmId, key.trim())
       setNewKey(ingestToken)
-      // The old key's browsers were shut out of the guestbook; this one holds the new key.
+      // 옛 열쇠로 확인한 브라우저는 방명록 관리 권한을 잃었다. 이 브라우저에는 새 열쇠가 있다.
       void claimGuestbook(farmId, ingestToken).catch(() => {})
       setKey('')
       dropNewFarm(farmId)

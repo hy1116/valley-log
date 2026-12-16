@@ -8,8 +8,8 @@ import org.springframework.messaging.simp.stomp.StompHeaderAccessor;
 import org.springframework.messaging.support.ChannelInterceptor;
 
 /**
- * Browsers may only subscribe to farm topics. SEND frames are rejected: with the simple broker a client
- * could otherwise publish fake updates to everyone watching a farm.
+ * 브라우저는 농장 토픽을 구독만 할 수 있다. SEND 프레임은 거절한다. 단순 브로커에서는 클라이언트가
+ * 농장을 보는 모두에게 가짜 갱신을 보낼 수 있기 때문이다.
  */
 class SubscribeOnlyInterceptor implements ChannelInterceptor {
 

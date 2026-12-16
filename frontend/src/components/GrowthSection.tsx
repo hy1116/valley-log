@@ -12,7 +12,7 @@ type Range = keyof typeof RANGES
 
 interface Props {
   farmId: string
-  /** Changes when new data arrives. */
+  /** 새 데이터가 오면 바뀐다. */
   version: string | null | undefined
   progress: SaveProgress
   farmer: FarmerProgress
@@ -30,7 +30,7 @@ export default function GrowthSection({ farmId, version, progress, farmer }: Pro
   const first = days[0].day
   const start = { season: today - (today % DAYS_PER_SEASON), year: today - (today % DAYS_PER_YEAR), all: first }[range]
   const from = Math.max(start, first)
-  // At least a week, so the first days are not drawn as wide as the page.
+  // 처음 며칠이 페이지만큼 넓게 그려지지 않도록 최소 일주일로 한다.
   const to = Math.max(today, from + 6)
   const shown = days.filter((d) => d.day >= from)
   const charts = { days: shown, from, to }
@@ -59,14 +59,14 @@ interface ChartsProps {
   to: number
 }
 
-/** Average per day when the following days have no record. */
+/** 다음 날들의 기록이 없으면 하루 평균. */
 function dailyIncome(day: GrowthDay) {
   return day.income == null ? 0 : Math.round(day.income / day.incomeDays)
 }
 
 /**
- * The gold held and the income of each day, one above the other over the same days. Each has its own scale: the gold
- * saved up over years would flatten the income of a day.
+ * 날마다 가진 골드와 수입을 같은 날짜 위에 위아래로 놓는다. 눈금은 따로 쓴다.
+ * 몇 년 동안 모은 골드에 맞추면 하루 수입이 납작해지기 때문이다.
  */
 function Gold({ days, from, to, farmer }: ChartsProps & { farmer: FarmerProgress }) {
   const [day, setDay] = useState<number | null>(null)
@@ -123,7 +123,7 @@ function HeartsGrowth({ days, from, to, farmer }: ChartsProps & { farmer: Farmer
   )
 }
 
-/** Every recorded number by day, latest first. */
+/** 기록된 모든 숫자를 날짜별로, 최근 순으로 보여 준다. */
 function DayTable({ days }: { days: GrowthDay[] }) {
   return (
     <div className="card growth-card growth-table">

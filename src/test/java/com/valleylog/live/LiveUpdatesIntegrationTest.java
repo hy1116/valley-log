@@ -74,7 +74,7 @@ class LiveUpdatesIntegrationTest {
     @Test
     void clientsCannotPublishToFarmTopics() throws Exception {
         BlockingQueue<byte[]> watcher = subscribe(connect(), "/topic/farms/" + farmId);
-        sendSnapshotsUntilReceived(watcher); // subscription is active
+        sendSnapshotsUntilReceived(watcher); // 구독이 시작됐다
 
         StompSession attacker = connect();
         attacker.send("/topic/farms/" + farmId, "{\"progress\":\"fake\"}".getBytes());
@@ -87,7 +87,7 @@ class LiveUpdatesIntegrationTest {
         StompSession session = connect();
         session.subscribe("/topic/anything", new QueueingHandler(new LinkedBlockingQueue<>()));
 
-        // The server answers an invalid SUBSCRIBE with an ERROR frame and closes the connection.
+        // 서버는 잘못된 SUBSCRIBE에 ERROR 프레임으로 답하고 연결을 닫는다.
         for (int i = 0; i < 20 && session.isConnected(); i++) {
             Thread.sleep(100);
         }
@@ -95,7 +95,7 @@ class LiveUpdatesIntegrationTest {
     }
 
     private JsonNode sendSnapshotsUntilReceived(BlockingQueue<byte[]> received) throws InterruptedException {
-        // SUBSCRIBE is asynchronous; resend newer snapshots until the subscription is in place.
+        // SUBSCRIBE는 비동기다. 구독이 자리 잡을 때까지 더 새로운 스냅샷을 다시 보낸다.
         Instant capturedAt = Instant.parse("2026-12-14T10:00:00Z");
         for (int attempt = 0; attempt < 20; attempt++) {
             putSnapshot(capturedAt.plusSeconds(attempt));

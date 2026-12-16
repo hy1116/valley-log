@@ -2,7 +2,7 @@ package com.valleylog.progress;
 
 import java.util.List;
 
-/** How many entries of a collection are done, and which ones (catalog ids, in catalog order). */
+/** 도감에서 완료한 항목 수와 그 항목들(카탈로그 id, 카탈로그 순서). */
 public record CollectionProgress(int completed, int total, List<String> completedIds) {
 
     public static CollectionProgress of(List<String> completedIds, int total) {

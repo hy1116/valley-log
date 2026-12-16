@@ -9,7 +9,7 @@ import org.springframework.transaction.event.TransactionalEventListener;
 import com.valleylog.farm.FarmService;
 import com.valleylog.farm.FarmUpdatedEvent;
 
-/** Pushes the farm's new state to its subscribers once the snapshot is committed. */
+/** 스냅샷이 커밋되면 농장의 새 상태를 구독자에게 보낸다. */
 @Component
 class FarmUpdateBroadcaster {
 

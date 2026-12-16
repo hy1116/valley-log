@@ -30,7 +30,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
-/** Anyone with a farm's link can read its guestbook and write in it, like they can see the farm. */
+/** 농장을 볼 수 있는 것처럼, 농장 링크를 아는 사람은 누구나 방명록을 읽고 쓸 수 있다. */
 @RestController
 public class GuestbookController {
 
@@ -84,9 +84,9 @@ public class GuestbookController {
     }
 
     /**
-     * Trades the farm's key for a secret that only manages the guestbook, so that the browser need not keep the key.
+     * 농장 열쇠를 방명록만 관리하는 비밀값으로 바꿔 준다. 브라우저가 열쇠를 보관하지 않아도 되게 한다.
      *
-     * @param expected the farm the visitor means, in case the key is another farm's
+     * @param expected 방문자가 관리하려는 농장. 열쇠가 다른 농장의 것일 때를 대비한다
      */
     @PostMapping("/api/ingest/guestbook-owner")
     public ResponseEntity<Owner> addOwner(@RequestAttribute(IngestAuthInterceptor.FARM_ID_ATTRIBUTE) UUID farmId,

@@ -22,8 +22,8 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 /**
- * Takes feedback from anyone. Write-only: it may hold contact details, so nothing here returns it.
- * The operator reads it with {@code scripts/feedback.sh}.
+ * 누구에게서나 피드백을 받는다. 연락처가 들어 있을 수 있어서 쓰기만 되고, 여기서는 돌려주지 않는다.
+ * 운영자는 {@code scripts/feedback.sh}로 읽는다.
  */
 @RestController
 @RequestMapping("/api/feedback")
@@ -39,7 +39,7 @@ public class FeedbackController {
         this.clock = clock;
     }
 
-    /** @param contact email address for a reply, if one is wanted; kept for a while only ({@link FeedbackRetention}) */
+    /** @param contact 답장을 원할 때 적는 이메일 주소. 한동안만 보관한다({@link FeedbackRetention}) */
     public record NewFeedback(
             @NotNull @Pattern(regexp = "bug|idea|other") String category,
             @NotBlank @Size(max = 5000) String body,

@@ -6,7 +6,7 @@ interface Props {
   farmName: string
 }
 
-/** Shares the farm dashboard link. It only allows viewing; the ingest token that writes to the farm is never in it. */
+/** 농장 대시보드 링크를 공유한다. 보기만 할 수 있는 링크이고, 농장에 쓰는 수집 토큰은 절대 넣지 않는다. */
 export default function ShareButton({ farmId, farmName }: Props) {
   const { copied, share } = useShare()
   return (

@@ -17,8 +17,8 @@ function errorMessage(e: unknown) {
 }
 
 /**
- * The guide board (공략 게시판), shared by every farm. {@code base} is the board's path; {@code guideId} is a
- * guide's id, "new" for the writing form, or absent for the list.
+ * 모든 농장이 함께 쓰는 공략 게시판. {@code base}는 게시판 경로다. {@code guideId}는 공략 id이거나,
+ * 글쓰기 화면이면 "new"이고, 목록이면 없다.
  */
 export default function GuideBoard({ base, guideId }: { base: string; guideId?: string }) {
   const [params] = useSearchParams()
@@ -108,7 +108,7 @@ function GuideList({ base }: { base: string }) {
   )
 }
 
-/** Plain text with http(s) links made clickable. */
+/** 일반 글에서 http(s) 주소만 누를 수 있는 링크로 만든다. */
 function Linked({ text }: { text: string }) {
   return text.split(/(https?:\/\/[^\s<>"]+)/g).map((part, i) =>
     i % 2 === 1

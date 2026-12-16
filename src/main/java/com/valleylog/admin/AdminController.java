@@ -32,14 +32,14 @@ import com.valleylog.guide.GuideService;
 import jakarta.servlet.http.HttpServletRequest;
 import tools.jackson.databind.JsonNode;
 
-/** What the operator sees and can do. Days are Korean ones. What is deleted here cannot be brought back. */
+/** 운영자가 보고 할 수 있는 것. 날짜는 한국 기준이다. 여기서 지운 것은 되돌릴 수 없다. */
 @RestController
 @RequestMapping("/api/admin")
 class AdminController {
 
     static final int PAGE_SIZE = 50;
 
-    /** Tells the operator's actions from visitors' in the access log. */
+    /** 접속 기록에서 운영자가 한 일을 방문자의 것과 구분한다. */
     private static final String BY_OPERATOR = "관리자";
 
     private final JdbcClient jdbc;
@@ -65,7 +65,7 @@ class AdminController {
         this.clock = clock;
     }
 
-    /** Runs before every handler here: whatever path led to it, the request must have passed the login. */
+    /** 여기의 모든 핸들러보다 먼저 실행된다. 어떤 경로로 왔든 로그인을 통과한 요청이어야 한다. */
     @ModelAttribute
     void requireLogin(HttpServletRequest request) {
         if (!Boolean.TRUE.equals(request.getAttribute(AdminFilter.LOGGED_IN))) {
@@ -73,17 +73,17 @@ class AdminController {
         }
     }
 
-    /** @param linked farms that sent data at least once */
+    /** @param linked 데이터를 한 번이라도 보낸 농장 */
     record Totals(long farms, long linked, long syncedToday, long syncedThisWeek, long feedback, long comments, long guides) {}
 
-    /** @param linked of the farms created that day, those that sent data since */
+    /** @param linked 그날 만든 농장 중 그 뒤에 데이터를 보낸 농장 */
     record Day(LocalDate day, long created, long linked) {}
 
     record Summary(Totals totals, List<Day> days) {}
 
     record Page<T>(List<T> items, int page, int pageSize, long total) {}
 
-    /** @param viaMod the last data came from the mod, not an uploaded save; null without data */
+    /** @param viaMod 마지막 데이터를 업로드한 세이브가 아니라 모드가 보냈는지. 데이터가 없으면 null */
     record FarmRow(UUID id, String name, Instant createdAt, Instant lastReceivedAt, Boolean viaMod, String modVersion,
                    String gameVersion, String installId, Integer farmers) {}
 
@@ -108,11 +108,11 @@ class AdminController {
         return new Summary(totals, days);
     }
 
-    /** Those that synced last first, then those never linked, newest first. {@code linked} leaves only either kind. */
+    /** 최근에 동기화한 순서로, 그다음은 연동된 적 없는 농장을 최신순으로 놓는다. {@code linked}는 둘 중 하나만 남긴다. */
     @GetMapping("/farms")
     Page<FarmRow> farms(@RequestParam(required = false) Boolean linked, @RequestParam(defaultValue = "0") int page) {
         String where = linked == null ? "" : linked ? " WHERE snapshot_received_at IS NOT NULL" : " WHERE snapshot_received_at IS NULL";
-        // Saves do not tell the time of day, the mod always does.
+        // 세이브에는 시각이 없고, 모드는 늘 시각을 보낸다.
         List<FarmRow> rows = jdbc.sql("""
                 SELECT id, coalesce(name, snapshot ->> 'farmName') AS name, created_at, snapshot_received_at AS last_received_at,
                        CASE WHEN snapshot IS NOT NULL THEN snapshot ->> 'timeOfDay' IS NOT NULL OR snapshot ->> 'installId' IS NOT NULL END AS via_mod,
@@ -146,7 +146,7 @@ class AdminController {
         return new Page<>(rows, Math.max(0, page), PAGE_SIZE, total);
     }
 
-    /** The same error on all farms. Versions and systems are listed with commas. @param message the latest one */
+    /** 모든 농장에서 난 같은 오류. 버전과 운영체제는 쉼표로 나열한다. @param message 가장 최근 메시지 */
     record ModErrorRow(String fingerprint, String type, String message, String stack, long reports, long farms, String modVersions,
                        String smapiVersions, String gameVersions, String systems, Instant firstAt, Instant lastAt) {}
 
@@ -164,7 +164,7 @@ class AdminController {
                 jdbc.sql("SELECT count(DISTINCT fingerprint) FROM mod_errors").query(Long.class).single());
     }
 
-    /** Clears an error that was dealt with. It is listed again if it still happens. */
+    /** 해결한 오류를 지운다. 다시 나면 다시 목록에 오른다. */
     @DeleteMapping("/mod-errors/{fingerprint}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void deleteModError(@PathVariable String fingerprint) {
@@ -175,10 +175,10 @@ class AdminController {
 
     record LinkedFarm(UUID id, String name) {}
 
-    /** @param now to ask from next time */
+    /** @param now 다음에 물을 때 기준이 되는 시점 */
     record Links(Instant now, List<LinkedFarm> farms) {}
 
-    /** Farms whose game connected for the first time after the given moment; none without one. */
+    /** 주어진 시점 이후에 게임이 처음 연결된 농장. 시점이 없으면 비어 있다. */
     @GetMapping("/links")
     Links links(@RequestParam(required = false) Instant after) {
         Instant now = clock.instant();
@@ -188,17 +188,17 @@ class AdminController {
                 .param(after.atOffset(ZoneOffset.UTC)).query(LinkedFarm.class).list());
     }
 
-    /** @param at start of the hour or Korean day */
+    /** @param at 그 시간이나 한국 날짜의 시작 */
     record TrafficPoint(Instant at, long requests, long errors) {}
 
-    /** Times are in milliseconds. @param errors failures of the server (5xx); clientErrors are refused requests (4xx) */
+    /** 시간은 밀리초 단위다. @param errors 서버의 실패(5xx). clientErrors는 거절한 요청(4xx) */
     record TrafficRoute(String method, String route, long requests, long clientErrors, long errors, double average, double slowest) {}
 
     record Traffic(List<TrafficPoint> points, List<TrafficRoute> routes) {}
 
     /**
-     * API requests of the last 24 hours by hour, or of the last 14 days by day. Mods sync every few seconds and would
-     * drown out everything else, so those are shown on their own.
+     * 최근 24시간의 시간별, 또는 최근 14일의 날짜별 API 요청. 모드가 몇 초마다 동기화해서 나머지가 묻히므로
+     * 동기화는 따로 보여 준다.
      */
     @GetMapping("/traffic")
     Traffic traffic(@RequestParam(defaultValue = "false") boolean sync, @RequestParam(defaultValue = "false") boolean days) {
@@ -281,7 +281,7 @@ class AdminController {
 
     record NewKey(String ingestToken) {}
 
-    /** The new key is only ever in this answer. */
+    /** 새 열쇠는 이 응답에만 나온다. */
     @PostMapping("/farms/{id}/key")
     NewKey resetKey(@PathVariable UUID id, HttpServletRequest request) {
         String token = farms.resetToken(id);

@@ -11,8 +11,8 @@ import org.springframework.web.socket.config.annotation.StompEndpointRegistry;
 import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerConfigurer;
 
 /**
- * STOMP over WebSocket at {@code /ws}. Browsers subscribe to {@code /topic/farms/{farmId}} and receive a
- * {@link com.valleylog.farm.FarmView} whenever that farm's state changes. Clients can only subscribe.
+ * {@code /ws}의 WebSocket 위에서 도는 STOMP. 브라우저는 {@code /topic/farms/{farmId}}를 구독하고, 그 농장의
+ * 상태가 바뀔 때마다 {@link com.valleylog.farm.FarmView}를 받는다. 클라이언트는 구독만 할 수 있다.
  */
 @Configuration(proxyBeanMethods = false)
 @EnableWebSocketMessageBroker
@@ -43,7 +43,7 @@ class WebSocketConfig implements WebSocketMessageBrokerConfigurer, DisposableBea
 
     @Override
     public void configureMessageBroker(MessageBrokerRegistry registry) {
-        // Heartbeats keep idle connections open through proxies such as Cloudflare (~100s idle timeout).
+        // 하트비트로 Cloudflare 같은 프록시(약 100초 동안 조용하면 끊는다)를 지나는 쉬는 연결을 유지한다.
         registry.enableSimpleBroker(FarmTopics.PREFIX)
                 .setHeartbeatValue(new long[] {HEARTBEAT_MILLIS, HEARTBEAT_MILLIS})
                 .setTaskScheduler(heartbeatScheduler);

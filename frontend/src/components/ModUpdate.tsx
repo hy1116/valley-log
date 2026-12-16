@@ -5,15 +5,15 @@ import { isNewer } from '../modVersion'
 interface Props {
   latest: string | null
   installed: string | null
-  /** Also show when up to date or unknown (on the mods page). */
+  /** 최신이거나 버전을 몰라도 보여 준다(모드 페이지에서). */
   always?: boolean
 }
 
 /**
- * Download of the mod update. It has no config.json, so extracting it over the installed mod keeps
- * the farm link, install id and linked save; a new personalized download would replace them.
- * Up to date mods get no button; when the installed version is unknown (mod list not shared), the
- * download stays available on the mods page.
+ * 모드 업데이트 다운로드. config.json이 없어서 설치된 모드 위에 풀어도 농장 연결, 설치 ID, 연결된 세이브가
+ * 그대로 남는다. 개인용 모드를 새로 받으면 이것들이 바뀐다.
+ * 최신 모드에는 버튼을 보여 주지 않는다. 설치된 버전을 모르면(모드 목록을 공유하지 않으면) 모드 페이지에서
+ * 계속 받을 수 있게 한다.
  */
 export default function ModUpdate({ latest, installed, always = false }: Props) {
   if (!latest) return null

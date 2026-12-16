@@ -8,7 +8,7 @@ export default function NoticesPage() {
   const { hash, state } = useLocation()
   const from = (state as { from?: string } | null)?.from
 
-  // The banner links to its announcement.
+  // 배너가 해당 공지로 연결된다.
   useEffect(() => {
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView()
   }, [hash])

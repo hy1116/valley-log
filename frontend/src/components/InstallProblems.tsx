@@ -11,7 +11,7 @@ function Problem({ question, children }: { question: string; children: ReactNode
   )
 }
 
-/** What usually keeps the game from connecting, and what to do about it. */
+/** 게임이 연결되지 않는 흔한 원인과 해결 방법. */
 export default function InstallProblems() {
   return (
       <div className="install-problems">
@@ -39,7 +39,7 @@ export default function InstallProblems() {
   )
 }
 
-/** Leads to the feedback form, which then asks for the SMAPI log: the server never hears of a mod that did not start. */
+/** 피드백 화면으로 보내 SMAPI 로그를 받는다. 시작하지 못한 모드는 서버에서 알 방법이 없다. */
 export function SendLog({ from }: { from: string }) {
   return (
     <div className="send-log">

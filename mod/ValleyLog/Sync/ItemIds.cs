@@ -4,7 +4,7 @@ namespace ValleyLog.Sync
     {
         private const string ObjectPrefix = "(O)";
 
-        /// <summary>Strips the object type qualifier: "(O)128" → "128". The server's catalog uses unqualified ids.</summary>
+        /// <summary>아이템 종류 접두사를 뗀다: "(O)128" → "128". 서버의 카탈로그는 접두사 없는 id를 쓴다.</summary>
         public static string Unqualify(string itemId)
         {
             return itemId.StartsWith(ObjectPrefix, System.StringComparison.Ordinal)

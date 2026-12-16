@@ -22,8 +22,8 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 /**
- * Takes errors from the mod, with the farm's key. Write-only: the operator sees them on the operator's site. Off until
- * the privacy page and a notice say that mods send them.
+ * 농장 열쇠로 인증해서 모드의 오류를 받는다. 쓰기만 되고, 운영자는 운영자 사이트에서 본다. 모드가 오류를
+ * 보낸다고 개인정보 처리방침과 공지에 알릴 때까지 꺼 둔다.
  */
 @RestController
 @ConditionalOnProperty("valleylog.mod-errors.enabled")
@@ -40,9 +40,9 @@ class ModErrorController {
     }
 
     /**
-     * @param type  the exception's class
-     * @param stack the stack trace, without the message
-     * @param os    such as "Windows 11"
+     * @param type  예외 클래스
+     * @param stack 메시지를 뺀 스택 트레이스
+     * @param os    예: "Windows 11"
      */
     record ModError(
             @NotBlank @Pattern(regexp = "[\\w.+`<>\\[\\], ]+") @Size(max = 200) String type,

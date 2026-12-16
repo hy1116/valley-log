@@ -4,10 +4,10 @@ import { useEffect, useRef, useState } from 'react'
 interface LinkedFarm { id: string; name: string | null }
 
 const EVERY_MS = 15_000
-/** Asks a little further back than the last answer: a farm can be saved just after its time was taken. */
+/** 지난 응답보다 조금 더 앞에서부터 묻는다. 시각을 잰 직후에 농장이 저장될 수 있기 때문이다. */
 const OVERLAP_MS = 10_000
 
-/** Tells about farms whose game connected for the first time while this page is open. They stay until closed. */
+/** 이 페이지가 열려 있는 동안 게임이 처음 연결된 농장을 알린다. 닫을 때까지 남는다. */
 export default function LinkToasts({ onLinked, onShow }: { onLinked: () => void; onShow: () => void }) {
   const [farms, setFarms] = useState<LinkedFarm[]>([])
   const linked = useRef(onLinked)
@@ -32,7 +32,7 @@ export default function LinkToasts({ onLinked, onShow }: { onLinked: () => void;
           }
         }
       } catch {
-        // Offline, or the server is restarting: the next time asks from the same moment.
+        // 오프라인이거나 서버가 다시 시작하는 중이다. 다음번에 같은 시점부터 다시 묻는다.
       }
       if (!stopped) timer = window.setTimeout(ask, EVERY_MS)
     }

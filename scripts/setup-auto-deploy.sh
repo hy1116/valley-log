@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Sets up this Mac to deploy every push to main: a clone to build from, the LaunchAgent that deploys, and the GitHub
-# webhook that triggers it. Safe to run again. Needs gh logged in with admin rights on the repository.
-# Turn off with: scripts/setup-auto-deploy.sh --stop (the webhook stays; delete it in the repository's settings)
+# 이 Mac이 main에 push될 때마다 배포하도록 설정한다: 빌드할 클론, 배포하는 LaunchAgent, 이를 깨우는 GitHub
+# 웹훅. 다시 실행해도 안전하다. 저장소 관리자 권한으로 로그인한 gh가 필요하다.
+# 끄려면: scripts/setup-auto-deploy.sh --stop (웹훅은 남으니 저장소 설정에서 지운다)
 set -euo pipefail
 
 REPO_NAME="hy1116/valley-log"
@@ -66,7 +66,7 @@ done
 launchctl bootstrap "$DOMAIN" "$PLIST"
 
 if [[ -z "$(gh api "repos/$REPO_NAME/hooks" --jq ".[] | select(.config.url == \"$HOOK_URL\") | .id")" ]]; then
-  # The secret goes in on stdin, not as an argument other processes could see.
+  # 비밀값은 다른 프로세스가 볼 수 있는 인자가 아니라 stdin으로 넣는다.
   printf '{"name":"web","active":true,"events":["push"],"config":{"url":"%s","content_type":"json","secret":"%s"}}' \
     "$HOOK_URL" "$(cat "$APP_DIR/webhook-secret")" |
     gh api "repos/$REPO_NAME/hooks" --input - --silent

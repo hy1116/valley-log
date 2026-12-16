@@ -2,7 +2,7 @@ import type { GameDate } from './api'
 
 export const SEASONS: Record<string, string> = { spring: '봄', summer: '여름', fall: '가을', winter: '겨울' }
 
-/** "봄·가을", or "사계절" for all four. */
+/** "봄·가을" 형식. 네 계절 모두면 "사계절". */
 export function formatSeasons(seasons: string[] | undefined) {
   if (!seasons || seasons.length === 0 || seasons.length === 4) return '사계절'
   return seasons.map((s) => SEASONS[s] ?? s).join('·')

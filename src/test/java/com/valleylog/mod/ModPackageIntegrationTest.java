@@ -88,7 +88,7 @@ class ModPackageIntegrationTest {
         assertThat(config.get("InstallId").asString())
                 .matches("VL-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}")
                 .isEqualTo(result.getResponse().getHeader("X-Install-Id"));
-        // Every download gets its own install id.
+        // 다운로드마다 자기 설치 ID를 받는다.
         JsonNode second = json.readTree(unzip(download(token).getResponse().getContentAsByteArray()).get("ValleyLog/config.json"));
         assertThat(second.get("InstallId").asString()).isNotEqualTo(config.get("InstallId").asString());
     }

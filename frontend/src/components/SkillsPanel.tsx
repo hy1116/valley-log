@@ -2,7 +2,7 @@ import { Clover, Fish, Pickaxe, Sprout, Swords, Trees, type LucideIcon } from 'l
 import type { Skill, Skills } from '../api'
 import ProgressBar from './ProgressBar'
 
-/** Total experience needed for levels 1–10. */
+/** 1~10레벨에 필요한 총 경험치. */
 const LEVEL_XP = [100, 380, 770, 1300, 2150, 3300, 4800, 6900, 10000, 15000]
 const MAX_LEVEL = 10
 
@@ -15,7 +15,7 @@ const SKILLS: { key: keyof Skills; label: string; icon: LucideIcon }[] = [
   { key: 'luck', label: '행운', icon: Clover },
 ]
 
-/** Experience gained within the current level, and needed for the next. */
+/** 지금 레벨에서 얻은 경험치와 다음 레벨까지 필요한 경험치. */
 function levelProgress({ level, experience }: Skill) {
   if (level >= MAX_LEVEL) return null
   const start = level === 0 ? 0 : LEVEL_XP[level - 1]
@@ -32,7 +32,7 @@ export default function SkillsPanel({ skills }: { skills: Skills | null | undefi
       </div>
     )
   }
-  // The game has no way to raise luck; show it only if something (e.g. another mod) did.
+  // 게임에는 행운을 올리는 방법이 없다. 다른 모드 등이 올렸을 때만 보여 준다.
   const shown = SKILLS.filter((s) => s.key !== 'luck' || skills.luck.level > 0)
   return (
     <div className="card skills">

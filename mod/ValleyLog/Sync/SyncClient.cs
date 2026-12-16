@@ -10,17 +10,17 @@ namespace ValleyLog.Sync
 {
     public interface ISnapshotSender
     {
-        /// <summary>Sends a serialized snapshot. Throws <see cref="SyncException"/> on failure.</summary>
+        /// <summary>직렬화한 스냅샷을 보낸다. 실패하면 <see cref="SyncException"/>을 던진다.</summary>
         Task<bool> SendAsync(string snapshotJson);
     }
 
     public enum SyncFailure
     {
-        /// <summary>Network problem or server error; worth retrying later.</summary>
+        /// <summary>네트워크 문제나 서버 오류. 나중에 다시 시도할 만하다.</summary>
         Transient,
-        /// <summary>The token was rejected; retrying will not help until the config changes.</summary>
+        /// <summary>토큰이 거절됐다. 설정을 바꾸기 전에는 다시 시도해도 소용없다.</summary>
         Unauthorized,
-        /// <summary>The server rejected the data itself.</summary>
+        /// <summary>서버가 데이터 자체를 거절했다.</summary>
         Rejected,
     }
 
@@ -35,7 +35,7 @@ namespace ValleyLog.Sync
         public SyncFailure Failure { get; }
     }
 
-    /// <summary>HTTP client for PUT /api/ingest/snapshot.</summary>
+    /// <summary>PUT /api/ingest/snapshot을 부르는 HTTP 클라이언트.</summary>
     public sealed class SyncClient : ISnapshotSender
     {
         private readonly HttpClient http;
@@ -90,7 +90,7 @@ namespace ValleyLog.Sync
                 }
                 catch (JsonException)
                 {
-                    return true; // accepted; the body is informational only
+                    return true; // 받아들여졌다. 본문은 참고용일 뿐이다
                 }
             }
         }

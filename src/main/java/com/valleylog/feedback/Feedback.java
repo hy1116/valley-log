@@ -8,7 +8,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-/** A message from a visitor to the operator. */
+/** 방문자가 운영자에게 보낸 메시지. */
 @Entity
 @Table(name = "feedback")
 public class Feedback {

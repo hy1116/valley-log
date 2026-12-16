@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Shows the newest feedback sent from the site. Usage: scripts/feedback.sh [count, default 20]
+# 사이트에서 보낸 최신 피드백을 보여 준다. 사용법: scripts/feedback.sh [개수, 기본 20]
 set -euo pipefail
 
 COUNT="${1:-20}"
@@ -8,7 +8,7 @@ if ! [[ "$COUNT" =~ ^[0-9]+$ ]]; then
   exit 1
 fi
 
-# psql from Docker, as there may be none installed. It prints control characters escaped, so messages are safe to show.
+# psql이 설치되어 있지 않을 수 있어서 Docker의 것을 쓴다. 제어 문자를 이스케이프해서 출력하니 메시지를 그대로 보여 줘도 안전하다.
 docker run --rm --network host -e PGPASSWORD="${DB_PASSWORD:-password}" postgres:17 \
   psql -h localhost -U "${DB_USERNAME:-postgres}" -d valleylog -P pager=off -x -c "
     SELECT to_char(created_at AT TIME ZONE 'Asia/Seoul', 'YYYY-MM-DD HH24:MI') AS \"받은 때\",

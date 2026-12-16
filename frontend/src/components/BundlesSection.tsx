@@ -17,21 +17,21 @@ interface Props {
   catalog: Catalog
   progress: CommunityCenterProgress | null | undefined
   filter: { query: string; setQuery: (q: string) => void; status: StatusFilter; setStatus: (s: StatusFilter) => void }
-  /** Items in inventories and chests; null when unknown. */
+  /** 소지품과 상자에 있는 아이템. 모르면 null. */
   owned?: ItemsOwned | null
-  /** Only bundles with a slot that held items can fill now. */
+  /** 가진 아이템으로 지금 채울 수 있는 칸이 있는 꾸러미만. */
   ownedOnly?: boolean
-  /** Extra filters under the search. */
+  /** 검색창 아래의 추가 필터. */
   toolbar?: ReactNode
 }
 
-/** Korean name of a bundle item: the game's translation for vanilla items, else the name the mod sent. */
+/** 꾸러미 아이템의 한국어 이름: 기본 아이템은 게임 번역, 나머지는 모드가 보낸 이름. */
 function itemName(catalog: Catalog, item: BundleItem) {
   if (item.id === '-1') return `${item.count.toLocaleString('ko-KR')}골드`
   return catalog.details.items[item.id] ?? catalog.details.bundleItems[item.id]?.nameKo ?? item.name ?? item.id
 }
 
-/** Items with a detail page link to it. */
+/** 상세 페이지가 있는 아이템은 그곳으로 연결한다. */
 function itemLink(base: string, catalog: Catalog, id: string) {
   if (catalog.details.fish[id]) return `${base}/fish/${id}`
   if (catalog.details.cooking[id]) return `${base}/cooking/${id}`
@@ -40,7 +40,7 @@ function itemLink(base: string, catalog: Catalog, id: string) {
   return null
 }
 
-/** Types: O object, BO big craftable, R ring (also an object); others only come from mods. */
+/** 종류: O 아이템, BO 큰 제작품, R 반지(이것도 아이템). 나머지는 모드에서만 나온다. */
 function rewardDetails(catalog: Catalog, { type, id }: NonNullable<Bundle['reward']>) {
   const isObject = type === 'O' || type === 'R'
   const known = catalog.details.bundleRewards[`${isObject ? 'O' : type} ${id}`]
@@ -117,7 +117,7 @@ function BundleCard({ base, catalog, bundle, owned, onImage }: {
   owned?: ItemsOwned | null
   onImage: () => void
 }) {
-  // A completed bundle can have more slots marked than it needed.
+  // 완료된 꾸러미에는 필요한 것보다 많은 칸이 채워진 것으로 표시될 수 있다.
   const donated = Math.min(bundle.donated, bundle.required)
   const fillable = (item: BundleItem) => !bundle.complete && canFillBundleSlot(owned, item)
   const fillableCount = bundle.items.filter(fillable).length
@@ -146,7 +146,7 @@ function BundleCard({ base, catalog, bundle, owned, onImage }: {
               <span className="item-check" aria-label={item.donated ? '기부함' : '아직'}>
                 {item.donated && <Check size={12} strokeWidth={3} />}
               </span>
-              {/* Negative ids are gold and categories ("any egg"), which have no image. */}
+              {/* 음수 id는 골드와 분류("아무 달걀")라서 이미지가 없다. */}
               {!item.id.startsWith('-') && <ListImage src={itemImage(item.id)} onLoad={onImage} />}
               <span className="bundle-item-name">{name}</span>
               {item.id !== '-1' && item.count > 1 && <span className="muted small">×{item.count}</span>}

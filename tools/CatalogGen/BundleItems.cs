@@ -8,21 +8,21 @@ using StardewValley.GameData.Machines;
 using StardewValley.GameData.WildTrees;
 
 /// <summary>
-/// How to obtain what community center bundles ask for (standard and remixed), other than fish, dishes and museum
-/// items: those have their own details.
+/// 마을회관 꾸러미(기본과 섞인 것)가 요구하는 것 중, 자체 상세 정보가 있는 물고기·요리·박물관 아이템을
+/// 뺀 나머지를 얻는 방법.
 /// </summary>
 static partial class Generators
 {
     private const int MaxMonsters = 6;
 
-    /// <summary>Bundle entries that take any item of a category.</summary>
+    /// <summary>분류에 속한 아무 아이템이나 받는 꾸러미 항목.</summary>
     private static readonly Dictionary<string, (string Name, string Description, string[] Items)> BundleCategories = new()
     {
         ["-5"] = ("아무 달걀", "어떤 달걀이든 넣을 수 있어요.", new[] { "176", "174", "180", "182", "442", "305" }),
         ["-6"] = ("아무 우유", "어떤 우유든 넣을 수 있어요.", new[] { "184", "186", "436", "438" }),
     };
 
-    /// <summary>Forage grown from each season's wild seeds; Data/Crops only names one of them.</summary>
+    /// <summary>계절마다 야생 씨앗에서 자라는 채집물. Data/Crops에는 그중 하나만 적혀 있다.</summary>
     private static readonly Dictionary<string, (string Season, string[] Items)> WildSeeds = new()
     {
         ["495"] = ("spring", new[] { "16", "18", "20", "22" }),
@@ -38,7 +38,7 @@ static partial class Generators
 
     private static readonly string[] BatCaveFruit = { "296", "396", "406", "410", "613", "634", "635", "636", "637", "638" };
 
-    /// <summary>Sources the game decides in code rather than data.</summary>
+    /// <summary>게임이 데이터가 아니라 코드로 정하는 획득처.</summary>
     private static readonly Dictionary<string, (string Label, string[]? Seasons)[]> BundleNotes = new()
     {
         ["388"] = new (string, string[]?)[] { ("나무 베기", null) },
@@ -80,7 +80,7 @@ static partial class Generators
         ["454"] = new (string, string[]?)[] { ("유물 '고대 씨앗'을 박물관에 기증하면 심을 수 있는 씨앗을 받음", null) },
     };
 
-    /// <summary>Object ids bundles can ask for, plus the categories above.</summary>
+    /// <summary>꾸러미가 요구할 수 있는 아이템 id와 위의 분류.</summary>
     public static List<string> BundleItemIds(Game game)
     {
         var ids = new SortedSet<string>(BundleCategories.Keys, StringComparer.Ordinal);
@@ -90,10 +90,10 @@ static partial class Generators
             for (var i = 0; i + 2 < parts.Length; i += 3) ids.Add(parts[i]);
         }
 
-        // Remixed bundles name their items: "2 GQ Parsnip", or "[1 Egg|1 Milk]" for a random one.
+        // 섞인 꾸러미는 아이템을 이름으로 적는다: "2 GQ Parsnip", 무작위면 "[1 Egg|1 Milk]".
         var byName = new Dictionary<string, string>();
         foreach (var (id, data) in game.Objects)
-            if (data.Category != -999) byName.TryAdd(data.Name, id); // -999: litter, e.g. stones named like the item
+            if (data.Category != -999) byName.TryAdd(data.Name, id); // -999: 잡동사니. 예: 아이템과 이름이 같은 돌
         foreach (var area in game.Load<List<RandomBundleData>>("Data/RandomBundles"))
             foreach (var bundle in (area.BundleSets ?? new()).SelectMany(s => s.Bundles).Concat(area.Bundles ?? new()))
                 foreach (var entry in bundle.Items.Split(',', '|'))
@@ -105,7 +105,7 @@ static partial class Generators
                     else if (name == "Battery") ids.Add("787");
                     else Console.WriteLine($"Unknown bundle item: {entry}");
                 }
-        ids.Remove("-1"); // gold
+        ids.Remove("-1"); // 골드
         return ids.ToList();
     }
 
@@ -135,7 +135,7 @@ static partial class Generators
             foreach (var id in items)
                 Add(id, "crop", $"{game.ObjectName(seedId)} 심기", new[] { season });
 
-        // Where each forage spawns, with every season it does there.
+        // 채집물이 나오는 곳과, 그곳에서 나오는 모든 계절.
         var forage = new Dictionary<(string Id, string Place), HashSet<string>>();
         foreach (var (locationId, location) in game.Locations)
             foreach (var spawn in location.Forage ?? new())
@@ -167,7 +167,7 @@ static partial class Generators
         foreach (var animal in game.Load<Dictionary<string, FarmAnimalData>>("Data/FarmAnimals").Values)
         {
             var name = game.Text(animal.ShopDisplayName ?? animal.DisplayName);
-            // Pigs do not go out to dig in winter.
+            // 겨울에는 돼지가 땅을 파러 나가지 않는다.
             var seasons = animal.HarvestType == FarmAnimalHarvestType.DigUp ? new[] { "spring", "summer", "fall" } : null;
             foreach (var produce in animal.ProduceItemIds ?? new()) Add(produce.ItemId, "animal", name, seasons);
             foreach (var produce in animal.DeluxeProduceItemIds ?? new()) Add(produce.ItemId, "animal", $"{name} (친해지면)", seasons);
@@ -175,7 +175,7 @@ static partial class Generators
 
         foreach (var (machineId, machine) in game.Load<Dictionary<string, MachineData>>("Data/Machines"))
         {
-            // Inputs per output and time, so that "milk" and "large milk" share a line.
+            // 결과물과 시간별로 재료를 묶어서 "우유"와 "큰 우유"를 한 줄로 만든다.
             var made = new Dictionary<(string Id, string Time), List<string>>();
             foreach (var rule in machine.OutputRules ?? new())
                 foreach (var output in rule.OutputItem ?? new())
@@ -213,7 +213,7 @@ static partial class Generators
         {
             var fields = raw.Split('/');
             var name = game.MonsterName(monster);
-            if (name.All(char.IsAscii)) continue; // untranslated variants repeat a translated monster
+            if (name.All(char.IsAscii)) continue; // 번역되지 않은 변종은 번역된 몬스터와 겹친다
             foreach (var drop in fields[6].Split(' ', StringSplitOptions.RemoveEmptyEntries).Chunk(2).Where(d => d.Length == 2))
                 drops.Add((drop[0], name, double.Parse(drop[1], CultureInfo.InvariantCulture)));
         }
@@ -221,12 +221,12 @@ static partial class Generators
             foreach (var drop in byItem.OrderByDescending(d => d.Chance).DistinctBy(d => d.Monster).Take(MaxMonsters))
                 Add(byItem.Key, "monster", drop.Monster, null, drop.Chance);
 
-        // Festival stalls last: they open only for a day or two.
+        // 축제 노점은 하루 이틀만 열리므로 맨 뒤에 둔다.
         var offers = ShopOffers(game).ToDictionary(o => o.Key, o => o.Value.OrderBy(x => (string)x["shop"]! == "축제 상점").ToList());
         foreach (var id in ids)
             foreach (var offer in offers.GetValueOrDefault(id) ?? new())
                 Add(id, "shop", OfferLabel(offer));
-        // Seeds and saplings to buy, for what is grown.
+        // 길러서 얻는 것을 위해 살 수 있는 씨앗과 묘목.
         foreach (var (seedId, harvestIds) in game.Crops.Where(c => !WildSeeds.ContainsKey(c.Key)).Select(c => (c.Key, new[] { c.Value.HarvestItemId }))
             .Concat(game.Load<Dictionary<string, FruitTreeData>>("Data/FruitTrees").Select(t => (t.Key, t.Value.Fruit.Select(f => f.ItemId).ToArray()))))
             foreach (var offer in offers.GetValueOrDefault(seedId) ?? new())
@@ -249,7 +249,7 @@ static partial class Generators
             var entry = Base(game, id);
             entry["name"] = game.Objects[id].Name;
             if (game.Objects[id].Price > 0) entry["price"] = game.Objects[id].Price;
-            // The seasons it is grown or found in; left out when some way to get it works all year.
+            // 자라거나 찾을 수 있는 계절. 일 년 내내 되는 방법이 하나라도 있으면 뺀다.
             var main = sources[id].Where(s => (string)s["kind"]! is "crop" or "forage" or "tree" or "artifactSpot" or "animal"
                 || s.ContainsKey("seasons")).ToList();
             var yearRound = main.Any(s => !s.ContainsKey("seasons") && !((string)s["label"]!).StartsWith("진저 섬"));
@@ -272,7 +272,7 @@ static partial class Generators
         return $"{offer["shop"]} ({cost}{(offer.ContainsKey("fromYear") ? ", 2년차부터" : "")})";
     }
 
-    /// <summary>Time a machine takes; a full day passes 1,600 minutes.</summary>
+    /// <summary>기계가 걸리는 시간. 온전한 하루는 1,600분이다.</summary>
     private static string Duration(int minutes) =>
         minutes < 60 ? $"{minutes}분" : minutes < 1440 ? $"{minutes / 60}시간" + (minutes % 60 > 0 ? $" {minutes % 60}분" : "") : $"약 {Math.Ceiling(minutes / 1600.0)}일";
 

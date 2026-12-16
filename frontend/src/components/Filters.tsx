@@ -18,12 +18,12 @@ interface Props {
 }
 
 export default function Filters({ query, onQuery, status, onStatus, placeholder }: Props) {
-  // The query lives in the URL, which updates a moment after each keystroke. Bound to it directly, the input
-  // was reset mid-composition and Korean (IME) input doubled letters, so the input keeps its own text and
-  // takes the URL's when it mounts (e.g. coming back to a list).
+  // 검색어는 URL에 있고, URL은 키를 누른 조금 뒤에 바뀐다. 입력칸을 URL에 바로 묶으면 조합 중에 값이 되돌아가
+  // 한글(IME) 글자가 겹쳐 입력됐다. 그래서 입력칸은 자기 글자를 따로 갖고, 처음 나타날 때만
+  // URL의 값을 가져온다(예: 목록으로 돌아올 때).
   const [text, setText] = useState(query)
-  // A search cleared from outside (the section's menu link drops ?q=). Typing never lands here: the URL only
-  // turns empty after the input already is.
+  // 검색어가 바깥에서 지워진 경우(메뉴의 섹션 링크가 ?q=를 뺀다). 입력 중에는 여기로 오지 않는다.
+  // 입력칸이 먼저 빈 뒤에야 URL이 비기 때문이다.
   const [seen, setSeen] = useState(query)
   if (query !== seen) {
     setSeen(query)

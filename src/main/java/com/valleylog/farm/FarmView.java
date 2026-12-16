@@ -8,10 +8,10 @@ import com.valleylog.farm.FarmSnapshot.InstalledMod;
 import com.valleylog.progress.SaveProgress;
 
 /**
- * @param progress     null until the first snapshot arrives
- * @param smapiVersion null unless the data came from the mod
- * @param mods         the host's installed mods; null when unknown
- * @param installId    mod download that sent the latest data; null for save imports
+ * @param progress     첫 스냅샷이 올 때까지 null
+ * @param smapiVersion 모드가 보낸 데이터가 아니면 null
+ * @param mods         호스트에 설치된 모드. 모르면 null
+ * @param installId    마지막 데이터를 보낸 모드 다운로드. 세이브를 가져왔으면 null
  */
 public record FarmView(
         UUID id,

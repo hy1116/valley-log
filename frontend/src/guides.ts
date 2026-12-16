@@ -1,4 +1,4 @@
-/** The nickname last used for a comment or a guide, so the forms start with it. */
+/** 댓글이나 공략에 마지막으로 쓴 닉네임. 다음에 입력칸을 미리 채운다. */
 export const AUTHOR_KEY = 'valleylog.commentAuthor'
 
 const TOKENS_KEY = 'valleylog.guideTokens'
@@ -21,7 +21,7 @@ export function categoryLabel(id: string) {
 export const MAX_TITLE = 100
 export const MAX_GUIDE_BODY = 20000
 
-/** Edit tokens of guides written in this browser, by guide id. */
+/** 이 브라우저에서 쓴 공략의 수정 토큰, 공략 id별. */
 export function loadGuideTokens(): Record<string, string> {
   try {
     return JSON.parse(localStorage.getItem(TOKENS_KEY) ?? '{}') as Record<string, string>

@@ -5,17 +5,17 @@ import { SEASONS } from './format'
 import { canFillBundleSlot, fillable, ownedCount } from './owned'
 import { catchableNow, conditionsOf, upcomingBirthdays } from './today'
 
-/** Something worth doing today, in one line. */
+/** 오늘 하면 좋은 일 한 줄. */
 export interface Mission {
   id: string
   text: string
-  /** Why, or how. */
+  /** 이유나 방법. */
   detail?: string
-  /** Page under the farm. */
+  /** 농장 아래의 페이지. */
   path: string
 }
 
-/** Festivals by season and day; `end` is the last hour one can enter. */
+/** 계절과 날짜별 축제. `end`는 들어갈 수 있는 마지막 시각이다. */
 const FESTIVALS: { season: SeasonId; from: number; to: number; name: string; place: string; end: number }[] = [
   { season: 'spring', from: 13, to: 13, name: '달걀 축제', place: '마을, 오전 9시~오후 2시', end: 1400 },
   { season: 'spring', from: 15, to: 17, name: '사막 축제', place: '칼리코 사막, 오전 10시부터 (버스 필요)', end: 2600 },
@@ -32,25 +32,25 @@ const FESTIVALS: { season: SeasonId; from: number; to: number; name: string; pla
 ]
 const FAIR_DAY = 16
 
-/** Days before the end of a season when its fish become urgent. */
+/** 계절이 끝나기 며칠 전부터 그 계절 물고기를 급한 것으로 볼지. */
 const LAST_DAYS = 7
-/** Points short of the next heart that a gift or two makes up for. */
+/** 선물 한두 번으로 채울 수 있는, 다음 하트까지 모자란 점수. */
 const NEARLY_A_HEART = 80
 const POINTS_PER_HEART = 250
 
-/** A monster goal counts as close from this share of its kills on. */
+/** 처치 수가 이 비율을 넘으면 몬스터 목표가 얼마 남지 않은 것으로 본다. */
 const NEARLY_SLAIN = 0.8
-/** The mines open on this day of the first spring. */
+/** 첫 봄의 이날 광산이 열린다. */
 const MINES_OPEN_DAY = 5
-/** When Clint stops opening geodes. */
+/** 클린트가 지오드를 열어 주는 마지막 시각. */
 const BLACKSMITH_CLOSES = 1600
 
-/** What Clint cracks open: geodes, the frozen, magma and omni ones, and artifact troves. */
+/** 클린트가 깨 주는 것: 지오드, 얼어붙은·마그마·만능 지오드와 유물 보관함. */
 const GEODES = ['535', '536', '537', '749', '275']
 
 const COAL = '382'
 const ORE_PER_BAR = 5
-/** Ore → bar, with the bar's base price to tell which is worth smelting first. Each bar also takes one coal. */
+/** 광석 → 주괴. 무엇을 먼저 녹일지 정하려고 주괴의 기본 가격을 함께 둔다. 주괴마다 석탄도 1개 든다. */
 const SMELTING = [
   { ore: '378', bar: '334', price: 60 },
   { ore: '380', bar: '335', price: 120 },
@@ -59,18 +59,18 @@ const SMELTING = [
   { ore: '909', bar: '910', price: 3000 },
 ]
 
-/** How hard a mine find is, by its note: lying around or in gem nodes, then monster drops, then the rare ones. */
+/** 광산에서 얻기 어려운 정도를 설명으로 가린다. 바닥이나 보석 노드, 몬스터 드롭, 희귀한 것 순이다. */
 function mineFindRank(note: string) {
   return note.includes('희귀') ? 2 : note.includes('몬스터') ? 1 : 0
 }
 
-/** It does not rain in winter, so rain-only fish do not bite then. */
+/** 겨울에는 비가 오지 않으니 비 올 때만 잡히는 물고기는 잡을 수 없다. */
 function bitingSeasons(d: FishDetails): string[] {
   const seasons = d.seasons && d.seasons.length > 0 ? d.seasons : SEASON_ORDER
   return d.weather === 'rainy' ? seasons.filter((s) => s !== 'winter') : seasons
 }
 
-/** What is worth doing today, most pressing first. */
+/** 오늘 하면 좋은 일, 급한 순서. */
 export function missions(catalog: Catalog, progress: SaveProgress, farmer: FarmerProgress): Mission[] {
   const list: Mission[] = []
   const { date, itemsOwned: owned } = progress
@@ -143,7 +143,7 @@ export function missions(catalog: Catalog, progress: SaveProgress, farmer: Farme
   }
 
   const donated = new Set(progress.museum.completedIds)
-  // Neither donated nor waiting in a chest.
+  // 기증하지도 않았고 상자에 두지도 않은 것.
   const unfound = catalog.museum.filter((m) => !donated.has(m.id) && ownedCount(owned, m.id) === 0)
   const geode = GEODES
     .filter((id) => ownedCount(owned, id) > 0)

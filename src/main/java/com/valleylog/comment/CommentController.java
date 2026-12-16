@@ -25,9 +25,9 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 /**
- * Comments on catalog entries ({@code itemType} is "fish", "museum", "cooking", "villagers", "shipping", "crafting" or "bundleItems") and on
- * guides ("guides", by guide id), shared by all farms.
- * Anyone can post; a comment can be deleted only with the token returned when it was posted.
+ * 모든 농장이 함께 보는 댓글. 카탈로그 항목({@code itemType}은 "fish", "museum", "cooking", "villagers", "shipping", "crafting",
+ * "bundleItems")과 공략("guides", 공략 id별)에 달린다.
+ * 누구나 쓸 수 있고, 쓸 때 돌려준 토큰이 있어야만 지울 수 있다.
  */
 @RestController
 @RequestMapping("/api/comments")

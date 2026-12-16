@@ -4,42 +4,42 @@ import { SEASONS, formatGameDate } from '../format'
 import { compactNumber, dateOf } from '../growth'
 
 export interface ChartPoint {
-  /** Day, as the server counts them. */
+  /** 서버가 세는 방식의 일수. */
   x: number
   y: number
-  /** Bars: days the value covers, when the following days have no record. */
+  /** 막대: 다음 날들의 기록이 없을 때 이 값이 포함하는 일수. */
   days?: number
 }
 
 interface Props {
   kind: 'line' | 'bar'
   points: ChartPoint[]
-  /** Days shown, both included. */
+  /** 보여 주는 날짜 범위. 양 끝을 포함한다. */
   from: number
   to: number
-  /** What the chart shows, for screen readers. */
+  /** 화면 낭독기에 알려 주는 차트 설명. */
   label: string
-  /** The value in the tooltip. */
+  /** 툴팁에 넣는 값. */
   format: (point: ChartPoint) => string
-  /** The tooltip's content instead of the value; null for no tooltip. */
+  /** 값 대신 툴팁에 넣는 내용. null이면 툴팁이 없다. */
   tooltip?: ((point: ChartPoint) => ReactNode) | null
-  /** The day pointed at, when charts above each other share it. */
+  /** 위아래로 놓인 차트들이 함께 가리키는 날짜. */
   shared?: { day: number | null; onChange: (day: number | null) => void }
-  /** Top of the scale; rounded up from the data when left out. */
+  /** 눈금의 최댓값. 없으면 데이터에서 올림한다. */
   max?: number
   height?: number
 }
 
 const MARGIN = { top: 20, right: 10, bottom: 8, left: 48 }
 
-/** Rounds up to 1, 2, 4, 5 or 10 times a power of ten, at least 2 so the middle tick is whole. */
+/** 10의 거듭제곱의 1, 2, 4, 5, 10배로 올림한다. 가운데 눈금이 정수가 되도록 최소 2로 한다. */
 function niceMax(value: number) {
   if (value <= 2) return 2
   const power = 10 ** Math.floor(Math.log10(value))
   return [1, 2, 4, 6, 8, 10].map((step) => step * power).find((step) => step >= value) ?? value
 }
 
-/** A line or columns over in-game days, with the seasons behind them. */
+/** 게임 속 날짜에 따른 선이나 막대. 뒤에 계절을 깔아 준다. */
 export default function TimeChart({ kind, points: all, from, to, label, format, tooltip = format, shared, max, height = 200 }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(0)
@@ -126,7 +126,7 @@ export default function TimeChart({ kind, points: all, from, to, label, format, 
           {kind === 'bar' && points.map((p, i) => {
             const [a, b] = spanOf(p)
             const average = lastDay(p) > p.x
-            // A value for several days is as wide as they are; a single day stays slim.
+            // 여러 날의 값은 그만큼 넓게 그리고, 하루짜리는 가늘게 그린다.
             const w = Math.max(1, average ? b - a - 2 : Math.min(24, b - a > 5 ? b - a - 2 : (b - a) * 0.8))
             const h = y(0) - y(p.y)
             const r = Math.min(4, w / 2, h)

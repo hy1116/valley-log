@@ -47,10 +47,10 @@ const SIDEBAR_KEY = 'valleylog.sidebarCollapsed'
 
 const FISH_TAGS: Record<string, string> = { CRAB_POT: '통발', LEGENDARY: '전설' }
 const FLASH_MS = 4000
-/** What the picture of the farm shows, in this order. */
+/** 농장 그림에 보여 주는 항목, 이 순서대로. */
 const CARD_SECTIONS: Section[] = ['fish', 'cooking', 'crafting', 'shipping', 'museum', 'bundles', 'friends', 'monsters']
 
-/** Ids that became completed between two progress states, briefly highlighted on live updates. */
+/** 두 진행 상태 사이에 새로 완료된 id. 실시간 갱신 때 잠깐 강조한다. */
 function newlyDone(previous: SaveProgress | null, next: SaveProgress, farmerIndex: number): Set<string> {
   if (!previous) return new Set()
   const ids = (p: SaveProgress) => [
@@ -68,7 +68,7 @@ function newlyDone(previous: SaveProgress | null, next: SaveProgress, farmerInde
 export default function FarmPage() {
   const { farmId = '', section = 'overview', itemId } = useParams()
   const current = (SECTIONS.some((s) => s.id === section) ? section : 'overview') as Section
-  // Remount per farm so the live connection, selection and highlights start fresh.
+  // 실시간 연결, 선택, 강조가 새로 시작되도록 농장마다 다시 마운트한다.
   return <FarmDashboard key={farmId} farmId={farmId} section={current} itemId={itemId} />
 }
 
@@ -85,7 +85,7 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
   const previous = useRef<SaveProgress | null>(null)
   const latestMod = useLatestModVersion()
   const [menuOpen, setMenuOpen] = useState(false)
-  // Wide screens: the sidebar can shrink to its icons. Remembered in this browser.
+  // 넓은 화면: 사이드바를 아이콘만 남기고 접을 수 있다. 이 브라우저에 기억한다.
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem(SIDEBAR_KEY) === '1')
   const toggleCollapsed = () => setCollapsed((c) => {
     localStorage.setItem(SIDEBAR_KEY, c ? '0' : '1')
@@ -155,7 +155,7 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
   const installedMod = installedVersion(farm?.mods)
   const base = `/farms/${farmId}`
   const newFarm = getNewFarm(farmId)
-  // An imported save shows progress before the mod is installed, so a new farm keeps its steps until the mod connects.
+  // 세이브를 가져오면 모드를 설치하기 전에도 진행도가 보이므로, 새 농장은 모드가 연결될 때까지 안내를 계속 보여 준다.
   const waiting = farm != null && (!progress || (newFarm != null && !farm.smapiVersion && section === 'overview'))
 
   return (
@@ -167,7 +167,7 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
             aria-label={collapsed ? '사이드바 펼치기' : '사이드바 접기'} title={collapsed ? '사이드바 펼치기' : '사이드바 접기'}>
             {collapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
           </button>
-          {/* Phones: the current section and a menu button instead of the sidebar. */}
+          {/* 휴대폰: 사이드바 대신 지금 섹션과 메뉴 버튼. */}
           <span className="mobile-section">{SECTIONS.find((s) => s.id === section)?.label}{SECTIONS.find((s) => s.id === section)?.beta && <span className="beta-tag">beta</span>}</span>
           <button type="button" className="btn icon menu-toggle" aria-expanded={menuOpen} aria-controls="side-menu"
             aria-label={menuOpen ? '메뉴 닫기' : '메뉴 열기'} onClick={() => setMenuOpen((open) => !open)}>
@@ -197,7 +197,7 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
             <Link to="/notices" state={{ from: pathname }} className="nav-item side-notices" title={collapsed ? '공지' : undefined}>
               <Megaphone size={16} /><span>공지</span>
             </Link>
-            {/* Before the game is connected it is easily mistaken for installing the mod. */}
+            {/* 게임이 연결되기 전에는 모드 설치로 착각하기 쉽다. */}
             {progress && !isInstalledApp() && (
               <Link to="/app" state={{ from: pathname }} className="nav-item side-notices" title={collapsed ? '앱으로 설치' : undefined}>
                 <Smartphone size={16} /><span>앱으로 설치</span>
@@ -227,7 +227,7 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
             )}
           </div>
           <div className="header-actions">
-            {/* The link leads to the overview, so it is offered there only. */}
+            {/* 링크가 개요로 이어지므로 개요에서만 보여 준다. */}
             {farm && section === 'overview' && <ShareButton farmId={farm.id} farmName={farmName} />}
             {progress && farmer && section === 'overview' && (
               <FarmCardButton data={{
@@ -377,7 +377,7 @@ function Overview({ farmId, base, catalog, progress, farmer }: OverviewProps) {
   )
 }
 
-/** What to do today: fish that bite now, and birthdays coming up. */
+/** 오늘 할 일: 지금 잡히는 물고기와 다가오는 생일. */
 function TodayPanel({ base, catalog, progress, farmer }: { base: string; catalog: Catalog; progress: SaveProgress; farmer: FarmerProgress }) {
   const conditions = conditionsOf(progress)
   const caught = new Set(farmer.fish.completedIds)
@@ -385,7 +385,7 @@ function TodayPanel({ base, catalog, progress, farmer }: { base: string; catalog
     && catchableNow(catalog.details.fish[f.id], conditions)).length
   const birthdays = upcomingBirthdays(catalog, progress.date)
   const ready = progress.itemsOwned ? fillable(catalog, progress, farmer, progress.itemsOwned) : null
-  // Only what has something to fill.
+  // 채울 것이 있는 항목만.
   const readyRows = ready
     ? [
         { label: '박물관 기증', path: '/museum?owned=1&status=missing', count: ready.museum.length, unit: '개' },
@@ -444,13 +444,13 @@ function TodayPanel({ base, catalog, progress, farmer }: { base: string; catalog
   )
 }
 
-/** Building types Robin built at some point, of all he builds. */
+/** 로빈이 짓는 모든 건물 종류 중, 한 번이라도 지은 종류. */
 function reachedCount(catalog: Catalog, progress: SaveProgress): [number, number] {
   const statuses = progress.buildings ? buildingStatuses(catalog, progress.buildings) : []
   return [statuses.filter((s) => s.reached).length, statuses.length]
 }
 
-/** Next harvest and what the planted crops should bring in this season. */
+/** 다음 수확과, 심은 작물이 이번 계절에 벌어 줄 돈. */
 function CropsSummary({ base, catalog, progress, farmer }: { base: string; catalog: Catalog; progress: SaveProgress; farmer: FarmerProgress }) {
   const settings = defaultSettings(progress, farmer)
   const rows = (progress.crops ?? []).map((c) => forecast(c, catalog, progress, settings))
@@ -532,7 +532,7 @@ function SectionHeader({ title, done, total, unit = '완료', children }: { titl
   )
 }
 
-/** Search and status filter, kept in the URL so they survive opening a detail page and coming back. */
+/** 검색어와 상태 필터. 상세 페이지를 열었다 돌아와도 남도록 URL에 둔다. */
 function useFilter() {
   const [params, setParams] = useSearchParams()
   const query = params.get('q') ?? ''
@@ -553,7 +553,7 @@ function useFilter() {
   }
 }
 
-/** An on/off filter kept in the URL (e.g. ?owned=1), like the search. */
+/** 검색어처럼 URL에 두는 켜고 끄는 필터(예: ?owned=1). */
 function useToggleParam(name: string): [boolean, () => void] {
   const [params, setParams] = useSearchParams()
   const on = params.get(name) === '1'
@@ -566,7 +566,7 @@ function useToggleParam(name: string): [boolean, () => void] {
   return [on, toggle]
 }
 
-/** "Only what I hold" filter for collections that items in inventories and chests can fill. */
+/** 소지품과 상자의 아이템으로 채울 수 있는 도감의 "가지고 있는 것만" 필터. */
 function OwnedToggle({ on, onToggle, count }: { on: boolean; onToggle: () => void; count: number }) {
   return (
     <div className="now-filter">
@@ -578,7 +578,7 @@ function OwnedToggle({ on, onToggle, count }: { on: boolean; onToggle: () => voi
   )
 }
 
-/** "Only what I can make" filter for recipes, counting what inventories and chests have the ingredients for. */
+/** 소지품과 상자에 재료가 있는 레시피를 세는 "만들 수 있는 것만" 필터. */
 function CraftableToggle({ icon: Icon, label, on, onToggle, craftable, made }: {
   icon: LucideIcon
   label: string
@@ -599,7 +599,7 @@ function CraftableToggle({ icon: Icon, label, on, onToggle, craftable, made }: {
   )
 }
 
-/** Catalog entries as grid items: Korean name, with the English one kept for search. */
+/** 카탈로그 항목을 격자 아이템으로 만든 것. 한국어 이름을 쓰고 영어 이름은 검색용으로 둔다. */
 interface NamedItem extends Item {
   englishName: string
 }
@@ -659,7 +659,7 @@ function CookingSection({ base, catalog, farmer, owned, flash, noKitchen }: Coll
   const cooked = new Set(farmer.cooking.cooked.completedIds)
   const known = new Set(farmer.cooking.knownIds)
   const learnedOnly = farmer.cooking.knownIds.filter((id) => !cooked.has(id)).length
-  // Learned, with every ingredient in inventories, chests and fridges.
+  // 배웠고, 모든 재료가 소지품·상자·냉장고에 있다.
   const craftable = new Set(catalog.cooking.map((r) => r.id)
     .filter((id) => known.has(id) && (craftableTimes(catalog, owned, catalog.details.cooking[id]?.ingredients) ?? 0) > 0))
   const items = useMemo<NamedItem[]>(
@@ -698,7 +698,7 @@ function MuseumSection({ base, catalog, progress, flash }: { base: string; catal
   const [ownedOnly, toggleOwned] = useToggleParam('owned')
   const done = new Set(progress.museum.completedIds)
   const owned = progress.itemsOwned
-  // Held but not donated yet: shown with a "보유 중" tag.
+  // 가지고 있지만 아직 기증하지 않은 것. "보유 중" 태그를 붙인다.
   const held = new Set(owned ? catalog.museum.map((m) => m.id).filter((id) => !done.has(id) && ownedCount(owned, id) > 0) : [])
   const groups = useMemo(() => {
     const named = (kind: 'ARTIFACT' | 'MINERAL'): NamedItem[] => catalog.museum
@@ -746,7 +746,7 @@ function FriendsSection({ base, catalog, farmer, flash }: { base: string; catalo
   const f = useFilter()
   const [params, setParams] = useSearchParams()
   const sort: FriendSort = params.get('sort') === 'name' ? 'name' : 'hearts'
-  // Kept in the URL like the search, so it survives a visit to a villager's page.
+  // 주민 페이지에 다녀와도 남도록 검색어처럼 URL에 둔다.
   const setSort = (value: FriendSort) => setParams((current) => {
     const next = new URLSearchParams(current)
     if (value === 'hearts') next.delete('sort')
@@ -788,7 +788,7 @@ function FriendsSection({ base, catalog, farmer, flash }: { base: string; catalo
   )
 }
 
-/** Shown for data the farm's mod version does not send yet. */
+/** 농장의 모드 버전이 아직 보내지 않는 데이터 자리에 보여 준다. */
 function NeedsModUpdate({ icon: Icon, title }: { icon: LucideIcon; title: string }) {
   return (
     <div className="card empty-state">
@@ -813,7 +813,7 @@ function CraftingSection({ base, catalog, farmer, owned, flash }: CollectionSect
   const crafted = new Set(farmer.crafting.crafted.completedIds)
   const known = new Set(farmer.crafting.knownIds)
   const learnedOnly = farmer.crafting.knownIds.filter((id) => !crafted.has(id)).length
-  // Learned, with every ingredient in inventories and chests.
+  // 배웠고, 모든 재료가 소지품과 상자에 있다.
   const craftable = new Set(catalog.crafting.map((r) => r.id)
     .filter((id) => known.has(id) && (craftableTimes(catalog, owned, catalog.details.crafting[id]?.ingredients) ?? 0) > 0))
   return (

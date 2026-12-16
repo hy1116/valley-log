@@ -1,10 +1,10 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-// In development the Spring Boot server runs on 18080; proxy API and WebSocket calls to it.
+// 개발할 때 Spring Boot 서버는 18080에서 돈다. API와 WebSocket 호출을 그쪽으로 넘긴다.
 export default defineConfig({
   plugins: [react()],
-  // The operator's site (admin.html) is a page of its own, served only on its own host.
+  // 운영자 사이트(admin.html)는 별도 페이지이고, 전용 호스트에서만 내보낸다.
   build: { rollupOptions: { input: ['index.html', 'admin.html'] } },
   server: {
     proxy: {

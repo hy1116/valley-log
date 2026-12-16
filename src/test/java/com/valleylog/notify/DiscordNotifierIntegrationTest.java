@@ -86,13 +86,13 @@ class DiscordNotifierIntegrationTest {
     void tellsOnceWhenTheGameFirstSyncs() throws Exception {
         Path webhook = dir.resolve(DiscordNotifier.WEBHOOK_FILE);
         JsonNode quiet = createFarm();
-        sync(quiet, "600"); // not set up yet: nothing happens
+        sync(quiet, "600"); // 아직 설정하지 않음: 아무 일도 일어나지 않는다
         Files.writeString(webhook, "not an address\n");
-        sync(createFarm(), "600"); // a broken one does not fail the sync
+        sync(createFarm(), "600"); // 주소가 고장 나도 동기화는 실패하지 않는다
 
         Files.writeString(webhook, "http://localhost:" + DISCORD.getAddress().getPort() + "/hook\n");
         JsonNode farm = createFarm();
-        sync(farm, "null"); // like an uploaded save
+        sync(farm, "null"); // 업로드한 세이브처럼
         sync(farm, "600");
         sync(farm, "700");
         sync(quiet, "700");

@@ -3,18 +3,18 @@ import { ownedCount, type ItemsOwned } from './owned'
 
 export interface BuildingStatus {
   building: FarmBuilding
-  /** Standing buildings of exactly this type. */
+  /** 정확히 이 종류로 서 있는 건물. */
   owned: number
-  /** Built at some point: this type, or one that upgrades it, stands. */
+  /** 지은 적이 있다: 이 종류나 이 종류에서 업그레이드된 건물이 서 있다. */
   reached: boolean
-  /** Days until one being built or upgraded into this type is done. */
+  /** 이 종류로 짓거나 업그레이드하는 중인 건물이 완성될 때까지의 일수. */
   inProgress: number | null
 }
 
-/** Every building type Robin builds, with what the farm has of it. */
+/** 로빈이 짓는 모든 건물 종류와, 그중 농장에 있는 것. */
 export function buildingStatuses(catalog: Catalog, data: BuildingsData): BuildingStatus[] {
   const byId = new Map(catalog.buildings.map((b) => [b.id, b]))
-  /** This type and every type it was upgraded from. */
+  /** 이 종류와 여기까지 업그레이드해 온 모든 종류. */
   const lineage = (type: string): string[] => {
     const types: string[] = []
     for (let t: string | null | undefined = type; t && !types.includes(t); t = byId.get(t)?.upgradeFrom) types.push(t)
@@ -43,13 +43,13 @@ export interface Cost {
   materials: { id: string; count: number }[]
 }
 
-/** What is still missing to pay for something, with what inventories and chests hold. */
+/** 소지품과 상자에 있는 것으로 비용을 낼 때 아직 모자란 것. */
 export interface Shortfall {
   gold: number
   materials: { id: string; count: number }[]
 }
 
-/** Null when everything is there. */
+/** 모두 있으면 null. */
 export function shortfall(cost: Cost, money: number, owned: ItemsOwned): Shortfall | null {
   const gold = Math.max(0, cost.price - money)
   const materials = cost.materials
@@ -58,7 +58,7 @@ export function shortfall(cost: Cost, money: number, owned: ItemsOwned): Shortfa
   return gold > 0 || materials.length > 0 ? { gold, materials } : null
 }
 
-/** Robin takes one job at a time. Her town projects under way are not reported. */
+/** 로빈은 한 번에 한 가지 일만 맡는다. 진행 중인 마을 공사는 알 수 없다. */
 export function robinIsBusy(data: BuildingsData) {
   return data.houseUpgradeDaysLeft != null
     || data.farm.some((b) => b.constructionDaysLeft != null || b.upgradeDaysLeft != null)

@@ -29,14 +29,14 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 /**
- * Counts API requests by hour and route, for the operator. Counts are kept in memory and added to the database every
- * minute, so requests do not wait for it. The operator's own requests are left out.
+ * 운영자에게 보여 주려고 API 요청을 시간과 경로별로 센다. 요청이 기다리지 않도록 메모리에서 세고
+ * 1분마다 데이터베이스에 더한다. 운영자 자신의 요청은 뺀다.
  */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE + 5)
 public class ApiTraffic extends OncePerRequestFilter {
 
-    /** Requests to no known API: their addresses are made up by whoever sends them, so they count together. */
+    /** 알려진 API가 아닌 요청. 보내는 사람이 주소를 지어낼 수 있어서 하나로 묶어 센다. */
     static final String UNKNOWN = "(unknown)";
     static final Duration KEPT = Duration.ofDays(90);
     private static final Set<String> METHODS = Set.of("GET", "HEAD", "POST", "PUT", "DELETE", "OPTIONS", "PATCH");
@@ -88,7 +88,7 @@ public class ApiTraffic extends OncePerRequestFilter {
                 new Counts(1, status >= 400 && status < 500 ? 1 : 0, status >= 500 ? 1 : 0, micros, micros), Counts::plus);
     }
 
-    /** Adds what was counted since the last time to the database. What cannot be written is tried again later. */
+    /** 지난번 이후에 센 것을 데이터베이스에 더한다. 쓰지 못한 것은 나중에 다시 시도한다. */
     @Scheduled(initialDelay = 1, fixedDelay = 1, timeUnit = TimeUnit.MINUTES)
     @PreDestroy
     public synchronized void flush() {

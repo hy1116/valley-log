@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace ValleyLog.Sync
 {
-    // Wire format of PUT /api/ingest/snapshot (com.valleylog.farm.FarmSnapshot on the server).
+    // PUT /api/ingest/snapshot의 전송 형식(서버의 com.valleylog.farm.FarmSnapshot).
 
     public sealed record FarmSnapshot(
         DateTimeOffset? CapturedAt,
@@ -23,12 +23,12 @@ namespace ValleyLog.Sync
         IReadOnlyList<PlantedCrop>? Crops = null,
         BuildingsData? Buildings = null);
 
-    /// <summary>Robin's work: the farm's buildings, the host's farmhouse and the town upgrades.</summary>
-    /// <param name="HouseUpgradeLevel">The host's farmhouse: 0 to 3 (kitchen, nursery, cellar).</param>
-    /// <param name="HouseUpgradeDaysLeft">Days until the farmhouse upgrade being built is done; null when none.</param>
-    /// <param name="Farm">Every building on the farm.</param>
-    /// <param name="PamHouse">Pam's house was built.</param>
-    /// <param name="Shortcuts">The town shortcuts were built.</param>
+    /// <summary>로빈이 하는 일: 농장 건물, 호스트의 농가, 마을 업그레이드.</summary>
+    /// <param name="HouseUpgradeLevel">호스트의 농가: 0~3(부엌, 아기방, 지하실).</param>
+    /// <param name="HouseUpgradeDaysLeft">진행 중인 농가 업그레이드가 끝나기까지의 일수. 없으면 null.</param>
+    /// <param name="Farm">농장의 모든 건물.</param>
+    /// <param name="PamHouse">팸의 집을 지었다.</param>
+    /// <param name="Shortcuts">마을 지름길을 만들었다.</param>
     public sealed record BuildingsData(
         int HouseUpgradeLevel,
         int? HouseUpgradeDaysLeft,
@@ -36,25 +36,25 @@ namespace ValleyLog.Sync
         bool PamHouse,
         bool Shortcuts);
 
-    /// <param name="Type">Building type as saves name it, e.g. "Big Coop"; while it is being built, what it will be.</param>
-    /// <param name="ConstructionDaysLeft">Days until it is built; null when it stands.</param>
-    /// <param name="UpgradeDaysLeft">Days until the upgrade under way (to the building that upgrades this type) is done; null when none.</param>
+    /// <param name="Type">세이브에 쓰인 건물 종류. 예: "Big Coop". 짓는 중이면 완성될 종류.</param>
+    /// <param name="ConstructionDaysLeft">완성까지 남은 일수. 이미 서 있으면 null.</param>
+    /// <param name="UpgradeDaysLeft">진행 중인 업그레이드(이 종류의 다음 건물로)가 끝나기까지의 일수. 없으면 null.</param>
     public sealed record FarmBuilding(string Type, int? ConstructionDaysLeft = null, int? UpgradeDaysLeft = null);
 
     /// <summary>
-    /// Tilled tiles with the same crop in the same state, in one location.
+    /// 한 장소에서 같은 작물이 같은 상태로 자라는 밭.
     /// </summary>
-    /// <param name="Location">Farm, Greenhouse or IslandWest (the Ginger Island farm).</param>
-    /// <param name="SeedId">Unqualified seed id (the key of Data/Crops).</param>
-    /// <param name="HarvestId">Unqualified id of the harvest.</param>
-    /// <param name="Name">Harvest name in the game's language, so modded crops have a readable name.</param>
-    /// <param name="Price">Base sell price of the harvest.</param>
-    /// <param name="Tiles">Number of tiles.</param>
-    /// <param name="DaysToHarvest">Days until it can be harvested if watered every day (0 = ready); null when dead.</param>
-    /// <param name="RegrowDays">Days between harvests after the first, or 0.</param>
-    /// <param name="Fertilizer">Unqualified fertilizer id(s), e.g. "368"; null when none.</param>
-    /// <param name="Watered">Watered today.</param>
-    /// <param name="Dead">Withered (e.g. out of season).</param>
+    /// <param name="Location">Farm, Greenhouse 또는 IslandWest(진저섬 농장).</param>
+    /// <param name="SeedId">접두사 없는 씨앗 id(Data/Crops의 키).</param>
+    /// <param name="HarvestId">접두사 없는 수확물 id.</param>
+    /// <param name="Name">게임 언어로 된 수확물 이름. 모드 작물도 읽을 수 있게 한다.</param>
+    /// <param name="Price">수확물의 기본 판매가.</param>
+    /// <param name="Tiles">칸 수.</param>
+    /// <param name="DaysToHarvest">매일 물을 줄 때 수확까지 남은 일수(0 = 수확 가능). 시들었으면 null.</param>
+    /// <param name="RegrowDays">첫 수확 뒤 다음 수확까지의 일수. 없으면 0.</param>
+    /// <param name="Fertilizer">접두사 없는 비료 id. 예: "368". 없으면 null.</param>
+    /// <param name="Watered">오늘 물을 줬다.</param>
+    /// <param name="Dead">시들었다(예: 계절이 지남).</param>
     public sealed record PlantedCrop(
         string Location,
         string SeedId,
@@ -68,40 +68,40 @@ namespace ValleyLog.Sync
         bool Watered,
         bool Dead);
 
-    /// <summary>Ginger Island's golden walnuts, shared by all players.</summary>
-    /// <param name="Found">Walnuts found so far (130 in the base game).</param>
-    /// <param name="Held">Walnuts not spent yet.</param>
-    /// <param name="LimitedDrops">Walnuts found so far from sources that give a limited number (e.g. "IslandFishing" → 3 of 5).</param>
+    /// <summary>진저섬의 황금 호두. 모든 플레이어가 함께 쓴다.</summary>
+    /// <param name="Found">지금까지 찾은 호두(기본 게임은 130개).</param>
+    /// <param name="Held">아직 쓰지 않은 호두.</param>
+    /// <param name="LimitedDrops">개수가 정해진 곳에서 지금까지 찾은 호두(예: "IslandFishing" → 5개 중 3).</param>
     public sealed record GoldenWalnutData(int Found, int Held, IReadOnlyDictionary<string, int> LimitedDrops);
 
     /// <summary>
-    /// Community center bundles of this save, which can be remixed or changed by mods.
+    /// 이 세이브의 마을회관 꾸러미. 섞이거나 모드로 바뀔 수 있다.
     /// </summary>
-    /// <param name="BundleData">"Room/index" → bundle definition, as the game stores it.</param>
-    /// <param name="BundleProgress">Bundle index → whether each item slot has been donated.</param>
-    /// <param name="ItemNames">Unqualified item id → display name in the game's language, for every bundle item.</param>
-    /// <param name="Joja">Whether the player bought a Joja membership (bundles are replaced by Joja projects).</param>
+    /// <param name="BundleData">"방/번호" → 게임이 저장하는 그대로의 꾸러미 정의.</param>
+    /// <param name="BundleProgress">꾸러미 번호 → 아이템 칸마다 기부했는지.</param>
+    /// <param name="ItemNames">꾸러미의 모든 아이템에 대해, 접두사 없는 아이템 id → 게임 언어로 된 표시 이름.</param>
+    /// <param name="Joja">조자 회원권을 샀는지(꾸러미가 조자 개발 사업으로 바뀐다).</param>
     public sealed record CommunityCenterData(
         IReadOnlyDictionary<string, string> BundleData,
         IReadOnlyDictionary<string, IReadOnlyList<bool>> BundleProgress,
         IReadOnlyDictionary<string, string> ItemNames,
         bool Joja);
 
-    /// <summary>A SMAPI mod installed on the sending (host) player's game.</summary>
-    /// <param name="NexusId">Number of its Nexus Mods page, or null if its manifest names none.</param>
+    /// <summary>보내는 쪽(호스트) 플레이어의 게임에 설치된 SMAPI 모드.</summary>
+    /// <param name="NexusId">Nexus Mods 페이지 번호. manifest에 없으면 null.</param>
     public sealed record InstalledMod(string Id, string Name, string Version, string? Author, int? NexusId = null);
 
     public sealed record GameDate(int Year, string Season, int Day);
 
-    /// <param name="FishCaught">Unqualified item id → number caught.</param>
-    /// <param name="FriendshipPoints">Villager internal name → friendship points.</param>
-    /// <param name="CookingRecipesKnown">Names of learned cooking recipes.</param>
-    /// <param name="ItemsShipped">Unqualified item id → number shipped (the shipping collection).</param>
-    /// <param name="CraftingRecipes">Learned crafting recipe name → times crafted.</param>
-    /// <param name="MonstersKilled">Internal monster name → number killed (the Adventurer's Guild goals).</param>
-    /// <param name="RecipesCooked">Unqualified dish id → times cooked.</param>
-    /// <param name="Skills">Skill levels without food or equipment buffs.</param>
-    /// <param name="Professions">Profession ids the game uses (1 Tiller, 4 Artisan, 5 Agriculturist, …).</param>
+    /// <param name="FishCaught">접두사 없는 아이템 id → 잡은 수.</param>
+    /// <param name="FriendshipPoints">주민 내부 이름 → 호감도 점수.</param>
+    /// <param name="CookingRecipesKnown">배운 요리 레시피 이름.</param>
+    /// <param name="ItemsShipped">접두사 없는 아이템 id → 출하한 수(출하 도감).</param>
+    /// <param name="CraftingRecipes">배운 제작 레시피 이름 → 제작한 횟수.</param>
+    /// <param name="MonstersKilled">몬스터 내부 이름 → 처치한 수(모험가 길드 목표).</param>
+    /// <param name="RecipesCooked">접두사 없는 요리 id → 요리한 횟수.</param>
+    /// <param name="Skills">음식이나 장비 버프를 뺀 기술 레벨.</param>
+    /// <param name="Professions">게임이 쓰는 직업 id(1 경작인, 4 장인, 5 농경학자, …).</param>
     public sealed record FarmerData(
         long UniqueId,
         string Name,
@@ -120,7 +120,7 @@ namespace ValleyLog.Sync
 
     public sealed record Skills(Skill Farming, Skill Fishing, Skill Foraging, Skill Mining, Skill Combat, Skill Luck);
 
-    /// <param name="Level">Base level (0–10).</param>
-    /// <param name="Experience">Total experience points in the skill.</param>
+    /// <param name="Level">기본 레벨(0~10).</param>
+    /// <param name="Experience">이 기술의 총 경험치.</param>
     public sealed record Skill(int Level, int Experience);
 }

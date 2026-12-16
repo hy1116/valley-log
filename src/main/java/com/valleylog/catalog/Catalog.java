@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** Immutable, ordered collection of entries of one kind, indexed by id. */
+/** 한 종류의 항목을 순서대로 담고 id로 찾는, 바뀌지 않는 컬렉션. */
 public final class Catalog<T extends CatalogEntry> {
 
     private final List<T> entries;

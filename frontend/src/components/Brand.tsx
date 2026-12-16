@@ -3,8 +3,8 @@ import { Link } from 'react-router'
 import { loadRecentFarms } from '../recentFarms'
 
 /**
- * The logo. Leads to the overview of the farm being viewed, or else the one last opened in this browser;
- * without any farm, to the start page.
+ * 로고. 보고 있는 농장이나 이 브라우저에서 마지막으로 연 농장의 개요로 간다.
+ * 농장이 없으면 시작 페이지로 간다.
  */
 export default function Brand({ farmId, onClick }: { farmId?: string; onClick?: () => void }) {
   const target = farmId ?? loadRecentFarms()[0]?.id

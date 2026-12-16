@@ -25,7 +25,7 @@ dependencies {
 	implementation("org.springframework.boot:spring-boot-starter-webmvc")
 	implementation("org.springframework.boot:spring-boot-starter-websocket")
 	implementation("org.flywaydb:flyway-database-postgresql")
-	// Only to check Cloudflare Access logins (admin/AccessLogin); Spring Security itself is not used.
+	// Cloudflare Access 로그인 확인(admin/AccessLogin)에만 쓴다. Spring Security 자체는 쓰지 않는다.
 	implementation("org.springframework.security:spring-security-oauth2-jose")
 	compileOnly("org.projectlombok:lombok")
 	runtimeOnly("org.postgresql:postgresql")
@@ -48,8 +48,8 @@ tasks.withType<Test> {
 	useJUnitPlatform()
 }
 
-// Frontend (frontend/, Vite + React) is built with npm and served by Spring Boot from classpath:/static.
-// Pass -PskipFrontend to build the backend alone.
+// 프론트엔드(frontend/, Vite + React)는 npm으로 빌드하고 Spring Boot가 classpath:/static에서 내보낸다.
+// 백엔드만 빌드하려면 -PskipFrontend를 붙인다.
 val frontendDir = layout.projectDirectory.dir("frontend")
 
 val npmInstall by tasks.registering(Exec::class) {

@@ -11,7 +11,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-/** A farm being tracked. The latest snapshot is stored as JSON; progress is computed on read. */
+/** 추적하는 농장. 최신 스냅샷을 JSON으로 저장하고, 진행도는 읽을 때 계산한다. */
 @Entity
 @Table(name = "farms")
 public class Farm {
@@ -27,7 +27,7 @@ public class Farm {
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
-    /** Serialized {@link FarmSnapshot}. Written only through {@link FarmRepository#applySnapshot}. */
+    /** 직렬화한 {@link FarmSnapshot}. {@link FarmRepository#applySnapshot}으로만 쓴다. */
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "snapshot", insertable = false, updatable = false)
     private String snapshot;
@@ -38,7 +38,7 @@ public class Farm {
     @Column(name = "snapshot_received_at", insertable = false, updatable = false)
     private Instant snapshotReceivedAt;
 
-    /** When the game first sent data. Written only through {@link FarmRepository#link}. */
+    /** 게임이 처음 데이터를 보낸 시각. {@link FarmRepository#link}로만 쓴다. */
     @Column(name = "linked_at", insertable = false, updatable = false)
     private Instant linkedAt;
 

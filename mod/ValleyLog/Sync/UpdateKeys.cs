@@ -4,12 +4,12 @@ using System.Globalization;
 
 namespace ValleyLog.Sync
 {
-    /// <summary>Reads the update keys in a mod's manifest, which say where SMAPI looks for new versions.</summary>
+    /// <summary>SMAPI가 새 버전을 찾는 곳을 적은, 모드 manifest의 업데이트 키를 읽는다.</summary>
     public static class UpdateKeys
     {
         /// <summary>
-        /// The Nexus Mods page number in keys like "Nexus:1915" or "Nexus:1915@subkey", or null if there is none.
-        /// Authors without a page yet often leave a placeholder such as "Nexus:-1" or "Nexus:???".
+        /// "Nexus:1915"나 "Nexus:1915@subkey" 같은 키에 있는 Nexus Mods 페이지 번호. 없으면 null.
+        /// 아직 페이지가 없는 제작자는 "Nexus:-1"이나 "Nexus:???" 같은 임시 값을 남겨 두곤 한다.
         /// </summary>
         public static int? NexusId(IEnumerable<string>? updateKeys)
         {

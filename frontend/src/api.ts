@@ -1,4 +1,4 @@
-// Types mirror the Spring Boot API (com.valleylog.*).
+// 타입은 Spring Boot API(com.valleylog.*)와 같게 맞춘다.
 
 export type Season = 'spring' | 'summer' | 'fall' | 'winter'
 
@@ -23,9 +23,9 @@ export interface Friendship {
 }
 
 export interface CookingProgress {
-  /** Dishes cooked at least once. */
+  /** 한 번 이상 만든 요리. */
   cooked: CollectionProgress
-  /** Catalog ids of learned recipes. */
+  /** 배운 레시피의 카탈로그 id. */
   knownIds: string[]
 }
 
@@ -38,21 +38,21 @@ export interface FarmerProgress {
   fish: CollectionProgress
   friendships: Friendship[]
   cooking: CookingProgress
-  /** Base skill levels; null when the data came from an older mod version. */
+  /** 기본 기술 레벨. 오래된 모드가 보낸 데이터면 null. */
   skills?: Skills | null
-  /** Items shipped at least once; null when the data came from an older mod version. */
+  /** 한 번 이상 출하한 아이템. 오래된 모드가 보낸 데이터면 null. */
   shipping?: CollectionProgress | null
-  /** Recipes crafted at least once, and those learned; null when unknown. */
+  /** 한 번 이상 제작한 레시피와 배운 레시피. 모르면 null. */
   crafting?: { crafted: CollectionProgress; knownIds: string[] } | null
-  /** Adventurer's Guild goals in catalog order; null when unknown. */
+  /** 모험가 길드 목표, 카탈로그 순서. 모르면 null. */
   monsterGoals?: MonsterGoalProgress[] | null
-  /** Profession ids the game uses (1 Tiller, 4 Artisan, 5 Agriculturist …); null when unknown. */
+  /** 게임이 쓰는 직업 id(1 경작인, 4 장인, 5 농경학자 …). 모르면 null. */
   professions?: number[] | null
 }
 
 export interface Skill {
   level: number
-  /** Total experience points in the skill. */
+  /** 이 기술의 총 경험치. */
   experience: number
 }
 
@@ -72,7 +72,7 @@ export interface MonsterGoalProgress {
   complete: boolean
 }
 
-/** Valley weather, as the mod reports it. */
+/** 모드가 알려 주는 마을 날씨. */
 export type Weather = 'sunny' | 'rainy' | 'greenRain' | 'stormy' | 'snowy' | 'windy'
 
 export type CommentItemType = 'fish' | 'museum' | 'cooking' | 'villagers' | 'shipping' | 'crafting' | 'bundleItems' | 'guides'
@@ -90,24 +90,24 @@ export interface SaveProgress {
   date: GameDate
   museum: CollectionProgress
   farmers: FarmerProgress[]
-  /** Shared by all farmers; null when the data came from an older mod version or a 1.5 save. */
+  /** 모든 농부가 함께 쓴다. 오래된 모드나 1.5 세이브의 데이터면 null. */
   communityCenter?: CommunityCenterProgress | null
-  /** Valley weather today; null when unknown. */
+  /** 오늘 마을 날씨. 모르면 null. */
   weather?: Weather | null
-  /** Game time on the hour (1400 = 2pm, 2500 = 1am); null for save imports. */
+  /** 정시 단위의 게임 시각(1400 = 오후 2시, 2500 = 새벽 1시). 세이브를 가져왔으면 null. */
   timeOfDay?: number | null
-  /** Objects held in inventories and chests: id → count per quality (normal, silver, gold, iridium); null when unknown. */
+  /** 소지품과 상자에 있는 아이템: id → 품질별 개수(일반, 은, 금, 이리듐). 모르면 null. */
   itemsOwned?: Record<string, number[]> | null
-  /** Ginger Island's golden walnuts, shared by all farmers; null when unknown. */
+  /** 진저섬의 황금 호두. 모든 농부가 함께 쓴다. 모르면 null. */
   goldenWalnuts?: GoldenWalnuts | null
-  /** Planted crops grouped by crop and state; null when unknown. */
+  /** 심은 작물을 종류와 상태별로 묶은 것. 모르면 null. */
   crops?: PlantedCrop[] | null
-  /** The farm's buildings and Robin's upgrades; null when unknown. */
+  /** 농장 건물과 로빈의 업그레이드. 모르면 null. */
   buildings?: BuildingsData | null
 }
 
 export interface BuildingsData {
-  /** The host's farmhouse: 0 to 3 (kitchen, nursery, cellar). */
+  /** 호스트의 농가: 0~3(부엌, 아기방, 지하실). */
   houseUpgradeLevel: number
   houseUpgradeDaysLeft: number | null
   farm: FarmBuildingState[]
@@ -116,14 +116,14 @@ export interface BuildingsData {
 }
 
 export interface FarmBuildingState {
-  /** Building type as saves name it; while being built, what it will be. */
+  /** 세이브에 쓰인 건물 종류. 짓는 중이면 완성될 종류. */
   type: string
   constructionDaysLeft: number | null
-  /** Upgrade under way to the type that upgrades this one. */
+  /** 이 건물을 다음 단계로 올리는 업그레이드가 진행 중인지. */
   upgradeDaysLeft: number | null
 }
 
-/** A farm building Robin builds. */
+/** 로빈이 짓는 농장 건물. */
 export interface FarmBuilding {
   id: string
   name: string
@@ -132,53 +132,53 @@ export interface FarmBuilding {
   materials: { id: string; count: number }[]
 }
 
-/** Tilled tiles with the same crop in the same state, in one location. */
+/** 한 장소에서 같은 작물이 같은 상태로 자라는 밭. */
 export interface PlantedCrop {
-  /** Farm, Greenhouse or IslandWest (the Ginger Island farm). */
+  /** Farm, Greenhouse 또는 IslandWest(진저섬 농장). */
   location: string
   seedId: string
   harvestId: string | null
-  /** Harvest name from the game, for modded crops; null for save imports. */
+  /** 모드 작물을 위해 게임에서 가져온 수확물 이름. 세이브를 가져왔으면 null. */
   name: string | null
   price: number | null
   tiles: number
-  /** Days until harvest if watered daily (0 = ready); null when dead. */
+  /** 매일 물을 줄 때 수확까지 남은 일수(0 = 수확 가능). 시들었으면 null. */
   daysToHarvest: number | null
-  /** Null for save imports: the catalog has it. */
+  /** 세이브를 가져왔으면 null. 이때는 카탈로그에 있다. */
   regrowDays: number | null
-  /** Fertilizer item id(s) joined by "|"; null when none. */
+  /** 비료 아이템 id. 여러 개면 "|"로 잇는다. 없으면 null. */
   fertilizer: string | null
   watered: boolean
   dead: boolean
 }
 
 export interface GoldenWalnuts {
-  /** Walnuts found so far (130 in the base game). */
+  /** 지금까지 찾은 호두(기본 게임은 130개). */
   found: number
-  /** Walnuts not spent yet. */
+  /** 아직 쓰지 않은 호두. */
   held: number
-  /** Walnuts found from sources that give a limited number, e.g. IslandFishing → 3 (of 5). */
+  /** 개수가 정해진 곳에서 찾은 호두. 예: IslandFishing → 3(5개 중). */
   limitedDrops: Record<string, number> | null
 }
 
 export interface BundleItem {
-  /** Unqualified item id, or "-1" for gold (then count is the amount). */
+  /** 접두사 없는 아이템 id. 골드면 "-1"이고 이때 count가 금액이다. */
   id: string
   count: number
-  /** 0 any, 1 silver, 2 gold, 4 iridium. */
+  /** 0 아무거나, 1 은, 2 금, 4 이리듐. */
   quality: number
   donated: boolean
-  /** Display name from the game, when the mod sent one. */
+  /** 모드가 보냈을 때만 있는, 게임 속 표시 이름. */
   name: string | null
 }
 
 export interface Bundle {
   index: number
-  /** Internal (English) name, e.g. "Spring Crops". */
+  /** 내부(영어) 이름. 예: "Spring Crops". */
   name: string
   displayName: string
   color: number
-  /** Items needed; can be fewer than offered. */
+  /** 필요한 아이템 수. 고를 수 있는 것보다 적을 수 있다. */
   required: number
   donated: number
   complete: boolean
@@ -187,7 +187,7 @@ export interface Bundle {
 }
 
 export interface BundleRoom {
-  /** Room name in the save, e.g. "Crafts Room". */
+  /** 세이브에 쓰인 방 이름. 예: "Crafts Room". */
   id: string
   completed: number
   total: number
@@ -196,7 +196,7 @@ export interface BundleRoom {
 
 export interface CommunityCenterProgress {
   joja: boolean
-  /** Bundles completed, not counting the bonus Abandoned Joja Mart room. */
+  /** 완료한 꾸러미 수. 추가 방인 버려진 조자마트는 세지 않는다. */
   completed: number
   total: number
   rooms: BundleRoom[]
@@ -207,7 +207,7 @@ export interface InstalledMod {
   name: string | null
   version: string | null
   author: string | null
-  /** Number of its Nexus Mods page; null when unknown. */
+  /** Nexus Mods 페이지 번호. 모르면 null. */
   nexusId: number | null
 }
 
@@ -217,34 +217,34 @@ export interface FarmView {
   lastCapturedAt: string | null
   lastReceivedAt: string | null
   progress: SaveProgress | null
-  /** Only present when the data came from the mod. */
+  /** 모드가 보낸 데이터일 때만 있다. */
   smapiVersion: string | null
-  /** The host's installed SMAPI mods; null when unknown. */
+  /** 호스트에 설치된 SMAPI 모드. 모르면 null. */
   mods: InstalledMod[] | null
-  /** Mod download that sent the latest data. */
+  /** 마지막 데이터를 보낸 모드의 다운로드. */
   installId: string | null
 }
 
-/** How a farm grew, by in-game day, oldest first. Days the mod did not run are missing. */
+/** 게임 속 날짜별 농장 성장 기록, 오래된 순. 모드가 돌지 않은 날은 빠져 있다. */
 export interface FarmHistory {
   days: HistoryDay[]
 }
 
 export interface HistoryDay {
-  /** Days since spring 1 of year 1, which is 0. */
+  /** 1년차 봄 1일을 0으로 센 일수. */
   day: number
-  /** Total earned by the farm so far. */
+  /** 농장이 지금까지 번 총액. */
   earned: number
-  /** Earned from this day until the next recorded one, or until now; null when unknown. */
+  /** 이날부터 다음 기록(없으면 지금)까지 번 돈. 모르면 null. */
   income: number | null
-  /** Days `income` covers: more than 1 when the following days are missing. */
+  /** `income`이 포함하는 일수. 다음 날들의 기록이 없으면 1보다 크다. */
   incomeDays: number
   museum: number
-  /** Null when unknown. */
+  /** 모르면 null. */
   bundles: number | null
-  /** Since the record before, like the other "new" fields. */
+  /** 다른 "new" 필드처럼 바로 앞 기록 이후의 변화. */
   newMuseum: string[]
-  /** Bundle indexes. */
+  /** 꾸러미 번호. */
   newBundles: number[]
   farmers: HistoryFarmer[]
 }
@@ -254,19 +254,19 @@ export interface HistoryFarmer {
   money: number
   fish: number
   cooking: number
-  /** Null when unknown, like `shipping`. */
+  /** `shipping`처럼 모르면 null. */
   crafting: number | null
   shipping: number | null
   hearts: number
-  /** Villager id → hearts, for those that changed since the record before; everyone in the first one. */
+  /** 주민 id → 하트. 앞 기록 이후 바뀐 주민만 담고, 첫 기록에는 모두 담는다. */
   heartChanges: Record<string, number>
-  /** There is no earlier record of this farmer, so nothing is "new". */
+  /** 이 농부의 앞 기록이 없어서 "새로" 한 것도 없다. */
   first: boolean
   newFish: string[]
   newCooking: string[]
   newCrafting: string[]
   newShipping: string[]
-  /** Skill → level reached. */
+  /** 기술 → 도달한 레벨. */
   newLevels: Record<string, number>
 }
 
@@ -279,13 +279,13 @@ export interface GuestbookEntry {
   id: string
   author: string
   body: string
-  /** The farm's in-game date when it was written. */
+  /** 글을 쓸 때의 농장 속 날짜. */
   date: GameDate
   createdAt: string
 }
 
 export interface Guestbook {
-  /** No entries are taken; those there are stay. */
+  /** 새 글을 받지 않는다. 이미 있는 글은 남는다. */
   closed: boolean
   entries: GuestbookEntry[]
 }
@@ -316,14 +316,14 @@ export interface Villager {
   marriageable: boolean
 }
 
-// Details are generated from the game files (tools/CatalogGen): Korean names and how to obtain each entry.
+// 상세 정보는 게임 파일에서 만든다(tools/CatalogGen). 한국어 이름과 얻는 방법이 들어 있다.
 
 export type SeasonId = 'spring' | 'summer' | 'fall' | 'winter'
 
 export interface Source {
   kind: 'artifactSpot' | 'geode' | 'monster' | 'default' | 'friendship' | 'skill' | 'tv' | 'shop' | 'other'
   label: string
-  /** Chance per dig or drop, 0–1. */
+  /** 땅을 파거나 드롭될 때마다의 확률, 0~1. */
   chance?: number
 }
 
@@ -333,16 +333,16 @@ interface BaseDetails {
 }
 
 export interface FishDetails extends BaseDetails {
-  /** Base sell price. */
+  /** 기본 판매가. */
   price?: number
   difficulty?: number
-  /** e.g. "06:00–19:00"; absent when the fish can be caught at any time. */
+  /** 예: "06:00–19:00". 아무 때나 잡히면 없다. */
   times?: string[]
   seasons?: SeasonId[]
   weather?: 'sunny' | 'rainy' | 'any'
   minFishingLevel?: number
   crabPot?: 'ocean' | 'freshwater'
-  /** Fishing spots; seasons absent means all year. */
+  /** 낚시 장소. seasons가 없으면 일 년 내내다. */
   locations: { name: string; seasons?: SeasonId[] }[]
   notes?: string[]
 }
@@ -354,25 +354,25 @@ export interface MuseumDetails extends BaseDetails {
 
 export interface CookingDetails extends BaseDetails {
   ingredients: RecipeIngredient[]
-  /** How to learn the recipe. */
+  /** 레시피를 배우는 방법. */
   sources: Source[]
 }
 
-/** A way to get an item that bundles ask for. */
+/** 꾸러미에 필요한 아이템을 얻는 방법 하나. */
 export interface BundleItemSource {
   kind: 'any' | 'crop' | 'tree' | 'forage' | 'artifactSpot' | 'tap' | 'animal' | 'machine' | 'craft' | 'other' | 'monster' | 'shop' | 'seedShop'
   label: string
-  /** Absent when it works all year. */
+  /** 일 년 내내 되면 없다. */
   seasons?: SeasonId[]
-  /** Chance per drop, 0–1. */
+  /** 드롭될 때마다의 확률, 0~1. */
   chance?: number
 }
 
 export interface BundleItemDetails extends BaseDetails {
-  /** English name; absent for categories such as "any egg". */
+  /** 영어 이름. "아무 달걀" 같은 분류에는 없다. */
   name?: string
   price?: number
-  /** Seasons it is grown or found in; absent when all year. */
+  /** 자라거나 찾을 수 있는 계절. 일 년 내내면 없다. */
   seasons?: SeasonId[]
   sources: BundleItemSource[]
 }
@@ -391,7 +391,7 @@ export interface ShippingDetails extends BaseDetails {
 }
 
 export interface RecipeIngredient {
-  /** Unqualified object id; "-4" any fish, "-5" any egg, "-6" any milk, "-777" any wild seeds, "(BC)…" a machine. */
+  /** 접두사 없는 아이템 id. "-4" 아무 물고기, "-5" 아무 달걀, "-6" 아무 우유, "-777" 아무 야생 씨앗, "(BC)…" 기계. */
   id: string
   name: string
   count: number
@@ -400,7 +400,7 @@ export interface RecipeIngredient {
 export interface CraftingDetails {
   nameKo: string
   description?: string
-  /** Items made per craft, when more than one. */
+  /** 한 번 제작할 때 나오는 개수. 1개보다 많을 때만 있다. */
   yield?: number
   ingredients: RecipeIngredient[]
   sources: Source[]
@@ -415,26 +415,26 @@ export interface MonsterGoalDetails {
 export type CropCategory = 'vegetable' | 'fruit' | 'flower' | 'other'
 
 export interface Crop {
-  /** Unqualified seed id. */
+  /** 접두사 없는 씨앗 id. */
   id: string
-  /** English name of the harvest. */
+  /** 수확물의 영어 이름. */
   name: string
   harvestId: string
   seasons: SeasonId[]
-  /** Days in each growth phase; their sum is the days to the first harvest. */
+  /** 성장 단계별 일수. 모두 더하면 첫 수확까지의 일수다. */
   phaseDays: number[]
-  /** Days between harvests after the first; 0 when harvested once. */
+  /** 첫 수확 뒤 다음 수확까지의 일수. 한 번만 수확하면 0. */
   regrowDays: number
   harvestMin: number
   harvestMax: number
-  /** Chance of each further extra item, repeated while it succeeds. */
+  /** 추가 수확이 나올 확률. 성공하는 동안 되풀이한다. */
   extraHarvestChance: number
-  /** Base sell price of the harvest. */
+  /** 수확물의 기본 판매가. */
   price: number
   category: CropCategory
   trellis: boolean
   paddy: boolean
-  /** Shop id (SeedShop, Joja, Sandy, EggFestival) → seed price. */
+  /** 상점 id(SeedShop, Joja, Sandy, EggFestival) → 씨앗 가격. */
   seedPrices: Record<string, number>
 }
 
@@ -453,13 +453,13 @@ export interface CatalogDetails {
   monsters: Record<string, MonsterGoalDetails>
   crops: Record<string, CropDetails>
   buildings: Record<string, { nameKo: string }>
-  /** Korean name of every object, by unqualified id. */
+  /** 접두사 없는 id로 찾는 모든 아이템의 한국어 이름. */
   items: Record<string, string>
-  /** Korean bundle names by internal (English) name. */
+  /** 내부(영어) 이름으로 찾는 꾸러미의 한국어 이름. */
   bundles: Record<string, string>
-  /** What bundles ask for other than fish, dishes and museum items, by item id. */
+  /** 꾸러미가 요구하는 것 중 물고기·요리·박물관 아이템이 아닌 것, 아이템 id별. */
   bundleItems: Record<string, BundleItemDetails>
-  /** What bundles give, by type and id ("BO 12", "O 621"), with the recipe whose image shows it, if any. */
+  /** 꾸러미 보상, 종류와 id별("BO 12", "O 621"). 이미지를 대신 쓸 레시피가 있으면 함께 담는다. */
   bundleRewards: Record<string, { nameKo: string; recipe?: string }>
 }
 
@@ -479,19 +479,19 @@ export interface Catalog {
 export interface MonsterGoal {
   id: string
   name: string
-  /** Internal monster names whose kills count. */
+  /** 처치 수를 세는 몬스터의 내부 이름. */
   targets: string[]
   count: number
 }
 
-/** An object's base sell price and where to buy it. */
+/** 아이템의 기본 판매가와 파는 곳. */
 export interface PriceEntry {
   nameKo: string
   name: string
-  /** Base sell price; absent when unknown. */
+  /** 기본 판매가. 모르면 없다. */
   price?: number
   category?: string
-  /** No price and no trade: the price is random. fromYear: sold from that year on. */
+  /** 가격도 교환품도 없으면 가격이 무작위다. fromYear: 그 해부터 판다. */
   shops?: { shop: string; price?: number; trade?: string; tradeCount?: number; fromYear?: number }[]
 }
 
@@ -540,14 +540,14 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     try {
       detail = (await response.json()).detail ?? detail
     } catch {
-      // not a JSON problem response
+      // JSON 오류 응답이 아님
     }
     throw new ApiError(response.status, detail)
   }
   return response.json() as Promise<T>
 }
 
-/** The latest mod without config.json: extracted over an installed mod, it keeps its settings and install id. */
+/** config.json이 없는 최신 모드. 설치된 모드 위에 풀면 설정과 설치 ID가 그대로 남는다. */
 export const MOD_UPDATE_URL = '/api/mod/update'
 
 export const api = {
@@ -555,7 +555,7 @@ export const api = {
 
   getHistory: (farmId: string) => request<FarmHistory>(`/api/farms/${encodeURIComponent(farmId)}/history`),
 
-  /** Registers a farm. It goes by its name in the game. */
+  /** 농장을 등록한다. 이름은 게임 속 이름을 따른다. */
   createFarm: () => request<CreatedFarm>('/api/farms', { method: 'POST' }),
 
   importSave: (token: string, file: File) => {
@@ -568,7 +568,7 @@ export const api = {
     })
   },
 
-  /** Replaces the farm's key, given the current one. */
+  /** 지금 열쇠를 받아 농장 열쇠를 바꾼다. */
   replaceKey: (farmId: string, token: string) =>
     request<{ ingestToken: string }>(`/api/ingest/key?farmId=${encodeURIComponent(farmId)}`, {
       method: 'POST',
@@ -577,7 +577,7 @@ export const api = {
 
   getGuestbook: (farmId: string) => request<Guestbook>(`/api/farms/${encodeURIComponent(farmId)}/guestbook`),
 
-  /** Returns the entry and the token its writer needs to delete it later. */
+  /** 방명록 글과, 나중에 글쓴이가 지울 때 필요한 토큰을 돌려준다. */
   writeGuestbook: (farmId: string, author: string, body: string) =>
     request<{ entry: GuestbookEntry; deleteToken: string }>(`/api/farms/${encodeURIComponent(farmId)}/guestbook`, {
       method: 'POST',
@@ -585,7 +585,7 @@ export const api = {
       body: JSON.stringify({ author, body }),
     }),
 
-  /** Needs the writer's token or the owner's. */
+  /** 글쓴이나 주인의 토큰이 필요하다. */
   deleteGuestbookEntry: async (farmId: string, id: string, deleteToken?: string, ownerToken?: string) => {
     const response = await fetch(`/api/farms/${encodeURIComponent(farmId)}/guestbook/${encodeURIComponent(id)}`, {
       method: 'DELETE',
@@ -606,14 +606,14 @@ export const api = {
     if (!response.ok) throw new ApiError(response.status, response.statusText)
   },
 
-  /** Trades the farm's key for a token that only manages its guestbook. */
+  /** 농장 열쇠를 방명록만 관리하는 토큰으로 바꿔 준다. */
   addGuestbookOwner: (farmId: string, key: string) =>
     request<{ ownerToken: string }>(`/api/ingest/guestbook-owner?farmId=${encodeURIComponent(farmId)}`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${key}` },
     }),
 
-  /** The mod zip preconfigured with this farm's token. */
+  /** 이 농장의 토큰이 미리 설정된 모드 zip. */
   downloadModPackage: async (token: string): Promise<{ blob: Blob; installId: string | null }> => {
     const response = await fetch('/api/ingest/mod-package', {
       method: 'POST',
@@ -623,13 +623,13 @@ export const api = {
     return { blob: await response.blob(), installId: response.headers.get('X-Install-Id') }
   },
 
-  /** Version of the mod this server hands out; null if the server has no mod build. */
+  /** 이 서버가 나눠 주는 모드 버전. 모드 빌드가 없으면 null. */
   getLatestModVersion: () => request<{ version: string | null }>('/api/mod/latest').then((r) => r.version, () => null),
 
   getComments: (type: CommentItemType, itemId: string) =>
     request<Comment[]>(`/api/comments/${type}/${encodeURIComponent(itemId)}`),
 
-  /** Returns the comment and the token needed to delete it later. */
+  /** 댓글과, 나중에 지울 때 필요한 토큰을 돌려준다. */
   postComment: (type: CommentItemType, itemId: string, author: string, body: string) =>
     request<{ comment: Comment; deleteToken: string }>(`/api/comments/${type}/${encodeURIComponent(itemId)}`, {
       method: 'POST',
@@ -654,7 +654,7 @@ export const api = {
 
   getGuide: (id: string) => request<Guide>(`/api/guides/${encodeURIComponent(id)}`),
 
-  /** Returns the guide and the token needed to edit or delete it later. */
+  /** 공략과, 나중에 고치거나 지울 때 필요한 토큰을 돌려준다. */
   createGuide: (guide: { category: string; title: string; author: string; body: string }) =>
     request<{ guide: Guide; editToken: string }>('/api/guides', {
       method: 'POST',
@@ -677,8 +677,8 @@ export const api = {
     if (!response.ok) throw new ApiError(response.status, response.statusText)
   },
 
-  /** Prices by unqualified item id; only the price search needs them. */
-  /** Sends a message only the operator can read; {@code page} is the path it is about. */
+  /** 접두사 없는 아이템 id별 가격. 가격 검색에서만 쓴다. */
+  /** 운영자만 읽을 수 있는 메시지를 보낸다. {@code page}는 관련된 페이지의 경로다. */
   sendFeedback: async (message: { category: FeedbackCategory; body: string; contact: string | null; page: string | null }) => {
     const response = await fetch('/api/feedback', {
       method: 'POST',

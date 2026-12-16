@@ -5,10 +5,9 @@ using System.Linq;
 namespace ValleyLog.Sync
 {
     /// <summary>
-    /// Fits a snapshot into the server's validation limits (com.valleylog.farm.FarmSnapshot), so that one
-    /// unusual value, such as a modded item with a long id or a mod with a long version, does not get the
-    /// whole snapshot rejected. Entries whose keys are too long are dropped: the server's catalog only
-    /// knows vanilla ids, which are short. Free text is shortened instead.
+    /// 스냅샷을 서버의 검증 한도(com.valleylog.farm.FarmSnapshot)에 맞춘다. id가 긴 모드 아이템이나 버전이 긴 모드처럼
+    /// 특이한 값 하나 때문에 스냅샷 전체가 거절되지 않게 한다. 키가 너무 긴 항목은 뺀다.
+    /// 서버의 카탈로그에는 짧은 기본 게임 id만 있기 때문이다. 자유로운 글은 대신 줄인다.
     /// </summary>
     public static class SnapshotLimits
     {
@@ -77,11 +76,11 @@ namespace ValleyLog.Sync
 
         public const int MaxBuildings = 300;
 
-        /// <summary>Groups of tiles with the same crop and state; a farm rarely has more than a few dozen.</summary>
+        /// <summary>같은 작물과 상태로 묶은 밭의 수. 농장 하나에 수십 개를 넘는 일은 드물다.</summary>
         public const int MaxCropGroups = 500;
         public const int MaxProfessions = 100;
 
-        /// <summary>Mods can add walnuts, but not this many.</summary>
+        /// <summary>모드가 호두를 늘릴 수는 있지만 이만큼은 아니다.</summary>
         public const int MaxWalnuts = 1000;
         public const int MaxWalnutSources = 100;
 
@@ -90,7 +89,7 @@ namespace ValleyLog.Sync
         public const int MaxBundleDefinitionLength = 2000;
         public const int MaxBundleSlots = 100;
 
-        /// <summary>Bundles with an oversized definition are dropped; modded item ids may be long, so they get more room.</summary>
+        /// <summary>정의가 너무 긴 꾸러미는 뺀다. 모드 아이템 id는 길 수 있어서 여유를 더 준다.</summary>
         private static CommunityCenterData Apply(CommunityCenterData cc)
         {
             return cc with
@@ -140,7 +139,7 @@ namespace ValleyLog.Sync
             return result;
         }
 
-        /// <summary>Keeps entries with acceptable keys, sorted so that fingerprints stay stable.</summary>
+        /// <summary>키가 허용되는 항목만 남기고, 지문이 흔들리지 않도록 정렬한다.</summary>
         private static IReadOnlyDictionary<string, int> Limit(IReadOnlyDictionary<string, int> source, int maxEntries = MaxEntries, int maxKeyLength = MaxKeyLength)
         {
             var result = new SortedDictionary<string, int>(StringComparer.Ordinal);

@@ -17,8 +17,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 /**
- * Keeps the operator's site apart: it exists only on its own host, where nothing is served without a login. Requests
- * that passed are marked, and {@link AdminController} answers only those.
+ * 운영자 사이트를 따로 떼어 둔다. 전용 호스트에만 있고, 로그인 없이는 아무것도 내보내지 않는다.
+ * 통과한 요청에는 표시를 남기고, {@link AdminController}는 그런 요청에만 답한다.
  */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE + 10)
@@ -56,7 +56,7 @@ class AdminFilter extends OncePerRequestFilter {
             response.getWriter().write("로그인이 필요해요.");
             return;
         }
-        // The login is a cookie, so other sites could make the operator's browser send requests: changes must come from here.
+        // 로그인은 쿠키라서 다른 사이트가 운영자의 브라우저로 요청을 보낼 수 있다. 변경 요청은 이 사이트에서 와야 한다.
         if (!request.getMethod().equals("GET") && !request.getMethod().equals("HEAD")
                 && !("https://" + properties.host()).equalsIgnoreCase(request.getHeader(HttpHeaders.ORIGIN))) {
             response.sendError(HttpStatus.FORBIDDEN.value());
@@ -72,7 +72,7 @@ class AdminFilter extends OncePerRequestFilter {
         }
     }
 
-    /** By the Host header itself: visitors can make up X-Forwarded-Host, which Spring's request wrapper reports. */
+    /** Host 헤더 자체로 판단한다. Spring의 요청 래퍼가 알려 주는 X-Forwarded-Host는 방문자가 지어낼 수 있다. */
     private boolean isAdminHost(HttpServletRequest request) {
         ServletRequest connection = request;
         while (connection instanceof ServletRequestWrapper wrapper) {

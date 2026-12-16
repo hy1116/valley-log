@@ -10,8 +10,8 @@ import org.springframework.data.jpa.repository.Query;
 public interface GuideRepository extends JpaRepository<Guide, UUID> {
 
     /**
-     * Newest first. An empty category or pattern matches everything; the pattern is a lower-case LIKE pattern
-     * (with {@code \} escaping) matched against the title and the body.
+     * 최신순. 분류나 패턴이 비어 있으면 모두 맞는다. 패턴은 소문자 LIKE 패턴({@code \}로 이스케이프)이고
+     * 제목과 본문에 맞춰 본다.
      */
     @Query("""
             select g from Guide g

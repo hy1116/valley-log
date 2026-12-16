@@ -47,7 +47,7 @@ export default function FarmingSection({ catalog, progress, farmer }: { catalog:
       .filter((r): r is CropResult => r != null)
     const direction = sort.desc ? -1 : 1
     return results.sort((a, b) => {
-      // Crops that cannot be harvested in time go last, whatever the order.
+      // 제때 수확할 수 없는 작물은 정렬 순서와 관계없이 맨 뒤로 보낸다.
       if ((a.harvests > 0) !== (b.harvests > 0)) return a.harvests > 0 ? -1 : 1
       const x = sortValue(a, sort.key, cropName(catalog, a))
       const y = sortValue(b, sort.key, cropName(catalog, b))
@@ -189,7 +189,7 @@ export default function FarmingSection({ catalog, progress, farmer }: { catalog:
   )
 }
 
-/** Crops in the ground now, with what they should still bring in this season (at the calculator's settings). */
+/** 지금 심어진 작물과 이번 계절에 더 벌어 줄 돈(계산기 설정 기준). */
 function PlantedCrops({ catalog, progress, settings }: { catalog: Catalog; progress: SaveProgress; settings: Settings }) {
   const rows = (progress.crops ?? []).map((c) => forecast(c, catalog, progress, settings))
   const total = rows.reduce((sum, r) => sum + r.revenue, 0)

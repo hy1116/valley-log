@@ -17,40 +17,40 @@ import org.springframework.stereotype.Component;
 import jakarta.servlet.http.HttpServletRequest;
 
 /**
- * Remembers for 30 days which address changed something, to trace abuse and leaked farm keys. Looking at pages is not
- * recorded, and neither are keys. The operator reads it with {@code scripts/access-log.sh}. A record that cannot be
- * written is logged and skipped: it never fails the request. Call it outside of transactions.
+ * 어떤 주소에서 무엇을 바꿨는지 30일 동안 기억해서 악용과 유출된 농장 열쇠를 추적한다. 페이지를 보는 것과
+ * 열쇠는 기록하지 않는다. 운영자는 {@code scripts/access-log.sh}로 읽는다. 기록하지 못하면 로그만 남기고
+ * 건너뛰며, 요청을 실패시키지 않는다. 트랜잭션 밖에서 부른다.
  */
 @Component
 public class AccessLog {
 
     public enum Kind {
-        /** The detail is the install id of the mod downloaded along with it; null if that failed. */
+        /** detail은 함께 내려받은 모드의 설치 ID. 다운로드에 실패했으면 null. */
         FARM_CREATED,
         MOD_DOWNLOADED, KEY_REPLACED, SAVE_UPLOADED,
-        /** A farm synced from another address than before; the detail is the one before. */
+        /** 농장이 전과 다른 주소에서 동기화했다. detail은 이전 주소. */
         SYNC_ADDRESS,
         COMMENT_CREATED, COMMENT_DELETED, GUIDE_CREATED, GUIDE_UPDATED, GUIDE_DELETED,
         GUESTBOOK_CREATED, GUESTBOOK_DELETED,
-        /** The owner closed or opened the guestbook; the detail tells which. */
+        /** 주인이 방명록을 닫거나 열었다. 어느 쪽인지는 detail에 있다. */
         GUESTBOOK_CHANGED,
-        /** Deleted by the operator. */
+        /** 운영자가 지웠다. */
         FARM_DELETED,
         KEY_REJECTED, RATE_LIMITED
     }
 
-    /** Promised on the site's privacy page. */
+    /** 사이트의 개인정보 처리방침에서 약속한 기간이다. */
     static final Duration KEPT = Duration.ofDays(30);
     static final int MAX_REFUSALS_PER_HOUR = 1000;
     private static final int MAX_DETAIL = 200;
-    /** The site downloads the mod right after making a farm. */
+    /** 사이트는 농장을 만든 직후에 모드를 내려받는다. */
     private static final Duration SAME_VISIT = Duration.ofMinutes(1);
 
     private static final Logger log = LoggerFactory.getLogger(AccessLog.class);
 
     private final JdbcClient jdbc;
     private final Clock clock;
-    /** Refused requests can come in floods: one per visitor, kind and 10 minutes, and not too many in all. */
+    /** 거절된 요청은 한꺼번에 몰릴 수 있다. 방문자·종류·10분마다 하나만, 전체로도 너무 많지 않게 남긴다. */
     private final RateLimiter refusalsPerVisitor;
     private final RateLimiter refusals;
     private final Map<UUID, String> syncedFrom = new ConcurrentHashMap<>();
@@ -70,7 +70,7 @@ public class AccessLog {
         }
     }
 
-    /** The download that comes with making a farm completes that record; later ones get their own. */
+    /** 농장을 만들 때 함께 하는 다운로드는 그 기록을 완성하고, 나중에 한 것은 따로 기록한다. */
     public void modDownloaded(UUID farmId, HttpServletRequest request, String installId) {
         try {
             String client = ClientAddress.of(request);
@@ -86,14 +86,14 @@ public class AccessLog {
         }
     }
 
-    /** A request that was turned away. */
+    /** 거절된 요청. */
     void refused(Kind kind, HttpServletRequest request) {
         if (refusalsPerVisitor.tryAcquire(kind + " " + ClientAddress.of(request)) && refusals.tryAcquire("all")) {
             record(kind, null, request, request.getMethod() + " " + request.getRequestURI());
         }
     }
 
-    /** Mods sync every few seconds, so only a change of address is recorded. */
+    /** 모드는 몇 초마다 동기화하므로 주소가 바뀔 때만 기록한다. */
     public void synced(UUID farmId, HttpServletRequest request) {
         String client = ClientAddress.of(request);
         if (client.equals(syncedFrom.get(farmId))) {
@@ -116,7 +116,7 @@ public class AccessLog {
         int deleted = jdbc.sql("DELETE FROM access_log WHERE at < ?")
                 .param(clock.instant().minus(KEPT).atOffset(ZoneOffset.UTC)).update();
         if (deleted > 0) {
-            // The address a farm still syncs from may be among them: it is recorded anew.
+            // 농장이 지금도 동기화하는 주소가 섞여 있을 수 있다. 그 주소는 새로 기록된다.
             syncedFrom.clear();
         }
     }

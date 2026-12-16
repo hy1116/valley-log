@@ -1,6 +1,6 @@
 import type { Bundle, Catalog } from './api'
 
-/** The game's Korean room names (Strings/Locations CommunityCenter_AreaName_*). */
+/** 게임의 한국어 방 이름(Strings/Locations CommunityCenter_AreaName_*). */
 export const ROOM_NAMES: Record<string, string> = {
   Pantry: '식료품 저장실',
   'Crafts Room': '공예실',

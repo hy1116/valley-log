@@ -1,9 +1,9 @@
-// Cuts the images the site shows out of the installed game's own content, so installed mods do not affect them:
+// 사이트에 보여 주는 이미지를 설치된 게임의 원본 콘텐츠에서 잘라 낸다. 그래서 설치된 모드의 영향을 받지 않는다:
 //
-//   dotnet run --project tools/ItemImages -- [<output folder>] [<game Content folder>]
+//   dotnet run --project tools/ItemImages -- [<출력 폴더>] [<게임 Content 폴더>]
 //
-// Writes <item id>.png, crafting/<recipe>.png, big/<big craftable id>.png and villagers/<name>.png. The images are ConcernedApe's, so the
-// output must stay out of this public repository: copy it to the server's item-images folder (see README.md).
+// <아이템 id>.png, crafting/<레시피>.png, big/<큰 제작품 id>.png, villagers/<이름>.png를 쓴다. 이미지는 ConcernedApe의 것이라
+// 결과물을 이 공개 저장소에 넣으면 안 된다. 서버의 item-images 폴더로 복사한다(README.md 참고).
 
 using System.Buffers.Binary;
 using System.IO.Compression;
@@ -92,14 +92,14 @@ List<string> CatalogIds(string name)
     return JsonNode.Parse(File.ReadAllText(path))!.AsArray().Select(e => (string)e!["id"]!).ToList();
 }
 
-// Negative ids stand for a whole category ("any egg"), which has no image.
+// 음수 id는 분류 전체("아무 달걀")를 뜻하고 이미지가 없다.
 List<string> BundleItemIds()
 {
     var path = Path.Combine(repoRoot, "src", "main", "resources", "catalog", "details", "bundleItems.json");
     return JsonNode.Parse(File.ReadAllText(path))!.AsObject().Select(e => e.Key).Where(id => !id.StartsWith('-')).ToList();
 }
 
-// Rewards of a type ("O" object, "BO" big craftable) that no crafting recipe makes; the others show the recipe's image.
+// 제작 레시피로 만들 수 없는 종류별 보상("O" 아이템, "BO" 큰 제작품). 나머지는 레시피의 이미지를 보여 준다.
 List<string> BundleRewardIds(string type)
 {
     var path = Path.Combine(repoRoot, "src", "main", "resources", "catalog", "details", "bundleRewards.json");
@@ -107,7 +107,7 @@ List<string> BundleRewardIds(string type)
         .Where(e => e.Key.StartsWith(type + " ") && e.Value!["recipe"] == null).Select(e => e.Key[(type.Length + 1)..]).ToList();
 }
 
-// Recipe names have characters that file names cannot ("Warp Totem: Farm"). Same rule as frontend/src/itemImages.ts.
+// 레시피 이름에는 파일 이름에 쓸 수 없는 글자가 있다("Warp Totem: Farm"). frontend/src/itemImages.ts와 같은 규칙을 쓴다.
 static string FileName(string id) => Regex.Replace(id, "[^A-Za-z0-9]+", "_");
 
 static string FindRepoRoot()
@@ -117,7 +117,7 @@ static string FindRepoRoot()
     throw new InvalidOperationException("Run inside the repository.");
 }
 
-/// <summary>An RGBA image. Read from the .xnb directly: loading a Texture2D needs a graphics device.</summary>
+/// <summary>RGBA 이미지. Texture2D를 불러오려면 그래픽 장치가 필요해서 .xnb에서 바로 읽는다.</summary>
 sealed record Sheet(int Width, int Height, byte[] Pixels)
 {
     public bool IsEmpty => !Pixels.Where((_, i) => i % 4 == 3).Any(alpha => alpha != 0);
@@ -127,14 +127,14 @@ sealed record Sheet(int Width, int Height, byte[] Pixels)
         using var file = File.OpenRead(path);
         using var header = new BinaryReader(file);
         if (new string(header.ReadChars(3)) != "XNB") throw new InvalidDataException($"{path} is not an .xnb file");
-        header.ReadBytes(2); // platform, version
+        header.ReadBytes(2); // 플랫폼, 버전
         var compressed = (header.ReadByte() & 0x80) != 0;
         var fileSize = header.ReadInt32();
         Stream body = file;
         if (compressed)
         {
             var size = header.ReadInt32();
-            // MonoGame's own decoder; it is internal.
+            // MonoGame 자체의 디코더. internal이다.
             var decoder = typeof(ContentManager).Assembly.GetType("MonoGame.Framework.Utilities.LzxDecoderStream", throwOnError: true)!;
             body = (Stream)Activator.CreateInstance(decoder, file, size, fileSize - 14)!;
         }
@@ -144,15 +144,15 @@ sealed record Sheet(int Width, int Height, byte[] Pixels)
             reader.ReadString();
             reader.ReadInt32();
         }
-        reader.Read7BitEncodedInt(); // shared resources
-        reader.Read7BitEncodedInt(); // type of the asset
+        reader.Read7BitEncodedInt(); // 공유 리소스
+        reader.Read7BitEncodedInt(); // 에셋의 종류
         var format = reader.ReadInt32();
         if (format != 0) throw new InvalidDataException($"{path} has texture format {format}, not RGBA");
         var (width, height) = (reader.ReadInt32(), reader.ReadInt32());
-        reader.ReadInt32(); // mipmaps; the first is the full image
+        reader.ReadInt32(); // 밉맵. 첫 번째가 전체 이미지다
         var pixels = reader.ReadBytes(reader.ReadInt32());
         if (pixels.Length != width * height * 4) throw new InvalidDataException($"{path} is cut short");
-        // Colors are stored multiplied by alpha; PNG wants them plain.
+        // 색은 알파가 곱해진 채 저장되어 있고, PNG에는 원래 색이 필요하다.
         for (var i = 0; i < pixels.Length; i += 4)
             if (pixels[i + 3] is > 0 and < 255 and var alpha)
                 for (var c = i; c < i + 3; c++)
@@ -174,12 +174,12 @@ sealed record Sheet(int Width, int Height, byte[] Pixels)
         var header = new byte[13];
         BinaryPrimitives.WriteInt32BigEndian(header, Width);
         BinaryPrimitives.WriteInt32BigEndian(header.AsSpan(4), Height);
-        (header[8], header[9]) = (8, 6); // 8 bits per channel, RGBA
+        (header[8], header[9]) = (8, 6); // 채널마다 8비트, RGBA
         using var data = new MemoryStream();
         using (var zlib = new ZLibStream(data, CompressionLevel.SmallestSize, leaveOpen: true))
             for (var row = 0; row < Height; row++)
             {
-                zlib.WriteByte(0); // no filter
+                zlib.WriteByte(0); // 필터 없음
                 zlib.Write(Pixels, row * Width * 4, Width * 4);
             }
         using var png = new MemoryStream();

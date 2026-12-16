@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Builds Valley Log and runs it as a macOS LaunchAgent: starts at login and restarts if it crashes.
-# Pulls the latest main first (fast-forward only); skip that with --no-pull. Stop with: scripts/deploy-local.sh --stop
+# Valley Log를 빌드하고 macOS LaunchAgent로 실행한다. 로그인할 때 시작하고, 죽으면 다시 시작한다.
+# 먼저 최신 main을 받는다(fast-forward만). 건너뛰려면 --no-pull. 멈추려면: scripts/deploy-local.sh --stop
 set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
@@ -16,7 +16,7 @@ if [[ "${1:-}" == "--stop" ]]; then
   exit 0
 fi
 
-# One deploy at a time: a push can start one (scripts/auto-deploy.sh) while another runs. The second waits.
+# 배포는 한 번에 하나만 한다. 하나가 도는 동안 push로 다른 배포(scripts/auto-deploy.sh)가 시작되면 기다린다.
 if [[ -z "${VALLEYLOG_DEPLOY_LOCKED:-}" ]]; then
   mkdir -p "$APP_DIR"
   VALLEYLOG_DEPLOY_LOCKED=1 exec lockf -k "$APP_DIR/deploy.lock" "$REPO/scripts/deploy-local.sh" "$@"
@@ -38,7 +38,7 @@ if [[ "${1:-}" != "--no-pull" ]]; then
   echo "Pulling..."
   before="$(git -C "$REPO" rev-parse HEAD)"
   git -C "$REPO" pull --ff-only
-  # The pull may have changed this script: run the new version instead of the copy bash already has open.
+  # pull로 이 스크립트가 바뀌었을 수 있다. bash가 이미 연 사본 대신 새 버전을 실행한다.
   if [[ "$(git -C "$REPO" rev-parse HEAD)" != "$before" ]]; then
     exec "$REPO/scripts/deploy-local.sh" --no-pull
   fi
@@ -52,8 +52,8 @@ echo "Building..."
 (cd "$REPO" && ./gradlew bootJar -q)
 JAR="$(ls "$REPO"/build/libs/*.jar | grep -v -- '-plain.jar' | head -1)"
 
-# Stop the running app before replacing its jar. bootout is asynchronous: wait until the service is gone,
-# otherwise the bootstrap below fails with "Input/output error".
+# jar를 바꾸기 전에 실행 중인 앱을 멈춘다. bootout은 비동기라서 서비스가 사라질 때까지 기다린다.
+# 기다리지 않으면 아래의 bootstrap이 "Input/output error"로 실패한다.
 launchctl bootout "$DOMAIN/$LABEL" 2>/dev/null || true
 for _ in $(seq 1 40); do
   launchctl print "$DOMAIN/$LABEL" >/dev/null 2>&1 || break

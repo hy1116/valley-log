@@ -27,8 +27,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 /**
- * The guide board (공략 게시판), shared by all farms. Anyone can write; a guide can be edited or deleted only with
- * the token returned when it was written.
+ * 모든 농장이 함께 쓰는 공략 게시판. 누구나 쓸 수 있고, 쓸 때 돌려준 토큰이 있어야만
+ * 고치거나 지울 수 있다.
  */
 @RestController
 @RequestMapping("/api/guides")
@@ -55,7 +55,7 @@ public class GuideController {
             @NotBlank @Size(max = 100) String title,
             @NotBlank @Size(max = 20000) String body) {}
 
-    /** Newest first, 20 per page; {@code q} searches titles and bodies. */
+    /** 최신순, 한 페이지에 20개. {@code q}는 제목과 본문에서 찾는다. */
     @GetMapping
     public GuidePage list(@RequestParam(required = false) String category, @RequestParam(required = false) String q,
                           @RequestParam(defaultValue = "0") int page) {

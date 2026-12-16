@@ -14,7 +14,7 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import com.valleylog.TestcontainersConfiguration;
 import com.valleylog.farm.FarmService;
 
-/** With the settings the site runs with. */
+/** 사이트가 실제로 쓰는 설정으로. */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)

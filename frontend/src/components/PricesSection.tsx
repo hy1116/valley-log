@@ -5,11 +5,11 @@ import { SEASONS, formatGold, formatSeasons } from '../format'
 import { itemSeasons } from '../seasons'
 import { ownedCount, type ItemsOwned } from '../owned'
 
-/** Categories whose items come in silver, gold and iridium quality. */
+/** 은·금·이리듐 품질이 있는 아이템 분류. */
 const QUALITY_CATEGORIES = new Set(['채소', '과일', '꽃', '채집물', '물고기', '달걀', '우유', '동물 생산품'])
 const QUALITIES: [string, number][] = [['은', 1.25], ['금', 1.5], ['이리듐', 2]]
 const PAGE = 60
-/** The generated list has every object (over 800); the hand-made starter list has only shipping items and seeds. */
+/** 생성한 목록에는 모든 아이템(800개 이상)이 있고, 손으로 만든 초기 목록에는 출하품과 씨앗만 있다. */
 const PARTIAL_BELOW = 400
 
 const SEASON_FILTERS: SeasonId[] = ['spring', 'summer', 'fall', 'winter']
@@ -17,7 +17,7 @@ const SEASON_FILTERS: SeasonId[] = ['spring', 'summer', 'fall', 'winter']
 export default function PricesSection({ owned, catalog, currentSeason }: {
   owned: ItemsOwned | null | undefined
   catalog: Catalog | null
-  /** The farm's season, marked on its filter. */
+  /** 농장의 계절. 필터에 표시한다. */
   currentSeason?: string
 }) {
   const [prices, setPrices] = useState<Record<string, PriceEntry> | null>(null)
@@ -41,7 +41,7 @@ export default function PricesSection({ owned, catalog, currentSeason }: {
         && (!buyableOnly || (p.shops?.length ?? 0) > 0)
         && (!heldOnly || (owned != null && ownedCount(owned, id) > 0))
         && (!season || (seasons.get(id)?.includes(season) ?? false)))
-      // Names that start with the query first, then by name.
+      // 검색어로 시작하는 이름을 먼저, 그다음은 이름순으로 놓는다.
       .sort(([, a], [, b]) => Number(!a.nameKo.startsWith(q)) - Number(!b.nameKo.startsWith(q)) || a.nameKo.localeCompare(b.nameKo, 'ko'))
   }, [prices, query, buyableOnly, heldOnly, owned, season, seasons])
 

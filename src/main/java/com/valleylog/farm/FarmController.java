@@ -35,7 +35,7 @@ public class FarmController {
 
     public record CreateFarmRequest(@Size(max = 100) String name) {}
 
-    /** Registers a farm and returns the ingest token to put in the mod's config. */
+    /** 농장을 등록하고, 모드 설정에 넣을 수집 토큰을 돌려준다. */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public CreatedFarm create(@Valid @RequestBody(required = false) CreateFarmRequest request, HttpServletRequest http) {

@@ -45,7 +45,7 @@ class DeployHookControllerTest {
 
     @Test
     void signsLikeGitHub() {
-        // The example in GitHub's "Validating webhook deliveries".
+        // GitHub의 "Validating webhook deliveries" 문서에 있는 예시.
         assertThat(DeployHookController.sign("It's a Secret to Everybody", "Hello, World!".getBytes(StandardCharsets.UTF_8)))
                 .isEqualTo("sha256=757107ea0eb2509fc211221cce984b8a37570b6d7586c22c46f4379c8b043e17");
     }

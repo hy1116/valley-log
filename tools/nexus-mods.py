@@ -36,7 +36,7 @@ def entries(node):
 numbers = {}
 for mod in entries([load_jsonc("broken-content-packs.jsonc"), load_jsonc("mods.jsonc")]):
     nexus = mod.get("nexus")
-    # A deleted mod's page no longer opens.
+    # 지워진 모드의 페이지는 더 이상 열리지 않는다.
     if not isinstance(nexus, int) or nexus <= 0 or mod.get("abandonedReason") == "deleted":
         continue
     for mod_id in (mod["id"] or "").split(","):

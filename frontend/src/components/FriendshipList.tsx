@@ -10,9 +10,9 @@ interface Props {
   friendships: Friendship[]
   marriageable: Set<string>
   highlightIds: Set<string>
-  /** Display name of a villager. */
+  /** 주민의 표시 이름. */
   nameOf: (f: Friendship) => string
-  /** Path of a villager's detail page. */
+  /** 주민 상세 페이지의 경로. */
   linkTo: (villagerId: string) => string
 }
 

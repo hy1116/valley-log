@@ -8,8 +8,8 @@ import java.util.Base64;
 import java.util.HexFormat;
 
 /**
- * Secrets handed to anonymous writers (comments, guides) so that only they can change or delete what they wrote.
- * Only the hash is stored.
+ * 익명으로 글(댓글, 공략, 방명록)을 쓴 사람에게 주는 비밀값. 쓴 사람만 글을 고치거나 지울 수 있게 한다.
+ * 해시만 저장한다.
  */
 public final class SecretTokens {
 
@@ -33,7 +33,7 @@ public final class SecretTokens {
         }
     }
 
-    /** Whether the token hashes to the stored hash, compared in constant time. */
+    /** 토큰의 해시가 저장된 해시와 같은지 일정한 시간으로 비교한다. */
     public static boolean matches(String token, String storedHash) {
         return token != null && MessageDigest.isEqual(
                 hash(token).getBytes(StandardCharsets.US_ASCII), storedHash.getBytes(StandardCharsets.US_ASCII));

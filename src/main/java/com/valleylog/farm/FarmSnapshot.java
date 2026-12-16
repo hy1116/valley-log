@@ -14,24 +14,24 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 /**
- * Full state of a farm at one moment, as sent by the SMAPI mod or read from a save file.
- * This is the wire format of {@code PUT /api/ingest/snapshot}.
+ * SMAPI 모드가 보내거나 세이브 파일에서 읽은, 한 시점의 농장 전체 상태.
+ * {@code PUT /api/ingest/snapshot}의 전송 형식이다.
  *
- * @param capturedAt   when the state was read in game; newer snapshots replace older ones.
- *                     Optional: the server time is used when missing.
- * @param smapiVersion SMAPI version of the sending game; null for save imports
- * @param mods         SMAPI mods installed on the host's game; null when unknown (save imports, or the
- *                     player turned sharing off)
- * @param installId    id of the mod download that sent this snapshot (shown in the SMAPI console)
- * @param communityCenter community center bundles of the save; null when unknown (older clients, 1.5 saves)
- * @param weather      valley weather today: sunny, rainy, greenRain, stormy, snowy or windy; null when unknown
- * @param timeOfDay    game time as the game counts it (1400 = 2pm, 2500 = 1am), on the hour; null for save imports
- * @param itemsOwned   objects held in inventories and storage chests: unqualified id → count per quality
- *                     (normal, silver, gold, iridium); null when unknown (save imports, older clients)
- * @param goldenWalnuts Ginger Island's golden walnuts; null when unknown (older clients and saves)
- * @param crops        crops planted on the farm, in the greenhouse and on the Ginger Island farm, grouped by crop and
- *                     state; null when unknown (older clients)
- * @param buildings    the farm's buildings, the host's farmhouse and Robin's town upgrades; null when unknown
+ * @param capturedAt   게임에서 상태를 읽은 시각. 새 스냅샷이 옛것을 대신한다.
+ *                     선택 항목이고, 없으면 서버 시각을 쓴다.
+ * @param smapiVersion 보낸 게임의 SMAPI 버전. 세이브를 가져왔으면 null
+ * @param mods         호스트의 게임에 설치된 SMAPI 모드. 모르면 null(세이브를 가져왔거나 플레이어가
+ *                     공유를 끈 경우)
+ * @param installId    이 스냅샷을 보낸 모드 다운로드의 id(SMAPI 콘솔에 보인다)
+ * @param communityCenter 세이브의 마을회관 꾸러미. 모르면 null(오래된 클라이언트, 1.5 세이브)
+ * @param weather      오늘 마을 날씨: sunny, rainy, greenRain, stormy, snowy 또는 windy. 모르면 null
+ * @param timeOfDay    게임이 세는 방식의 시각(1400 = 오후 2시, 2500 = 새벽 1시), 정시 단위. 세이브를 가져왔으면 null
+ * @param itemsOwned   소지품과 보관 상자에 있는 아이템: 접두사 없는 id → 품질별 개수
+ *                     (일반, 은, 금, 이리듐). 모르면 null(세이브를 가져왔거나 오래된 클라이언트)
+ * @param goldenWalnuts 진저섬의 황금 호두. 모르면 null(오래된 클라이언트와 세이브)
+ * @param crops        농장, 온실, 진저섬 농장에 심은 작물을 종류와 상태별로 묶은 것.
+ *                     모르면 null(오래된 클라이언트)
+ * @param buildings    농장 건물, 호스트의 농가, 로빈의 마을 업그레이드. 모르면 null
  */
 public record FarmSnapshot(
         Instant capturedAt,
@@ -52,11 +52,11 @@ public record FarmSnapshot(
         @Valid BuildingsData buildings) {
 
     /**
-     * @param houseUpgradeLevel    the host's farmhouse: 0 to 3 (kitchen, nursery, cellar)
-     * @param houseUpgradeDaysLeft days until the farmhouse upgrade being built is done; null when none
-     * @param farm                 every building on the farm
-     * @param pamHouse             Pam's house was built
-     * @param shortcuts            the town shortcuts were built
+     * @param houseUpgradeLevel    호스트의 농가: 0~3(부엌, 아기방, 지하실)
+     * @param houseUpgradeDaysLeft 진행 중인 농가 업그레이드가 끝나기까지의 일수. 없으면 null
+     * @param farm                 농장의 모든 건물
+     * @param pamHouse             팸의 집을 지었다
+     * @param shortcuts            마을 지름길을 만들었다
      */
     public record BuildingsData(
             @Min(0) @Max(10) int houseUpgradeLevel,
@@ -66,9 +66,9 @@ public record FarmSnapshot(
             boolean shortcuts) {}
 
     /**
-     * @param type                 building type as saves name it, e.g. "Big Coop"; while being built, what it will be
-     * @param constructionDaysLeft days until it is built; null when it stands
-     * @param upgradeDaysLeft      days until the upgrade under way (to the type that upgrades this one) is done; null when none
+     * @param type                 세이브에 쓰인 건물 종류. 예: "Big Coop". 짓는 중이면 완성될 종류
+     * @param constructionDaysLeft 완성까지 남은 일수. 이미 서 있으면 null
+     * @param upgradeDaysLeft      진행 중인 업그레이드(이 건물의 다음 종류로)가 끝나기까지의 일수. 없으면 null
      */
     public record FarmBuildingState(
             @NotBlank @Size(max = 64) String type,
@@ -76,19 +76,19 @@ public record FarmSnapshot(
             @Min(0) Integer upgradeDaysLeft) {}
 
     /**
-     * Tilled tiles with the same crop in the same state, in one location.
+     * 한 장소에서 같은 작물이 같은 상태로 자라는 밭.
      *
-     * @param location      Farm, Greenhouse or IslandWest (the Ginger Island farm)
-     * @param seedId        unqualified seed id (the key of the game's Data/Crops)
-     * @param harvestId     unqualified id of the harvest; null when unknown
-     * @param name          harvest name in the player's language, so modded crops are readable; null for save imports
-     * @param price         base sell price of the harvest; null for save imports
-     * @param tiles         number of tiles
-     * @param daysToHarvest days until it can be harvested if watered every day (0 = ready); null when dead
-     * @param regrowDays    days between harvests after the first, or 0; null for save imports
-     * @param fertilizer    unqualified fertilizer id ("368"), several joined by "|"; null when none
-     * @param watered       watered today
-     * @param dead          withered, e.g. out of season
+     * @param location      Farm, Greenhouse 또는 IslandWest(진저섬 농장)
+     * @param seedId        접두사 없는 씨앗 id(게임 Data/Crops의 키)
+     * @param harvestId     접두사 없는 수확물 id. 모르면 null
+     * @param name          플레이어의 언어로 된 수확물 이름. 모드 작물도 읽을 수 있다. 세이브를 가져왔으면 null
+     * @param price         수확물의 기본 판매가. 세이브를 가져왔으면 null
+     * @param tiles         칸 수
+     * @param daysToHarvest 매일 물을 줄 때 수확까지 남은 일수(0 = 수확 가능). 시들었으면 null
+     * @param regrowDays    첫 수확 뒤 다음 수확까지의 일수. 없으면 0, 세이브를 가져왔으면 null
+     * @param fertilizer    접두사 없는 비료 id("368"). 여러 개면 "|"로 잇는다. 없으면 null
+     * @param watered       오늘 물을 줬다
+     * @param dead          시들었다. 예: 계절이 지남
      */
     public record PlantedCrop(
             @NotBlank @Size(max = 32) String location,
@@ -104,11 +104,11 @@ public record FarmSnapshot(
             boolean dead) {}
 
     /**
-     * Shared by all players.
+     * 모든 플레이어가 함께 쓴다.
      *
-     * @param found        walnuts found so far (130 in the base game; mods can add more)
-     * @param held         walnuts not spent yet
-     * @param limitedDrops walnuts found so far from sources that give a limited number, e.g. "IslandFishing" → 3 (of 5)
+     * @param found        지금까지 찾은 호두(기본 게임은 130개이고 모드가 늘릴 수 있다)
+     * @param held         아직 쓰지 않은 호두
+     * @param limitedDrops 개수가 정해진 곳에서 지금까지 찾은 호두. 예: "IslandFishing" → 3(5개 중)
      */
     public record GoldenWalnutData(
             @Min(0) @Max(1000) int found,
@@ -116,12 +116,12 @@ public record FarmSnapshot(
             @Size(max = 100) Map<@NotBlank @Size(max = 64) String, @NotNull @Min(0) Integer> limitedDrops) {}
 
     /**
-     * Bundles as the save defines them: they can be remixed or changed by mods, so they are not in the catalog.
+     * 세이브가 정의하는 그대로의 꾸러미. 섞이거나 모드로 바뀔 수 있어서 카탈로그에는 없다.
      *
-     * @param bundleData     "Room/index" → "name/reward/id count quality .../color/required/sprite/display name"
-     * @param bundleProgress bundle index → whether each item slot has been donated
-     * @param itemNames      item id → display name in the player's language; null for save imports
-     * @param joja           whether the player took the Joja route instead
+     * @param bundleData     "방/번호" → "name/reward/id count quality .../color/required/sprite/display name"
+     * @param bundleProgress 꾸러미 번호 → 아이템 칸마다 기부했는지
+     * @param itemNames      아이템 id → 플레이어의 언어로 된 표시 이름. 세이브를 가져왔으면 null
+     * @param joja           플레이어가 조자 루트를 골랐는지
      */
     public record CommunityCenterData(
             @NotNull @Size(max = 200) Map<@NotBlank @Size(max = 100) String, @NotNull @Size(max = 2000) String> bundleData,
@@ -129,7 +129,7 @@ public record FarmSnapshot(
             @Size(max = 1000) Map<@Size(max = 100) String, @Size(max = 100) String> itemNames,
             boolean joja) {}
 
-    /** @param nexusId number of its Nexus Mods page; null when unknown or sent by a mod before 1.5.0 */
+    /** @param nexusId Nexus Mods 페이지 번호. 모르거나 1.5.0 이전 모드가 보냈으면 null */
     public record InstalledMod(
             @NotBlank @Size(max = 200) String id,
             @Size(max = 200) String name,
@@ -145,15 +145,15 @@ public record FarmSnapshot(
     public record GameDate(@Min(1) int year, @NotBlank @Size(max = 16) String season, @Min(1) @Max(28) int day) {}
 
     /**
-     * @param fishCaught           unqualified item id → number caught
-     * @param friendshipPoints     villager internal name → friendship points (250 per heart)
-     * @param cookingRecipesKnown  names of learned cooking recipes; null when unknown (older clients)
-     * @param recipesCooked        unqualified dish id → times cooked; null when unknown (older clients)
-     * @param skills               base skill levels (without buffs); null when unknown (older clients)
- * @param itemsShipped         unqualified item id → number shipped; null when unknown (older clients)
- * @param craftingRecipes      learned crafting recipe name → times crafted; null when unknown (older clients)
- * @param monstersKilled       internal monster name → number killed; null when unknown (older clients)
-     * @param professions          profession ids the game uses (1 Tiller, 4 Artisan, 5 Agriculturist …); null when unknown
+     * @param fishCaught           접두사 없는 아이템 id → 잡은 수
+     * @param friendshipPoints     주민 내부 이름 → 호감도 점수(하트 하나에 250)
+     * @param cookingRecipesKnown  배운 요리 레시피 이름. 모르면 null(오래된 클라이언트)
+     * @param recipesCooked        접두사 없는 요리 id → 요리한 횟수. 모르면 null(오래된 클라이언트)
+     * @param skills               기본 기술 레벨(버프 제외). 모르면 null(오래된 클라이언트)
+     * @param itemsShipped         접두사 없는 아이템 id → 출하한 수. 모르면 null(오래된 클라이언트)
+     * @param craftingRecipes      배운 제작 레시피 이름 → 제작한 횟수. 모르면 null(오래된 클라이언트)
+     * @param monstersKilled       몬스터 내부 이름 → 처치한 수. 모르면 null(오래된 클라이언트)
+     * @param professions          게임이 쓰는 직업 id(1 경작인, 4 장인, 5 농경학자 …). 모르면 null
      */
     public record FarmerData(
             long uniqueId,
@@ -179,7 +179,7 @@ public record FarmSnapshot(
             @NotNull @Valid Skill combat,
             @NotNull @Valid Skill luck) {}
 
-    /** @param experience total experience points in the skill */
+    /** @param experience 이 기술의 총 경험치 */
     public record Skill(@Min(0) @Max(100) int level, @Min(0) int experience) {}
 
     public FarmSnapshot withCapturedAt(Instant time) {

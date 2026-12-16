@@ -1,33 +1,33 @@
 namespace ValleyLog
 {
-    /// <summary>Mod settings, stored in config.json. The website fills these in for downloaded packages.</summary>
+    /// <summary>config.json에 저장되는 모드 설정. 내려받은 모드에는 웹사이트가 값을 채워 둔다.</summary>
     public sealed class ModConfig
     {
-        /// <summary>Set to false to stop sending data.</summary>
+        /// <summary>false로 바꾸면 데이터를 보내지 않는다.</summary>
         public bool Enabled { get; set; } = true;
 
-        /// <summary>Base URL of the Valley Log server, e.g. https://valleylog.hypepia.com.</summary>
+        /// <summary>Valley Log 서버의 기본 URL. 예: https://valleylog.hypepia.com.</summary>
         public string ServerUrl { get; set; } = "";
 
-        /// <summary>Ingest token (vl_...) of your farm. Keep it secret: it allows writing to your farm.</summary>
+        /// <summary>농장의 수집 토큰(vl_...). 농장에 쓸 수 있는 값이니 비밀로 한다.</summary>
         public string IngestToken { get; set; } = "";
 
-        /// <summary>Your farm's id on the website (filled in by the download), used to show the dashboard link.</summary>
+        /// <summary>웹사이트의 농장 id(내려받을 때 채워진다). 대시보드 링크를 보여 줄 때 쓴다.</summary>
         public string FarmId { get; set; } = "";
 
-        /// <summary>Random id of this download, shown in the SMAPI console and on the dashboard.</summary>
+        /// <summary>이 다운로드의 무작위 id. SMAPI 콘솔과 대시보드에 보인다.</summary>
         public string InstallId { get; set; } = "";
 
         /// <summary>
-        /// The save this farm belongs to (the game's unique id). Set automatically by the first save that syncs, so
-        /// loading another save does not overwrite this farm. Clear it, or run valleylog_bind, to switch saves.
+        /// 이 농장에 연결된 세이브(게임의 고유 id). 처음 동기화한 세이브로 자동 설정되어, 다른 세이브를 열어도
+        /// 이 농장을 덮어쓰지 않는다. 세이브를 바꾸려면 값을 비우거나 valleylog_bind를 실행한다.
         /// </summary>
         public string SaveId { get; set; } = "";
 
-        /// <summary>Whether to include your installed mod list (shown on the farm's dashboard).</summary>
+        /// <summary>설치된 모드 목록을 함께 보낼지(농장 대시보드에 보인다).</summary>
         public bool ShareModList { get; set; } = true;
 
-        /// <summary>How often (seconds) to check for changes while playing. Unchanged state is never re-sent.</summary>
+        /// <summary>플레이 중 변경을 확인하는 간격(초). 바뀌지 않은 상태는 다시 보내지 않는다.</summary>
         public int SyncIntervalSeconds { get; set; } = 5;
     }
 }

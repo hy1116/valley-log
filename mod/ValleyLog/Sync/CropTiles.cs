@@ -4,15 +4,15 @@ using System.Linq;
 
 namespace ValleyLog.Sync
 {
-    /// <summary>Turns single crop tiles into the groups the server receives. Game-independent, so it can be tested.</summary>
+    /// <summary>작물 한 칸 한 칸을 서버가 받는 묶음으로 만든다. 게임과 무관해서 테스트할 수 있다.</summary>
     public static class CropTiles
     {
         /// <summary>
-        /// Days until a crop can be harvested if it is watered every day, from the game's Crop fields: it moves to the
-        /// next phase once <paramref name="dayOfCurrentPhase"/> reaches the phase's days, and the last phase (99999 days)
-        /// is the grown one. A grown crop that regrows counts <paramref name="dayOfCurrentPhase"/> down to 0 instead.
+        /// 매일 물을 줄 때 수확까지 남은 일수를 게임의 Crop 필드로 계산한다. <paramref name="dayOfCurrentPhase"/>가
+        /// 그 단계의 일수에 닿으면 다음 단계로 넘어가고, 마지막 단계(99999일)가 다 자란 상태다.
+        /// 다 자란 뒤 다시 열리는 작물은 반대로 <paramref name="dayOfCurrentPhase"/>를 0까지 줄인다.
         /// </summary>
-        /// <returns>0 when ready; null when dead.</returns>
+        /// <returns>수확할 수 있으면 0, 시들었으면 null.</returns>
         public static int? DaysToHarvest(IReadOnlyList<int> phaseDays, int currentPhase, int dayOfCurrentPhase, bool fullyGrown, bool dead)
         {
             if (dead) return null;
@@ -26,8 +26,8 @@ namespace ValleyLog.Sync
         }
 
         /// <summary>
-        /// Counts tiles with equal values (everything but <see cref="PlantedCrop.Tiles"/>, which should be 1), in a
-        /// stable order: by location, then soonest harvest.
+        /// 값이 같은 칸(1이어야 하는 <see cref="PlantedCrop.Tiles"/>만 빼고 모두 비교)을 세어, 장소와 빠른 수확
+        /// 순서로 늘 같게 정렬한다.
         /// </summary>
         public static IReadOnlyList<PlantedCrop> Group(IEnumerable<PlantedCrop> tiles)
         {

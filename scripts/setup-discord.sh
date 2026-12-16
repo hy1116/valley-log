@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Sends newly linked farms to a Discord channel. Copy the channel's webhook address (Edit Channel > Integrations >
-# Webhooks > Copy Webhook URL), then run this: it takes the address from the clipboard, or asks for it (over SSH the
-# clipboard is the other computer's). It sends a test message and keeps the address outside the repository. The running
-# app uses it right away. Stop with: scripts/setup-discord.sh --off
+# 새로 연동된 농장을 Discord 채널에 알린다. 채널의 웹훅 주소를 복사하고(채널 편집 > 연동 > 웹후크 >
+# 웹후크 URL 복사) 실행하면 클립보드에서 주소를 가져오고, 없으면 묻는다(SSH로 접속했다면 클립보드는
+# 다른 컴퓨터의 것이다). 시험 메시지를 보내고 주소는 저장소 밖에 둔다. 실행 중인 앱이 바로 쓴다.
+# 끄려면: scripts/setup-discord.sh --off
 set -euo pipefail
 
 FILE="$HOME/Library/Application Support/valley-log/discord-webhook"
@@ -25,7 +25,7 @@ if ! [[ "$URL" =~ $PATTERN ]]; then
   exit 1
 fi
 
-# The address goes through stdin, so it does not show in the process list.
+# 프로세스 목록에 보이지 않도록 주소를 stdin으로 넘긴다.
 STATUS="$(printf 'url = "%s"\n' "$URL" | curl -s -o /dev/null -w '%{http_code}' --max-time 15 -K - \
   -H 'Content-Type: application/json' -d '{"content":"✅ Valley Log 알림이 연결됐어요. 새 농장이 연동되면 여기로 알려 드려요."}' || true)"
 if [[ "$STATUS" != 2* ]]; then

@@ -13,14 +13,14 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 /**
- * Deletes farms, and so their keys, that never got any data within 30 days: the mod was downloaded but not used.
- * Downloading it again, or anything else the access log has on the farm, starts the 30 days anew. The site tells
- * players about this where they download the mod.
+ * 30일 안에 데이터를 한 번도 받지 못한 농장과 그 열쇠를 지운다. 모드를 내려받고 쓰지 않은 경우다.
+ * 다시 내려받거나 접속 기록에 농장에 관한 다른 일이 남으면 30일을 새로 센다. 사이트에서는
+ * 모드를 내려받는 곳에서 이를 알려 준다.
  */
 @Component
 class UnlinkedFarms {
 
-    /** Not longer than the access log goes back (AccessLog.KEPT), which tells when a farm was last used. */
+    /** 농장을 마지막으로 쓴 때를 접속 기록으로 알아내므로, 기록 보관 기간(AccessLog.KEPT)보다 길면 안 된다. */
     static final Duration KEPT = Duration.ofDays(30);
 
     private static final Logger log = LoggerFactory.getLogger(UnlinkedFarms.class);

@@ -12,8 +12,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.valleylog.mod.ModPackageService.ModUpdate;
 
 /**
- * Public mod downloads that hold no secrets. The preconfigured package with the farm's token is
- * {@code POST /api/ingest/mod-package}.
+ * 비밀이 없는 공개 모드 다운로드. 농장 토큰이 미리 설정된 모드는
+ * {@code POST /api/ingest/mod-package}에서 받는다.
  */
 @RestController
 @RequestMapping("/api/mod")
@@ -32,7 +32,7 @@ public class ModController {
         return ResponseEntity.ok().cacheControl(CacheControl.noCache()).body(new LatestMod(modPackages.latestVersion()));
     }
 
-    /** The latest mod without config.json, to extract over an installed one. */
+    /** 설치된 모드 위에 풀 수 있는, config.json이 없는 최신 모드. */
     @GetMapping("/update")
     public ResponseEntity<byte[]> update() {
         ModUpdate update = modPackages.update();

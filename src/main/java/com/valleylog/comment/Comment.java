@@ -8,7 +8,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-/** A comment on a catalog entry, visible on that entry's detail page for every farm. */
+/** 카탈로그 항목에 달린 댓글. 모든 농장에서 그 항목의 상세 페이지에 보인다. */
 @Entity
 @Table(name = "comments")
 public class Comment {

@@ -4,14 +4,14 @@ import { drawFarmCard, type FarmCardData } from '../farmCard'
 
 const FILE_NAME = 'valley-log.png'
 
-/** Saves the farm's progress as a picture. It is made in the browser; nothing is sent to the server. */
+/** 농장 진행도를 그림으로 저장한다. 브라우저에서 만들고 서버에는 아무것도 보내지 않는다. */
 export default function FarmCardButton({ data }: { data: FarmCardData }) {
   const [card, setCard] = useState<{ url: string; file: File } | null>(null)
 
   function open() {
     const canvas = drawFarmCard(data)
     canvas.toBlob((blob) => {
-      // A data: address, as the site's Content-Security-Policy does not allow blob: pictures.
+      // 사이트의 Content-Security-Policy가 blob: 그림을 막아서 data: 주소를 쓴다.
       if (blob) setCard({ url: canvas.toDataURL('image/png'), file: new File([blob], FILE_NAME, { type: 'image/png' }) })
     }, 'image/png')
   }
@@ -33,7 +33,7 @@ function CardDialog({ url, file, onClose }: { url: string; file: File; onClose: 
     try {
       await navigator.share({ files: [file] })
     } catch {
-      // Closed the share sheet, or it failed: the picture can still be saved.
+      // 공유 창을 닫았거나 실패했다. 그래도 그림은 저장할 수 있다.
     }
   }
 

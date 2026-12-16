@@ -15,8 +15,8 @@ import jakarta.servlet.http.HttpServletRequestWrapper;
 import jakarta.servlet.http.HttpServletResponse;
 
 /**
- * Refuses JSON bodies far larger than any real one (a snapshot is some tens of KB) before they are read into memory.
- * Save uploads have their own limit (spring.servlet.multipart) and so does GitHub's webhook.
+ * 실제보다 훨씬 큰 JSON 본문(스냅샷은 수십 KB)을 메모리에 읽기 전에 거절한다.
+ * 세이브 업로드에는 자체 한도(spring.servlet.multipart)가 있고, GitHub 웹훅도 마찬가지다.
  */
 @Component
 class BodySizeFilter extends OncePerRequestFilter {
@@ -37,7 +37,7 @@ class BodySizeFilter extends OncePerRequestFilter {
             response.sendError(HttpStatus.CONTENT_TOO_LARGE.value());
             return;
         }
-        // Without a Content-Length the size only shows while reading.
+        // Content-Length가 없으면 읽어 봐야 크기를 안다.
         chain.doFilter(request.getContentLengthLong() >= 0 ? request : new LimitedRequest(request), response);
     }
 

@@ -5,20 +5,20 @@ import { buildingStatuses, robinIsBusy, shortfall, type Cost } from '../building
 import { formatGold } from '../format'
 import ProgressBar from './ProgressBar'
 
-/** Farmhouse upgrades, in order (level 1–3). */
+/** 농가 업그레이드, 순서대로(1~3단계). */
 const HOUSE_UPGRADES: { name: string; what: string; price: number; materials: { id: string; count: number }[] }[] = [
   { name: '1단계', what: '부엌이 생겨요 (요리 가능)', price: 10000, materials: [{ id: '388', count: 450 }] },
   { name: '2단계', what: '아기 방이 생겨요', price: 65000, materials: [{ id: '709', count: 100 }] },
   { name: '3단계', what: '지하 저장고가 생겨요 (숙성 통)', price: 100000, materials: [] },
 ]
 
-/** Robin's town projects, ordered at the carpenter's shop. */
+/** 목공소에서 주문하는 로빈의 마을 공사. */
 const TOWN_UPGRADES: { key: 'pamHouse' | 'shortcuts'; name: string; price: number; materials: { id: string; count: number }[] }[] = [
   { key: 'pamHouse', name: '팸의 집', price: 500000, materials: [{ id: '388', count: 950 }] },
   { key: 'shortcuts', name: '마을 지름길', price: 300000, materials: [] },
 ]
 
-/** One thing Robin can be asked to do. */
+/** 로빈에게 맡길 수 있는 일 하나. */
 interface Job {
   key: string
   name: string
@@ -26,13 +26,13 @@ interface Job {
   cost: Cost
   done: boolean
   doneLabel?: string
-  /** Days until it is finished, while under way. */
+  /** 진행 중일 때 끝나기까지의 일수. */
   days: number | null
-  /** What has to happen first; null when nothing does. */
+  /** 먼저 해야 하는 일. 없으면 null. */
   needs: string | null
-  /** Said when it can be ordered now. */
+  /** 지금 주문할 수 있을 때 하는 말. */
   readyLabel: string
-  /** Can be ordered again after it is done. */
+  /** 끝난 뒤에 다시 주문할 수 있다. */
   repeatable?: boolean
 }
 
@@ -65,14 +65,14 @@ export default function BuildingsSection({ catalog, progress }: { catalog: Catal
   const reached = statuses.filter((s) => s.reached).length
   const nameOf = (b: FarmBuilding) => catalog.details.buildings?.[b.id]?.nameKo ?? b.name
   const byId = new Map(catalog.buildings.map((b) => [b.id, b]))
-  // Buildings of other mods (or the farmhouse, greenhouse and the like) are listed by their type.
+  // 다른 모드의 건물(또는 농가, 온실 등)은 종류 이름으로 나열한다.
   const others = [...new Set(data.farm.map((b) => b.type).filter((t) => !byId.has(t) && !BUILT_IN.has(t)))]
 
-  /** Whether it can be ordered now; null when there is nothing to say. */
+  /** 지금 주문할 수 있는지. 할 말이 없으면 null. */
   function readiness(job: Job): Readiness {
     if (!owned || job.days != null || (job.done && !job.repeatable)) return null
     const missing = shortfall(job.cost, money, owned)
-    // For what is already there, only that another one is possible is worth a line.
+    // 이미 있는 것에는 하나 더 지을 수 있다는 말만 보여 준다.
     if (job.done && (job.needs || missing || busy)) return null
     if (job.needs) return { kind: 'waiting', text: job.needs }
     if (missing) {
@@ -117,7 +117,7 @@ export default function BuildingsSection({ catalog, progress }: { catalog: Catal
   const center = progress.communityCenter
   const townNeeds = data.houseUpgradeLevel < HOUSE_UPGRADES.length
     ? '농가 3단계 업그레이드부터 해야 해요'
-    // With Joja, how much of its development form is done is not reported.
+    // 조자 루트에서는 개발 신청서가 얼마나 진행됐는지 알 수 없다.
     : !center || center.joja ? '마을회관이나 조자 개발을 모두 마쳐야 맡길 수 있어요 (완료했는지는 확인할 수 없어요)'
       : center.completed < center.total ? '마을회관을 모두 복구해야 해요' : null
   const town: Job[] = TOWN_UPGRADES.map((u) => ({
@@ -193,5 +193,5 @@ export default function BuildingsSection({ catalog, progress }: { catalog: Catal
   )
 }
 
-/** Buildings every farm has or that are not Robin's to build. */
+/** 모든 농장에 있거나 로빈이 짓지 않는 건물. */
 const BUILT_IN = new Set(['Farmhouse', 'Greenhouse', 'Earth Obelisk', 'Water Obelisk', 'Desert Obelisk', 'Island Obelisk', 'Junimo Hut', 'Gold Clock'])

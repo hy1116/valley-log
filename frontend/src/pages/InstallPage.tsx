@@ -17,7 +17,7 @@ function Step({ number, title, children }: { number: number; title: string; chil
   )
 }
 
-/** The detailed installation guide, linked from everywhere the short steps are shown. */
+/** 자세한 설치 가이드. 간단한 설치 단계를 보여 주는 모든 곳에서 연결된다. */
 export default function InstallPage() {
   return (
     <div className="home">

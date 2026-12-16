@@ -1,7 +1,7 @@
 import { Check, Monitor } from 'lucide-react'
 import { useShare } from '../share'
 
-/** On phones: sends the start page's address on, to open it on the PC that has the game. */
+/** 휴대폰에서 시작 페이지 주소를 보내, 게임이 있는 PC에서 열게 한다. */
 export default function SendToPc() {
   const { copied, share } = useShare()
   return (

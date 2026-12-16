@@ -28,14 +28,14 @@ class ProgressCalculatorTest {
 
         assertThat(progress.museum().completed()).isEqualTo(3);
         assertThat(progress.museum().total()).isEqualTo(95);
-        assertThat(progress.museum().completedIds()).containsExactly("96", "60", "578"); // catalog order
+        assertThat(progress.museum().completedIds()).containsExactly("96", "60", "578"); // 카탈로그 순서
 
         FarmerProgress host = progress.farmers().getFirst();
-        // Pufferfish, Legend and Goby count; Son of Crimsonfish (legendary family) does not.
+        // 복어, 전설의 물고기, 망둥이는 세고, 전설 가족인 크림슨피시의 아들은 세지 않는다.
         assertThat(host.fish().completedIds()).containsExactly("128", "Goby", "163");
         assertThat(host.fish().total()).isEqualTo(65);
 
-        assertThat(host.friendships()).hasSize(34); // every catalog villager, Marlon is ignored
+        assertThat(host.friendships()).hasSize(34); // 카탈로그의 모든 주민. Marlon은 무시한다
         assertThat(host.friendships()).filteredOn(f -> f.villagerId().equals("Abigail")).singleElement()
                 .returns(8, Friendship::hearts)
                 .returns(8, Friendship::maxHearts);
@@ -47,16 +47,16 @@ class ProgressCalculatorTest {
 
         assertThat(progress.farmers().get(1).fish().completedIds()).containsExactly("715");
 
-        // Cooked: Fried Egg, Cookie. Known recipes: Fried Egg, Salad, Cookies ("Cookies" → dish 223).
+        // 요리함: Fried Egg, Cookie. 배운 레시피: Fried Egg, Salad, Cookies("Cookies" → 요리 223).
         assertThat(host.cooking().cooked().completedIds()).containsExactly("194", "223");
         assertThat(host.cooking().cooked().total()).isEqualTo(81);
         assertThat(host.cooking().knownIds()).containsExactly("194", "196", "223");
         assertThat(progress.farmers().get(1).cooking().cooked().completed()).isZero();
 
-        // Parsnip and Wood ship; Pufferfish does not count (fish have their own collection).
+        // 파스닙과 나무는 출하로 세고, 복어는 세지 않는다(물고기는 자체 도감이 있다).
         assertThat(host.shipping().completedIds()).containsExactly("24", "388");
         assertThat(host.shipping().total()).isEqualTo(154);
-        // Sprinkler is learned but never crafted; the Wedding Ring does not count.
+        // 스프링클러는 배웠지만 제작한 적이 없고, 결혼반지는 세지 않는다.
         assertThat(host.crafting().crafted().completedIds()).containsExactly("Chest");
         assertThat(host.crafting().knownIds()).containsExactlyInAnyOrder("Chest", "Sprinkler");
         assertThat(host.monsterGoals()).filteredOn(g -> g.id().equals("Slimes")).singleElement()

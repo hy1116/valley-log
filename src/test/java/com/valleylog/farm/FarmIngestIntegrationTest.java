@@ -93,7 +93,7 @@ class FarmIngestIntegrationTest {
                 .hasPathSatisfying("$.smapiVersion", v -> v.assertThat().isEqualTo("4.3.2"))
                 .hasPathSatisfying("$.mods[0].id", v -> v.assertThat().isEqualTo("Pathoschild.LookupAnything"))
                 .hasPathSatisfying("$.mods[0].version", v -> v.assertThat().isEqualTo("1.49.0"))
-                // Known from catalog/nexus-mods.json, sent by the mod, and neither.
+                // 차례로 catalog/nexus-mods.json에 있는 것, 모드가 보낸 것, 둘 다 아닌 것.
                 .hasPathSatisfying("$.mods[0].nexusId", v -> v.assertThat().isEqualTo(541))
                 .hasPathSatisfying("$.mods[1].nexusId", v -> v.assertThat().isEqualTo(12345))
                 .hasPathSatisfying("$.mods[2].nexusId", v -> v.assertThat().isNull())
@@ -129,12 +129,12 @@ class FarmIngestIntegrationTest {
                 .hasPathSatisfying("$.days[1].farmers[0].newFish[0]", v -> v.assertThat().isEqualTo("129"))
                 .hasPathSatisfying("$.days[1].farmers[0].hearts", v -> v.assertThat().isEqualTo(4));
 
-        // Back to an earlier day: the later one is not shown, until the farm gets there again.
+        // 이전 날로 돌아갔다. 농장이 다시 그날에 이를 때까지 나중 날은 보이지 않는다.
         putSnapshot(token, onDay(3, 600, 1000, snapshot("2026-12-14T10:30:00Z", "128")));
         assertThat(mvc.get().uri(url)).bodyJson()
                 .hasPathSatisfying("$.days.length()", v -> v.assertThat().isEqualTo(1));
 
-        // Another save has a history of its own.
+        // 다른 세이브에는 자체 기록이 있다.
         putSnapshot(token, onDay(9, 600, 10, snapshot("2026-12-14T10:40:00Z")).replace("\"uniqueId\": 42", "\"uniqueId\": 77"));
         assertThat(mvc.get().uri(url)).bodyJson()
                 .hasPathSatisfying("$.days.length()", v -> v.assertThat().isEqualTo(1))
@@ -177,7 +177,7 @@ class FarmIngestIntegrationTest {
         assertThat(putSnapshot(token, snapshot(java.time.Instant.now().toString(), "128", "129"))).bodyJson()
                 .hasPathSatisfying("$.applied", v -> v.assertThat().isEqualTo(true));
 
-        // Stored before such times were corrected.
+        // 그런 시각을 바로잡기 전에 저장된 것.
         jdbc.sql("UPDATE farms SET snapshot_captured_at = '2099-01-01T00:00:00Z' WHERE id = ?").param(farmId).update();
         assertThat(putSnapshot(token, snapshot(java.time.Instant.now().toString(), "128"))).bodyJson()
                 .hasPathSatisfying("$.applied", v -> v.assertThat().isEqualTo(true));
@@ -209,7 +209,7 @@ class FarmIngestIntegrationTest {
     void rejectsMissingOrWrongToken() {
         assertThat(putSnapshot(null, snapshot("2026-12-14T10:00:00Z"))).hasStatus(HttpStatus.UNAUTHORIZED);
         assertThat(putSnapshot("vl_wrong", snapshot("2026-12-14T10:00:00Z"))).hasStatus(HttpStatus.UNAUTHORIZED);
-        // Authentication happens before the body is validated.
+        // 본문을 검증하기 전에 인증한다.
         assertThat(putSnapshot(null, "{}")).hasStatus(HttpStatus.UNAUTHORIZED);
     }
 

@@ -21,7 +21,7 @@ import com.valleylog.progress.SaveProgress.MonsterGoalProgress;
 import com.valleylog.farm.FarmSnapshot;
 import com.valleylog.farm.FarmSnapshot.FarmerData;
 
-/** Compares parsed save data against the game catalog. Ids unknown to the catalog are ignored. */
+/** 읽어 들인 세이브 데이터를 게임 카탈로그와 비교한다. 카탈로그에 없는 id는 무시한다. */
 @Component
 public class ProgressCalculator {
 
@@ -79,7 +79,7 @@ public class ProgressCalculator {
         }).toList();
     }
 
-    /** Keys with a count above zero: learned but never crafted recipes are in the map with 0. */
+    /** 횟수가 0보다 큰 키. 배웠지만 제작한 적 없는 레시피는 맵에 0으로 들어 있다. */
     private static Set<String> positive(Map<String, Integer> counts) {
         return counts.entrySet().stream().filter(e -> e.getValue() != null && e.getValue() > 0).map(Map.Entry::getKey)
                 .collect(java.util.stream.Collectors.toSet());

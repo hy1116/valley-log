@@ -31,7 +31,7 @@ class WebConfig implements WebMvcConfigurer {
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(ingestAuthInterceptor).addPathPatterns("/api/ingest/**");
-        // Images can be added later, so a missing one must not be cached. Found ones get their own Cache-Control.
+        // 이미지는 나중에 추가될 수 있으니 없다는 응답을 캐시하면 안 된다. 찾은 이미지에는 별도의 Cache-Control이 붙는다.
         registry.addInterceptor(new HandlerInterceptor() {
             @Override
             public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
@@ -41,7 +41,7 @@ class WebConfig implements WebMvcConfigurer {
         }).addPathPatterns("/api/item-images/**");
     }
 
-    /** Item images cut from the game by tools/ItemImages; they are not in the repository. */
+    /** tools/ItemImages로 게임에서 잘라 낸 아이템 이미지. 저장소에는 없다. */
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
         if (!itemImagesDir.isBlank()) {

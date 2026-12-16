@@ -10,7 +10,7 @@ interface Props {
   farmer: FarmerProgress
 }
 
-/** How one villager's hearts grew. Nothing until there are two days to compare. */
+/** 한 주민의 하트가 늘어난 과정. 비교할 날이 이틀이 될 때까지는 아무것도 보여 주지 않는다. */
 export default function VillagerGrowth({ farmId, villagerId, progress, farmer }: Props) {
   const today = dayIndex(progress.date)
   const { history } = useFarmHistory(farmId, String(today))

@@ -3,7 +3,7 @@ import type { GameDate } from './api'
 
 export interface FarmCardData {
   farmName: string
-  /** Shown only where the farm has several. */
+  /** 농장에 여러 명이 있을 때만 보여 준다. */
   farmerName: string | null
   date: GameDate
   money: number
@@ -14,13 +14,13 @@ export interface FarmCardData {
 const SIZE = 1080
 const PAD = 80
 const FONT = "Pretendard, Inter, system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif"
-// The light theme's colors (index.css): the picture leaves the site, so it looks the same for everyone.
+// 라이트 테마의 색(index.css). 그림은 사이트 밖으로 나가므로 누구에게나 똑같이 보이게 한다.
 const FG = '#09090b'
 const MUTED = '#71717a'
 const TRACK = '#e4e4e7'
 const DONE = '#16a34a'
 
-/** Draws the farm's progress as a square picture to post elsewhere. It names the site, but not the farm's address. */
+/** 다른 곳에 올릴 수 있게 농장 진행도를 정사각형 그림으로 그린다. 사이트 이름은 넣고 농장 주소는 넣지 않는다. */
 export function drawFarmCard(data: FarmCardData): HTMLCanvasElement {
   const canvas = document.createElement('canvas')
   canvas.width = SIZE
@@ -33,7 +33,7 @@ export function drawFarmCard(data: FarmCardData): HTMLCanvasElement {
     g.textAlign = align
     let shown = value
     while (g.measureText(shown).width > maxWidth && shown.length > 1) {
-      // By characters, not halves of an emoji.
+      // 이모지가 반으로 잘리지 않도록 글자 단위로 자른다.
       shown = `${[...shown.replace(/…$/, '')].slice(0, -1).join('')}…`
     }
     g.fillText(shown, x, y)
@@ -66,7 +66,7 @@ export function drawFarmCard(data: FarmCardData): HTMLCanvasElement {
     const x = i % 2 === 0 ? PAD : right
     const y = 480 + Math.floor(i / 2) * 124
     const complete = total > 0 && done >= total
-    // Not 100% before it is complete.
+    // 완료하기 전에는 100%로 표시하지 않는다.
     const share = complete ? 100 : Math.min(99, percent(done, total))
     text(label, x, y, 32, 600, FG)
     text(`${done.toLocaleString('ko-KR')} / ${total.toLocaleString('ko-KR')} · ${share}%`, x + column, y, 28, 400, MUTED, 'right')

@@ -16,15 +16,15 @@ import org.springframework.transaction.annotation.Transactional;
 import com.valleylog.SecretTokens;
 import com.valleylog.mod.ModErrorController.ModError;
 
-/** Keeps the errors mods report, for the operator. The same error is stored once per farm and mod version, and counted. */
+/** 모드가 보낸 오류를 운영자를 위해 보관한다. 같은 오류는 농장과 모드 버전마다 하나로 저장하고 횟수를 센다. */
 @Service
 public class ModErrors {
 
     static final Duration KEPT = Duration.ofDays(90);
-    /** The newest ones stay, so one farm cannot fill the table. */
+    /** 최신 것만 남겨서 농장 하나가 테이블을 채우지 못하게 한다. */
     static final int MAX_PER_FARM = 50;
 
-    /** The folder named after the PC's user, whose name may hold spaces. */
+    /** PC 사용자의 이름을 딴 폴더. 이름에 띄어쓰기가 있을 수 있다. */
     private static final Pattern USER_FOLDER = Pattern.compile("([\\\\/](?:users|home)[\\\\/]+)[^\\\\/\\r\\n]+", Pattern.CASE_INSENSITIVE);
     private static final Pattern FARM_KEY = Pattern.compile("vl_[A-Za-z0-9_-]+");
 
@@ -41,7 +41,7 @@ public class ModErrors {
         String type = clean(error.type(), 200);
         String message = clean(error.message(), 1000);
         String stack = clean(error.stack(), 8000);
-        // Messages can differ each time (ids, numbers), so they tell errors apart only where there is no stack.
+        // 메시지는 매번 다를 수 있어서(id, 숫자), 스택이 없을 때만 오류를 구분하는 데 쓴다.
         String fingerprint = SecretTokens.hash(type + "\n" + (stack == null ? message : stack));
         OffsetDateTime now = clock.instant().atOffset(ZoneOffset.UTC);
         jdbc.sql("""
@@ -65,7 +65,7 @@ public class ModErrors {
                 .param("farm", farmId).param("max", MAX_PER_FARM).update();
     }
 
-    /** The mod takes these out itself; this is in case it missed some. Null if nothing is left. */
+    /** 모드가 스스로 지우지만, 놓친 것이 있을 때를 대비한다. 남은 것이 없으면 null. */
     private static String clean(String text, int max) {
         if (text == null) {
             return null;

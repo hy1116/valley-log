@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api, type FarmHistory } from './api'
 
-/** The farm's growth by day, loaded again when `version` changes. The old one stays until then. */
+/** 날짜별 농장 성장 기록. `version`이 바뀌면 다시 불러오고, 그때까지는 이전 것을 쓴다. */
 export function useFarmHistory(farmId: string, version: string | null | undefined) {
   const [history, setHistory] = useState<FarmHistory | null>(null)
   const [failed, setFailed] = useState(false)

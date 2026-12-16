@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-/** Small image beside a name in a list; takes no space when the server does not have it. */
+/** 목록에서 이름 옆에 놓는 작은 이미지. 서버에 없으면 자리를 차지하지 않는다. */
 export default function ListImage({ src, onLoad }: { src: string; onLoad: () => void }) {
   const [failed, setFailed] = useState(false)
   if (failed) return null

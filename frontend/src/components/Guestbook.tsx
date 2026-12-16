@@ -19,7 +19,7 @@ function errorMessage(e: unknown) {
   return '요청을 처리하지 못했어요. 잠시 뒤에 다시 시도해 주세요.'
 }
 
-/** What visitors wrote to the farm's owner. {@code date} is the farm's in-game date now. */
+/** 방문자가 농장 주인에게 남긴 글. {@code date}는 농장의 지금 게임 속 날짜다. */
 export default function Guestbook({ farmId, date }: { farmId: string; date: GameDate }) {
   const [book, setBook] = useState<GuestbookData | null>(null)
   const [loadError, setLoadError] = useState(false)
@@ -43,7 +43,7 @@ export default function Guestbook({ farmId, date }: { farmId: string; date: Game
     }
   }, [farmId])
 
-  /** Runs one change at a time and says what went wrong. */
+  /** 변경을 한 번에 하나씩 처리하고, 실패하면 이유를 알려 준다. */
   const change = async (action: () => Promise<void>) => {
     setWorking(true)
     setError(null)
@@ -51,7 +51,7 @@ export default function Guestbook({ farmId, date }: { farmId: string; date: Game
       await action()
     } catch (err) {
       if (err instanceof ApiError && err.status === 403) {
-        // The farm's key was replaced since.
+        // 그 사이에 농장 열쇠가 바뀌었다.
         dropOwnerToken(farmId)
         setOwner(null)
         setError('주인 확인이 풀렸어요. 아래에서 농장 열쇠로 다시 확인해 주세요.')
@@ -162,7 +162,7 @@ function Entry({ entry, now, onRemove, disabled }: { entry: GuestbookEntry; now:
   )
 }
 
-/** For owners whose browser does not know them yet: farms made before guestbooks, or another device. */
+/** 브라우저가 아직 주인인지 모를 때 쓴다: 방명록이 생기기 전에 만든 농장이거나 다른 기기인 경우. */
 function ClaimOwner({ farmId, onClaimed }: { farmId: string; onClaimed: (token: string) => void }) {
   const [key, setKey] = useState('')
   const [working, setWorking] = useState(false)
@@ -198,7 +198,7 @@ function ClaimOwner({ farmId, onClaimed }: { farmId: string; onClaimed: (token: 
   )
 }
 
-/** The latest entries on the overview. Left out while closed and empty, or if it cannot be loaded: it is an extra there. */
+/** 개요에 보여 주는 최근 글. 닫혔고 비었거나 불러오지 못하면 보여 주지 않는다. 개요에서는 덤이기 때문이다. */
 export function GuestbookPreview({ farmId, to }: { farmId: string; to: string }) {
   const [book, setBook] = useState<GuestbookData | null>(null)
   const [now, setNow] = useState(() => Date.now())

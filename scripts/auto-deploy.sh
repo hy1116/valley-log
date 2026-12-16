@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Deploys origin/main from a clone of its own if it is new. Run by the LaunchAgent com.valleylog.deploy when GitHub's
-# push webhook asks for it, and every 10 minutes in case a webhook was missed (e.g. while the Mac slept).
-# Installed by scripts/setup-auto-deploy.sh, which copies this file: run that again after changing it.
+# origin/main이 새로 바뀌었으면 전용 클론에서 배포한다. GitHub의 push 웹훅이 요청할 때와, 웹훅을 놓쳤을 때
+# (예: Mac이 잠자는 동안)를 대비해 10분마다 LaunchAgent com.valleylog.deploy가 실행한다.
+# scripts/setup-auto-deploy.sh가 이 파일을 복사해 설치하니, 고친 뒤에는 그것을 다시 실행한다.
 set -euo pipefail
 
 APP_DIR="$HOME/Library/Application Support/valley-log"
@@ -12,7 +12,7 @@ TRIED="$APP_DIR/deploy-tried"
 while true; do
   git -C "$CLONE" fetch -q origin main
   head="$(git -C "$CLONE" rev-parse FETCH_HEAD)"
-  # A commit is tried once, so a broken one is not rebuilt every 10 minutes; a new webhook delivery retries it.
+  # 커밋마다 한 번만 시도해서 고장 난 커밋을 10분마다 다시 빌드하지 않는다. 웹훅이 새로 오면 다시 시도한다.
   if [[ "$head" == "$(cat "$TRIED" 2>/dev/null || true)" && ! "$REQUESTED" -nt "$TRIED" ]]; then
     exit 0
   fi
@@ -25,5 +25,5 @@ while true; do
   else
     echo "$(date '+%F %T') FAILED to deploy $head"
   fi
-  # Go round again: there may have been another push meanwhile.
+  # 그 사이에 또 push됐을 수 있으니 한 번 더 돈다.
 done

@@ -25,7 +25,7 @@ namespace ValleyLog.Tests
             Assert.Equal(-6029473862117289401L, farmer.GetProperty("uniqueId").GetInt64());
             Assert.True(farmer.GetProperty("host").GetBoolean());
             Assert.Equal(3, farmer.GetProperty("fishCaught").GetProperty("128").GetInt32());
-            // Dictionary keys are not camel-cased.
+            // 딕셔너리 키는 camelCase로 바꾸지 않는다.
             Assert.Equal(2125, farmer.GetProperty("friendshipPoints").GetProperty("Abigail").GetInt32());
             Assert.Equal("96", root.GetProperty("museumDonations")[0].GetString());
             Assert.Equal("4.3.2", root.GetProperty("smapiVersion").GetString());
@@ -242,7 +242,7 @@ namespace ValleyLog.Tests
             Assert.Throws<ArgumentException>(() => new SyncClient(url, "vl_abc"));
         }
 
-        /// <summary>Runs against a real server when VALLEYLOG_IT_URL and VALLEYLOG_IT_TOKEN are set.</summary>
+        /// <summary>VALLEYLOG_IT_URL과 VALLEYLOG_IT_TOKEN이 설정되면 실제 서버를 상대로 실행한다.</summary>
         [Fact]
         public async Task LiveServerAcceptsSnapshot()
         {
@@ -330,11 +330,11 @@ namespace ValleyLog.Tests
         private static readonly int[] Parsnip = { 1, 1, 1, 1, 99999 };
 
         [Theory]
-        [InlineData(0, 0, false, 4)] // just planted
-        [InlineData(1, 1, false, 2)] // a day into phase 2: its last day, then two more phases
-        [InlineData(4, 0, false, 0)] // grown
-        [InlineData(4, 3, true, 3)]  // harvested, regrows in 3 days
-        [InlineData(4, 0, true, 0)]  // regrown
+        [InlineData(0, 0, false, 4)] // 방금 심음
+        [InlineData(1, 1, false, 2)] // 2단계의 하루째: 이 단계의 마지막 날과 남은 두 단계
+        [InlineData(4, 0, false, 0)] // 다 자람
+        [InlineData(4, 3, true, 3)]  // 수확했고 3일 뒤 다시 열림
+        [InlineData(4, 0, true, 0)]  // 다시 열림
         public void CountsDaysToHarvest(int phase, int day, bool fullyGrown, int expected)
         {
             Assert.Equal(expected, CropTiles.DaysToHarvest(Parsnip, phase, day, fullyGrown, dead: false));

@@ -13,13 +13,13 @@ interface Props {
   items: Item[]
   doneIds: Set<string>
   highlightIds: Set<string>
-  /** Started but not done (e.g. recipe learned but never cooked), with its label. */
+  /** 시작했지만 끝내지 않은 상태(예: 레시피는 배웠지만 요리한 적 없음)와 그 라벨. */
   partial?: { ids: Set<string>; label: string }
-  /** Can be made right now, with its label; shown instead of the partial label. */
+  /** 지금 바로 만들 수 있는 상태와 그 라벨. 부분 완료 라벨 대신 보여 준다. */
   ready?: { ids: Set<string>; label: string }
-  /** Path of an item's detail page. */
+  /** 아이템 상세 페이지의 경로. */
   linkTo: (id: string) => string
-  /** Path of an item's image. */
+  /** 아이템 이미지의 경로. */
   imageOf: (id: string) => string
 }
 

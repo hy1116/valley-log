@@ -1,8 +1,8 @@
 import { Link } from 'react-router'
 
 /**
- * How to install the downloaded mod. The console shows the install id as soon as the game starts, before anything is
- * sent; the in-game message after loading a save is what tells that the farm is connected.
+ * 받은 모드를 설치하는 방법. 설치 ID는 아무것도 보내기 전, 게임을 켜자마자 콘솔에 나온다.
+ * 농장이 연결됐는지는 세이브를 연 뒤에 뜨는 게임 속 알림으로 알 수 있다.
  */
 export default function InstallSteps() {
   return (

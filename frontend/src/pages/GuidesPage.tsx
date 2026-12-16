@@ -2,7 +2,7 @@ import { Link, useLocation, useParams } from 'react-router'
 import Brand from '../components/Brand'
 import GuideBoard from '../components/GuideBoard'
 
-/** The guide board outside any farm, linked from the home page. */
+/** 농장 밖에서 보는 공략 게시판. 홈에서 연결된다. */
 export default function GuidesPage() {
   const { guideId } = useParams()
   const { pathname } = useLocation()

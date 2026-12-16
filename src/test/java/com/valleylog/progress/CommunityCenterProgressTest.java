@@ -14,7 +14,7 @@ import com.valleylog.progress.CommunityCenterProgress.Room;
 
 class CommunityCenterProgressTest {
 
-    /** Definitions as a Stardew Valley Expanded save stores them (modded items, mixed display names). */
+    /** Stardew Valley Expanded 세이브가 저장하는 그대로의 정의(모드 아이템, 섞인 표시 이름). */
     private static Map<String, String> bundleData() {
         Map<String, String> data = new LinkedHashMap<>();
         data.put("Vault/23", "2,500g/O 220 3/-1 2500 2500/4///2,500골드");

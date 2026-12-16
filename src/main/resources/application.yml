@@ -1,8 +1,8 @@
 server:
   port: ${PORT:18080}
-  # Only the Cloudflare tunnel on this machine connects; other devices on the network cannot.
+  # 이 컴퓨터의 Cloudflare 터널만 접속한다. 네트워크의 다른 기기는 접속할 수 없다.
   address: ${SERVER_ADDRESS:127.0.0.1}
-  # Honour X-Forwarded-* from the Cloudflare tunnel when building absolute URLs.
+  # 절대 URL을 만들 때 Cloudflare 터널의 X-Forwarded-*를 따른다.
   forward-headers-strategy: framework
 
 spring:
@@ -22,11 +22,11 @@ spring:
     multipart:
       max-file-size: 50MB
       max-request-size: 50MB
-      # Parse uploads only when the handler reads them, i.e. after ingest authentication.
+      # 핸들러가 읽을 때, 곧 수집 인증을 통과한 뒤에만 업로드를 파싱한다.
       resolve-lazily: true
 
 management:
-  # /actuator/info shows info.commit, the deployed commit (set by scripts/deploy-local.sh).
+  # /actuator/info가 배포된 커밋인 info.commit을 보여 준다(scripts/deploy-local.sh가 설정).
   info:
     env:
       enabled: true
@@ -36,17 +36,17 @@ management:
         include: health,info
 
 valleylog:
-  # Per visitor address.
+  # 방문자 주소마다.
   limits:
     farms-per-hour: 10
     save-uploads-per-hour: 20
-  # The operator's site. Who may log in is set outside the repository (AdminProperties); until then nobody can.
+  # 운영자 사이트. 로그인할 수 있는 사람은 저장소 밖에서 설정한다(AdminProperties). 그때까지는 아무도 못 들어온다.
   admin:
     host: valleylog-admin.hypepia.com
   mod:
     dist-dir: mod/dist
     public-url: ${PUBLIC_URL:}
-  # Off for now: see TODO.md before turning it on (and SHOW_MOD_ERRORS in the admin app).
+  # 지금은 꺼 둔다. 켜기 전에 TODO.md를 본다(운영자 앱의 SHOW_MOD_ERRORS도 함께).
   mod-errors:
     enabled: false
   live:

@@ -25,9 +25,9 @@ import com.valleylog.farm.FarmLinkedEvent;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Tells the operator on Discord about newly linked farms. Off unless the deploy directory holds a webhook address
- * (scripts/setup-discord.sh). The address is a secret, so it is never logged. Discord gets nothing about the player:
- * the privacy page promises that farm data is not passed on, so the farm's name and full id stay here.
+ * 새로 연동된 농장을 Discord로 운영자에게 알린다. 배포 폴더에 웹훅 주소가 없으면 꺼져 있다
+ * (scripts/setup-discord.sh). 주소는 비밀이라 로그에 남기지 않는다. 개인정보 처리방침에서 농장 데이터를 넘기지 않는다고
+ * 약속했으므로, Discord에는 플레이어에 관한 것을 보내지 않고 농장 이름과 전체 id도 밖으로 내보내지 않는다.
  */
 @Component
 class DiscordNotifier {
@@ -48,7 +48,7 @@ class DiscordNotifier {
         this.json = json;
     }
 
-    /** Sends in the background: the game's sync neither waits for Discord nor fails with it. */
+    /** 백그라운드에서 보낸다. 게임의 동기화는 Discord를 기다리지도, Discord 때문에 실패하지도 않는다. */
     @TransactionalEventListener
     void onFarmLinked(FarmLinkedEvent event) {
         try {
@@ -65,7 +65,7 @@ class DiscordNotifier {
                             Map.of("content", text, "allowed_mentions", Map.of("parse", List.of())))))
                     .build(), 1);
         } catch (IOException | RuntimeException e) {
-            // Only the kind of error: its message could hold the address.
+            // 오류 종류만 남긴다. 메시지에는 주소가 들어 있을 수 있다.
             log.warn("Could not notify Discord: {}", e.getClass().getSimpleName());
         }
     }

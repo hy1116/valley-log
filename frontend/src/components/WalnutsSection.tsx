@@ -2,12 +2,12 @@ import { Download, Nut } from 'lucide-react'
 import { MOD_UPDATE_URL, type GoldenWalnuts } from '../api'
 import ProgressBar from './ProgressBar'
 
-/** Golden walnuts in the base game. */
+/** 기본 게임의 황금 호두 수. */
 export const TOTAL_WALNUTS = 130
-/** Found walnuts that open Qi's Walnut Room. */
+/** 키 선생의 호두 방이 열리는, 찾은 호두 수. */
 const QI_ROOM = 100
 
-/** Sources that give a limited number of walnuts, by the key the game counts them under. */
+/** 호두 개수가 정해진 곳. 게임이 셀 때 쓰는 키로 구분한다. */
 const LIMITED_SOURCES: { key: string; max: number; label: string; hint: string }[] = [
   { key: 'IslandFarming', max: 5, label: '섬 농장 수확', hint: '진저섬 농장에서 작물을 수확할 때 가끔' },
   { key: 'IslandFishing', max: 5, label: '섬 낚시', hint: '진저섬에서 물고기를 낚을 때 가끔' },

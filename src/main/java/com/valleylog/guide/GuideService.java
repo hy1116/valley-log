@@ -25,7 +25,7 @@ public class GuideService {
 
     static final int PAGE_SIZE = 20;
 
-    /** Board categories: general, farming, fishing, mining and combat, bundles, Ginger Island, perfection, mods. */
+    /** 게시판 분류: 일반, 농사, 낚시, 광산과 전투, 꾸러미, 진저섬, 완벽 달성, 모드. */
     static final Set<String> CATEGORIES = Set.of("general", "farming", "fishing", "mining", "bundles", "island", "perfection", "mods");
 
     private final GuideRepository guides;
@@ -53,7 +53,7 @@ public class GuideService {
         }
     }
 
-    /** @param editToken secret the writer keeps to edit or delete the guide; returned only here */
+    /** @param editToken 글쓴이가 공략을 고치거나 지우려고 보관하는 비밀값. 여기서만 돌려준다 */
     public record CreatedGuide(GuideView guide, String editToken) {}
 
     @Transactional(readOnly = true)
@@ -102,13 +102,13 @@ public class GuideService {
         return GuideView.of(guide);
     }
 
-    /** Deletes the guide and its comments. */
+    /** 공략과 그 댓글을 지운다. */
     @Transactional
     public void delete(UUID id, String editToken) {
         deleteWithComments(owned(id, editToken));
     }
 
-    /** For the operator, who needs no token. */
+    /** 토큰이 필요 없는 운영자용. */
     @Transactional
     public void deleteAsOperator(UUID id) {
         deleteWithComments(guides.findById(id).orElseThrow(GuideNotFoundException::new));

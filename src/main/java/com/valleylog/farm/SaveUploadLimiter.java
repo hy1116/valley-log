@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 
 import com.valleylog.RateLimiter;
 
-/** Limits how many save files one client can upload per hour: they are large and take work to read. */
+/** 한 클라이언트가 한 시간에 올릴 수 있는 세이브 파일 수를 제한한다. 파일이 크고 읽는 데 힘이 들기 때문이다. */
 @Component
 class SaveUploadLimiter extends RateLimiter {
 

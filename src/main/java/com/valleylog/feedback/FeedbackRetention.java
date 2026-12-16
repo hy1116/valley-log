@@ -10,7 +10,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-/** Forgets the email addresses left with feedback, as the site's privacy policy promises. The messages stay. */
+/** 사이트의 개인정보 처리방침에서 약속한 대로 피드백에 남긴 이메일 주소를 지운다. 메시지는 남는다. */
 @Component
 class FeedbackRetention {
 

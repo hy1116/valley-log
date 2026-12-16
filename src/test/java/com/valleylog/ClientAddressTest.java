@@ -12,7 +12,7 @@ import jakarta.servlet.http.HttpServletRequest;
 
 class ClientAddressTest {
 
-    /** The address seen after Spring's forwarded-header handling, as in the running app. */
+    /** 실행 중인 앱처럼 Spring의 전달 헤더 처리를 거친 뒤에 보이는 주소. */
     private static String address(String remote, String cloudflare, String forwardedFor) throws Exception {
         var request = new MockHttpServletRequest();
         request.setRemoteAddr(remote);

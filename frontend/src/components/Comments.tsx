@@ -8,7 +8,7 @@ const TOKENS_KEY = 'valleylog.commentTokens'
 const MAX_AUTHOR = 30
 const MAX_BODY = 1000
 
-/** Delete tokens of comments written in this browser, by comment id. */
+/** 이 브라우저에서 쓴 댓글의 삭제 토큰, 댓글 id별. */
 function loadTokens(): Record<string, string> {
   try {
     return JSON.parse(localStorage.getItem(TOKENS_KEY) ?? '{}') as Record<string, string>
@@ -30,7 +30,7 @@ function errorMessage(e: unknown) {
   return '요청을 처리하지 못했어요. 잠시 뒤에 다시 시도해 주세요.'
 }
 
-/** Comments on a catalog entry, shared by every farm. */
+/** 카탈로그 항목에 달린 댓글. 모든 농장이 함께 본다. */
 export default function Comments({ itemType, itemId, placeholder = '잡는 팁, 얻는 곳, 메모를 남겨 보세요' }: {
   itemType: CommentItemType
   itemId: string
@@ -46,7 +46,7 @@ export default function Comments({ itemType, itemId, placeholder = '잡는 팁, 
   const [now, setNow] = useState(() => Date.now())
 
   useEffect(() => {
-    // The parent keys this component by item, so state starts fresh for each item.
+    // 부모가 아이템마다 이 컴포넌트에 key를 주므로, 아이템마다 상태가 새로 시작된다.
     let active = true
     api.getComments(itemType, itemId)
       .then((list) => active && setComments(list))

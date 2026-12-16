@@ -21,7 +21,7 @@ function errorMessage(e: unknown) {
   return '보내지 못했어요. 잠시 뒤에 다시 시도해 주세요.'
 }
 
-/** Sends feedback to the operator. Links here pass the page they are on as {@code state.from}, and {@code state.log} to ask for a SMAPI log. */
+/** 운영자에게 피드백을 보낸다. 이곳으로 오는 링크는 있던 페이지를 {@code state.from}으로 넘기고, SMAPI 로그를 받으려면 {@code state.log}를 넘긴다. */
 export default function FeedbackPage() {
   const { from, log: askLog = false } = (useLocation().state as { from?: string; log?: boolean } | null) ?? {}
   const [category, setCategory] = useState<FeedbackCategory>('bug')
@@ -32,7 +32,7 @@ export default function FeedbackPage() {
   const [sent, setSent] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  // Leaves room for the link, which is sent along in the text.
+  // 본문에 함께 보내는 링크가 들어갈 자리를 남긴다.
   const maxBody = askLog ? MAX_BODY - MAX_LOG_LINK - 20 : MAX_BODY
 
   const submit = async (e: FormEvent) => {

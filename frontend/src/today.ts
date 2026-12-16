@@ -13,12 +13,12 @@ export const WEATHER_LABELS: Record<Weather, string> = {
   windy: '바람',
 }
 
-/** Whether rain-only fish bite: storms and green rain count as rain. */
+/** 비 올 때만 잡히는 물고기가 잡히는지. 폭풍과 초록 비도 비로 친다. */
 function isRainy(weather: Weather) {
   return weather === 'rainy' || weather === 'stormy' || weather === 'greenRain'
 }
 
-/** 1400 → "오후 2시"; the game day runs to 2600 (2am). */
+/** 1400 → "오후 2시". 게임의 하루는 2600(새벽 2시)까지다. */
 export function formatGameTime(time: number) {
   const hour = Math.floor(time / 100) % 24
   const minute = time % 100
@@ -26,7 +26,7 @@ export function formatGameTime(time: number) {
   return minute ? `${label} ${minute}분` : label
 }
 
-/** "06:00–19:00" → [600, 1900]; ranges past midnight end above 2400. */
+/** "06:00–19:00" → [600, 1900]. 자정을 넘는 범위는 끝이 2400보다 크다. */
 function parseRange(range: string): [number, number] | null {
   const match = range.match(/(\d{1,2}):(\d{2})\D+(\d{1,2}):(\d{2})/)
   if (!match) return null
@@ -39,7 +39,7 @@ function parseRange(range: string): [number, number] | null {
 export interface Conditions {
   season: string
   weather: Weather | null
-  /** Unknown for save imports: then time is not checked. */
+  /** 세이브를 가져왔으면 모른다. 이때는 시각을 따지지 않는다. */
   time: number | null
 }
 
@@ -48,8 +48,8 @@ export function conditionsOf(progress: SaveProgress): Conditions {
 }
 
 /**
- * Whether a fish can bite now, by season, weather and time. Crab pot catches only need the right water.
- * Unknown weather or time is not held against a fish.
+ * 계절, 날씨, 시각으로 볼 때 지금 잡히는 물고기인지. 통발로 잡는 것은 물의 종류만 맞으면 된다.
+ * 날씨나 시각을 모르면 잡히는 것으로 본다.
  */
 export function catchableNow(d: FishDetails | undefined, c: Conditions) {
   if (!d) return false
@@ -73,11 +73,11 @@ export interface UpcomingBirthday {
   name: string
   season: string
   day: number
-  /** 0 is today. */
+  /** 0이면 오늘. */
   inDays: number
 }
 
-/** Villagers whose birthday is within {@code days} days from today, soonest first. */
+/** 오늘부터 {@code days}일 안에 생일인 주민, 가까운 순서. */
 export function upcomingBirthdays(catalog: Catalog, date: GameDate, days = 7): UpcomingBirthday[] {
   const today = dayOfYear(date.season, date.day)
   return catalog.villagers

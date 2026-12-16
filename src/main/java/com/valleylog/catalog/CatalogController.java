@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import tools.jackson.databind.JsonNode;
 
-/** Read-only access to static game data for the frontend. */
+/** 프론트엔드가 쓰는 정적 게임 데이터. 읽기만 할 수 있다. */
 @RestController
 @RequestMapping("/api/catalog")
 public class CatalogController {
@@ -55,25 +55,25 @@ public class CatalogController {
         return catalog.monsterGoals().all();
     }
 
-    /** Crops planted from seeds, for the profit calculator. */
+    /** 씨앗으로 심는 작물. 이익 계산기에서 쓴다. */
     @GetMapping("/crops")
     public List<Crop> crops() {
         return catalog.crops().all();
     }
 
-    /** Farm buildings Robin builds, with costs and upgrades. */
+    /** 로빈이 짓는 농장 건물과 비용, 업그레이드. */
     @GetMapping("/buildings")
     public List<FarmBuilding> buildings() {
         return catalog.buildings().all();
     }
 
-    /** Every object's sell price and the shops that sell it, for the price search. */
+    /** 가격 검색에 쓰는 모든 아이템의 판매가와 파는 상점. */
     @GetMapping("/prices")
     public Map<String, JsonNode> prices() {
         return catalog.prices();
     }
 
-    /** Korean names and how to obtain each entry, by catalog name then by entry id. */
+    /** 한국어 이름과 얻는 방법. 카탈로그 이름, 그다음 항목 id로 찾는다. */
     @GetMapping("/details")
     public Map<String, Map<String, JsonNode>> details() {
         return catalog.details();

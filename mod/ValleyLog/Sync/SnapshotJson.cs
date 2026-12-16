@@ -10,7 +10,7 @@ namespace ValleyLog.Sync
         private static readonly JsonSerializerOptions Options = new()
         {
             PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-            // Dictionary keys are item ids and villager names: keep them exactly as they are.
+            // 딕셔너리 키는 아이템 id와 주민 이름이니 그대로 둔다.
             DictionaryKeyPolicy = null,
         };
 
@@ -20,8 +20,8 @@ namespace ValleyLog.Sync
         }
 
         /// <summary>
-        /// Identifies the game state regardless of when it was captured, so unchanged state is not re-sent.
-        /// Callers should build snapshots with sorted collections so equal state gives equal fingerprints.
+        /// 언제 읽었는지와 관계없이 게임 상태를 식별해서, 바뀌지 않은 상태는 다시 보내지 않게 한다.
+        /// 같은 상태의 지문이 같아지도록, 부르는 쪽에서 정렬된 컬렉션으로 스냅샷을 만든다.
         /// </summary>
         public static string Fingerprint(FarmSnapshot snapshot)
         {

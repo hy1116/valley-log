@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 import type { Catalog, FarmerProgress, SaveProgress } from '../api'
 import { missions } from '../missions'
 
-/** One thing worth doing today, with a button for the next idea. */
+/** 오늘 하면 좋은 일 하나와, 다음 추천을 보는 버튼. */
 export default function MissionLine({ base, catalog, progress, farmer }: {
   base: string
   catalog: Catalog
@@ -12,7 +12,7 @@ export default function MissionLine({ base, catalog, progress, farmer }: {
   farmer: FarmerProgress
 }) {
   const list = missions(catalog, progress, farmer)
-  // By id, so a live update does not swap the one being read.
+  // 실시간으로 갱신돼도 읽고 있던 것이 바뀌지 않도록 id로 기억한다.
   const [shown, setShown] = useState<string | null>(null)
   if (list.length === 0) return null
   const index = Math.max(0, list.findIndex((m) => m.id === shown))

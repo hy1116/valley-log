@@ -53,13 +53,13 @@ class FarmHistoryTest {
         assertThat(noon.opening()).isEqualTo(1000);
         assertThat(noon.earned()).isEqualTo(1500);
 
-        // Quit without saving and loaded the same day again, with more earned on the night before.
+        // 저장하지 않고 나갔다가 같은 날을 다시 열었고, 전날 밤에 더 벌었다.
         assertThat(at(600, 1200).after(noon).opening()).isEqualTo(1200);
     }
 
     @Test
     void leavesOutDaysOfATimeLineThePlayerWentBackFrom() {
-        // Day 5 was played, then the player went back to day 3 and played day 4 and 6 without the mod on day 5.
+        // 5일까지 플레이한 뒤 3일로 돌아가, 4일과 6일은 플레이하고 5일에는 모드가 없었다.
         var kept = FarmHistory.withoutAbandoned(List.of(
                 new StoredDay(3, day(100, 200)),
                 new StoredDay(4, day(300, 300)),

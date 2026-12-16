@@ -36,15 +36,15 @@ out/
 ### VS Code ###
 .vscode/
 
-### Mod (.NET) ###
+### 모드 (.NET) ###
 mod/**/bin/
 mod/**/obj/
 
-### Catalog generator (.NET) ###
+### 카탈로그 생성기 (.NET) ###
 tools/**/bin/
 tools/**/obj/
 
-### Game art: ConcernedApe's, so kept out of this public repository (tools/ItemImages, tools/item-images.py) ###
+### 게임 그림: ConcernedApe의 것이라 이 공개 저장소에 넣지 않는다 (tools/ItemImages, tools/item-images.py) ###
 patch export/
 valley-log-item-images/
 *springobjects*.png

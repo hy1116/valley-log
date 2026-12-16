@@ -7,8 +7,8 @@ namespace ValleyLog.Sync
     public sealed record SyncResult(bool Success, bool Applied, SyncFailure? Failure, string Message);
 
     /// <summary>
-    /// Decides when to send: at most one request in flight, unchanged state is skipped, failures back off,
-    /// and a rejected token pauses syncing until <see cref="Resume"/>. Game-independent so it can be tested.
+    /// 언제 보낼지 정한다. 한 번에 요청 하나만 보내고, 바뀌지 않은 상태는 건너뛰고, 실패하면 간격을 늘리고,
+    /// 토큰이 거절되면 <see cref="Resume"/>까지 동기화를 멈춘다. 게임과 무관해서 테스트할 수 있다.
     /// </summary>
     public sealed class Synchronizer
     {
@@ -27,7 +27,7 @@ namespace ValleyLog.Sync
             this.sender = sender;
         }
 
-        /// <summary>Raised on a background thread when a send finishes.</summary>
+        /// <summary>전송이 끝나면 백그라운드 스레드에서 발생한다.</summary>
         public event Action<SyncResult>? Completed;
 
         public bool Paused { get; private set; }
@@ -36,7 +36,7 @@ namespace ValleyLog.Sync
 
         public SyncResult? LastResult { get; private set; }
 
-        /// <summary>Clears pause and backoff, e.g. after the player asks to sync manually.</summary>
+        /// <summary>멈춤과 재시도 대기를 푼다. 예: 플레이어가 직접 동기화를 요청한 뒤.</summary>
         public void Resume()
         {
             lock (gate)
@@ -47,8 +47,8 @@ namespace ValleyLog.Sync
         }
 
         /// <summary>
-        /// Sends the snapshot if appropriate. <paramref name="force"/> re-sends even unchanged state.
-        /// Returns the running send, or null if nothing was sent.
+        /// 필요하면 스냅샷을 보낸다. <paramref name="force"/>면 바뀌지 않은 상태도 다시 보낸다.
+        /// 진행 중인 전송을 돌려주고, 보낸 것이 없으면 null을 돌려준다.
         /// </summary>
         public Task? TrySync(FarmSnapshot snapshot, bool force, DateTime nowUtc)
         {

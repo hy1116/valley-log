@@ -2,10 +2,10 @@ import { BookOpen, NotebookPen, ChartLine, CookingPot, Fish, Hammer, Heart, Hous
 
 export type Section = 'overview' | 'growth' | 'guestbook' | 'farming' | 'fish' | 'cooking' | 'crafting' | 'shipping' | 'museum' | 'bundles' | 'walnuts' | 'buildings' | 'prices' | 'guides' | 'friends' | 'monsters' | 'mods'
 
-/** beta: not yet checked against a real game (needs mod 1.5.0 or generated game data). */
+/** beta: 실제 게임에서 아직 확인하지 않았다(모드 1.5.0이나 생성한 게임 데이터가 필요). */
 interface SectionInfo { id: Section; label: string; icon: LucideIcon; path: string; beta?: boolean }
 
-/** The farm page's tabs, as the sidebar groups them. The home page lists them too. */
+/** 사이드바에 묶인 그대로의 농장 페이지 탭. 홈에서도 나열한다. */
 export const SECTION_GROUPS: { title?: string; sections: SectionInfo[] }[] = [
   {
     sections: [

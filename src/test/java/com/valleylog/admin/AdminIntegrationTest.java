@@ -116,7 +116,7 @@ class AdminIntegrationTest {
         }
         String[] refused = {
                 "nonsense",
-                login(key(), ISSUER, "our-app", "owner@example.com", 600), // signed by someone else
+                login(key(), ISSUER, "our-app", "owner@example.com", 600), // 다른 사람이 서명한 것
                 login(KEY, "https://other.example", "our-app", "owner@example.com", 600),
                 login(KEY, ISSUER, "other-app", "owner@example.com", 600),
                 login(KEY, ISSUER, "our-app", "guest@example.com", 600),
@@ -272,7 +272,7 @@ class AdminIntegrationTest {
         JsonNode farm = post("/api/farms", "{}");
         String key = farm.get("ingestToken").asString();
         String start = now();
-        assertThat(sync(key, "")).hasStatusOk(); // like an uploaded save: no time of day
+        assertThat(sync(key, "")).hasStatusOk(); // 업로드한 세이브처럼 시각이 없다
         assertThat(links(start)).doesNotContain(farm.get("farmId").asString());
         assertThat(sync(key, "\"timeOfDay\": 600,")).hasStatusOk();
         assertThat(links(start)).contains(farm.get("farmId").asString(), "Fresh");
@@ -304,7 +304,7 @@ class AdminIntegrationTest {
         sync(key, "");
         sync("vl_wrong", "");
         traffic.flush();
-        mvc.get().uri("/api/farms/" + UUID.randomUUID()).exchange(); // added to the same row
+        mvc.get().uri("/api/farms/" + UUID.randomUUID()).exchange(); // 같은 행에 더해진다
         jdbc.sql("INSERT INTO api_traffic VALUES (now() - interval '3 days', 'GET', '/api/farms/{farmId}', 10, 0, 2, 50000, 9000)").update();
 
         for (String days : new String[] {"false", "true"}) {

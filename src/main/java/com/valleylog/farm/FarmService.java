@@ -37,7 +37,7 @@ public class FarmService {
         this.clock = clock;
     }
 
-    /** A newly created farm and its ingest token; the token cannot be retrieved again. */
+    /** 새로 만든 농장과 그 수집 토큰. 토큰은 다시 가져올 수 없다. */
     public record CreatedFarm(UUID farmId, String ingestToken) {}
 
     @Transactional
@@ -48,7 +48,7 @@ public class FarmService {
         return new CreatedFarm(farm.getId(), token);
     }
 
-    /** Gives the farm a new ingest token, returned only here. The old one stops working at once. */
+    /** 농장에 새 수집 토큰을 주고, 여기서만 돌려준다. 옛 토큰은 바로 쓸 수 없게 된다. */
     @Transactional
     public String replaceToken(UUID farmId, String oldToken) {
         String token = IngestTokens.generate();
@@ -59,7 +59,7 @@ public class FarmService {
         return token;
     }
 
-    /** For the operator: a new ingest token without the old one, for an owner who lost it or was locked out. */
+    /** 운영자용: 열쇠를 잃었거나 빼앗긴 주인을 위해, 옛 토큰 없이 새 수집 토큰을 만든다. */
     @Transactional
     public String resetToken(UUID farmId) {
         String token = IngestTokens.generate();
@@ -70,7 +70,7 @@ public class FarmService {
         return token;
     }
 
-    /** For the operator: deletes the farm with its history. Its mod is refused from then on. */
+    /** 운영자용: 농장과 그 기록을 지운다. 그 뒤로 이 농장의 모드는 거절된다. */
     @Transactional
     public void delete(UUID farmId) {
         if (farms.deleteFarm(farmId) == 0) {
@@ -78,7 +78,7 @@ public class FarmService {
         }
     }
 
-    /** Resolves the farm an ingest token belongs to. */
+    /** 수집 토큰이 어느 농장의 것인지 찾는다. */
     @Transactional(readOnly = true)
     public UUID authenticate(String token) {
         if (token == null || !token.startsWith(IngestTokens.PREFIX)) {
@@ -90,10 +90,10 @@ public class FarmService {
     }
 
     /**
-     * Stores the snapshot unless a newer one is already stored. One from the future (a wrong clock, or someone
-     * wanting to block the farm) counts as taken now; otherwise it would keep out everything until then.
+     * 더 새로운 스냅샷이 저장되어 있지 않으면 저장한다. 미래의 스냅샷(시계가 틀렸거나 누군가 농장을 막으려는 경우)은
+     * 지금 찍은 것으로 본다. 그러지 않으면 그때까지 아무것도 들어오지 못한다.
      *
-     * @return whether the snapshot was stored
+     * @return 스냅샷을 저장했는지
      */
     @Transactional
     public boolean applySnapshot(UUID farmId, FarmSnapshot snapshot) {
@@ -102,7 +102,7 @@ public class FarmService {
                 ? snapshot.withCapturedAt(now) : snapshot;
         Farm farm = farms.findById(farmId).orElseThrow(() -> new FarmNotFoundException(farmId));
         FarmSnapshot previous = snapshot(farm);
-        // Saves do not tell the time of day, the mod always does.
+        // 세이브에는 시각이 없고, 모드는 늘 시각을 보낸다.
         boolean fromMod = stamped.timeOfDay() != null || stamped.installId() != null;
         int updated = farms.applySnapshot(farmId, jsonMapper.writeValueAsString(stamped), stamped.capturedAt(), now);
         if (updated == 1) {
@@ -115,7 +115,7 @@ public class FarmService {
         return updated == 1;
     }
 
-    /** How the farm grew, by in-game day. */
+    /** 게임 속 날짜별로 농장이 성장한 과정. */
     @Transactional(readOnly = true)
     public HistoryView history(UUID farmId) {
         FarmSnapshot current = storedSnapshot(farmId);
@@ -146,7 +146,7 @@ public class FarmService {
                 snapshot == null ? null : snapshot.installId());
     }
 
-    /** Fills in the Nexus page numbers the mod did not send, for those that are known. */
+    /** 모드가 보내지 않은 Nexus 페이지 번호를, 알려진 것이면 채운다. */
     private List<InstalledMod> withNexusIds(List<InstalledMod> mods) {
         return mods == null ? null : mods.stream()
                 .map(m -> m.nexusId() != null ? m : m.withNexusId(nexusMods.find(m.id())))

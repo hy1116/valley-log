@@ -1,4 +1,4 @@
-/** What the mod prints in the SMAPI console when the game starts, drawn as a console, with the farm's address marked. */
+/** 게임을 켤 때 모드가 SMAPI 콘솔에 출력하는 내용을 콘솔 모양으로 그리고, 농장 주소를 표시한다. */
 export default function SmapiConsole() {
   return (
     <figure className="console">

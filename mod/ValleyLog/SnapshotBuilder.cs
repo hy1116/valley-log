@@ -9,15 +9,15 @@ using ValleyLog.Sync;
 
 namespace ValleyLog
 {
-    /// <summary>Reads the current game state. Must run on the game thread.</summary>
+    /// <summary>지금 게임 상태를 읽는다. 반드시 게임 스레드에서 실행한다.</summary>
     internal static class SnapshotBuilder
     {
         private const string MuseumLocation = "ArchaeologyHouse";
 
-        /// <param name="modRegistry">Installed mods to include, or null to leave the mod list out.</param>
+        /// <param name="modRegistry">함께 보낼 설치된 모드. null이면 모드 목록을 뺀다.</param>
         public static FarmSnapshot Build(IModRegistry? modRegistry, string? installId)
         {
-            // Includes offline farmhands; unclaimed cabins have a farmhand without a name.
+            // 접속하지 않은 일꾼도 포함한다. 주인 없는 오두막에는 이름 없는 일꾼이 있다.
             List<FarmerData> farmers = Game1.getAllFarmers()
                 .Where(f => !string.IsNullOrWhiteSpace(f.Name))
                 .OrderByDescending(f => f.IsMainPlayer)
@@ -37,7 +37,7 @@ namespace ValleyLog
                 InstallId: string.IsNullOrWhiteSpace(installId) ? null : installId,
                 CommunityCenter: ReadCommunityCenter(),
                 Weather: ReadWeather(),
-                // Whole hours: fish times are on the hour, and syncing every 10 game minutes would be wasteful.
+                // 정시 단위로 보낸다. 물고기 시간이 정시 기준이고, 게임 시간 10분마다 동기화하는 것은 낭비다.
                 TimeOfDay: Game1.timeOfDay / 100 * 100,
                 ItemsOwned: ReadItemsOwned(),
                 GoldenWalnuts: ReadGoldenWalnuts(),
@@ -65,7 +65,7 @@ namespace ValleyLog
                 Shortcuts: host.mailReceived.Contains("communityUpgradeShortcuts"));
         }
 
-        /// <summary>Locations whose tilled soil is farmland: the farm, the greenhouse and the Ginger Island farm.</summary>
+        /// <summary>갈아 놓은 땅이 밭인 장소: 농장, 온실, 진저섬 농장.</summary>
         private static readonly string[] CropLocations = { "Farm", "Greenhouse", "IslandWest" };
 
         private static IReadOnlyList<PlantedCrop> ReadCrops()
@@ -123,7 +123,7 @@ namespace ValleyLog
                 progress[pair.Key.ToString()] = pair.Value.ToArray();
             }
 
-            // Names as the player sees them, so modded items (e.g. from Stardew Valley Expanded) have a readable name.
+            // 플레이어에게 보이는 이름. 모드 아이템(예: Stardew Valley Expanded)도 읽을 수 있는 이름을 갖는다.
             var itemNames = new SortedDictionary<string, string>(StringComparer.Ordinal);
             foreach (string definition in bundleData.Values)
             {
@@ -137,7 +137,7 @@ namespace ValleyLog
             return new CommunityCenterData(bundleData, progress, itemNames, Game1.MasterPlayer.mailReceived.Contains("JojaMember"));
         }
 
-        /// <summary>Item ids of a bundle definition ("name/reward/id count quality .../..."); -1 means gold.</summary>
+        /// <summary>꾸러미 정의("name/reward/id count quality .../...")의 아이템 id. -1은 골드다.</summary>
         private static IEnumerable<string> BundleItemIds(string definition)
         {
             string[] fields = definition.Split('/');
@@ -163,7 +163,7 @@ namespace ValleyLog
 
         private static FarmerData ToFarmerData(Farmer farmer)
         {
-            // Sorted so that equal state always serializes (and fingerprints) the same.
+            // 같은 상태는 늘 같게 직렬화되도록(지문도 같도록) 정렬한다.
             var fish = new SortedDictionary<string, int>(StringComparer.Ordinal);
             foreach (KeyValuePair<string, int[]> pair in farmer.fishCaught.Pairs)
             {
@@ -212,9 +212,9 @@ namespace ValleyLog
         }
 
         /// <summary>
-        /// Objects the players hold: every farmer's inventory and every storage chest (fridges, sheds and the shared
-        /// Junimo chest included), as unqualified id → count per quality (normal, silver, gold, iridium). Placed
-        /// objects and items on the ground are not held, so they are left out.
+        /// 플레이어가 가진 아이템: 모든 농부의 소지품과 모든 보관 상자(냉장고, 헛간, 함께 쓰는 주니모 상자 포함).
+        /// 접두사 없는 id → 품질별 개수(일반, 은, 금, 이리듐)로 담는다. 놓아둔 물건과 바닥의 아이템은
+        /// 가진 것이 아니므로 뺀다.
         /// </summary>
         private static SortedDictionary<string, IReadOnlyList<int>> ReadItemsOwned()
         {
@@ -223,7 +223,7 @@ namespace ValleyLog
 
             void Add(IEnumerable<Item?> items)
             {
-                if (!seen.Add(items)) return; // e.g. Junimo chests share one inventory
+                if (!seen.Add(items)) return; // 예: 주니모 상자들은 보관함 하나를 함께 쓴다
                 foreach (Item? item in items)
                 {
                     if (item is not StardewValley.Object obj || !item.QualifiedItemId.StartsWith("(O)")) continue;
@@ -254,10 +254,10 @@ namespace ValleyLog
             return result;
         }
 
-        /// <summary>Quality 0, 1, 2, 4 → index 0–3.</summary>
+        /// <summary>품질 0, 1, 2, 4 → 위치 0~3.</summary>
         private static int QualityIndex(int quality) => quality switch { >= 4 => 3, 2 => 2, 1 => 1, _ => 0 };
 
-        /// <summary>Weather in the valley (the island has its own), as the server names it.</summary>
+        /// <summary>마을 날씨(섬 날씨는 따로다)를 서버가 쓰는 이름으로 나타낸 것.</summary>
         private static string ReadWeather()
         {
             var weather = Game1.netWorldState.Value.GetWeatherForLocation("Default");
@@ -268,7 +268,7 @@ namespace ValleyLog
             return "sunny";
         }
 
-        /// <summary>Base levels (the net fields, not the buffed FarmingLevel etc. properties).</summary>
+        /// <summary>기본 레벨(버프가 붙은 FarmingLevel 등의 속성이 아니라 net 필드).</summary>
         private static Skills ReadSkills(Farmer farmer)
         {
             Skill Read(int level, int skill) =>

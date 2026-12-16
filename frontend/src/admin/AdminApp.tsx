@@ -13,7 +13,7 @@ interface FarmRow {
   name: string | null
   createdAt: string
   lastReceivedAt: string | null
-  /** False for uploaded saves; null without data. */
+  /** 업로드한 세이브면 false, 데이터가 없으면 null. */
   viaMod: boolean | null
   modVersion: string | null
   gameVersion: string | null
@@ -24,7 +24,7 @@ interface FeedbackRow { id: string; category: string; body: string; email: strin
 interface CommentRow { id: string; itemType: string; itemId: string; itemName: string | null; author: string; body: string; createdAt: string }
 interface GuideRow { id: string; title: string; author: string; body: string; createdAt: string; comments: number }
 interface AccessRow { id: number; at: string; kind: string; farmId: string | null; client: string; detail: string | null }
-/** The same error on all farms; versions and systems are listed with commas. */
+/** 모든 농장에서 난 같은 오류. 버전과 운영체제는 쉼표로 나열한다. */
 interface ModErrorRow {
   fingerprint: string
   type: string
@@ -40,13 +40,13 @@ interface ModErrorRow {
   lastAt: string
 }
 
-/** Times are in milliseconds. */
+/** 시간은 밀리초 단위다. */
 interface TrafficRoute { method: string; route: string; requests: number; clientErrors: number; errors: number; average: number; slowest: number }
 interface Traffic { points: { at: string; requests: number; errors: number }[]; routes: TrafficRoute[] }
 
 const TABS = [['summary', '현황'], ['farms', '농장'], ['posts', '글'], ['feedback', '피드백'], ['errors', '모드 오류'], ['access', '접속 기록'], ['traffic', '트래픽']] as const
 type Tab = (typeof TABS)[number][0]
-/** Off like valleylog.mod-errors.enabled on the server: no mod sends errors yet. */
+/** 서버의 valleylog.mod-errors.enabled처럼 꺼 둔다. 아직 오류를 보내는 모드가 없다. */
 const SHOW_MOD_ERRORS: boolean = false
 
 const SITE = 'https://valleylog.hypepia.com'
@@ -65,7 +65,7 @@ const ITEM_TYPES: Record<string, string> = {
 const when = (iso: string) => new Date(iso).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', dateStyle: 'short', timeStyle: 'short' })
 const count = (n: number) => n.toLocaleString('ko-KR')
 
-/** Loads from the operator's API; null while loading. */
+/** 운영자 API에서 불러온다. 불러오는 동안에는 null. */
 function useAdmin<T>(path: string, version: number) {
   const [state, setState] = useState<{ path: string; data: T | null; failed: boolean }>({ path, data: null, failed: false })
   useEffect(() => {
@@ -76,20 +76,20 @@ function useAdmin<T>(path: string, version: number) {
       .catch(() => { if (current) setState({ path, data: null, failed: true }) })
     return () => { current = false }
   }, [path, version])
-  // What was loaded for another page or filter is not shown for this one.
+  // 다른 페이지나 필터에서 불러온 것은 여기에 보여 주지 않는다.
   return state.path === path ? state : { path, data: null, failed: false }
 }
 
-/** A change the operator asked for, to be confirmed first. */
+/** 운영자가 요청한 변경. 먼저 확인을 받는다. */
 interface Action {
   title: string
   text: string
   button: string
-  /** Has to be typed, for what hurts most if done by mistake. */
+  /** 실수하면 피해가 가장 큰 작업이라 직접 입력하게 한다. */
   type?: string
   method: 'DELETE' | 'POST'
   path: string
-  /** Shows what the server answered; without it the dialog just closes. */
+  /** 서버의 응답을 보여 준다. 없으면 창만 닫힌다. */
   result?: (body: { ingestToken: string }) => ReactNode
 }
 
@@ -175,7 +175,7 @@ function Loading({ failed }: { failed: boolean }) {
 export default function AdminApp() {
   const [tab, setTab] = useState<Tab>('summary')
   const [version, setVersion] = useState(0)
-  /** Farm the access log is narrowed to. */
+  /** 접속 기록을 좁혀 볼 농장. */
   const [farm, setFarm] = useState<string | null>(null)
   const [action, setAction] = useState<Action | null>(null)
   return (
@@ -503,7 +503,7 @@ function GuideList({ version, onAction }: { version: number; onAction: (action: 
   )
 }
 
-/** Only SMAPI logs become links: the text comes from anyone. */
+/** 누구나 쓸 수 있는 글이라 SMAPI 로그만 링크로 만든다. */
 function withLogLinks(text: string): ReactNode[] {
   return text.split(/(https:\/\/smapi\.io\/log\/[\w-]+)/).map((part, i) =>
     i % 2 === 1 ? <a key={i} href={part} target="_blank" rel="noopener noreferrer">{part}</a> : part)

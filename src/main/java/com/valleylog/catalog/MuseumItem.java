@@ -1,9 +1,9 @@
 package com.valleylog.catalog;
 
 /**
- * An item that can be donated to the museum.
+ * 박물관에 기증할 수 있는 아이템.
  *
- * @param id unqualified object item id
+ * @param id 접두사 없는 아이템 id
  */
 public record MuseumItem(String id, String name, Kind kind) implements CatalogEntry {
 

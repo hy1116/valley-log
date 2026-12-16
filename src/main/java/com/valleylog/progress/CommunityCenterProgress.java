@@ -9,40 +9,40 @@ import java.util.Map;
 import com.valleylog.farm.FarmSnapshot.CommunityCenterData;
 
 /**
- * Community center bundles with what has been donated, grouped by room in the game's order.
+ * 마을회관 꾸러미와 기부한 것을 게임 순서대로 방별로 묶은 것.
  *
- * @param completed bundles completed, not counting the bonus "Abandoned Joja Mart" room
- * @param total     bundles, not counting the bonus room
- * @param joja      the player took the Joja route; bundles no longer matter
+ * @param completed 완료한 꾸러미 수. 추가 방인 "Abandoned Joja Mart"는 세지 않는다
+ * @param total     추가 방을 뺀 꾸러미 수
+ * @param joja      플레이어가 조자 루트를 골라서 꾸러미가 더는 의미 없다
  */
 public record CommunityCenterProgress(boolean joja, int completed, int total, List<Room> rooms) {
 
-    /** The Missing Bundle's room, opened after the community center is restored; not part of the restoration. */
+    /** 마을회관을 복구한 뒤 열리는 사라진 꾸러미의 방. 복구에는 들어가지 않는다. */
     public static final String BONUS_ROOM = "Abandoned Joja Mart";
 
     private static final List<String> ROOM_ORDER = List.of(
             "Pantry", "Crafts Room", "Fish Tank", "Boiler Room", "Bulletin Board", "Vault", BONUS_ROOM);
 
-    /** @param id the room's name in the save, e.g. "Crafts Room" */
+    /** @param id 세이브에 쓰인 방 이름. 예: "Crafts Room" */
     public record Room(String id, int completed, int total, List<Bundle> bundles) {}
 
     /**
-     * @param name        the bundle's internal (English) name, e.g. "Spring Crops"
-     * @param displayName the name the save gives it; translated for some bundles, English for others
-     * @param required    items needed to complete it (can be fewer than offered)
-     * @param donated     items donated so far
+     * @param name        꾸러미의 내부(영어) 이름. 예: "Spring Crops"
+     * @param displayName 세이브에 적힌 이름. 번역된 꾸러미도 있고 영어인 꾸러미도 있다
+     * @param required    완료하는 데 필요한 아이템 수(고를 수 있는 것보다 적을 수 있다)
+     * @param donated     지금까지 기부한 아이템 수
      */
     public record Bundle(int index, String name, String displayName, int color, int required, int donated,
                          boolean complete, Reward reward, List<BundleItem> items) {}
 
     /**
-     * @param id      unqualified item id, or "-1" for gold (then {@code count} is the amount)
-     * @param quality 0 any, 1 silver, 2 gold, 4 iridium
-     * @param name    display name from the game, when the mod sent one
+     * @param id      접두사 없는 아이템 id. 골드면 "-1"이고 이때 {@code count}가 금액이다
+     * @param quality 0 아무거나, 1 은, 2 금, 4 이리듐
+     * @param name    모드가 보냈을 때만 있는, 게임 속 표시 이름
      */
     public record BundleItem(String id, int count, int quality, boolean donated, String name) {}
 
-    /** @param type item type code: "O" object, "BO" big craftable, "R" ring, … */
+    /** @param type 아이템 종류 코드: "O" 아이템, "BO" 큰 제작품, "R" 반지 … */
     public record Reward(String type, String id, int count) {}
 
     public static CommunityCenterProgress of(CommunityCenterData data) {
@@ -81,7 +81,7 @@ public record CommunityCenterProgress(boolean joja, int completed, int total, Li
                 List.copyOf(rooms));
     }
 
-    /** "name/reward/id count quality .../color/required/sprite/display name"; missing trailing fields are allowed. */
+    /** "name/reward/id count quality .../color/required/sprite/display name". 뒤쪽 필드는 없어도 된다. */
     private static Bundle bundle(int index, String definition, List<Boolean> slots, Map<String, String> names) {
         String[] fields = definition.split("/", -1);
         String name = field(fields, 0);
@@ -116,7 +116,7 @@ public record CommunityCenterProgress(boolean joja, int completed, int total, Li
         return i < fields.length ? fields[i] : "";
     }
 
-    /** "(O)24" → "24"; ids of other types keep their prefix. */
+    /** "(O)24" → "24". 다른 종류의 id는 접두사를 그대로 둔다. */
     private static String unqualify(String id) {
         return id.startsWith("(O)") ? id.substring(3) : id;
     }

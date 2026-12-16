@@ -32,8 +32,8 @@ import com.valleylog.farm.FarmSnapshot.Skill;
 import com.valleylog.farm.FarmSnapshot.Skills;
 
 /**
- * Streams a Stardew Valley main save file ({@code <SaveGame>} XML) and extracts only the parts
- * needed for progress tracking. Supports the 1.5 and 1.6 save layouts.
+ * 스타듀밸리 메인 세이브 파일({@code <SaveGame>} XML)을 스트림으로 읽으면서 진행도 추적에 필요한
+ * 부분만 뽑는다. 1.5와 1.6 세이브 구조를 지원한다.
  */
 @Component
 public class SaveFileParser {
@@ -44,7 +44,7 @@ public class SaveFileParser {
 
     public SaveFileParser() {
         factory = XMLInputFactory.newFactory();
-        // Uploaded files are untrusted: never resolve DTDs or external entities (XXE).
+        // 업로드된 파일은 믿을 수 없다. DTD나 외부 엔터티를 절대 해석하지 않는다(XXE).
         factory.setProperty(XMLInputFactory.SUPPORT_DTD, false);
         factory.setProperty(XMLInputFactory.IS_SUPPORTING_EXTERNAL_ENTITIES, false);
     }
@@ -70,11 +70,11 @@ public class SaveFileParser {
         XmlNode bundleData = null;
         XmlNode bundleProgress = null;
         XmlNode limitedNutDrops = null;
-        // The location being read (SaveGame/locations/GameLocation) and its tilled soil.
+        // 지금 읽는 장소(SaveGame/locations/GameLocation)와 그곳의 갈아 놓은 땅.
         String locationName = null;
         XmlNode terrainFeatures = null;
         List<PlantedCrop> cropTiles = new ArrayList<>();
-        // Buildings of the location being read (only the farm's are kept): their simple fields, not their insides.
+        // 지금 읽는 장소의 건물(농장 것만 남긴다): 안쪽이 아니라 단순한 필드만.
         List<Map<String, String>> locationBuildings = new ArrayList<>();
         List<FarmBuildingState> farmBuildings = new ArrayList<>();
 
@@ -100,7 +100,7 @@ public class SaveFileParser {
                 continue;
             }
             String name = reader.getLocalName();
-            int depth = path.size() + 1; // depth of this element; root is 1
+            int depth = path.size() + 1; // 이 요소의 깊이. 루트가 1
 
             if (depth == 1 && !name.equals("SaveGame")) {
                 throw new SaveParseException("Not a main save file: root element is <" + name + ">, expected <SaveGame>");
@@ -110,13 +110,13 @@ public class SaveFileParser {
             } else if (depth == 3 && name.equals("Farmer") && path.getLast().equals("farmhands")) {
                 farmhands.add(readSubtree(reader)); // 1.6: SaveGame/farmhands/Farmer
             } else if (name.equals("farmhand") && path.contains("locations")) {
-                farmhands.add(readSubtree(reader)); // 1.5: farmhand inside a Cabin location
+                farmhands.add(readSubtree(reader)); // 1.5: 오두막 안에 있는 일꾼
             } else if (name.equals("museumPieces")) {
                 readMuseumPieces(readSubtree(reader), museum);
             } else if (depth == 2 && name.equals("bundleData")) {
-                bundleData = readSubtree(reader); // 1.6: the save's (possibly remixed or modded) bundles
+                bundleData = readSubtree(reader); // 1.6: 세이브의 꾸러미(섞였거나 모드로 바뀌었을 수 있다)
             } else if (name.equals("bundles") && path.contains("locations")) {
-                bundleProgress = readSubtree(reader); // inside the CommunityCenter location
+                bundleProgress = readSubtree(reader); // CommunityCenter 장소 안
             } else if (depth == 5 && name.equals("Building") && path.size() == 4 && path.get(3).equals("buildings")
                     && inLocation(path.subList(0, 3))) {
                 locationBuildings.add(new LinkedHashMap<>());
@@ -144,7 +144,7 @@ public class SaveFileParser {
         List<FarmerData> farmers = new ArrayList<>();
         farmers.add(toFarmer(player, true));
         farmhands.stream()
-                .filter(f -> f.childText("name").isPresent()) // unclaimed cabins have a nameless farmhand
+                .filter(f -> f.childText("name").isPresent()) // 주인 없는 오두막에는 이름 없는 일꾼이 있다
                 .map(f -> toFarmer(f, false))
                 .forEach(farmers::add);
 
@@ -170,7 +170,7 @@ public class SaveFileParser {
         return Optional.of(new FarmBuildingState(type.strip(), construction > 0 ? construction : null, upgrade > 0 ? upgrade : null));
     }
 
-    /** The host's farmhouse and mail flags for the town upgrades; the farm's buildings as read. */
+    /** 호스트의 농가와 마을 업그레이드의 메일 플래그, 그리고 읽은 그대로의 농장 건물. */
     private static BuildingsData buildings(XmlNode player, List<FarmBuildingState> farm) {
         Set<String> mail = player.child("mailReceived").stream()
                 .flatMap(m -> m.children("string").stream()).map(XmlNode::text).collect(Collectors.toSet());
@@ -185,7 +185,7 @@ public class SaveFileParser {
                 mail.contains("communityUpgradeShortcuts"));
     }
 
-    /** Locations whose tilled soil is farmland: the farm, the greenhouse and the Ginger Island farm. */
+    /** 갈아 놓은 땅이 밭인 장소: 농장, 온실, 진저섬 농장. */
     private static final Set<String> CROP_LOCATIONS = Set.of("Farm", "Greenhouse", "IslandWest");
 
     private static boolean inLocation(List<String> path) {
@@ -194,7 +194,7 @@ public class SaveFileParser {
 
     /**
      * {@code <terrainFeatures><item><key><Vector2>..</key><value><TerrainFeature xsi:type="HoeDirt"><state>1</state>
-     * <fertilizer>(O)368</fertilizer><crop><phaseDays><int>1</int>..</phaseDays><currentPhase>..}: one entry per tile.
+     * <fertilizer>(O)368</fertilizer><crop><phaseDays><int>1</int>..</phaseDays><currentPhase>..}: 칸마다 항목 하나.
      */
     private static List<PlantedCrop> readCropTiles(String location, XmlNode terrainFeatures) {
         List<PlantedCrop> tiles = new ArrayList<>();
@@ -226,7 +226,7 @@ public class SaveFileParser {
                             crop.get().childText("fullyGrown").filter("true"::equals).isPresent(),
                             dead),
                     null,
-                    // 1.5 saves write 0 for none.
+                    // 1.5 세이브는 없으면 0으로 쓴다.
                     dirt.get().childText("fertilizer").filter(f -> !f.equals("0")).map(f -> Arrays.stream(f.split("\\|")).map(SaveFileParser::unqualify)
                             .collect(Collectors.joining("|"))).orElse(null),
                     dirt.get().childText("state").filter("1"::equals).isPresent(),
@@ -236,8 +236,8 @@ public class SaveFileParser {
     }
 
     /**
-     * Days until harvest if watered daily, as the mod counts them (CropTiles.DaysToHarvest): the last phase is the
-     * grown one, and a grown crop that regrows counts its day of the phase down to 0.
+     * 매일 물을 줄 때 수확까지 남은 일수. 모드(CropTiles.DaysToHarvest)와 같은 방식으로 센다. 마지막 단계가
+     * 다 자란 상태이고, 다시 열리는 작물은 다 자란 뒤 그 단계의 날을 0까지 줄인다.
      */
     static Integer daysToHarvest(List<Integer> phaseDays, int currentPhase, int dayOfCurrentPhase, boolean fullyGrown, boolean dead) {
         if (dead) {
@@ -254,7 +254,7 @@ public class SaveFileParser {
         return days;
     }
 
-    /** Counts equal tiles, as the mod does; null when the save has no tilled soil with crops. */
+    /** 모드처럼 같은 칸을 센다. 세이브에 작물이 있는 밭이 없으면 null. */
     private static List<PlantedCrop> groupCrops(List<PlantedCrop> tiles) {
         if (tiles.isEmpty()) {
             return null;
@@ -276,7 +276,7 @@ public class SaveFileParser {
                 c.regrowDays(), c.fertilizer(), c.watered(), c.dead());
     }
 
-    /** {@code <goldenWalnutsFound>}, {@code <goldenWalnuts>} and {@code <limitedNutDrops>} at the root; older saves have none. */
+    /** 루트에 있는 {@code <goldenWalnutsFound>}, {@code <goldenWalnuts>}, {@code <limitedNutDrops>}. 오래된 세이브에는 없다. */
     private static GoldenWalnutData goldenWalnuts(Map<String, String> root, XmlNode limitedNutDrops) {
         if (!root.containsKey("goldenWalnutsFound")) {
             return null;
@@ -285,7 +285,7 @@ public class SaveFileParser {
         return new GoldenWalnutData(parseInt(root.get("goldenWalnutsFound")), parseInt(root.get("goldenWalnuts")), drops);
     }
 
-    /** The save is written overnight, so these hold the weather of the day it loads into. */
+    /** 세이브는 밤사이에 쓰이므로, 세이브를 열었을 때 시작되는 날의 날씨가 들어 있다. */
     private static String weather(Map<String, String> root) {
         if (!root.containsKey("isRaining")) {
             return null;
@@ -298,8 +298,8 @@ public class SaveFileParser {
     }
 
     /**
-     * {@code <bundleData>} is a string→string dictionary; {@code <bundles>} maps an int bundle index to an
-     * {@code <ArrayOfBoolean>}. Saves before 1.6 have no bundle data: their bundles are left out.
+     * {@code <bundleData>}는 string→string 딕셔너리이고, {@code <bundles>}는 int 꾸러미 번호를
+     * {@code <ArrayOfBoolean>}에 잇는다. 1.6 이전 세이브에는 꾸러미 정의가 없어서 꾸러미를 뺀다.
      */
     private static CommunityCenterData communityCenter(XmlNode bundleData, XmlNode bundleProgress, XmlNode player) {
         if (bundleData == null) {
@@ -352,7 +352,7 @@ public class SaveFileParser {
                         .orElse(List.of()));
     }
 
-    /** {@code <farmingLevel>} etc., and {@code <experiencePoints>} as six {@code <int>} in skill order. */
+    /** {@code <farmingLevel>} 등과, 기술 순서대로 {@code <int>} 여섯 개가 든 {@code <experiencePoints>}. */
     private static Skills readSkills(XmlNode farmer) {
         List<Integer> experience = farmer.child("experiencePoints")
                 .map(e -> e.children("int").stream().map(XmlNode::text).map(SaveFileParser::parseInt).toList())
@@ -363,13 +363,13 @@ public class SaveFileParser {
         return new Skills(skill.apply(0), skill.apply(1), skill.apply(2), skill.apply(3), skill.apply(4), skill.apply(5));
     }
 
-    /** In the game's skill order (Farmer.farmingSkill = 0 … luckSkill = 5). */
+    /** 게임의 기술 순서(Farmer.farmingSkill = 0 … luckSkill = 5). */
     private static final List<String> SKILL_LEVEL_FIELDS =
             List.of("farmingLevel", "fishingLevel", "foragingLevel", "miningLevel", "combatLevel", "luckLevel");
 
     /**
-     * Reads a {@code <name><item><key><string|int>K</..></key><value><int>V</int></value></item>..} dictionary.
-     * Object ids in keys are unqualified.
+     * {@code <name><item><key><string|int>K</..></key><value><int>V</int></value></item>..} 딕셔너리를 읽는다.
+     * 키에 있는 아이템 id는 접두사를 뗀다.
      */
     private Map<String, Integer> readIntDictionary(XmlNode parent, String name) {
         return parent.child(name).map(SaveFileParser::readIntDictionary).orElseGet(LinkedHashMap::new);
@@ -424,7 +424,7 @@ public class SaveFileParser {
         }
     }
 
-    /** Reads the element the reader is positioned on (and everything below it) into an {@link XmlNode}. */
+    /** 리더가 가리키는 요소와 그 아래 전부를 {@link XmlNode}로 읽는다. */
     private static XmlNode readSubtree(XMLStreamReader reader) throws XMLStreamException {
         String name = reader.getLocalName();
         Map<String, String> attributes = new LinkedHashMap<>();
