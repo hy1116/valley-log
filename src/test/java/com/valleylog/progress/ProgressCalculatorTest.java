@@ -18,13 +18,14 @@ import tools.jackson.databind.json.JsonMapper;
 
 class ProgressCalculatorTest {
 
-    private final ProgressCalculator calculator = new ProgressCalculator(new GameCatalog(JsonMapper.builder().build()));
+    private final GameCatalog catalog = new GameCatalog(JsonMapper.builder().build());
+    private final ProgressCalculator calculator = new ProgressCalculator(catalog);
 
     @Test
     void calculatesProgressFromSave() throws IOException {
         SaveProgress progress;
         try (InputStream in = getClass().getResourceAsStream("/saves/v16_coop.xml")) {
-            progress = calculator.calculate(new SaveFileParser().parse(in));
+            progress = calculator.calculate(new SaveFileParser(catalog).parse(in));
         }
 
         assertThat(progress.museum().completed()).isEqualTo(3);
@@ -66,6 +67,10 @@ class ProgressCalculatorTest {
         assertThat(host.monsterGoals()).filteredOn(g -> g.id().equals("Bats")).singleElement()
                 .returns(12, MonsterGoalProgress::kills)
                 .returns(false, MonsterGoalProgress::complete);
+        // 카탈로그 순서. 호스트의 해골 열쇠는 일꾼도 함께 쓴다.
+        assertThat(host.powers().completedIds()).containsExactly("SkullKey", "BearPaw", "Book_Void");
+        assertThat(host.powers().total()).isEqualTo(36);
+        assertThat(progress.farmers().get(1).powers().completedIds()).containsExactly("SkullKey");
         // 달성 여부는 세이브의 기록(6, 0)을 따르고, 나머지는 얼마나 했는지 센다.
         assertThat(host.achievements()).hasSize(39);
         assertThat(host.achievements()).filteredOn(AchievementProgress::achieved).extracting(AchievementProgress::id).containsExactly("0", "6");

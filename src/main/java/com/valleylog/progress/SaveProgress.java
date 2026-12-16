@@ -51,12 +51,14 @@ public record SaveProgress(
             List<MonsterGoalProgress> monsterGoals,
             /** 직업 id(1 경작인, 4 장인, 5 농경학자 …). 모르면 null. */
             List<Integer> professions,
+            /** 얻은 특별 아이템과 능력. 모르면 null(1.7.0까지의 모드). */
+            CollectionProgress powers,
             /** 카탈로그 순서. */
             List<AchievementProgress> achievements) {
 
         FarmerProgress withAchievements(List<AchievementProgress> achievements) {
             return new FarmerProgress(uniqueId, name, host, money, totalMoneyEarned, fish, friendships, cooking, skills, shipping, crafting,
-                    monsterGoals, professions, achievements);
+                    monsterGoals, professions, powers, achievements);
         }
     }
 

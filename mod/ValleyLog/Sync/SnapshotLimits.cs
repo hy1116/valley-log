@@ -80,6 +80,7 @@ namespace ValleyLog.Sync
         public const int MaxCropGroups = 500;
         public const int MaxProfessions = 100;
         public const int MaxAchievements = 200;
+        public const int MaxPowers = 500;
 
         /// <summary>모드가 호두를 늘릴 수는 있지만 이만큼은 아니다.</summary>
         public const int MaxWalnuts = 1000;
@@ -127,6 +128,7 @@ namespace ValleyLog.Sync
                 MonstersKilled = farmer.MonstersKilled == null ? null : Limit(farmer.MonstersKilled),
                 Professions = farmer.Professions?.Take(MaxProfessions).ToList(),
                 Achievements = farmer.Achievements?.Take(MaxAchievements).ToList(),
+                Powers = farmer.Powers?.Where(id => IsValidKey(id, MaxKeyLength)).Take(MaxPowers).ToList(),
             };
         }
 

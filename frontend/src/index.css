@@ -408,6 +408,9 @@ a.today-card:hover { border-color: var(--fg); }
 .goal { display: flex; flex-direction: column; gap: 0.55rem; padding: 0.9rem 1rem; }
 .goal.done { background: var(--success-bg); border-color: var(--success-border); }
 
+.power-name { display: flex; align-items: center; gap: 0.6rem; min-width: 0; }
+.goal .status-pill { flex: none; }
+
 /* 모드 업데이트 */
 .mod-current { display: inline-flex; align-items: center; gap: 0.35rem; margin: 0 0 0.75rem; }
 .mod-update { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.9rem 1rem; margin-bottom: 1rem; }

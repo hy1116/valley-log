@@ -48,6 +48,8 @@ export interface FarmerProgress {
   monsterGoals?: MonsterGoalProgress[] | null
   /** 게임이 쓰는 직업 id(1 경작인, 4 장인, 5 농경학자 …). 모르면 null. */
   professions?: number[] | null
+  /** 얻은 특별 아이템과 능력. 모르면 null(1.7.0까지의 모드). */
+  powers: CollectionProgress | null
   /** 카탈로그 순서. */
   achievements: AchievementProgress[]
 }
@@ -504,6 +506,7 @@ export interface CatalogDetails {
   monsters: Record<string, MonsterGoalDetails>
   /** hats: 달성하면 모자 쥐가 파는 모자. */
   achievements: Record<string, { nameKo: string; descriptionKo: string; hats: string[] }>
+  powers: Record<string, { nameKo: string; descriptionKo: string; sourceKo: string }>
   crops: Record<string, CropDetails>
   buildings: Record<string, { nameKo: string }>
   /** 접두사 없는 id로 찾는 모든 아이템의 한국어 이름. */
@@ -525,9 +528,17 @@ export interface Catalog {
   crafting: { id: string; name: string }[]
   monsters: MonsterGoal[]
   achievements: Achievement[]
+  powers: Power[]
   crops: Crop[]
   buildings: FarmBuilding[]
   details: CatalogDetails
+}
+
+export interface Power {
+  id: string
+  group: 'ITEM' | 'BOOK' | 'MASTERY'
+  /** 호스트가 얻으면 모든 농부가 얻는다. */
+  shared: boolean
 }
 
 export interface Achievement {
@@ -797,7 +808,7 @@ export const api = {
   getPrices: () => request<Record<string, PriceEntry>>('/api/catalog/prices'),
 
   getCatalog: async (): Promise<Catalog> => {
-    const [fish, museum, villagers, cooking, shipping, crafting, monsters, achievements, crops, buildings, details] = await Promise.all([
+    const [fish, museum, villagers, cooking, shipping, crafting, monsters, achievements, powers, crops, buildings, details] = await Promise.all([
       request<Fish[]>('/api/catalog/fish'),
       request<MuseumItem[]>('/api/catalog/museum'),
       request<Villager[]>('/api/catalog/villagers'),
@@ -806,10 +817,11 @@ export const api = {
       request<Catalog['crafting']>('/api/catalog/crafting'),
       request<MonsterGoal[]>('/api/catalog/monsters'),
       request<Achievement[]>('/api/catalog/achievements'),
+      request<Power[]>('/api/catalog/powers'),
       request<Crop[]>('/api/catalog/crops'),
       request<FarmBuilding[]>('/api/catalog/buildings'),
       request<CatalogDetails>('/api/catalog/details'),
     ])
-    return { fish, museum, villagers, cooking, shipping, crafting, monsters, achievements, crops, buildings, details }
+    return { fish, museum, villagers, cooking, shipping, crafting, monsters, achievements, powers, crops, buildings, details }
   },
 }

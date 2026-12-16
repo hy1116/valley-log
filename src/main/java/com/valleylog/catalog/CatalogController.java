@@ -60,6 +60,12 @@ public class CatalogController {
         return catalog.achievements().all();
     }
 
+    /** 게임 메뉴의 "특별 아이템 및 능력". */
+    @GetMapping("/powers")
+    public List<Power> powers() {
+        return catalog.powers().all();
+    }
+
     /** 씨앗으로 심는 작물. 이익 계산기에서 쓴다. */
     @GetMapping("/crops")
     public List<Crop> crops() {

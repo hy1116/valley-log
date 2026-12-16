@@ -2,7 +2,7 @@
 //
 //   dotnet run --project tools/ItemImages -- [<출력 폴더>] [<게임 Content 폴더>]
 //
-// <아이템 id>.png, crafting/<레시피>.png, big/<큰 제작품 id>.png, villagers/<이름>.png를 쓴다. 이미지는 ConcernedApe의 것이라
+// <아이템 id>.png, crafting/<레시피>.png, big/<큰 제작품 id>.png, villagers/<이름>.png, powers/<능력 id>.png를 쓴다. 이미지는 ConcernedApe의 것이라
 // 결과물을 이 공개 저장소에 넣으면 안 된다. 서버의 item-images 폴더로 복사한다(README.md 참고).
 
 using System.Buffers.Binary;
@@ -14,6 +14,7 @@ using Microsoft.Xna.Framework.Content;
 using StardewValley.GameData.BigCraftables;
 using StardewValley.GameData.Characters;
 using StardewValley.GameData.Objects;
+using StardewValley.GameData.Powers;
 
 var outDir = Path.GetFullPath(args.Length > 0 ? args[0]
     : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "valley-log-item-images"));
@@ -30,6 +31,7 @@ var objects = content.Load<Dictionary<string, ObjectData>>("Data/Objects");
 var bigCraftables = content.Load<Dictionary<string, BigCraftableData>>("Data/BigCraftables");
 var recipes = content.Load<Dictionary<string, string>>("Data/CraftingRecipes");
 var characters = content.Load<Dictionary<string, CharacterData>>("Data/Characters");
+var powers = content.Load<Dictionary<string, PowersData>>("Data/Powers");
 var sheets = new Dictionary<string, Sheet>();
 var missing = new List<string>();
 var written = 0;
@@ -53,6 +55,9 @@ foreach (var id in BundleRewardIds("BO"))
 foreach (var id in CatalogIds("villagers"))
     Save($"villagers/{FileName(id)}.png", () => Sprite("Portraits/" + (characters[id].TextureName ?? id), 0, 64, 64));
 
+foreach (var id in CatalogIds("powers"))
+    Save($"powers/{FileName(id)}.png", () => LoadSheet(powers[id].TexturePath).Crop(powers[id].TexturePosition.X, powers[id].TexturePosition.Y, 16, 16));
+
 Console.WriteLine($"{written} images written to {outDir}");
 if (missing.Count == 0) return 0;
 Console.WriteLine("Missing:\n  " + string.Join("\n  ", missing));
@@ -64,10 +69,16 @@ Sheet BigCraftableImage(string id) => Sprite(bigCraftables[id].Texture ?? "TileS
 
 Sheet Sprite(string asset, int index, int width, int height)
 {
-    if (!sheets.TryGetValue(asset, out var sheet))
-        sheets[asset] = sheet = Sheet.Load(Path.Combine(contentDir, asset.Replace('\\', '/') + ".xnb"));
+    var sheet = LoadSheet(asset);
     var columns = sheet.Width / width;
     return sheet.Crop(index % columns * width, index / columns * height, width, height);
+}
+
+Sheet LoadSheet(string asset)
+{
+    if (!sheets.TryGetValue(asset, out var sheet))
+        sheets[asset] = sheet = Sheet.Load(Path.Combine(contentDir, asset.Replace('\\', '/') + ".xnb"));
+    return sheet;
 }
 
 void Save(string name, Func<Sheet> image)

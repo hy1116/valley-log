@@ -54,6 +54,7 @@ namespace ValleyLog.Tests
             Assert.Equal(3, walnuts.GetProperty("limitedDrops").GetProperty("IslandFishing").GetInt32());
             Assert.Equal(5, farmer.GetProperty("professions")[1].GetInt32());
             Assert.Equal(24, farmer.GetProperty("achievements")[0].GetInt32());
+            Assert.Equal("RustyKey", farmer.GetProperty("powers")[1].GetString());
             JsonElement crop = root.GetProperty("crops")[0];
             Assert.Equal("472", crop.GetProperty("seedId").GetString());
             Assert.Equal(12, crop.GetProperty("tiles").GetInt32());
@@ -380,6 +381,7 @@ namespace ValleyLog.Tests
                 FriendshipPoints = new SortedDictionary<string, int>(StringComparer.Ordinal) { ["Abigail"] = 10, [longId] = 5 },
                 RecipesCooked = new SortedDictionary<string, int>(StringComparer.Ordinal) { ["194"] = 1, [longId] = 1 },
                 CookingRecipesKnown = new[] { "Fried Egg", new string('r', SnapshotLimits.MaxRecipeNameLength + 1) },
+                Powers = new[] { longId, "RustyKey" },
             };
             FarmSnapshot limited = SnapshotLimits.Apply(sample with
             {
@@ -479,7 +481,8 @@ namespace ValleyLog.Tests
                 CraftingRecipes: new SortedDictionary<string, int>(StringComparer.Ordinal) { ["Chest"] = 3, ["Sprinkler"] = 0 },
                 MonstersKilled: new SortedDictionary<string, int>(StringComparer.Ordinal) { ["Green Slime"] = 65 },
                 Professions: new[] { 1, 5 },
-                Achievements: new[] { 24 });
+                Achievements: new[] { 24 },
+                Powers: new[] { "Book_Void", "RustyKey" });
             return new FarmSnapshot(
                 CapturedAt: new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero),
                 GameVersion: "1.6.15",
