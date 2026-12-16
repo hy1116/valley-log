@@ -1,43 +1,44 @@
-import { ArrowRight, Check, Copy, Download, Radio, X } from 'lucide-react'
+import { ArrowRight, Download, Radio, X } from 'lucide-react'
 import { useState } from 'react'
-import { Link } from 'react-router'
-import { ApiError, api, type CreatedFarm } from '../api'
+import { Link, useNavigate } from 'react-router'
+import { ApiError, api } from '../api'
 import Brand from '../components/Brand'
-import InstallSteps from '../components/InstallSteps'
 import { downloadMod } from '../modDownload'
-import { forgetFarm, loadRecentFarms } from '../recentFarms'
+import { setNewFarm, type NewFarm } from '../newFarm'
+import { forgetFarm, loadRecentFarms, rememberFarm, type RecentFarm } from '../recentFarms'
 import { SECTIONS } from '../sections'
 
-interface Registration {
-  farm: CreatedFarm
-  /** Install id of the downloaded package; null if the server has no mod build yet. */
-  installId: string | null
-}
-
 export default function HomePage() {
-  const [registration, setRegistration] = useState<Registration | null>(null)
+  const navigate = useNavigate()
   const [working, setWorking] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [recent, setRecent] = useState(loadRecentFarms)
+  const mine = recent.filter((farm) => farm.mine)
+  const others = recent.filter((farm) => !farm.mine)
+  const forget = (id: string) => setRecent(forgetFarm(id))
 
+  /** Makes a farm, downloads its mod and opens its dashboard, which waits for the game. */
   async function register() {
     setWorking(true)
     setError(null)
     try {
       const farm = await api.createFarm()
+      // Listed right away, so the farm can be found again even if its dashboard is never opened.
+      rememberFarm({ id: farm.farmId, name: '새 농장', mine: true })
       let installId: string | null = null
+      let download: NewFarm['download'] = 'done'
       try {
         installId = await downloadMod(farm.ingestToken)
       } catch (err) {
-        // Without a mod build on the server the farm still works with manual setup.
-        if (!(err instanceof ApiError && err.status === 503)) throw err
+        // The farm exists by now: its dashboard offers the download again, or manual setup without a mod build (503).
+        download = err instanceof ApiError && err.status === 503 ? 'unavailable' : 'failed'
       }
-      setRegistration({ farm, installId })
+      setNewFarm({ ...farm, installId, download })
+      navigate(`/farms/${farm.farmId}`)
     } catch (err) {
       setError(err instanceof ApiError && err.status === 429
         ? '농장을 너무 많이 만들었어요. 1시간 뒤에 다시 시도해 주세요.'
         : (err as Error).message)
-    } finally {
       setWorking(false)
     }
   }
@@ -71,42 +72,42 @@ export default function HomePage() {
       {error && <p className="alert error">{error}</p>}
 
       <div className="home-grid">
-        <section className="card stack">
-          <div>
-            <h2 className="title-sm">시작하기</h2>
-            <p className="muted small">내 농장 전용 모드를 받아요. 연동 설정이 미리 들어 있어요.</p>
-          </div>
-          {!registration ? (
-            <button type="button" className="btn primary" disabled={working} onClick={register}>
-              <Download size={16} /> {working ? '준비 중…' : '모드 다운로드'}
-            </button>
-          ) : (
-            <Registered registration={registration} />
-          )}
-        </section>
+        {mine.length > 0 && (
+          <section className="card stack">
+            <div>
+              <h2 className="title-sm">내 농장</h2>
+              <p className="muted small">이 브라우저에서 만든 농장이에요. 목록에서 지워도 농장은 그대로 있어요.</p>
+            </div>
+            <Link to={`/farms/${mine[0].id}`} className="btn primary my-farm">
+              <span>{mine[0].name ?? '내 농장'} 대시보드 열기</span> <ArrowRight size={16} />
+            </Link>
+            <FarmList farms={mine} onForget={forget} />
+          </section>
+        )}
 
-        {recent.length > 0 && (
+        {others.length > 0 && (
           <section className="card stack">
             <div>
               <h2 className="title-sm">최근 본 농장</h2>
               <p className="muted small">이 브라우저에서 열어 본 농장이에요. 목록에서 지워도 농장은 그대로 있어요.</p>
             </div>
-            <ul className="link-list">
-              {recent.map((farm) => (
-                <li key={farm.id}>
-                  <Link to={`/farms/${farm.id}`}>
-                    <span>{farm.name ?? farm.id}</span>
-                    <ArrowRight size={14} />
-                  </Link>
-                  <button type="button" className="link-remove" onClick={() => setRecent(forgetFarm(farm.id))}
-                    aria-label={`${farm.name ?? farm.id} 목록에서 삭제`} title="목록에서 삭제">
-                    <X size={14} />
-                  </button>
-                </li>
-              ))}
-            </ul>
+            <FarmList farms={others} onForget={forget} />
           </section>
         )}
+
+        <section className="card stack">
+          <div>
+            <h2 className="title-sm">{mine.length > 0 ? '새 농장 만들기' : '시작하기'}</h2>
+            <p className="muted small">
+              {mine.length > 0
+                ? '다른 세이브를 따로 기록하거나, 연결하기 전에 받은 ZIP을 잃어버렸을 때만 받으세요. 모드 버전만 올리려면 내 농장의 모드 탭에서 업데이트를 받으세요.'
+                : '내 농장 전용 모드를 받아요. 연동 설정이 미리 들어 있고, 받으면 내 대시보드가 바로 열려요.'}
+            </p>
+          </div>
+          <button type="button" className={`btn${mine.length > 0 ? '' : ' primary'}`} disabled={working} onClick={register}>
+            <Download size={16} /> {working ? '준비 중…' : mine.length > 0 ? '새 농장 모드 다운로드' : '모드 다운로드'}
+          </button>
+        </section>
       </div>
       <p className="muted small home-hint">
         농장 주소를 잊으셨나요? 게임을 켜면 SMAPI 콘솔의 <strong>Valley Log dashboard</strong> 옆에 나와요. <Link to="/install">설치 가이드</Link>
@@ -119,92 +120,21 @@ export default function HomePage() {
   )
 }
 
-function Registered({ registration }: { registration: Registration }) {
-  const { farm } = registration
-  const [installId, setInstallId] = useState(registration.installId)
-  const [copied, setCopied] = useState(false)
-  const [importState, setImportState] = useState<string | null>(null)
-  const modAvailable = registration.installId != null
-  const configJson = JSON.stringify(
-    { ServerUrl: window.location.origin, IngestToken: farm.ingestToken, FarmId: farm.farmId },
-    null,
-    2,
-  )
-
-  async function redownload() {
-    setInstallId(await downloadMod(farm.ingestToken))
-  }
-
-  async function copy() {
-    await navigator.clipboard.writeText(farm.ingestToken)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
-  }
-
-  async function importSave(file: File | undefined) {
-    if (!file) return
-    setImportState('업로드 중…')
-    try {
-      await api.importSave(farm.ingestToken, file)
-      setImportState('가져왔어요. 대시보드에서 확인하세요.')
-    } catch (err) {
-      const status = err instanceof ApiError ? err.status : 0
-      setImportState(status === 429 ? '너무 많이 올렸어요. 1시간 뒤에 다시 시도해 주세요.'
-        : status === 413 ? '파일이 너무 커요. 50MB까지 올릴 수 있어요.'
-        : `실패: ${(err as Error).message}`)
-    }
-  }
-
+function FarmList({ farms, onForget }: { farms: RecentFarm[]; onForget: (id: string) => void }) {
   return (
-    <div className="stack">
-      {modAvailable ? (
-        <>
-          <p className="alert success">
-            <Check size={16} /> 모드를 받았어요{installId && <> · 설치 ID <strong className="mono">{installId}</strong></>}
-          </p>
-          <InstallSteps />
-          <p className="muted small">대시보드를 열어 두면 게임이 연결되는 순간 자동으로 바뀌어요.</p>
-          <div className="row">
-            <Link to={`/farms/${farm.farmId}`} className="btn primary">대시보드 열기 <ArrowRight size={16} /></Link>
-            <button type="button" className="btn" onClick={redownload}><Download size={16} /> 다시 받기</button>
-          </div>
-          <p className="muted small">
-            다시 받으면 설치 ID가 새로 바뀌고 세이브 연결도 처음부터 다시 해요. 이미 설치했다면 농장 대시보드의 <strong>업데이트 받기</strong>로 버전만 올리세요.
-          </p>
-          <p className="muted small">
-            대시보드 주소는 게임을 켤 때마다 SMAPI 콘솔에도 나와요. 모드 ZIP에는 내 농장 열쇠가 들어 있으니 다른 사람과 공유하지 마세요.
-          </p>
-        </>
-      ) : (
-        <>
-          <p className="alert warning">
-            아직 이 서버에 모드 빌드가 없어서 자동 설정 ZIP을 만들 수 없어요. 아래 고급 설정으로 직접 연동해 주세요.
-          </p>
-          <Link to={`/farms/${farm.farmId}`} className="btn primary">대시보드 열기 <ArrowRight size={16} /></Link>
-        </>
-      )}
-
-      <details className="details" open={!modAvailable}>
-        <summary>고급: 직접 설정하기</summary>
-        <div className="stack-sm details-body">
-          <p className="muted small">토큰은 이 화면을 떠나면 다시 볼 수 없어요.</p>
-          <div className="token-row">
-            <code className="code-inline token">{farm.ingestToken}</code>
-            <button type="button" className="btn icon" onClick={copy} aria-label="토큰 복사">
-              {copied ? <Check size={16} /> : <Copy size={16} />}
-            </button>
-          </div>
-          <pre className="code-block">{configJson}</pre>
-        </div>
-      </details>
-
-      <details className="details">
-        <summary>기존 진행도 가져오기 (세이브 파일)</summary>
-        <div className="stack-sm details-body">
-          <input type="file" onChange={(e) => importSave(e.target.files?.[0])} />
-          {importState && <p className="muted small">{importState}</p>}
-        </div>
-      </details>
-    </div>
+    <ul className="link-list">
+      {farms.map((farm) => (
+        <li key={farm.id}>
+          <Link to={`/farms/${farm.id}`}>
+            <span>{farm.name ?? farm.id}</span>
+            <ArrowRight size={14} />
+          </Link>
+          <button type="button" className="link-remove" onClick={() => onForget(farm.id)}
+            aria-label={`${farm.name ?? farm.id} 목록에서 삭제`} title="목록에서 삭제">
+            <X size={14} />
+          </button>
+        </li>
+      ))}
+    </ul>
   )
 }

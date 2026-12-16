@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, useLocation } from 'react-router'
 import { ApiError, api } from '../api'
 import { downloadMod } from '../modDownload'
+import { dropNewFarm } from '../newFarm'
 
 /** Replaces the farm's key, which needs the current one: the dashboard itself is open to anyone with the link. */
 export default function ReplaceKey({ farmId }: { farmId: string }) {
@@ -21,6 +22,7 @@ export default function ReplaceKey({ farmId }: { farmId: string }) {
     try {
       setNewKey((await api.replaceKey(farmId, key.trim())).ingestToken)
       setKey('')
+      dropNewFarm(farmId)
     } catch (err) {
       setError(err instanceof ApiError && err.status === 401
         ? '이 농장의 지금 열쇠가 아니에요. config.json의 IngestToken 값을 확인해 주세요.'

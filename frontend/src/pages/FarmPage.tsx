@@ -17,6 +17,7 @@ import FriendshipList from '../components/FriendshipList'
 import WalnutsSection, { TOTAL_WALNUTS } from '../components/WalnutsSection'
 import ItemGrid, { type Item } from '../components/ItemGrid'
 import InstallSteps from '../components/InstallSteps'
+import NewFarmSetup from '../components/NewFarmSetup'
 import MissionLine from '../components/MissionLine'
 import LiveBadge from '../components/LiveBadge'
 import BundlesSection from '../components/BundlesSection'
@@ -32,6 +33,7 @@ import { defaultSettings, forecast } from '../crops'
 import { WEATHER_LABELS, catchableNow, conditionsOf, formatGameTime, upcomingBirthdays } from '../today'
 import { heartTotals, isMaxed } from '../friendship'
 import { craftingImage, itemImage } from '../itemImages'
+import { getNewFarm } from '../newFarm'
 import { rememberFarm } from '../recentFarms'
 import { SECTIONS, SECTION_GROUPS, type Section } from '../sections'
 import { useLiveFarm } from '../useLiveFarm'
@@ -145,6 +147,9 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
   const modCount = farm?.mods?.length
   const installedMod = installedVersion(farm?.mods)
   const base = `/farms/${farmId}`
+  const newFarm = getNewFarm(farmId)
+  // An imported save shows progress before the mod is installed, so a new farm keeps its steps until the mod connects.
+  const waiting = farm != null && (!progress || (newFarm != null && !farm.smapiVersion && section === 'overview'))
 
   return (
     <div className={`layout${collapsed ? ' collapsed' : ''}`}>
@@ -229,7 +234,12 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
           </div>
         </header>
 
-        {farm && !progress && <WaitingForData />}
+        {waiting && (
+          <div className="stack waiting">
+            <WaitingForData />
+            {newFarm && <NewFarmSetup farm={newFarm} />}
+          </div>
+        )}
         {section !== 'mods' && <ModUpdate latest={latestMod} installed={installedMod} />}
 
         {progress && farmer && (
@@ -924,7 +934,7 @@ function WaitingForData() {
     <div className="card empty-state">
       <span className="icon-box"><Sprout size={20} /></span>
       <h2 className="title-sm" role="status">게임 연결을 기다리는 중</h2>
-      <p className="muted">이 페이지를 열어 두세요. 게임이 연결되면 바로 진행도가 나와요.</p>
+      <p className="muted">이 농장의 대시보드예요. 열어 두면 게임이 연결되는 순간 진행도가 나와요.</p>
       <InstallSteps />
     </div>
   )

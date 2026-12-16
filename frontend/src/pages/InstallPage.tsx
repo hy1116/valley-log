@@ -72,10 +72,10 @@ export default function InstallPage() {
         </Step>
 
         <Step number={5} title="대시보드 열기">
-          <p>모드를 받은 화면에서 <strong>대시보드 열기</strong>를 눌러 두었다면 자동으로 진행도가 나와요.</p>
-          <p>창을 닫았다면 게임과 함께 뜨는 검은 창(SMAPI 콘솔)에서 주소를 복사해 브라우저에 붙여 넣으세요.</p>
+          <p>모드를 받으면 내 농장 대시보드가 바로 열려요. 그대로 두면 게임이 연결될 때 진행도가 나와요.</p>
+          <p>창을 닫았다면 모드를 받은 브라우저로 <Link to="/">홈</Link>에 들어와 <strong>내 농장</strong>에서 여세요. 다른 기기에서는 게임과 함께 뜨는 검은 창(SMAPI 콘솔)에서 주소를 복사해 브라우저에 붙여 넣으세요.</p>
           <SmapiConsole />
-          <p className="muted small">주소는 연결되기 전에도 나와요. 한 번 열어 본 농장은 홈의 “최근 본 농장”에 남아요.</p>
+          <p className="muted small">주소는 연결되기 전에도 나와요.</p>
         </Step>
 
         <section className="stack-sm">
