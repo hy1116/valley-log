@@ -98,13 +98,17 @@ public class FarmService {
         Instant now = clock.instant();
         FarmSnapshot stamped = snapshot.capturedAt() == null || snapshot.capturedAt().isAfter(now)
                 ? snapshot.withCapturedAt(now) : snapshot;
-        FarmSnapshot previous = storedSnapshot(farmId);
+        Farm farm = farms.findById(farmId).orElseThrow(() -> new FarmNotFoundException(farmId));
+        FarmSnapshot previous = snapshot(farm);
         // Saves do not tell the time of day, the mod always does.
         boolean fromMod = stamped.timeOfDay() != null || stamped.installId() != null;
-        int updated = farms.applySnapshot(farmId, jsonMapper.writeValueAsString(stamped), stamped.capturedAt(), now, fromMod);
+        int updated = farms.applySnapshot(farmId, jsonMapper.writeValueAsString(stamped), stamped.capturedAt(), now);
         if (updated == 1) {
             history.record(farmId, previous, stamped);
             events.publishEvent(new FarmUpdatedEvent(farmId, stamped.capturedAt()));
+            if (fromMod && farm.getLinkedAt() == null && farms.link(farmId, now) == 1) {
+                events.publishEvent(new FarmLinkedEvent(farmId));
+            }
         }
         return updated == 1;
     }

@@ -38,6 +38,10 @@ public class Farm {
     @Column(name = "snapshot_received_at", insertable = false, updatable = false)
     private Instant snapshotReceivedAt;
 
+    /** When the game first sent data. Written only through {@link FarmRepository#link}. */
+    @Column(name = "linked_at", insertable = false, updatable = false)
+    private Instant linkedAt;
+
     protected Farm() {
     }
 
@@ -66,6 +70,10 @@ public class Farm {
 
     public Instant getSnapshotCapturedAt() {
         return snapshotCapturedAt;
+    }
+
+    public Instant getLinkedAt() {
+        return linkedAt;
     }
 
     public Instant getSnapshotReceivedAt() {

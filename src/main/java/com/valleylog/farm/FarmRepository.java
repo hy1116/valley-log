@@ -19,7 +19,6 @@ public interface FarmRepository extends JpaRepository<Farm, UUID> {
      *
      * <p>A stored time that is still to come (from before such times were corrected) does not block newer state.
      *
-     * @param fromMod sent by the game, not an uploaded save: the first one links the farm
      * @return 1 if stored, 0 if ignored as stale
      */
     @Modifying(clearAutomatically = true)
@@ -27,8 +26,7 @@ public interface FarmRepository extends JpaRepository<Farm, UUID> {
             UPDATE farms
                SET snapshot = CAST(:snapshot AS jsonb),
                    snapshot_captured_at = :capturedAt,
-                   snapshot_received_at = :receivedAt,
-                   linked_at = CASE WHEN linked_at IS NULL AND :fromMod THEN :receivedAt ELSE linked_at END
+                   snapshot_received_at = :receivedAt
              WHERE id = :id
                AND (snapshot_captured_at IS NULL OR snapshot_captured_at <= :capturedAt
                     OR snapshot_captured_at > :receivedAt)
@@ -36,8 +34,12 @@ public interface FarmRepository extends JpaRepository<Farm, UUID> {
     int applySnapshot(@Param("id") UUID id,
                       @Param("snapshot") String snapshot,
                       @Param("capturedAt") Instant capturedAt,
-                      @Param("receivedAt") Instant receivedAt,
-                      @Param("fromMod") boolean fromMod);
+                      @Param("receivedAt") Instant receivedAt);
+
+    /** @return 1 the first time, 0 if the farm was already linked */
+    @Modifying(clearAutomatically = true)
+    @Query(value = "UPDATE farms SET linked_at = :at WHERE id = :id AND linked_at IS NULL", nativeQuery = true)
+    int link(@Param("id") UUID id, @Param("at") Instant at);
 
     /** Whatever the old key was. @return 1 if replaced, 0 if there is no such farm */
     @Modifying(clearAutomatically = true)
