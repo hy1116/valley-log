@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router'
 import type { BundleItemSource, Catalog, CommentItemType, FarmerProgress, RecipeIngredient, SaveProgress, Source } from '../api'
 import { QUALITY, ROOM_NAMES, bundleName } from '../bundles'
 import Comments from '../components/Comments'
+import { GoalButton } from '../components/Goals'
 import { Hearts } from '../components/FriendshipList'
 import VillagerGrowth from '../components/VillagerGrowth'
 import { SEASONS, formatChance, formatSeasons } from '../format'
@@ -78,9 +79,15 @@ export default function ItemDetail({ farmId, section, itemId, catalog, progress,
   const content = renderDetail(farmId, section, itemId, catalog, progress, farmer)
   return (
     <section className="stack-lg">
-      <button type="button" className="back-link" onClick={back}>
-        <ArrowLeft size={16} /> {SECTION_TITLES[section]}
-      </button>
+      <div className="detail-top">
+        <button type="button" className="back-link" onClick={back}>
+          <ArrowLeft size={16} /> {SECTION_TITLES[section]}
+        </button>
+        {content && (
+          <GoalButton key={`${farmer.uniqueId}/${section}/${itemId}`} goal={{ section, id: itemId }}
+            farmId={farmId} catalog={catalog} progress={progress} farmer={farmer} />
+        )}
+      </div>
       {content ?? <p className="empty">항목을 찾을 수 없어요.</p>}
       {content && section !== 'friends' && section !== 'crafting' && <BundleNeeds catalog={catalog} progress={progress} itemId={itemId} />}
       {content && <Comments key={`${section}/${itemId}`} itemType={commentType} itemId={itemId} />}

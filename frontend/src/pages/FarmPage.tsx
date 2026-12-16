@@ -11,6 +11,7 @@ import BuildingsSection from '../components/BuildingsSection'
 import { buildingStatuses } from '../buildings'
 import FarmingSection from '../components/FarmingSection'
 import GrowthSection from '../components/GrowthSection'
+import { GoalsCard } from '../components/Goals'
 import Guestbook, { GuestbookPreview } from '../components/Guestbook'
 import GuideBoard from '../components/GuideBoard'
 import PricesSection from '../components/PricesSection'
@@ -335,6 +336,7 @@ function Overview({ farmId, base, catalog, progress, farmer }: OverviewProps) {
   return (
     <div className="stack-lg">
       {catalog && <MissionLine base={base} catalog={catalog} progress={progress} farmer={farmer} />}
+      {catalog && <GoalsCard key={farmer.uniqueId} base={base} farmId={farmId} catalog={catalog} progress={progress} farmer={farmer} />}
       <div className="stat-grid">
         <Stat icon={Coins} label="보유 골드" value={formatGold(farmer.money)} />
         <Stat icon={TrendingUp} label="총 수익" value={formatGold(farmer.totalMoneyEarned)} />

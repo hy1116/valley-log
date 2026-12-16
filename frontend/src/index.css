@@ -646,6 +646,19 @@ a.bundle-item:hover { background: var(--hover); }
 .mission-text > :first-child { flex-basis: 100%; }
 .mission-text:hover strong { text-decoration: underline; text-underline-offset: 3px; }
 
+/* 내 목표 */
+.detail-top { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; min-height: 2.25rem; }
+.detail-top .back-link { align-self: center; }
+.goal-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.goal-list li { display: flex; align-items: center; gap: 0.6rem; }
+.goal-list li + li { border-top: 1px solid var(--border); }
+.goal-list a { flex: 1; min-width: 0; display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem 0; }
+.goal-list a:hover .goal-name { text-decoration: underline; text-underline-offset: 3px; }
+.goal-name { min-width: 0; overflow-wrap: anywhere; }
+.goal-check { flex: none; display: grid; place-items: center; width: 18px; height: 18px; border: 1px solid var(--border-strong); border-radius: 50%; }
+.goal-list .done .goal-check { background: var(--success); border-color: var(--success); color: var(--bg); }
+.goal-list .done .goal-name { color: var(--muted); }
+
 /* 성장 */
 .growth-card { display: flex; flex-direction: column; gap: 0.75rem; min-width: 0; }
 .growth-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 1rem; }
