@@ -1,7 +1,8 @@
-import { ArrowRight, Check, Copy, Download, Radio, Sprout, X } from 'lucide-react'
+import { ArrowRight, Check, Copy, Download, Radio, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { ApiError, api, type CreatedFarm } from '../api'
+import Brand from '../components/Brand'
 import InstallSteps from '../components/InstallSteps'
 import { forgetFarm, loadRecentFarms } from '../recentFarms'
 import { SECTIONS } from '../sections'
@@ -55,7 +56,7 @@ export default function HomePage() {
   return (
     <div className="home">
       <header className="home-nav">
-        <Link to="/" className="brand"><Sprout size={20} /> Valley Log</Link>
+        <Brand />
         <nav className="home-nav-links">
           <Link to="/notices" className="home-nav-link">공지</Link>
           <Link to="/install" className="home-nav-link">설치 가이드</Link>

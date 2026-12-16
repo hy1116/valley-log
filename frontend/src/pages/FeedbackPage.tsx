@@ -1,6 +1,7 @@
-import { ArrowLeft, Check, Sprout } from 'lucide-react'
+import { ArrowLeft, Check } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link, useLocation } from 'react-router'
+import Brand from '../components/Brand'
 import { ApiError, api, type FeedbackCategory } from '../api'
 
 const CATEGORIES: [id: FeedbackCategory, label: string][] = [
@@ -47,7 +48,7 @@ export default function FeedbackPage() {
   return (
     <div className="home">
       <header className="home-nav">
-        <Link to="/" className="brand"><Sprout size={20} /> Valley Log</Link>
+        <Brand />
         <nav className="home-nav-links">
           <Link to="/guides" className="home-nav-link">공략 게시판</Link>
           <Link to="/feedback" state={{ from }} className="home-nav-link">피드백</Link>

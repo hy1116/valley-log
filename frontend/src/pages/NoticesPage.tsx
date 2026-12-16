@@ -1,6 +1,7 @@
-import { ArrowLeft, Sprout } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import { useEffect } from 'react'
 import { Link, useLocation } from 'react-router'
+import Brand from '../components/Brand'
 import { NOTICES } from '../notices'
 
 export default function NoticesPage() {
@@ -15,7 +16,7 @@ export default function NoticesPage() {
   return (
     <div className="home">
       <header className="home-nav">
-        <Link to="/" className="brand"><Sprout size={20} /> Valley Log</Link>
+        <Brand />
         <nav className="home-nav-links">
           <Link to="/guides" className="home-nav-link">공략 게시판</Link>
           <Link to="/feedback" state={{ from: '/notices' }} className="home-nav-link">피드백</Link>

@@ -2,6 +2,7 @@ import { ArrowRight, Cake, Check, ChevronLeft, ChevronRight, Clock, Coins, Cooki
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation, useParams, useSearchParams } from 'react-router'
 import { ApiError, MOD_UPDATE_URL, api, type Catalog, type FarmerProgress, type InstalledMod, type SaveProgress } from '../api'
+import Brand from '../components/Brand'
 import Filters from '../components/Filters'
 import { STATUS_FILTERS, matches, type StatusFilter } from '../filters'
 import ItemDetail, { type DetailSection } from './ItemDetail'
@@ -146,7 +147,7 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
     <div className={`layout${collapsed ? ' collapsed' : ''}`}>
       <aside className={`sidebar${menuOpen ? ' menu-open' : ''}`}>
         <div className="sidebar-top">
-          <Link to="/" className="brand" aria-label="Valley Log 홈"><Sprout size={20} /><span className="brand-text">Valley Log</span></Link>
+          <Brand farmId={farmId} onClick={() => setMenuOpen(false)} />
           <button type="button" className="collapse-toggle" onClick={toggleCollapsed}
             aria-label={collapsed ? '사이드바 펼치기' : '사이드바 접기'} title={collapsed ? '사이드바 펼치기' : '사이드바 접기'}>
             {collapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}

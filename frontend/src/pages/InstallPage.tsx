@@ -1,6 +1,7 @@
-import { ArrowLeft, Sprout } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
+import Brand from '../components/Brand'
 import SmapiConsole from '../components/SmapiConsole'
 
 function Step({ number, title, children }: { number: number; title: string; children: ReactNode }) {
@@ -29,7 +30,7 @@ export default function InstallPage() {
   return (
     <div className="home">
       <header className="home-nav">
-        <Link to="/" className="brand"><Sprout size={20} /> Valley Log</Link>
+        <Brand />
         <nav className="home-nav-links">
           <Link to="/guides" className="home-nav-link">공략 게시판</Link>
           <Link to="/feedback" state={{ from: '/install' }} className="home-nav-link">피드백</Link>
