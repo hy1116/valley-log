@@ -51,6 +51,11 @@ public interface FarmRepository extends JpaRepository<Farm, UUID> {
     @Query("DELETE FROM Farm f WHERE f.id = :id")
     int deleteFarm(@Param("id") UUID id);
 
+    /** Browsers that were let in with the old key can no longer manage the guestbook. */
+    @Modifying(clearAutomatically = true)
+    @Query(value = "DELETE FROM guestbook_owners WHERE farm_id = :id", nativeQuery = true)
+    void removeGuestbookOwners(@Param("id") UUID id);
+
     /** @return 1 if replaced, 0 if the old key was not (or no longer) the farm's */
     @Modifying(clearAutomatically = true)
     @Query("UPDATE Farm f SET f.ingestTokenHash = :newHash WHERE f.id = :id AND f.ingestTokenHash = :oldHash")

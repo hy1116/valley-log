@@ -17,6 +17,7 @@ HASH="$(printf %s "$KEY" | shasum -a 256 | cut -d' ' -f1)"
 CHANGED="$(docker run --rm --network host -e PGPASSWORD="${DB_PASSWORD:-password}" postgres:17 \
   psql -h localhost -U "${DB_USERNAME:-postgres}" -d "${DB_NAME:-valleylog}" -v ON_ERROR_STOP=1 -qAt -c "
     WITH changed AS (UPDATE farms SET ingest_token_hash = '$HASH' WHERE id = '$FARM' RETURNING id),
+         owners AS (DELETE FROM guestbook_owners WHERE farm_id = '$FARM'),
          logged AS (INSERT INTO access_log (at, kind, farm_id, client) SELECT now(), 'KEY_REPLACED', id, 'operator' FROM changed)
     SELECT count(*) FROM changed")"
 if [[ "$CHANGED" != 1 ]]; then

@@ -19,7 +19,8 @@ docker run --rm --network host -e PGPASSWORD="${DB_PASSWORD:-password}" postgres
                 WHEN 'KEY_REJECTED' THEN '잘못된 열쇠' WHEN 'RATE_LIMITED' THEN '횟수 제한'
                 WHEN 'COMMENT_CREATED' THEN '댓글 작성' WHEN 'COMMENT_DELETED' THEN '댓글 삭제'
                 WHEN 'GUIDE_CREATED' THEN '공략 작성' WHEN 'GUIDE_UPDATED' THEN '공략 수정'
-                WHEN 'GUIDE_DELETED' THEN '공략 삭제' ELSE kind END AS \"일\",
+                WHEN 'GUIDE_DELETED' THEN '공략 삭제' WHEN 'GUESTBOOK_CREATED' THEN '방명록 작성'
+                WHEN 'GUESTBOOK_DELETED' THEN '방명록 삭제' WHEN 'GUESTBOOK_CHANGED' THEN '방명록 열기·닫기' ELSE kind END AS \"일\",
            client AS \"IP\", farm_id AS \"농장\",
            CASE WHEN kind = 'SYNC_ADDRESS' AND detail IS NOT NULL THEN '이전: ' || detail ELSE detail END AS \"내용\"
     FROM access_log ${FARM:+WHERE farm_id = '$FARM'} ORDER BY id DESC LIMIT $COUNT"

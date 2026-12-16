@@ -197,6 +197,16 @@ class AdminIntegrationTest {
         assertThat(change(HttpMethod.DELETE, "/api/admin/guides/" + guide, site, owner())).hasStatus(HttpStatus.NO_CONTENT);
         assertThat(change(HttpMethod.DELETE, "/api/admin/guides/" + guide, site, owner())).hasStatus(HttpStatus.NOT_FOUND);
         assertThat(jdbc.sql("SELECT count(*) FROM comments").query(Long.class).single()).as("the guide's comment goes too").isZero();
+
+        String visited = post("/api/farms", "{\"name\":\"Mint\"}").get("farmId").asString();
+        UUID entry = UUID.randomUUID();
+        jdbc.sql("""
+                INSERT INTO guestbook_entries (id, farm_id, author, body, game_year, game_season, game_day, created_at, delete_token_hash)
+                VALUES (?, ?, 'a', 'hi', 1, 'spring', 1, now(), '')""").params(entry, UUID.fromString(visited)).update();
+        assertThat(get(HOST, "/api/admin/guestbook", owner())).bodyJson()
+                .hasPathSatisfying("$.items[0].farmName", v -> v.assertThat().isEqualTo("Mint"));
+        assertThat(change(HttpMethod.DELETE, "/api/admin/guestbook/" + entry, site, owner())).hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(change(HttpMethod.DELETE, "/api/admin/guestbook/" + entry, site, owner())).hasStatus(HttpStatus.NOT_FOUND);
     }
 
     private MvcTestResult replaceKey(String farm, String key) {

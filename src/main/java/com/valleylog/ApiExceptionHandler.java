@@ -10,6 +10,9 @@ import com.valleylog.comment.CommentNotFoundException;
 import com.valleylog.comment.CommentRateLimitedException;
 import com.valleylog.farm.FarmNotFoundException;
 import com.valleylog.farm.FarmRateLimitedException;
+import com.valleylog.guestbook.GuestbookClosedException;
+import com.valleylog.guestbook.GuestbookEntryNotFoundException;
+import com.valleylog.guestbook.GuestbookForbiddenException;
 import com.valleylog.guide.GuideForbiddenException;
 import com.valleylog.guide.GuideNotFoundException;
 import com.valleylog.guide.InvalidGuideCategoryException;
@@ -73,6 +76,21 @@ class ApiExceptionHandler {
     @ExceptionHandler(InvalidGuideCategoryException.class)
     ProblemDetail guideCategory(InvalidGuideCategoryException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, e.getMessage());
+    }
+
+    @ExceptionHandler(GuestbookClosedException.class)
+    ProblemDetail guestbookClosed(GuestbookClosedException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
+    }
+
+    @ExceptionHandler(GuestbookForbiddenException.class)
+    ProblemDetail guestbookForbidden(GuestbookForbiddenException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, e.getMessage());
+    }
+
+    @ExceptionHandler(GuestbookEntryNotFoundException.class)
+    ProblemDetail guestbookEntryNotFound(GuestbookEntryNotFoundException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
     }
 
     @ExceptionHandler(FarmRateLimitedException.class)

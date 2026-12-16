@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 import com.valleylog.RateLimiter;
 
 /**
- * Limits how many comments, guides and feedback messages one client can post, so anonymous posting cannot flood the pages.
+ * Limits how many comments, guides, guestbook entries and feedback messages one client can post, so anonymous posting cannot flood the pages.
  */
 @Component
 public class CommentRateLimiter extends RateLimiter {

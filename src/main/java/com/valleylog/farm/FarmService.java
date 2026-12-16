@@ -55,6 +55,7 @@ public class FarmService {
         if (farms.replaceTokenHash(farmId, IngestTokens.hash(oldToken), IngestTokens.hash(token)) == 0) {
             throw new InvalidIngestTokenException();
         }
+        farms.removeGuestbookOwners(farmId);
         return token;
     }
 
@@ -65,6 +66,7 @@ public class FarmService {
         if (farms.resetTokenHash(farmId, IngestTokens.hash(token)) == 0) {
             throw new FarmNotFoundException(farmId);
         }
+        farms.removeGuestbookOwners(farmId);
         return token;
     }
 

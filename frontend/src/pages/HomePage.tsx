@@ -6,6 +6,7 @@ import Brand from '../components/Brand'
 import SendToPc from '../components/SendToPc'
 import { isMobile } from '../device'
 import { downloadMod } from '../modDownload'
+import { claimGuestbook } from '../guestbook'
 import { setNewFarm, type NewFarm } from '../newFarm'
 import { forgetFarm, loadRecentFarms, rememberFarm, type RecentFarm } from '../recentFarms'
 import { SECTIONS } from '../sections'
@@ -29,6 +30,8 @@ export default function HomePage() {
       const farm = await api.createFarm()
       // Listed right away, so the farm can be found again even if its dashboard is never opened.
       rememberFarm({ id: farm.farmId, name: '새 농장', mine: true })
+      // An extra: without it the owner can still prove it with the key later.
+      void claimGuestbook(farm.farmId, farm.ingestToken).catch(() => {})
       let installId: string | null = null
       let download: NewFarm['download'] = 'done'
       try {

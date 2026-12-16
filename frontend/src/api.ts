@@ -275,6 +275,21 @@ export interface CreatedFarm {
   ingestToken: string
 }
 
+export interface GuestbookEntry {
+  id: string
+  author: string
+  body: string
+  /** The farm's in-game date when it was written. */
+  date: GameDate
+  createdAt: string
+}
+
+export interface Guestbook {
+  /** No entries are taken; those there are stay. */
+  closed: boolean
+  entries: GuestbookEntry[]
+}
+
 export type FishType = 'ROD' | 'CRAB_POT' | 'LEGENDARY' | 'LEGENDARY_FAMILY'
 
 export interface Fish {
@@ -558,6 +573,44 @@ export const api = {
     request<{ ingestToken: string }>(`/api/ingest/key?farmId=${encodeURIComponent(farmId)}`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}` },
+    }),
+
+  getGuestbook: (farmId: string) => request<Guestbook>(`/api/farms/${encodeURIComponent(farmId)}/guestbook`),
+
+  /** Returns the entry and the token its writer needs to delete it later. */
+  writeGuestbook: (farmId: string, author: string, body: string) =>
+    request<{ entry: GuestbookEntry; deleteToken: string }>(`/api/farms/${encodeURIComponent(farmId)}/guestbook`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ author, body }),
+    }),
+
+  /** Needs the writer's token or the owner's. */
+  deleteGuestbookEntry: async (farmId: string, id: string, deleteToken?: string, ownerToken?: string) => {
+    const response = await fetch(`/api/farms/${encodeURIComponent(farmId)}/guestbook/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      headers: {
+        ...(deleteToken ? { 'X-Delete-Token': deleteToken } : {}),
+        ...(ownerToken ? { 'X-Guestbook-Owner': ownerToken } : {}),
+      },
+    })
+    if (!response.ok) throw new ApiError(response.status, response.statusText)
+  },
+
+  setGuestbookClosed: async (farmId: string, closed: boolean, ownerToken: string) => {
+    const response = await fetch(`/api/farms/${encodeURIComponent(farmId)}/guestbook/closed`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'X-Guestbook-Owner': ownerToken },
+      body: JSON.stringify({ closed }),
+    })
+    if (!response.ok) throw new ApiError(response.status, response.statusText)
+  },
+
+  /** Trades the farm's key for a token that only manages its guestbook. */
+  addGuestbookOwner: (farmId: string, key: string) =>
+    request<{ ownerToken: string }>(`/api/ingest/guestbook-owner?farmId=${encodeURIComponent(farmId)}`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${key}` },
     }),
 
   /** The mod zip preconfigured with this farm's token. */

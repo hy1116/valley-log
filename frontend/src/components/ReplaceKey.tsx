@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, useLocation } from 'react-router'
 import { ApiError, api } from '../api'
 import { downloadMod } from '../modDownload'
+import { claimGuestbook } from '../guestbook'
 import { dropNewFarm } from '../newFarm'
 
 /** Replaces the farm's key, which needs the current one: the dashboard itself is open to anyone with the link. */
@@ -20,7 +21,10 @@ export default function ReplaceKey({ farmId }: { farmId: string }) {
     setWorking(true)
     setError(null)
     try {
-      setNewKey((await api.replaceKey(farmId, key.trim())).ingestToken)
+      const { ingestToken } = await api.replaceKey(farmId, key.trim())
+      setNewKey(ingestToken)
+      // The old key's browsers were shut out of the guestbook; this one holds the new key.
+      void claimGuestbook(farmId, ingestToken).catch(() => {})
       setKey('')
       dropNewFarm(farmId)
     } catch (err) {

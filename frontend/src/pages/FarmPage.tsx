@@ -11,6 +11,7 @@ import BuildingsSection from '../components/BuildingsSection'
 import { buildingStatuses } from '../buildings'
 import FarmingSection from '../components/FarmingSection'
 import GrowthSection from '../components/GrowthSection'
+import Guestbook, { GuestbookPreview } from '../components/Guestbook'
 import GuideBoard from '../components/GuideBoard'
 import PricesSection from '../components/PricesSection'
 import FriendshipList from '../components/FriendshipList'
@@ -280,8 +281,8 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
 
         {progress && farmer && (
           <>
-            {section === 'overview' && <Overview base={base} catalog={catalog} progress={progress} farmer={farmer} />}
-            {section !== 'overview' && section !== 'mods' && !catalog && <p className="empty">도감 데이터를 불러오는 중…</p>}
+            {section === 'overview' && <Overview farmId={farmId} base={base} catalog={catalog} progress={progress} farmer={farmer} />}
+            {section !== 'overview' && section !== 'mods' && section !== 'guestbook' && !catalog && <p className="empty">도감 데이터를 불러오는 중…</p>}
             {itemId && catalog && DETAIL_SECTIONS.includes(section) ? (
               <ItemDetail farmId={farmId} section={section as DetailSection} itemId={itemId} catalog={catalog} progress={progress}
                 farmer={farmer} backTo={`${base}/${section}`} />
@@ -298,6 +299,7 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
                 {section === 'crafting' && catalog && <CraftingSection base={base} catalog={catalog} farmer={farmer} owned={progress.itemsOwned} flash={flash} />}
                 {section === 'shipping' && catalog && <ShippingSection base={base} catalog={catalog} farmer={farmer} owned={progress.itemsOwned} flash={flash} />}
                 {section === 'monsters' && catalog && <MonstersSection catalog={catalog} farmer={farmer} />}
+                {section === 'guestbook' && <Guestbook farmId={farmId} date={progress.date} />}
                 {section === 'guides' && <GuideBoard base={`${base}/guides`} guideId={itemId} />}
                 {section === 'prices' && <PricesSection owned={progress.itemsOwned} catalog={catalog} currentSeason={progress.date?.season} />}
                 {section === 'buildings' && catalog && <BuildingsSection catalog={catalog} progress={progress} />}
@@ -320,13 +322,14 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
 }
 
 interface OverviewProps {
+  farmId: string
   base: string
   catalog: Catalog | null
   progress: SaveProgress
   farmer: FarmerProgress
 }
 
-function Overview({ base, catalog, progress, farmer }: OverviewProps) {
+function Overview({ farmId, base, catalog, progress, farmer }: OverviewProps) {
   const [hearts, totalHearts] = heartTotals(farmer.friendships)
   const goalsDone = farmer.monsterGoals?.filter((g) => g.complete).length ?? 0
   return (
@@ -369,6 +372,7 @@ function Overview({ base, catalog, progress, farmer }: OverviewProps) {
             done={goalsDone} total={farmer.monsterGoals.length} />
         )}
       </div>
+      <GuestbookPreview farmId={farmId} to={`${base}/guestbook`} />
     </div>
   )
 }

@@ -26,6 +26,7 @@ import com.valleylog.ApiTraffic;
 import com.valleylog.catalog.GameCatalog;
 import com.valleylog.comment.CommentService;
 import com.valleylog.farm.FarmService;
+import com.valleylog.guestbook.GuestbookService;
 import com.valleylog.guide.GuideService;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -45,17 +46,19 @@ class AdminController {
     private final FarmService farms;
     private final CommentService comments;
     private final GuideService guides;
+    private final GuestbookService guestbook;
     private final GameCatalog catalog;
     private final AccessLog accessLog;
     private final ApiTraffic traffic;
     private final Clock clock;
 
-    AdminController(JdbcClient jdbc, FarmService farms, CommentService comments, GuideService guides, GameCatalog catalog,
-                    AccessLog accessLog, ApiTraffic traffic, Clock clock) {
+    AdminController(JdbcClient jdbc, FarmService farms, CommentService comments, GuideService guides,
+                    GuestbookService guestbook, GameCatalog catalog, AccessLog accessLog, ApiTraffic traffic, Clock clock) {
         this.jdbc = jdbc;
         this.farms = farms;
         this.comments = comments;
         this.guides = guides;
+        this.guestbook = guestbook;
         this.catalog = catalog;
         this.accessLog = accessLog;
         this.traffic = traffic;
@@ -247,6 +250,26 @@ class AdminController {
                 FROM guides g ORDER BY g.created_at DESC LIMIT :limit OFFSET :offset""")
                 .param("limit", PAGE_SIZE).param("offset", offset(page)).query(GuideRow.class).list();
         return new Page<>(rows, Math.max(0, page), PAGE_SIZE, jdbc.sql("SELECT count(*) FROM guides").query(Long.class).single());
+    }
+
+    record GuestbookRow(UUID id, UUID farmId, String farmName, String author, String body, Instant createdAt) {}
+
+    @GetMapping("/guestbook")
+    Page<GuestbookRow> guestbook(@RequestParam(defaultValue = "0") int page) {
+        List<GuestbookRow> rows = jdbc.sql("""
+                SELECT e.id, e.farm_id, coalesce(f.name, f.snapshot ->> 'farmName') AS farm_name, e.author, e.body, e.created_at
+                FROM guestbook_entries e JOIN farms f ON f.id = e.farm_id
+                ORDER BY e.created_at DESC LIMIT :limit OFFSET :offset""")
+                .param("limit", PAGE_SIZE).param("offset", offset(page)).query(GuestbookRow.class).list();
+        return new Page<>(rows, Math.max(0, page), PAGE_SIZE,
+                jdbc.sql("SELECT count(*) FROM guestbook_entries").query(Long.class).single());
+    }
+
+    @DeleteMapping("/guestbook/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void deleteGuestbookEntry(@PathVariable UUID id, HttpServletRequest request) {
+        guestbook.deleteAsOperator(id);
+        accessLog.record(AccessLog.Kind.GUESTBOOK_DELETED, null, request, BY_OPERATOR + " " + id);
     }
 
     @DeleteMapping("/farms/{id}")

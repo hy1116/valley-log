@@ -54,7 +54,8 @@ const CATEGORIES: Record<string, string> = { bug: '버그', idea: '제안', othe
 const KINDS: Record<string, string> = {
   FARM_CREATED: '농장 생성', MOD_DOWNLOADED: '모드 다운로드', KEY_REPLACED: '열쇠 교체', FARM_DELETED: '농장 삭제', SAVE_UPLOADED: '세이브 업로드',
   SYNC_ADDRESS: '동기화 IP', COMMENT_CREATED: '댓글 작성', COMMENT_DELETED: '댓글 삭제', GUIDE_CREATED: '공략 작성',
-  GUIDE_UPDATED: '공략 수정', GUIDE_DELETED: '공략 삭제', KEY_REJECTED: '잘못된 열쇠', RATE_LIMITED: '횟수 제한',
+  GUIDE_UPDATED: '공략 수정', GUIDE_DELETED: '공략 삭제',
+  GUESTBOOK_CREATED: '방명록 작성', GUESTBOOK_DELETED: '방명록 삭제', GUESTBOOK_CHANGED: '방명록 열기·닫기', KEY_REJECTED: '잘못된 열쇠', RATE_LIMITED: '횟수 제한',
 }
 
 const ITEM_TYPES: Record<string, string> = {
@@ -415,15 +416,17 @@ function FarmsTab({ version, onLog, onAction }: { version: number; onLog: (farmI
 }
 
 function PostsTab({ version, onAction }: { version: number; onAction: (action: Action) => void }) {
-  const [kind, setKind] = useState<'comments' | 'guides'>('comments')
+  const [kind, setKind] = useState<'comments' | 'guides' | 'guestbook'>('comments')
   return (
     <>
       <div className="now-filter">
-        {([['comments', '댓글'], ['guides', '공략']] as const).map(([id, label]) => (
+        {([['comments', '댓글'], ['guides', '공략'], ['guestbook', '방명록']] as const).map(([id, label]) => (
           <button key={id} type="button" className={`chip-toggle${kind === id ? ' active' : ''}`} aria-pressed={kind === id} onClick={() => setKind(id)}>{label}</button>
         ))}
       </div>
-      {kind === 'comments' ? <CommentList version={version} onAction={onAction} /> : <GuideList version={version} onAction={onAction} />}
+      {kind === 'comments' && <CommentList version={version} onAction={onAction} />}
+      {kind === 'guides' && <GuideList version={version} onAction={onAction} />}
+      {kind === 'guestbook' && <GuestbookList version={version} onAction={onAction} />}
     </>
   )
 }
@@ -444,6 +447,31 @@ function CommentList({ version, onAction }: { version: number; onAction: (action
             })}>삭제</button>
           </div>
           <p>{c.body}</p>
+        </article>
+      ))}
+      <Pager page={data} onPage={setPage} />
+    </>
+  )
+}
+
+interface GuestbookRow { id: string; farmId: string; farmName: string | null; author: string; body: string; createdAt: string }
+
+function GuestbookList({ version, onAction }: { version: number; onAction: (action: Action) => void }) {
+  const [page, setPage] = useState(0)
+  const { data, failed } = useAdmin<Page<GuestbookRow>>(`guestbook?page=${page}`, version)
+  if (!data) return <Loading failed={failed} />
+  if (data.total === 0) return <p className="empty">아직 방명록 글이 없어요.</p>
+  return (
+    <>
+      {data.items.map((e) => (
+        <article key={e.id} className="card admin-message">
+          <div className="admin-message-head">
+            <span className="muted small"><strong>{e.author}</strong> · <a href={`${SITE}/farms/${e.farmId}/guestbook`} target="_blank" rel="noopener noreferrer">{e.farmName ?? '이름 없는 농장'}</a> · {when(e.createdAt)}</span>
+            <button type="button" className="btn" onClick={() => onAction({
+              title: '방명록 글 삭제', text: `${e.author}님의 방명록 글을 지울까요? 되돌릴 수 없어요.`, button: '삭제', method: 'DELETE', path: `guestbook/${e.id}`,
+            })}>삭제</button>
+          </div>
+          <p>{e.body}</p>
         </article>
       ))}
       <Pager page={data} onPage={setPage} />
