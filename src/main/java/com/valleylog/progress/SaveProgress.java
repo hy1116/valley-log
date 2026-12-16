@@ -29,7 +29,8 @@ public record SaveProgress(
         /* 심은 작물을 종류와 상태별로 묶은 것. 모든 농부가 함께 쓴다. 모르면 null. */
         List<PlantedCrop> crops,
         /* 농장 건물과 로빈의 업그레이드. 모르면 null. */
-        BuildingsData buildings) {
+        BuildingsData buildings,
+        UnlockedAreas unlockedAreas) {
 
     public record FarmerProgress(
             long uniqueId,

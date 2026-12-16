@@ -1,9 +1,9 @@
-import type { Catalog, FarmerProgress, FishDetails, SaveProgress, SeasonId } from './api'
+import type { Catalog, FarmerProgress, FishDetails, SaveProgress, SeasonId, UnlockedAreas } from './api'
 import { bundleName } from './bundles'
 import { DAYS_PER_SEASON, SEASON_ORDER } from './crops'
 import { SEASONS } from './format'
 import { canFillBundleSlot, fillable, ownedCount } from './owned'
-import { catchableNow, conditionsOf, upcomingBirthdays } from './today'
+import { bitingSeasons, catchableNow, conditionsOf, upcomingBirthdays } from './today'
 
 /** 오늘 하면 좋은 일 한 줄. */
 export interface Mission {
@@ -65,8 +65,8 @@ function mineFindRank(note: string) {
 }
 
 /** 겨울에는 비가 오지 않으니 비 올 때만 잡히는 물고기는 잡을 수 없다. */
-function bitingSeasons(d: FishDetails): string[] {
-  const seasons = d.seasons && d.seasons.length > 0 ? d.seasons : SEASON_ORDER
+function possibleSeasons(d: FishDetails, areas: UnlockedAreas): string[] {
+  const seasons = bitingSeasons(d, areas)
   return d.weather === 'rainy' ? seasons.filter((s) => s !== 'winter') : seasons
 }
 
@@ -112,7 +112,8 @@ export function missions(catalog: Catalog, progress: SaveProgress, farmer: Farme
     .flatMap((f) => (details.fish[f.id] ? [{ id: f.id, d: details.fish[f.id] }] : []))
     .filter(({ d }) => (d.minFishingLevel ?? 0) <= (farmer.skills?.fishing.level ?? 10) && catchableNow(d, conditions))
   const nextSeason = SEASON_ORDER[((SEASON_ORDER as string[]).indexOf(date.season) + 1) % SEASON_ORDER.length]
-  const leaving = wanted.filter(({ d }) => bitingSeasons(d).includes(date.season) && !bitingSeasons(d).includes(nextSeason))
+  const leaving = wanted.filter(({ d }) => possibleSeasons(d, conditions.areas).includes(date.season)
+    && !possibleSeasons(d, conditions.areas).includes(nextSeason))
   if (daysLeft <= LAST_DAYS && leaving.length > 0) {
     const { id, d } = leaving[0]
     list.push({

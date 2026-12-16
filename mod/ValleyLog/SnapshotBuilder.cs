@@ -42,7 +42,17 @@ namespace ValleyLog
                 ItemsOwned: ReadItemsOwned(),
                 GoldenWalnuts: ReadGoldenWalnuts(),
                 Crops: ReadCrops(),
-                Buildings: ReadBuildings()));
+                Buildings: ReadBuildings(),
+                UnlockedAreas: ReadUnlockedAreas()));
+        }
+
+        /// <summary>버스는 꾸러미(ccVault)나 조자(jojaVault)로, 진저섬으로 가는 배는 윌리의 가게에서 고친다.</summary>
+        private static UnlockedAreas ReadUnlockedAreas()
+        {
+            var mail = Game1.MasterPlayer.mailReceived;
+            return new UnlockedAreas(
+                Desert: mail.Contains("ccVault") || mail.Contains("jojaVault"),
+                Island: mail.Contains("willyBoatFixed"));
         }
 
         private static BuildingsData ReadBuildings()

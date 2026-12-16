@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -72,6 +73,17 @@ class SaveFileParserTest {
                 new FarmSnapshot.FarmBuildingState("Barn", null, 2),
                 new FarmSnapshot.FarmBuildingState("Deluxe Coop", null, null),
                 new FarmSnapshot.FarmBuildingState("Silo", 3, null)), false, true));
+    }
+
+    @Test
+    void readsUnlockedAreasFromMailFlags() throws IOException {
+        assertThat(parse("v16_coop.xml").unlockedAreas()).isEqualTo(new FarmSnapshot.UnlockedAreas(false, false));
+        String save = new String(getClass().getResourceAsStream("/saves/v16_coop.xml").readAllBytes(), StandardCharsets.UTF_8);
+        for (String bus : List.of("ccVault", "jojaVault")) {
+            String open = save.replace("<string>ccPantry</string>", "<string>" + bus + "</string><string>willyBoatFixed</string>");
+            assertThat(new SaveFileParser().parse(new ByteArrayInputStream(open.getBytes(StandardCharsets.UTF_8))).unlockedAreas())
+                    .isEqualTo(new FarmSnapshot.UnlockedAreas(true, true));
+        }
     }
 
     @Test

@@ -30,6 +30,7 @@ import com.valleylog.farm.FarmSnapshot.GoldenWalnutData;
 import com.valleylog.farm.FarmSnapshot.PlantedCrop;
 import com.valleylog.farm.FarmSnapshot.Skill;
 import com.valleylog.farm.FarmSnapshot.Skills;
+import com.valleylog.farm.FarmSnapshot.UnlockedAreas;
 
 /**
  * 스타듀밸리 메인 세이브 파일({@code <SaveGame>} XML)을 스트림으로 읽으면서 진행도 추적에 필요한
@@ -155,7 +156,7 @@ public class SaveFileParser {
         String farmName = player.childText("farmName").orElse("");
         return new FarmSnapshot(null, rootFields.get("gameVersion"), farmName, date, List.copyOf(farmers), Set.copyOf(museum),
                 null, null, null, communityCenter(bundleData, bundleProgress, player), weather(rootFields), null, null,
-                goldenWalnuts(rootFields, limitedNutDrops), groupCrops(cropTiles), buildings(player, farmBuildings));
+                goldenWalnuts(rootFields, limitedNutDrops), groupCrops(cropTiles), buildings(player, farmBuildings), unlockedAreas(player));
     }
 
     private static final Set<String> BUILDING_FIELDS = Set.of("buildingType", "daysOfConstructionLeft", "daysUntilUpgrade");
@@ -172,8 +173,7 @@ public class SaveFileParser {
 
     /** 호스트의 농가와 마을 업그레이드의 메일 플래그, 그리고 읽은 그대로의 농장 건물. */
     private static BuildingsData buildings(XmlNode player, List<FarmBuildingState> farm) {
-        Set<String> mail = player.child("mailReceived").stream()
-                .flatMap(m -> m.children("string").stream()).map(XmlNode::text).collect(Collectors.toSet());
+        Set<String> mail = mail(player);
         int houseDays = player.childText("daysUntilHouseUpgrade").map(SaveFileParser::parseInt).orElse(-1);
         List<FarmBuildingState> sorted = farm.stream()
                 .sorted(Comparator.comparing(FarmBuildingState::type)).toList();
@@ -183,6 +183,17 @@ public class SaveFileParser {
                 sorted,
                 mail.contains("pamHouseUpgrade"),
                 mail.contains("communityUpgradeShortcuts"));
+    }
+
+    /** 버스는 꾸러미(ccVault)나 조자(jojaVault)로 고친다. 모드(SnapshotBuilder.ReadUnlockedAreas)와 같은 플래그를 본다. */
+    private static UnlockedAreas unlockedAreas(XmlNode player) {
+        Set<String> mail = mail(player);
+        return new UnlockedAreas(mail.contains("ccVault") || mail.contains("jojaVault"), mail.contains("willyBoatFixed"));
+    }
+
+    private static Set<String> mail(XmlNode player) {
+        return player.child("mailReceived").stream()
+                .flatMap(m -> m.children("string").stream()).map(XmlNode::text).collect(Collectors.toSet());
     }
 
     /** 갈아 놓은 땅이 밭인 장소: 농장, 온실, 진저섬 농장. */

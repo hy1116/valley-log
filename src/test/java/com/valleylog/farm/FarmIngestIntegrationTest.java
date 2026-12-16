@@ -107,6 +107,7 @@ class FarmIngestIntegrationTest {
                 .hasPathSatisfying("$.progress.itemsOwned.24[2]", v -> v.assertThat().isEqualTo(2))
                 .hasPathSatisfying("$.progress.goldenWalnuts.found", v -> v.assertThat().isEqualTo(42))
                 .hasPathSatisfying("$.progress.goldenWalnuts.limitedDrops.IslandFishing", v -> v.assertThat().isEqualTo(3))
+                .hasPathSatisfying("$.progress.unlockedAreas.island", v -> v.assertThat().isEqualTo(true))
                 .hasPathSatisfying("$.progress.crops[0].tiles", v -> v.assertThat().isEqualTo(12))
                 .hasPathSatisfying("$.progress.buildings.farm[0].type", v -> v.assertThat().isEqualTo("Coop"))
                 .hasPathSatisfying("$.progress.farmers[0].professions[0]", v -> v.assertThat().isEqualTo(1));

@@ -34,19 +34,21 @@ public class ProgressCalculator {
     }
 
     public SaveProgress calculate(FarmSnapshot save) {
+        CommunityCenterProgress center = save.communityCenter() == null ? null : CommunityCenterProgress.of(save.communityCenter());
         return new SaveProgress(
                 save.gameVersion(),
                 save.farmName(),
                 save.date(),
                 collection(catalog.museum(), save.museumDonations()),
                 save.farmers().stream().map(this::farmer).toList(),
-                save.communityCenter() == null ? null : CommunityCenterProgress.of(save.communityCenter()),
+                center,
                 save.weather(),
                 save.timeOfDay(),
                 save.itemsOwned(),
                 save.goldenWalnuts(),
                 save.crops(),
-                save.buildings());
+                save.buildings(),
+                UnlockedAreas.of(save, center));
     }
 
     private FarmerProgress farmer(FarmerData data) {

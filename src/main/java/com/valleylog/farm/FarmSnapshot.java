@@ -32,6 +32,7 @@ import jakarta.validation.constraints.Size;
  * @param crops        농장, 온실, 진저섬 농장에 심은 작물을 종류와 상태별로 묶은 것.
  *                     모르면 null(오래된 클라이언트)
  * @param buildings    농장 건물, 호스트의 농가, 로빈의 마을 업그레이드. 모르면 null
+ * @param unlockedAreas 갈 수 있게 된 먼 곳. 모르면 null(1.5.0까지의 모드)
  */
 public record FarmSnapshot(
         Instant capturedAt,
@@ -49,7 +50,14 @@ public record FarmSnapshot(
         @Size(max = 3000) Map<@Size(max = 64) String, @NotNull @Size(min = 4, max = 4) List<@NotNull @Min(0) Integer>> itemsOwned,
         @Valid GoldenWalnutData goldenWalnuts,
         @Size(max = 500) List<@NotNull @Valid PlantedCrop> crops,
-        @Valid BuildingsData buildings) {
+        @Valid BuildingsData buildings,
+        UnlockedAreas unlockedAreas) {
+
+    /**
+     * @param desert 버스를 고쳤다
+     * @param island 윌리의 배를 고쳤다
+     */
+    public record UnlockedAreas(boolean desert, boolean island) {}
 
     /**
      * @param houseUpgradeLevel    호스트의 농가: 0~3(부엌, 아기방, 지하실)
@@ -184,6 +192,6 @@ public record FarmSnapshot(
 
     public FarmSnapshot withCapturedAt(Instant time) {
         return new FarmSnapshot(time, gameVersion, farmName, date, farmers, museumDonations, smapiVersion, mods, installId,
-                communityCenter, weather, timeOfDay, itemsOwned, goldenWalnuts, crops, buildings);
+                communityCenter, weather, timeOfDay, itemsOwned, goldenWalnuts, crops, buildings, unlockedAreas);
     }
 }

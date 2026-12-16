@@ -35,7 +35,7 @@ import SkillsPanel from '../components/SkillsPanel'
 import ShareButton from '../components/ShareButton'
 import { SEASONS, formatAgo, formatGameDate, formatGold, percent } from '../format'
 import { defaultSettings, forecast } from '../crops'
-import { WEATHER_LABELS, catchableNow, conditionsOf, formatGameTime, upcomingBirthdays } from '../today'
+import { WEATHER_LABELS, catchableNow, closedAreas, conditionsOf, formatGameTime, upcomingBirthdays } from '../today'
 import { isMobile } from '../device'
 import { heartTotals, isMaxed } from '../friendship'
 import { craftingImage, itemImage } from '../itemImages'
@@ -621,6 +621,7 @@ function FishSection({ base, catalog, farmer, progress, flash }: FishSectionProp
   const f = useFilter()
   const [nowOnly, toggleNow] = useToggleParam('now')
   const conditions = conditionsOf(progress)
+  const closed = closedAreas(conditions.areas)
   const done = new Set(farmer.fish.completedIds)
   const items = useMemo<NamedItem[]>(
     () => catalog.fish.filter((x) => x.type !== 'LEGENDARY_FAMILY').map((x) => ({
@@ -643,6 +644,7 @@ function FishSection({ base, catalog, farmer, progress, flash }: FishSectionProp
             {SEASONS[conditions.season] ?? conditions.season}
             {conditions.weather ? <> · {WEATHER_LABELS[conditions.weather]}</> : <> · 날씨 모름</>}
             {conditions.time != null ? <> · {formatGameTime(conditions.time)}</> : <> · 시간 모름 (시간 조건은 무시)</>}
+            {closed.length > 0 && <> · 아직 못 가는 {closed.join('·')} 제외</>}
           </span>
         </div>
       </SectionHeader>

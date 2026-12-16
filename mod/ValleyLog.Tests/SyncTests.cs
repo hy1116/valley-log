@@ -62,6 +62,8 @@ namespace ValleyLog.Tests
             Assert.Equal(1, buildings.GetProperty("houseUpgradeLevel").GetInt32());
             Assert.Equal(2, buildings.GetProperty("farm")[1].GetProperty("upgradeDaysLeft").GetInt32());
             Assert.True(buildings.GetProperty("shortcuts").GetBoolean());
+            Assert.True(root.GetProperty("unlockedAreas").GetProperty("desert").GetBoolean());
+            Assert.False(root.GetProperty("unlockedAreas").GetProperty("island").GetBoolean());
         }
 
         [Fact]
@@ -416,7 +418,8 @@ namespace ValleyLog.Tests
                 GoldenWalnuts: new GoldenWalnutData(42, 7, new SortedDictionary<string, int>(StringComparer.Ordinal) { ["IslandFishing"] = 3 }),
                 Crops: new[] { new PlantedCrop("Farm", "472", "24", "파스닙", 35, 12, 2, 0, "368", true, false) },
                 Buildings: new BuildingsData(1, null, new[] { new FarmBuilding("Coop"), new FarmBuilding("Barn", UpgradeDaysLeft: 2) },
-                    PamHouse: false, Shortcuts: true));
+                    PamHouse: false, Shortcuts: true),
+                UnlockedAreas: new UnlockedAreas(Desert: true, Island: false));
         }
     }
 }

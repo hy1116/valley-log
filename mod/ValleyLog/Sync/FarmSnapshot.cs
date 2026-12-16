@@ -21,7 +21,13 @@ namespace ValleyLog.Sync
         IReadOnlyDictionary<string, IReadOnlyList<int>>? ItemsOwned = null,
         GoldenWalnutData? GoldenWalnuts = null,
         IReadOnlyList<PlantedCrop>? Crops = null,
-        BuildingsData? Buildings = null);
+        BuildingsData? Buildings = null,
+        UnlockedAreas? UnlockedAreas = null);
+
+    /// <summary>갈 수 있게 된 먼 곳. 모든 플레이어가 함께 쓴다.</summary>
+    /// <param name="Desert">버스를 고쳤다.</param>
+    /// <param name="Island">윌리의 배를 고쳤다.</param>
+    public sealed record UnlockedAreas(bool Desert, bool Island);
 
     /// <summary>로빈이 하는 일: 농장 건물, 호스트의 농가, 마을 업그레이드.</summary>
     /// <param name="HouseUpgradeLevel">호스트의 농가: 0~3(부엌, 아기방, 지하실).</param>

@@ -104,6 +104,13 @@ export interface SaveProgress {
   crops?: PlantedCrop[] | null
   /** 농장 건물과 로빈의 업그레이드. 모르면 null. */
   buildings?: BuildingsData | null
+  /** 사막과 진저섬에 갈 수 있는지. 모르면 null. */
+  unlockedAreas?: UnlockedAreas | null
+}
+
+export interface UnlockedAreas {
+  desert: boolean | null
+  island: boolean | null
 }
 
 export interface BuildingsData {
