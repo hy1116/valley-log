@@ -16,7 +16,7 @@ export default function PrivacyPage() {
         <div>
           <h1 className="title">개인정보 처리방침</h1>
           <p className="muted">Valley Log는 개인이 운영하는 비공식 팬 사이트예요. 회원가입이 없고, 아래 정보만 다뤄요.</p>
-          <p className="muted small">2026년 12월 17일부터 적용</p>
+          <p className="muted small">2026년 12월 16일부터 적용</p>
         </div>
         <section className="stack-sm">
           <h2 className="title-sm">1. 무엇을, 왜, 언제까지 보관하나요</h2>
