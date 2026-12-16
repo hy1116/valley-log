@@ -195,7 +195,6 @@ function renderDetail(farmId: string, section: DetailSection, id: string, catalo
             status={farmer.shipping ? (shipped ? { done: true, label: '출하함' } : { done: false, label: '아직 출하 안 함' }) : undefined} />
           <Facts facts={[
             ['기본 판매가', d.price ? `${d.price.toLocaleString('ko-KR')}골드` : '—'],
-            ['출하 방법', '출하 상자에 넣기'],
           ]} />
         </>
       )
