@@ -13,7 +13,7 @@ fi
 docker run --rm --network host -e PGPASSWORD="${DB_PASSWORD:-password}" postgres:17 \
   psql -h localhost -U "${DB_USERNAME:-postgres}" -d valleylog -P pager=off -c "
     SELECT to_char(at AT TIME ZONE 'Asia/Seoul', 'YYYY-MM-DD HH24:MI:SS') AS \"때\",
-           CASE kind WHEN 'FARM_CREATED' THEN '농장 생성' WHEN 'MOD_DOWNLOADED' THEN '모드 다운로드'
+           CASE kind WHEN 'FARM_CREATED' THEN CASE WHEN detail IS NULL THEN '농장 생성' ELSE '농장 생성 · 모드 다운로드' END WHEN 'MOD_DOWNLOADED' THEN '모드 다운로드'
                 WHEN 'KEY_REPLACED' THEN '열쇠 교체' WHEN 'FARM_DELETED' THEN '농장 삭제' WHEN 'SAVE_UPLOADED' THEN '세이브 업로드'
                 WHEN 'SYNC_ADDRESS' THEN CASE WHEN detail IS NULL THEN '첫 동기화' ELSE '동기화 IP 바뀜' END
                 WHEN 'KEY_REJECTED' THEN '잘못된 열쇠' WHEN 'RATE_LIMITED' THEN '횟수 제한'

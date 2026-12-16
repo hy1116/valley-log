@@ -13,6 +13,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
@@ -68,6 +69,33 @@ class AccessLogIntegrationTest {
                 new Row("FARM_CREATED", "9.8.0.1", null),
                 new Row("SYNC_ADDRESS", "9.8.0.1", null),
                 new Row("SYNC_ADDRESS", "9.8.0.2", "9.8.0.1"));
+    }
+
+    private void download(String client, String installId) {
+        var request = new MockHttpServletRequest();
+        request.addHeader("CF-Connecting-IP", client);
+        request.setRemoteAddr("127.0.0.1");
+        accessLog.modDownloaded(farmId, request, installId);
+    }
+
+    @Test
+    void recordsTheFirstDownloadWithTheFarm() {
+        download("9.8.0.1", "VL-1");
+        download("9.8.0.1", "VL-2");
+        assertThat(rows()).containsExactly(
+                new Row("FARM_CREATED", "9.8.0.1", "VL-1"),
+                new Row("MOD_DOWNLOADED", "9.8.0.1", "VL-2"));
+    }
+
+    @Test
+    void recordsADownloadFromElsewhereOrLaterOnItsOwn() {
+        download("9.8.0.2", "VL-1");
+        jdbc.sql("UPDATE access_log SET at = now() - interval '2 minutes' WHERE farm_id = ?").param(farmId).update();
+        download("9.8.0.1", "VL-2");
+        assertThat(rows()).containsExactly(
+                new Row("FARM_CREATED", "9.8.0.1", null),
+                new Row("MOD_DOWNLOADED", "9.8.0.2", "VL-1"),
+                new Row("MOD_DOWNLOADED", "9.8.0.1", "VL-2"));
     }
 
     @Test

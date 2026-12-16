@@ -25,7 +25,9 @@ import jakarta.servlet.http.HttpServletRequest;
 public class AccessLog {
 
     public enum Kind {
-        FARM_CREATED, MOD_DOWNLOADED, KEY_REPLACED, SAVE_UPLOADED,
+        /** The detail is the install id of the mod downloaded along with it; null if that failed. */
+        FARM_CREATED,
+        MOD_DOWNLOADED, KEY_REPLACED, SAVE_UPLOADED,
         /** A farm synced from another address than before; the detail is the one before. */
         SYNC_ADDRESS,
         COMMENT_CREATED, COMMENT_DELETED, GUIDE_CREATED, GUIDE_UPDATED, GUIDE_DELETED,
@@ -38,6 +40,8 @@ public class AccessLog {
     static final Duration KEPT = Duration.ofDays(30);
     static final int MAX_REFUSALS_PER_HOUR = 1000;
     private static final int MAX_DETAIL = 200;
+    /** The site downloads the mod right after making a farm. */
+    private static final Duration SAME_VISIT = Duration.ofMinutes(1);
 
     private static final Logger log = LoggerFactory.getLogger(AccessLog.class);
 
@@ -60,6 +64,22 @@ public class AccessLog {
             insert(kind, farmId, ClientAddress.of(request), detail);
         } catch (RuntimeException e) {
             log.warn("Could not record {}", kind, e);
+        }
+    }
+
+    /** The download that comes with making a farm completes that record; later ones get their own. */
+    public void modDownloaded(UUID farmId, HttpServletRequest request, String installId) {
+        try {
+            String client = ClientAddress.of(request);
+            int completed = jdbc.sql("UPDATE access_log SET detail = ? WHERE farm_id = ? AND kind = ? AND client = ? AND detail IS NULL AND at > ?")
+                    .params(installId, farmId, Kind.FARM_CREATED.name(), client,
+                            clock.instant().minus(SAME_VISIT).atOffset(ZoneOffset.UTC))
+                    .update();
+            if (completed == 0) {
+                insert(Kind.MOD_DOWNLOADED, farmId, client, installId);
+            }
+        } catch (RuntimeException e) {
+            log.warn("Could not record {}", Kind.MOD_DOWNLOADED, e);
         }
     }
 

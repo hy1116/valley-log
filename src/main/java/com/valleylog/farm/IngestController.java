@@ -95,7 +95,7 @@ public class IngestController {
                                              HttpServletRequest request) {
         String serverUrl = modPackages.serverUrl(ServletUriComponentsBuilder.fromCurrentContextPath().toUriString());
         ModPackage modPackage = modPackages.build(serverUrl, token, farmId);
-        accessLog.record(AccessLog.Kind.MOD_DOWNLOADED, farmId, request, modPackage.installId());
+        accessLog.modDownloaded(farmId, request, modPackage.installId());
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType("application/zip"))
                 .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename("ValleyLog.zip").build().toString())

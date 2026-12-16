@@ -403,7 +403,7 @@ function AccessTab({ version, farm, onAll }: { version: number; farm: string | n
             {data.items.map((a) => (
               <tr key={a.id}>
                 <td>{when(a.at)}</td>
-                <td>{KINDS[a.kind] ?? a.kind}</td>
+                <td>{a.kind === 'FARM_CREATED' && a.detail ? '농장 생성 · 모드 다운로드' : KINDS[a.kind] ?? a.kind}</td>
                 <td className="mono">{a.client}</td>
                 <td className="mono">{a.farmId?.slice(0, 8) ?? '—'}</td>
                 <td className="muted">{a.kind === 'SYNC_ADDRESS' ? (a.detail ? `이전: ${a.detail}` : '첫 동기화') : a.detail ?? ''}</td>
