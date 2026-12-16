@@ -194,8 +194,7 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
       {menuOpen && <div className="menu-backdrop" aria-hidden onClick={() => setMenuOpen(false)} />}
 
       <div className="main">
-        {/* A detail page is a narrower column: the header (and its share button) lines up with it. */}
-        <header className={`page-header${itemId && (DETAIL_SECTIONS.includes(section) || section === 'guides') ? ' detail' : ''}`}>
+        <header className="page-header">
           <div>
             <h1 className="title">{farm ? farmName : '불러오는 중…'}</h1>
             {progress && (

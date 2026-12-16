@@ -457,8 +457,14 @@ a.bundle-item:hover { background: var(--hover); }
 .comment-delete { margin-left: auto; display: inline-grid; place-items: center; padding: 0.25rem; border: 0; border-radius: var(--radius-sm); background: none; color: var(--muted); cursor: pointer; }
 .comment-delete:hover { background: var(--hover); color: var(--error-fg); }
 
-/* Item detail: one column, so every block lines up with the title divider */
-.detail { max-width: 760px; }
+/* Detail pages (items, guides): the comments follow the content, or sit beside it on wide screens.
+   Only inside a farm: the guide board outside of one is a narrow page. */
+.detail-columns { display: flex; flex-direction: column; gap: 1.5rem; }
+@media (min-width: 1200px) {
+  .main .detail-columns { display: grid; grid-template-columns: minmax(0, 1fr) 340px; align-items: start; gap: 2.5rem; }
+  .main .detail-columns > .comments { padding-top: 0; border-top: 0; }
+  .main .detail-columns > .comments .section-title { flex-direction: column; gap: 0.15rem; }
+}
 .back-link {
   align-self: flex-start; display: inline-flex; align-items: center; gap: 0.35rem;
   padding: 0; border: 0; background: none; color: var(--muted); font-weight: 500; cursor: pointer;
@@ -579,7 +585,6 @@ a.bundle-item:hover { background: var(--hover); }
 .pager { display: flex; justify-content: center; align-items: center; gap: 0.75rem; }
 .back-link { display: inline-flex; align-items: center; gap: 0.3rem; align-self: flex-start; }
 .back-link:hover { color: var(--fg); }
-.guide-detail { max-width: 760px; }
 .guide-head { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
 .guide-title { font-size: 1.43rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.35; overflow-wrap: anywhere; }
 .guide-meta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; width: 100%; }

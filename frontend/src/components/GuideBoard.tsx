@@ -141,31 +141,33 @@ function GuideView({ base, guideId }: { base: string; guideId: string }) {
   }
 
   return (
-    <article className="stack guide-detail">
+    <article className="stack">
       <Link to={base} className="back-link muted small"><ArrowLeft size={14} /> 목록으로</Link>
       {error && <p className="alert error">{error}</p>}
       {!guide && !error && <p className="empty">불러오는 중…</p>}
       {guide && (
-        <>
-          <header className="guide-head">
-            <span className="tag">{categoryLabel(guide.category)}</span>
-            <h2 className="guide-title">{guide.title}</h2>
-            <div className="guide-meta">
-              <span className="muted small">
-                {guide.author} · <span title={new Date(guide.createdAt).toLocaleString('ko-KR')}>{formatAgo(guide.createdAt, now)}</span>
-                {guide.updatedAt !== guide.createdAt && <> · 수정됨</>}
-              </span>
-              {token && (
-                <span className="guide-actions">
-                  <Link to={`${base}/${guideId}?edit`} className="btn"><Pencil size={14} /> 수정</Link>
-                  <button type="button" className="btn" onClick={remove}><Trash2 size={14} /> 삭제</button>
+        <div className="detail-columns">
+          <div className="stack">
+            <header className="guide-head">
+              <span className="tag">{categoryLabel(guide.category)}</span>
+              <h2 className="guide-title">{guide.title}</h2>
+              <div className="guide-meta">
+                <span className="muted small">
+                  {guide.author} · <span title={new Date(guide.createdAt).toLocaleString('ko-KR')}>{formatAgo(guide.createdAt, now)}</span>
+                  {guide.updatedAt !== guide.createdAt && <> · 수정됨</>}
                 </span>
-              )}
-            </div>
-          </header>
-          <div className="guide-body"><Linked text={guide.body} /></div>
+                {token && (
+                  <span className="guide-actions">
+                    <Link to={`${base}/${guideId}?edit`} className="btn"><Pencil size={14} /> 수정</Link>
+                    <button type="button" className="btn" onClick={remove}><Trash2 size={14} /> 삭제</button>
+                  </span>
+                )}
+              </div>
+            </header>
+            <div className="guide-body"><Linked text={guide.body} /></div>
+          </div>
           <Comments itemType="guides" itemId={guideId} placeholder="질문이나 덧붙일 팁을 남겨 보세요" />
-        </>
+        </div>
       )}
     </article>
   )
@@ -216,7 +218,7 @@ function GuideEditor({ base, guideId }: { base: string; guideId?: string }) {
   }
 
   return (
-    <section className="stack guide-detail">
+    <section className="stack">
       <Link to={guideId ? `${base}/${guideId}` : base} className="back-link muted small"><ArrowLeft size={14} /> {guideId ? '글로 돌아가기' : '목록으로'}</Link>
       <h2 className="title-sm">{guideId ? '공략 수정' : '공략 쓰기'}</h2>
       {error && <p className="alert error">{error}</p>}
