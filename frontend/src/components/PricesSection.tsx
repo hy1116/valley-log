@@ -28,6 +28,7 @@ export default function PricesSection({ owned, catalog, currentSeason }: {
   const [buyableOnly, setBuyableOnly] = useState(true)
   const [heldOnly, setHeldOnly] = useState(false)
   const [season, setSeason] = useState<SeasonId | ''>('')
+  const [shop, setShop] = useState('')
   const [shown, setShown] = useState(PAGE)
   const [hasImages, setHasImages] = useState(false)
   const seasons = useMemo(() => (catalog ? itemSeasons(catalog) : new Map<string, SeasonId[]>()), [catalog])
@@ -36,18 +37,28 @@ export default function PricesSection({ owned, catalog, currentSeason }: {
     api.getPrices().then(setPrices, () => setFailed(true))
   }, [])
 
+  /** 판매처와 그곳에서 파는 아이템 수, 많은 순서. */
+  const shops = useMemo(() => {
+    const counts = new Map<string, number>()
+    for (const p of Object.values(prices ?? {})) {
+      for (const name of new Set(p.shops?.map((s) => s.shop))) counts.set(name, (counts.get(name) ?? 0) + 1)
+    }
+    return [...counts].sort(([a, x], [b, y]) => y - x || a.localeCompare(b, 'ko'))
+  }, [prices])
+
   const matches = useMemo(() => {
     if (!prices) return []
     const q = query.trim().toLowerCase()
     return Object.entries(prices)
       .filter(([id, p]) => (!q || p.nameKo.toLowerCase().includes(q) || p.name.toLowerCase().includes(q))
         && (!buyableOnly || (p.shops?.length ?? 0) > 0)
+        && (!shop || (p.shops?.some((s) => s.shop === shop) ?? false))
         && (!heldOnly || (owned != null && ownedCount(owned, id) > 0))
         && (!season || (seasons.get(id)?.includes(season) ?? false)))
       // 검색어로 시작하는 이름을 먼저, 그다음은 게임의 아이템 id순으로 놓는다. Object.entries가 숫자 id를 작은 것부터,
       // 글자 id(1.6의 "CarrotSeeds" 등)를 그 뒤에 카탈로그 순서대로 주고, 정렬은 같은 것의 순서를 지킨다.
       .sort(([, a], [, b]) => Number(!a.nameKo.startsWith(q)) - Number(!b.nameKo.startsWith(q)))
-  }, [prices, query, buyableOnly, heldOnly, owned, season, seasons])
+  }, [prices, query, buyableOnly, shop, heldOnly, owned, season, seasons])
 
   return (
     <section className="stack">
@@ -69,6 +80,12 @@ export default function PricesSection({ owned, catalog, currentSeason }: {
           ))}
         </div>
         <div className="now-filter">
+          <span className="select">
+            <select value={shop} aria-label="판매처" onChange={(e) => { setShop(e.target.value); setShown(PAGE) }}>
+              <option value="">모든 판매처</option>
+              {shops.map(([name, count]) => <option key={name} value={name}>{name} ({count})</option>)}
+            </select>
+          </span>
           <button type="button" className={`chip-toggle${buyableOnly ? ' active' : ''}`} aria-pressed={buyableOnly}
             onClick={() => setBuyableOnly(!buyableOnly)}>살 수 있는 것만</button>
           {owned && (
