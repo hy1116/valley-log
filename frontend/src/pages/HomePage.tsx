@@ -117,7 +117,7 @@ export default function HomePage() {
                 <p className="muted small">
                   {hasOwn
                     ? '다른 세이브를 따로 기록하거나, 연결하기 전에 받은 ZIP을 잃어버렸을 때만 받으세요. 모드 버전만 올리려면 내 농장의 모드 탭에서 업데이트를 받으세요.'
-                    : '내 농장 전용 모드를 받아요. 연동 설정이 미리 들어 있고, 받으면 내 대시보드가 바로 열려요.'}
+                    : '내 농장 전용 모드를 받아요. 연동 설정이 미리 들어 있고, 받으면 내 대시보드가 바로 열려요. 설치한 뒤에는 게임에서 F8만 누르면 언제든 대시보드가 열려요.'}
                 </p>
               </div>
               <button type="button" className={`btn${hasOwn ? '' : ' primary'}`} disabled={working} onClick={register}>
@@ -128,7 +128,7 @@ export default function HomePage() {
         </section>
       </div>
       <p className="muted small home-hint">
-        농장 주소를 잊으셨나요? 게임을 켜면 SMAPI 콘솔의 <strong>Valley Log dashboard</strong> 옆에 나와요. <Link to="/install">설치 가이드</Link>
+        농장 주소를 잊으셨나요? 게임에서 <strong>F8</strong>을 누르면 내 대시보드가 열려요. SMAPI 콘솔의 <strong>Valley Log dashboard</strong> 옆에도 나와요. <Link to="/install">설치 가이드</Link>
       </p>
       <footer className="muted small home-hint">
         <p>스타듀밸리를 좋아하는 이용자가 만든 비공식 팬 사이트예요. ConcernedApe와 관련이 없고, 게임 이름과 이미지의 권리는 ConcernedApe에 있어요.</p>
