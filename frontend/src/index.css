@@ -265,7 +265,18 @@ button, input, select { font: inherit; color: inherit; }
 .card-dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
 .card-dialog img { display: block; width: 100%; border: 1px solid var(--border); border-radius: var(--radius-sm); }
 .check { display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer; }
-.farm-photo { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.farm-photo-card { display: flex; align-items: center; gap: 1rem; }
+.farm-photo-card > .btn { flex: none; }
+.farm-photo-text { flex: 1; min-width: 0; }
+.farm-photo-open { flex: none; width: 150px; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.farm-photo { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.card-dialog.photo-dialog { width: min(1120px, calc(100vw - 2rem)); padding: 0; }
+.photo-dialog > div { padding: 1rem; }
+.photo-dialog img { width: auto; max-width: 100%; max-height: calc(100vh - 9rem); margin: 0 auto; }
+@media (max-width: 560px) {
+  .farm-photo-card { flex-wrap: wrap; gap: 0.75rem; }
+  .farm-photo-open { width: 110px; }
+}
 .card-dialog-head { display: flex; align-items: center; justify-content: space-between; }
 
 /* 개요 */
