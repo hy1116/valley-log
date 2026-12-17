@@ -32,6 +32,9 @@ public class FarmGoals {
 
     /** 달성한 것까지 합쳐 농장 하나가 가질 수 있는 목표 수. */
     static final int MAX_GOALS = 1000;
+    /** 주인이 직접 적고 직접 체크하는 목표의 섹션. */
+    static final String CUSTOM = "custom";
+    static final int MAX_TITLE = 100;
 
     private static final Logger log = LoggerFactory.getLogger(FarmGoals.class);
 
@@ -60,9 +63,10 @@ public class FarmGoals {
      * @param doneAt   달성한 것을 확인한 시각. 아직이면 null
      * @param doneDate 그때의 게임 속 날짜. 아직이면 null
      * @param target   숫자 목표가 도달할 숫자. 항목 목표는 null
+     * @param title    직접 적은 목표(custom)의 내용. 다른 목표는 null
      */
     public record Goal(UUID id, long farmerId, String section, String itemId, Instant createdAt, Instant doneAt, GameDate doneDate,
-                       Long target) {}
+                       Long target, String title) {}
 
     /** 정한 순서대로. */
     @Transactional(readOnly = true)
@@ -81,7 +85,7 @@ public class FarmGoals {
                             rs.getString("item_id"), rs.getTimestamp("created_at").toInstant(),
                             doneAt == null ? null : doneAt.toInstant(),
                             doneAt == null ? null : new GameDate(rs.getInt("done_year"), rs.getString("done_season"), rs.getInt("done_day")),
-                            rs.getObject("target", Long.class));
+                            rs.getObject("target", Long.class), rs.getString("title"));
                 }).list();
     }
 
@@ -103,6 +107,9 @@ public class FarmGoals {
         SaveProgress progress = calculator.calculate(jsonMapper.readValue(farm.getSnapshot(), FarmSnapshot.class));
         FarmerProgress farmer = progress.farmers().stream().filter(f -> (double) f.uniqueId() == farmerId).findFirst()
                 .orElseThrow(() -> new InvalidGoalException("Unknown farmer"));
+        if (itemId == null || itemId.isBlank()) {
+            throw new InvalidGoalException("This cannot be a goal");
+        }
         boolean count = section.equals(CountGoals.SECTION);
         Long goalTarget = count ? target : null;
         if (count) {
@@ -126,9 +133,7 @@ public class FarmGoals {
                     .params(goalTarget, existing.id()).update();
             return find(farmId, farmer.uniqueId(), section, itemId);
         }
-        if (jdbc.sql("SELECT count(*) FROM farm_goals WHERE farm_id = ?").param(farmId).query(Long.class).single() >= MAX_GOALS) {
-            throw new InvalidGoalException("Too many goals");
-        }
+        requireRoom(farmId);
         // 동시에 두 번 눌러도 하나만 남는다.
         jdbc.sql("""
                 INSERT INTO farm_goals (id, farm_id, farmer_id, section, item_id, created_at, target) VALUES (?, ?, ?, ?, ?, ?, ?)
@@ -136,6 +141,71 @@ public class FarmGoals {
                 .params(UUID.randomUUID(), farmId, farmer.uniqueId(), section, itemId, clock.instant().atOffset(ZoneOffset.UTC), goalTarget)
                 .update();
         return find(farmId, farmer.uniqueId(), section, itemId);
+    }
+
+    private void requireRoom(UUID farmId) {
+        if (jdbc.sql("SELECT count(*) FROM farm_goals WHERE farm_id = ?").param(farmId).query(Long.class).single() >= MAX_GOALS) {
+            throw new InvalidGoalException("Too many goals");
+        }
+    }
+
+    /**
+     * 주인이 직접 적는 목표를 만든다. 게임이 확인할 수 없으니 {@link #setDone}으로 주인이 체크한다.
+     *
+     * @param farmerId {@link #add}와 같다
+     */
+    @Transactional
+    public Goal addCustom(UUID farmId, double farmerId, String title, String ownerToken) {
+        Farm farm = farms.findById(farmId).orElseThrow(() -> new FarmNotFoundException(farmId));
+        owners.require(farmId, ownerToken);
+        String text = title == null ? "" : title.strip().replaceAll("\\s+", " ");
+        if (text.isEmpty() || text.length() > MAX_TITLE) {
+            throw new InvalidGoalException("A goal needs a title of at most " + MAX_TITLE + " characters");
+        }
+        long farmer = snapshot(farm).farmers().stream().mapToLong(FarmSnapshot.FarmerData::uniqueId)
+                .filter(id -> (double) id == farmerId).findFirst()
+                .orElseThrow(() -> new InvalidGoalException("Unknown farmer"));
+        requireRoom(farmId);
+        UUID id = UUID.randomUUID();
+        jdbc.sql("""
+                INSERT INTO farm_goals (id, farm_id, farmer_id, section, item_id, created_at, title) VALUES (?, ?, ?, ?, ?, ?, ?)""")
+                .params(id, farmId, farmer, CUSTOM, id.toString(), clock.instant().atOffset(ZoneOffset.UTC), text)
+                .update();
+        return byId(farmId, id);
+    }
+
+    /** 직접 적은 목표를 체크하거나 푼다. 체크하면 지금 시각과 농장의 게임 속 날짜를 남긴다. */
+    @Transactional
+    public Goal setDone(UUID farmId, UUID goalId, boolean done, String ownerToken) {
+        Farm farm = farms.findById(farmId).orElseThrow(() -> new FarmNotFoundException(farmId));
+        owners.require(farmId, ownerToken);
+        Goal goal = byId(farmId, goalId);
+        if (!goal.section().equals(CUSTOM)) {
+            throw new InvalidGoalException("Only goals written by hand can be checked by hand");
+        }
+        if (done == (goal.doneAt() != null)) {
+            return goal;
+        }
+        if (done) {
+            GameDate date = snapshot(farm).date();
+            jdbc.sql("UPDATE farm_goals SET done_at = ?, done_year = ?, done_season = ?, done_day = ? WHERE id = ?")
+                    .params(clock.instant().atOffset(ZoneOffset.UTC), date.year(), date.season(), date.day(), goalId).update();
+        } else {
+            jdbc.sql("UPDATE farm_goals SET done_at = NULL, done_year = NULL, done_season = NULL, done_day = NULL WHERE id = ?")
+                    .param(goalId).update();
+        }
+        return byId(farmId, goalId);
+    }
+
+    private FarmSnapshot snapshot(Farm farm) {
+        if (farm.getSnapshot() == null) {
+            throw new InvalidGoalException("The farm has no data yet");
+        }
+        return jsonMapper.readValue(farm.getSnapshot(), FarmSnapshot.class);
+    }
+
+    private Goal byId(UUID farmId, UUID goalId) {
+        return goals(farmId).stream().filter(g -> g.id().equals(goalId)).findFirst().orElseThrow(GoalNotFoundException::new);
     }
 
     private Goal find(UUID farmId, long farmerId, String section, String itemId) {

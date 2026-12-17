@@ -1,5 +1,5 @@
-import { Check, Plus, Target, X } from 'lucide-react'
-import { useState } from 'react'
+import { Check, PenLine, Plus, Target, X } from 'lucide-react'
+import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import type { Catalog, FarmerProgress, Goal, SaveProgress } from '../api'
 import { formatGameDate } from '../format'
@@ -36,7 +36,43 @@ export function GoalButton({ section, itemId, goals, catalog, progress, farmer }
   )
 }
 
-function GoalRow({ goal, base, goals, catalog, progress, farmer, onImage }: Props & { goal: Goal; base: string; onImage: () => void }) {
+/** 직접 적는 목표의 글자 수. 서버의 FarmGoals.MAX_TITLE과 같다. */
+const MAX_TITLE = 100
+
+function GoalRow(props: Props & { goal: Goal; base: string; onImage: () => void }) {
+  return props.goal.section === 'custom' ? <CustomGoalRow {...props} /> : <GameGoalRow {...props} />
+}
+
+/** 직접 적은 목표. 게임이 확인할 수 없으니 주인이 동그라미를 눌러 체크한다. */
+function CustomGoalRow({ goal, goals }: Props & { goal: Goal }) {
+  const reached = goal.doneAt != null
+  const title = goal.title ?? ''
+  return (
+    <li className={reached ? 'done' : undefined}>
+      {goals.owner ? (
+        <button type="button" className="goal-check" disabled={goals.working} aria-pressed={reached}
+          aria-label={`${title} ${reached ? '체크 풀기' : '체크하기'}`} title={reached ? '체크 풀기' : '체크하기'}
+          onClick={() => goals.setDone(goal.id, !reached)}>
+          {reached && <Check size={12} strokeWidth={3} />}
+        </button>
+      ) : (
+        <span className="goal-check" role="img" aria-label={reached ? '달성' : '아직'}>{reached && <Check size={12} strokeWidth={3} />}</span>
+      )}
+      <span className="goal-body">
+        <span className="goal-name">{title}</span>
+        <span className="muted small">{goal.doneDate ? `${formatGameDate(goal.doneDate)} 달성` : '직접 체크'}</span>
+      </span>
+      {goals.owner && (
+        <button type="button" className="comment-delete" disabled={goals.working} aria-label={`${title} 목표 지우기`} title="목표 지우기"
+          onClick={() => window.confirm('이 목표를 지울까요? 되돌릴 수 없어요.') && goals.remove(goal.id)}>
+          <X size={14} />
+        </button>
+      )}
+    </li>
+  )
+}
+
+function GameGoalRow({ goal, base, goals, catalog, progress, farmer, onImage }: Props & { goal: Goal; base: string; onImage: () => void }) {
   const status = goalStatus(goal.section, goal.itemId, catalog, progress, farmer, goal.target)
   const reached = goal.doneAt != null
   const to = status?.link != null ? base + status.link : `${base}/${goal.section}/${encodeURIComponent(goal.itemId)}`
@@ -110,6 +146,7 @@ export function GoalsSection({ base, goals, catalog, progress, farmer }: Props &
           {list(done)}
         </>
       )}
+      {goals.owner && <CustomGoalForm goals={goals} farmer={farmer} />}
       {goals.owner && <CountGoalForm goals={goals} catalog={catalog} progress={progress} farmer={farmer} />}
       <h3 className="group-title">항목 목표 정하는 방법</h3>
       {goals.owner ? (
@@ -126,6 +163,33 @@ export function GoalsSection({ base, goals, catalog, progress, farmer }: Props &
       )}
       {hasImages && <ImageCredit />}
     </section>
+  )
+}
+
+/** 직접 적는 목표: 게임이 확인할 수 없는 것을 글로 적고, 해내면 직접 체크한다. */
+function CustomGoalForm({ goals, farmer }: Pick<Props, 'goals' | 'farmer'>) {
+  const [text, setText] = useState('')
+  const title = text.trim()
+  const submit = async (e: FormEvent) => {
+    e.preventDefault()
+    if (!title || goals.working) return
+    if (await goals.addCustom(farmer.uniqueId, title)) setText('')
+  }
+  return (
+    <form className="card stack-sm" onSubmit={submit}>
+      <h3 className="title-sm">직접 적는 목표</h3>
+      <p className="muted small">&ldquo;집 2층으로 늘리기&rdquo;처럼 하고 싶은 일을 적어 두세요. 해내면 동그라미를 눌러 직접 체크해요.</p>
+      <div className="compare-add">
+        <label className="field">
+          <span className="small">목표 내용</span>
+          <input value={text} maxLength={MAX_TITLE} placeholder="예: 온실 가득 고대 과일 심기" autoComplete="off"
+            onChange={(e) => setText(e.target.value)} />
+        </label>
+        <button type="submit" className="btn primary" disabled={goals.working || !title}>
+          <PenLine size={16} /> 추가
+        </button>
+      </div>
+    </form>
   )
 }
 
@@ -190,7 +254,7 @@ export function GoalsCard({ base, goals, catalog, progress, farmer }: Props & { 
   const { mine, open, done } = goalsOf(goals.all, farmer)
   if (mine.length === 0) {
     return goals.owner
-      ? <p className="muted small"><Target size={14} className="inline-icon" />물고기나 요리 같은 항목의 상세 페이지에서 &ldquo;목표에 추가&rdquo;를 누르거나, <Link to={`${base}/goals`}>목표 탭</Link>에서 골드·레벨 같은 숫자 목표를 정해 보세요. 달성하면 자동으로 체크돼요.</p>
+      ? <p className="muted small"><Target size={14} className="inline-icon" />물고기나 요리 같은 항목의 상세 페이지에서 &ldquo;목표에 추가&rdquo;를 누르거나, <Link to={`${base}/goals`}>목표 탭</Link>에서 골드·레벨 같은 숫자 목표나 하고 싶은 일을 직접 적어 보세요.</p>
       : null
   }
 

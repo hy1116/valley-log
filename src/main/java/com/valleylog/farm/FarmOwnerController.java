@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestAttribute;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -43,9 +44,15 @@ public class FarmOwnerController {
 
     public record OwnerCode(@NotBlank @Size(max = 100) String code) {}
 
-    /** @param target 숫자 목표(section = count)가 도달할 숫자. 항목 목표면 없다 */
-    public record NewGoal(@NotNull Double farmerId, @NotBlank @Size(max = 16) String section, @NotBlank @Size(max = 100) String itemId,
-                          @Min(1) Long target) {}
+    /**
+     * @param itemId 직접 적는 목표(section = custom)면 없다
+     * @param target 숫자 목표(section = count)가 도달할 숫자. 항목 목표면 없다
+     * @param title  직접 적는 목표의 내용. 길이는 {@link FarmGoals#addCustom}이 확인한다
+     */
+    public record NewGoal(@NotNull Double farmerId, @NotBlank @Size(max = 16) String section, @Size(max = 100) String itemId,
+                          @Min(1) Long target, @Size(max = 1000) String title) {}
+
+    public record GoalDone(@NotNull Boolean done) {}
 
     /**
      * 농장 열쇠를 확인하고 {@link FarmOwners 주인의 비밀값}을 준다.
@@ -83,7 +90,17 @@ public class FarmOwnerController {
     @ResponseStatus(HttpStatus.CREATED)
     public Goal addGoal(@PathVariable UUID farmId, @Valid @RequestBody NewGoal goal,
                         @RequestHeader(name = FarmOwners.TOKEN_HEADER, required = false) String ownerToken) {
+        if (goal.section().equals(FarmGoals.CUSTOM)) {
+            return goals.addCustom(farmId, goal.farmerId(), goal.title(), ownerToken);
+        }
         return goals.add(farmId, goal.farmerId(), goal.section(), goal.itemId(), goal.target(), ownerToken);
+    }
+
+    /** 직접 적은 목표를 체크하거나 푼다. */
+    @PutMapping("/api/farms/{farmId}/goals/{goalId}/done")
+    public Goal setGoalDone(@PathVariable UUID farmId, @PathVariable UUID goalId, @Valid @RequestBody GoalDone done,
+                            @RequestHeader(name = FarmOwners.TOKEN_HEADER, required = false) String ownerToken) {
+        return goals.setDone(farmId, goalId, done.done(), ownerToken);
     }
 
     @DeleteMapping("/api/farms/{farmId}/goals/{goalId}")

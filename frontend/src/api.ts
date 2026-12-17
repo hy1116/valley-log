@@ -394,6 +394,8 @@ export interface Goal {
   doneDate: GameDate | null
   /** 숫자 목표(section = "count")가 도달할 숫자. 항목 목표는 null. */
   target: number | null
+  /** 직접 적은 목표(section = "custom")의 내용. 주인이 직접 체크한다. 다른 목표는 null. */
+  title?: string | null
 }
 
 export type FishType = 'ROD' | 'CRAB_POT' | 'LEGENDARY' | 'LEGENDARY_FAMILY'
@@ -773,11 +775,18 @@ export const api = {
 
   getGoals: (farmId: string) => request<Goal[]>(`/api/farms/${encodeURIComponent(farmId)}/goals`),
 
-  addGoal: (farmId: string, goal: { farmerId: number; section: string; itemId: string; target?: number }, ownerToken: string) =>
+  addGoal: (farmId: string, goal: { farmerId: number; section: string; itemId?: string; target?: number; title?: string }, ownerToken: string) =>
     request<Goal>(`/api/farms/${encodeURIComponent(farmId)}/goals`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-Farm-Owner': ownerToken },
       body: JSON.stringify(goal),
+    }),
+
+  setGoalDone: (farmId: string, id: string, done: boolean, ownerToken: string) =>
+    request<Goal>(`/api/farms/${encodeURIComponent(farmId)}/goals/${encodeURIComponent(id)}/done`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'X-Farm-Owner': ownerToken },
+      body: JSON.stringify({ done }),
     }),
 
   deleteGoal: async (farmId: string, id: string, ownerToken: string) => {

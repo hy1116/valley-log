@@ -136,6 +136,57 @@ class FarmGoalsIntegrationTest {
         assertThat(goals()).isEmpty();
     }
 
+    @Test
+    void goalsWrittenByHandAreCheckedByHand() {
+        assertThat(addCustom(HANA, "  집 2층으로   늘리기 ", owner)).hasStatus(HttpStatus.CREATED);
+        assertThat(addCustom(HANA, "집 2층으로 늘리기", owner)).as("the same words twice").hasStatus(HttpStatus.CREATED);
+        JsonNode goal = goals().get(0);
+        assertThat(goal.get("section").asString()).isEqualTo("custom");
+        assertThat(goal.get("title").asString()).isEqualTo("집 2층으로 늘리기");
+        assertThat(goals()).hasSize(2);
+        String id = goal.get("id").asString();
+
+        play(4, "\"128\": 1", "\"Abigail\": 2000", true);
+        assertThat(goals().get(0).get("doneAt").isNull()).as("the game cannot tell").isTrue();
+
+        assertThat(done(id, true, "wrong")).hasStatus(HttpStatus.FORBIDDEN);
+        assertThat(done(id, true, owner)).hasStatusOk();
+        assertThat(goals().get(0).get("doneDate").get("day").asInt()).isEqualTo(4);
+        play(7, "", "", false);
+        assertThat(done(id, true, owner)).as("checked already").hasStatusOk();
+        assertThat(goals().get(0).get("doneDate").get("day").asInt()).as("keeps the first day").isEqualTo(4);
+        assertThat(done(id, false, owner)).hasStatusOk();
+        assertThat(goals().get(0).get("doneAt").isNull()).isTrue();
+
+        assertThat(delete(id, owner)).hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(done(id, true, owner)).hasStatus(HttpStatus.NOT_FOUND);
+    }
+
+    @Test
+    void refusesGoalsWrittenByHandThatAreEmptyOrLong() {
+        assertThat(addCustom(HANA, "   ", owner)).hasStatus(HttpStatus.BAD_REQUEST);
+        assertThat(addCustom(HANA, null, owner)).hasStatus(HttpStatus.BAD_REQUEST);
+        assertThat(addCustom(HANA, "가".repeat(101), owner)).hasStatus(HttpStatus.BAD_REQUEST);
+        assertThat(addCustom(5, "가", owner)).as("no such farmer").hasStatus(HttpStatus.BAD_REQUEST);
+        assertThat(addCustom(HANA, "가", null)).hasStatus(HttpStatus.FORBIDDEN);
+        assertThat(goals()).isEmpty();
+
+        assertThat(add(HANA, "fish", "129", owner)).hasStatus(HttpStatus.CREATED);
+        assertThat(done(goals().get(0).get("id").asString(), true, owner)).as("the game checks this one").hasStatus(HttpStatus.BAD_REQUEST);
+    }
+
+    private MvcTestResult addCustom(long farmer, String title, String token) {
+        var body = new java.util.HashMap<String, Object>(Map.of("farmerId", (double) farmer, "section", "custom"));
+        body.put("title", title);
+        var request = mvc.post().uri(url()).contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(body));
+        return (token == null ? request : request.header(FarmOwners.TOKEN_HEADER, token)).exchange();
+    }
+
+    private MvcTestResult done(String id, boolean done, String token) {
+        return mvc.put().uri(url() + "/" + id + "/done").contentType(MediaType.APPLICATION_JSON).header(FarmOwners.TOKEN_HEADER, token)
+                .content("{\"done\": " + done + "}").exchange();
+    }
+
     private MvcTestResult addCount(long farmer, String metric, Long target) {
         var body = new java.util.HashMap<String, Object>(Map.of("farmerId", (double) farmer, "section", "count", "itemId", metric));
         body.put("target", target);

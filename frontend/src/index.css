@@ -696,6 +696,10 @@ a.bundle-item:hover { background: var(--hover); }
 .goal-list .done .goal-check { background: var(--success); border-color: var(--success); color: var(--bg); }
 .goal-list .done .goal-name { color: var(--muted); }
 .goal-list a > :last-child { flex: none; }
+.goal-list .goal-body { flex: 1; min-width: 0; display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem 0; }
+.goal-list .goal-body > :last-child { flex: none; }
+button.goal-check { padding: 0; background: none; color: inherit; cursor: pointer; }
+button.goal-check:hover:not(:disabled) { border-color: var(--fg); }
 
 /* 퀘스트 */
 .quest-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.6rem; }

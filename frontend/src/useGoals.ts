@@ -11,6 +11,10 @@ export interface Goals {
   error: string | null
   /** target: 숫자 목표가 도달할 숫자. 같은 것을 세는 숫자 목표가 있으면 그 숫자를 바꾼다. */
   add: (farmerId: number, section: string, itemId: string, target?: number) => void
+  /** 직접 적는 목표. 성공하면 true. */
+  addCustom: (farmerId: number, title: string) => Promise<boolean>
+  /** 직접 적은 목표를 체크하거나 푼다. */
+  setDone: (id: string, done: boolean) => void
   remove: (id: string) => void
 }
 
@@ -27,13 +31,14 @@ export function useGoals(farmId: string, version: string | null | undefined): Go
     return () => { active = false }
   }, [farmId, version])
 
-  const change = async (action: (token: string) => Promise<void>) => {
-    if (!owner) return
+  const change = async (action: (token: string) => Promise<void>): Promise<boolean> => {
+    if (!owner) return false
     setWorking(true)
     setError(null)
     try {
       await action(owner)
       setAll(await api.getGoals(farmId))
+      return true
     } catch (err) {
       if (err instanceof ApiError && err.status === 403) {
         dropOwnerToken(farmId)
@@ -41,6 +46,7 @@ export function useGoals(farmId: string, version: string | null | undefined): Go
       } else {
         setError('목표를 바꾸지 못했어요. 잠시 뒤에 다시 시도해 주세요.')
       }
+      return false
     } finally {
       setWorking(false)
     }
@@ -53,6 +59,9 @@ export function useGoals(farmId: string, version: string | null | undefined): Go
     error,
     add: (farmerId, section, itemId, target) =>
       void change(async (token) => { await api.addGoal(farmId, { farmerId, section, itemId, target }, token) }),
+    addCustom: (farmerId, title) =>
+      change(async (token) => { await api.addGoal(farmId, { farmerId, section: 'custom', title }, token) }),
+    setDone: (id, done) => void change(async (token) => { await api.setGoalDone(farmId, id, done, token) }),
     remove: (id) => void change((token) => api.deleteGoal(farmId, id, token)),
   }
 }
