@@ -1,4 +1,4 @@
-import { ArrowRight, Cake, Check, ChevronLeft, ChevronRight, Clock, Coins, CookingPot, Download, ExternalLink, Fish, Gift, Hammer, Heart, Backpack, Landmark, Megaphone, Menu, MessageSquare, Nut, Package, Puzzle, Search, Smartphone, Sparkles, Sprout, Swords, TrendingUp, Trophy, Truck, Wheat, X, type LucideIcon } from 'lucide-react'
+import { Archive, ArrowRight, Cake, Check, ChevronLeft, ChevronRight, Clock, Coins, CookingPot, Download, ExternalLink, Fish, Gift, Hammer, Heart, Backpack, Landmark, Megaphone, Menu, MessageSquare, Nut, Package, Puzzle, Search, Smartphone, Sparkles, Sprout, Swords, TrendingUp, Trophy, Truck, Wheat, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation, useParams, useSearchParams } from 'react-router'
 import { ApiError, MOD_UPDATE_URL, api, farmPhotoUrl, type Catalog, type FarmerProgress, type Friendship, type InstalledMod, type Power, type SaveProgress } from '../api'
@@ -15,6 +15,7 @@ import FarmingSection from '../components/FarmingSection'
 import GrowthSection from '../components/GrowthSection'
 import { GoalsCard, GoalsSection } from '../components/Goals'
 import Guestbook from '../components/Guestbook'
+import StorageSection from '../components/StorageSection'
 import GuideBoard from '../components/GuideBoard'
 import QuestsSection from '../components/QuestsSection'
 import PricesSection from '../components/PricesSection'
@@ -319,6 +320,7 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
                 {section === 'quests' && catalog && <QuestsSection quests={farmer.quests} />}
                 {section === 'compare' && catalog && <CompareSection farmId={farmId} base={base} name={farmName} catalog={catalog} progress={progress} farmer={farmer} />}
                 {section === 'guides' && <GuideBoard base={`${base}/guides`} guideId={itemId} />}
+                {section === 'storage' && (progress.itemsOwned ? <StorageSection owned={progress.itemsOwned} /> : <NeedsModUpdate icon={Archive} title="보관함" saveHelps={false} />)}
                 {section === 'prices' && <PricesSection owned={progress.itemsOwned} catalog={catalog} currentSeason={progress.date?.season} />}
                 {section === 'buildings' && catalog && <BuildingsSection catalog={catalog} progress={progress} />}
                 {section === 'walnuts' && <WalnutsSection walnuts={progress.goldenWalnuts} />}
@@ -821,13 +823,14 @@ function FriendsSection({ base, catalog, farmer, flash }: { base: string; catalo
 }
 
 /** 농장의 모드 버전이 아직 보내지 않는 데이터 자리에 보여 준다. */
-function NeedsModUpdate({ icon: Icon, title }: { icon: LucideIcon; title: string }) {
+/** {@code saveHelps}: 세이브 파일에서도 읽는 정보다. */
+function NeedsModUpdate({ icon: Icon, title, saveHelps = true }: { icon: LucideIcon; title: string; saveHelps?: boolean }) {
   return (
     <div className="card empty-state">
       <span className="icon-box"><Icon size={20} /></span>
       <h2 className="title-sm">{title} 정보가 없어요</h2>
       <p className="muted">
-        Valley Log 모드를 최신 버전으로 업데이트하면 표시돼요. 세이브 파일을 다시 올려도 돼요.
+        Valley Log 모드를 최신 버전으로 업데이트하면 표시돼요.{saveHelps && ' 세이브 파일을 다시 올려도 돼요.'}
       </p>
       <a className="btn primary" href={MOD_UPDATE_URL} download><Download size={16} /> 모드 업데이트 받기</a>
       <KeepFolder />

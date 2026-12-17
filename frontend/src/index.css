@@ -706,6 +706,13 @@ a.bundle-item:hover { background: var(--hover); }
 .quest-done { display: flex; align-items: center; gap: 0.35rem; color: var(--success); }
 .tag.soon { color: var(--warning-fg); border-color: var(--warning-border); background: var(--warning-bg); }
 
+/* 보관함 */
+.storage-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0.5rem; }
+.storage-item { display: flex; align-items: center; gap: 0.6rem; min-height: 3.25rem; padding: 0.4rem 0.75rem; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.storage-text { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.35; }
+.storage-name { font-weight: 500; overflow-wrap: anywhere; }
+.storage-count { flex: none; font-variant-numeric: tabular-nums; }
+
 /* 친구와 비교 */
 .friend-farms { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .friend-farm { display: inline-flex; align-items: center; max-width: 100%; border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--muted); }
