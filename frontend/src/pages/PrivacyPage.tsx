@@ -1,6 +1,5 @@
 import { Link } from 'react-router'
 import Brand from '../components/Brand'
-import ThemeButton from '../components/ThemeButton'
 
 /** 개인정보 처리방침. 서버의 AccessLog, FeedbackRetention, ModErrors와 내용을 맞춘다. */
 export default function PrivacyPage() {
@@ -11,7 +10,6 @@ export default function PrivacyPage() {
         <nav className="home-nav-links">
           <Link to="/notices" className="home-nav-link">공지</Link>
           <Link to="/feedback" state={{ from: '/privacy' }} className="home-nav-link">피드백</Link>
-          <ThemeButton />
         </nav>
       </header>
       <main className="guide-page stack-lg policy">

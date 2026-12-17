@@ -2,7 +2,6 @@ import { ArrowLeft } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import Brand from '../components/Brand'
-import ThemeButton from '../components/ThemeButton'
 import InstallProblems, { SendLog } from '../components/InstallProblems'
 import SmapiConsole from '../components/SmapiConsole'
 
@@ -27,7 +26,6 @@ export default function InstallPage() {
         <nav className="home-nav-links">
           <Link to="/guides" className="home-nav-link">공략 게시판</Link>
           <Link to="/feedback" state={{ from: '/install' }} className="home-nav-link">피드백</Link>
-          <ThemeButton />
         </nav>
       </header>
       <main className="guide-page stack-lg install">

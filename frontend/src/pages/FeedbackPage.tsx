@@ -2,7 +2,6 @@ import { ArrowLeft, Check } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link, useLocation } from 'react-router'
 import Brand from '../components/Brand'
-import ThemeButton from '../components/ThemeButton'
 import SentFeedback from '../components/SentFeedback'
 import { ApiError, api, type FeedbackCategory } from '../api'
 import { rememberFeedback } from '../myFeedback'
@@ -68,7 +67,6 @@ export default function FeedbackPage() {
         <nav className="home-nav-links">
           <Link to="/guides" className="home-nav-link">공략 게시판</Link>
           <Link to="/feedback" state={{ from }} className="home-nav-link">피드백</Link>
-          <ThemeButton />
         </nav>
       </header>
       <main className="guide-page stack">

@@ -5,6 +5,7 @@ import './index.css'
 import './appInstall'
 import NoticeBanner from './components/NoticeBanner'
 import ReplyBanner from './components/ReplyBanner'
+import ThemeButton from './components/ThemeButton'
 import { claimFromAddress } from './owners'
 import AppPage from './pages/AppPage'
 import FarmPage from './pages/FarmPage'
@@ -37,6 +38,7 @@ createRoot(document.getElementById('root')!).render(
         <Route path="/farms/:farmId/:section/:itemId" element={<FarmPage />} />
         <Route path="*" element={<HomePage />} />
       </Routes>
+      <ThemeButton floating />
     </BrowserRouter>
   </StrictMode>,
 )

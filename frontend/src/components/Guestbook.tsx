@@ -1,6 +1,5 @@
-import { ArrowRight, NotebookPen, Trash2 } from 'lucide-react'
+import { NotebookPen, Trash2 } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link } from 'react-router'
 import { ApiError, api, type GameDate, type Guestbook as GuestbookData, type GuestbookEntry } from '../api'
 import { formatAgo, formatGameDate } from '../format'
 import { loadEntryTokens, saveEntryToken } from '../guestbook'
@@ -9,7 +8,8 @@ import { WRITER_LOST, WRITER_WITHOUT_DATA, useWriter } from '../useWriter'
 import WriterName, { NoWriter } from './WriterName'
 
 const MAX_BODY = 300
-const PREVIEW = 2
+/** 처음에 보여 주는 글 수. 개요가 길어지지 않게 한다. */
+const FIRST = 5
 
 function errorMessage(e: unknown) {
   if (e instanceof ApiError) {
@@ -21,7 +21,7 @@ function errorMessage(e: unknown) {
   return '요청을 처리하지 못했어요. 잠시 뒤에 다시 시도해 주세요.'
 }
 
-/** 방문자가 농장 주인에게 남긴 글. {@code date}는 농장의 지금 게임 속 날짜다. */
+/** 개요 맨 아래에 있는, 방문자가 농장 주인에게 남긴 글. {@code date}는 농장의 지금 게임 속 날짜다. */
 export default function Guestbook({ farmId, date }: { farmId: string; date: GameDate }) {
   const [book, setBook] = useState<GuestbookData | null>(null)
   const [loadError, setLoadError] = useState(false)
@@ -29,6 +29,7 @@ export default function Guestbook({ farmId, date }: { farmId: string; date: Game
   const [tokens, setTokens] = useState(loadEntryTokens)
   const writer = useWriter()
   const [body, setBody] = useState('')
+  const [all, setAll] = useState(false)
   const [working, setWorking] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [now, setNow] = useState(() => Date.now())
@@ -96,12 +97,13 @@ export default function Guestbook({ farmId, date }: { farmId: string; date: Game
   })
 
   if (loadError) return <p className="empty">방명록을 불러오지 못했어요. 잠시 뒤에 새로고침해 주세요.</p>
-  if (!book) return <p className="empty">방명록을 불러오는 중…</p>
+  // 주인은 닫힌 방명록을 다시 열 수 있어야 한다.
+  if (!book || (book.closed && book.entries.length === 0 && !owner)) return null
 
   return (
     <section className="stack guestbook">
       <div className="section-title">
-        <h2 className="title-sm">방명록 <span className="muted">{book.entries.length > 0 && book.entries.length}</span></h2>
+        <h2 className="title-sm"><NotebookPen size={16} className="inline-icon" />방명록 <span className="muted">{book.entries.length > 0 && book.entries.length}</span></h2>
         {owner && (
           <button type="button" className="btn" disabled={working} onClick={() => setClosed(!book.closed)}>
             {book.closed ? '방명록 열기' : '방명록 닫기'}
@@ -130,11 +132,14 @@ export default function Guestbook({ farmId, date }: { farmId: string; date: Game
       {book.entries.length === 0 && !book.closed && <p className="muted">아직 다녀간 사람이 없어요.</p>}
       {book.entries.length > 0 && (
         <ul className="comment-list">
-          {book.entries.map((entry) => (
+          {(all ? book.entries : book.entries.slice(0, FIRST)).map((entry) => (
             <Entry key={entry.id} entry={entry} now={now}
               onRemove={owner || tokens[entry.id] ? () => remove(entry.id) : undefined} disabled={working} />
           ))}
         </ul>
+      )}
+      {!all && book.entries.length > FIRST && (
+        <div><button type="button" className="btn" onClick={() => setAll(true)}>{book.entries.length - FIRST}개 더 보기</button></div>
       )}
     </section>
   )
@@ -156,34 +161,5 @@ function Entry({ entry, now, onRemove, disabled }: { entry: GuestbookEntry; now:
       </div>
       <p className="comment-body">{entry.body}</p>
     </li>
-  )
-}
-
-/** 개요에 보여 주는 최근 글. 닫혔고 비었거나 불러오지 못하면 보여 주지 않는다. 개요에서는 덤이기 때문이다. */
-export function GuestbookPreview({ farmId, to }: { farmId: string; to: string }) {
-  const [book, setBook] = useState<GuestbookData | null>(null)
-  const [now, setNow] = useState(() => Date.now())
-
-  useEffect(() => {
-    let active = true
-    api.getGuestbook(farmId).then((loaded) => {
-      if (!active) return
-      setBook(loaded)
-      setNow(Date.now())
-    }).catch(() => {})
-    return () => { active = false }
-  }, [farmId])
-
-  if (!book || (book.closed && book.entries.length === 0)) return null
-  return (
-    <section className="card stack-sm">
-      <div className="section-title">
-        <h2 className="title-sm"><NotebookPen size={16} className="inline-icon" />방명록</h2>
-        <Link to={to} className="back-link">{book.closed ? '모두 보기' : '한마디 남기기'} <ArrowRight size={14} /></Link>
-      </div>
-      {book.entries.length === 0
-        ? <p className="muted small">아직 다녀간 사람이 없어요.</p>
-        : <ul className="comment-list">{book.entries.slice(0, PREVIEW).map((entry) => <Entry key={entry.id} entry={entry} now={now} />)}</ul>}
-    </section>
   )
 }

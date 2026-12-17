@@ -1,13 +1,13 @@
 import { Moon, Sun } from 'lucide-react'
 import { toggleTheme, useTheme } from '../theme'
 
-/** 라이트·다크 모드를 바꾼다. {@code className}을 주면 이름도 함께 보이는 사이드바 항목이 된다. */
-export default function ThemeButton({ className }: { className?: string }) {
+/** 라이트·다크 모드를 바꾼다. {@code floating}이면 화면 오른쪽 아래에 떠 있다. */
+export default function ThemeButton({ floating }: { floating?: boolean }) {
   const next = useTheme() === 'dark' ? '라이트 모드' : '다크 모드'
   const Icon = next === '라이트 모드' ? Sun : Moon
   return (
-    <button type="button" className={className ?? 'theme-button'} onClick={toggleTheme} aria-label={`${next}로 바꾸기`} title={`${next}로 바꾸기`}>
-      <Icon size={16} />{className && <span>{next}</span>}
+    <button type="button" className={floating ? 'theme-button floating' : 'theme-button'} onClick={toggleTheme} aria-label={`${next}로 바꾸기`} title={`${next}로 바꾸기`}>
+      <Icon size={floating ? 18 : 16} />
     </button>
   )
 }

@@ -485,7 +485,7 @@ function GuestbookList({ version, onAction }: { version: number; onAction: (acti
       {data.items.map((e) => (
         <article key={e.id} className="card admin-message">
           <div className="admin-message-head">
-            <span className="muted small"><strong>{e.author}</strong> · <a href={`${SITE}/farms/${e.farmId}/guestbook`} target="_blank" rel="noopener noreferrer">{e.farmName ?? '이름 없는 농장'}</a> · {when(e.createdAt)}</span>
+            <span className="muted small"><strong>{e.author}</strong> · <a href={`${SITE}/farms/${e.farmId}`} target="_blank" rel="noopener noreferrer">{e.farmName ?? '이름 없는 농장'}</a> · {when(e.createdAt)}</span>
             <button type="button" className="btn" onClick={() => onAction({
               title: '방명록 글 삭제', text: `${e.author}의 방명록 글을 지울까요? 되돌릴 수 없어요.`, button: '삭제', method: 'DELETE', path: `guestbook/${e.id}`,
             })}>삭제</button>

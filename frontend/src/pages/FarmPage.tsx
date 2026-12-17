@@ -14,7 +14,7 @@ import FarmName from '../components/FarmName'
 import FarmingSection from '../components/FarmingSection'
 import GrowthSection from '../components/GrowthSection'
 import { GoalsCard, GoalsSection } from '../components/Goals'
-import Guestbook, { GuestbookPreview } from '../components/Guestbook'
+import Guestbook from '../components/Guestbook'
 import GuideBoard from '../components/GuideBoard'
 import QuestsSection from '../components/QuestsSection'
 import PricesSection from '../components/PricesSection'
@@ -46,7 +46,6 @@ import { isMobile } from '../device'
 import { heartTotals, isMaxed } from '../friendship'
 import { craftingImage, itemImage, powerImage } from '../itemImages'
 import { getNewFarm } from '../newFarm'
-import ThemeButton from '../components/ThemeButton'
 import { rememberFarm } from '../recentFarms'
 import { SECTIONS, SECTION_GROUPS, type Section } from '../sections'
 import { useGoals, type Goals } from '../useGoals'
@@ -221,7 +220,6 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
             <Link to="/feedback" state={{ from: pathname }} className="nav-item side-feedback" title={collapsed ? '피드백 보내기' : undefined}>
               <MessageSquare size={16} /><span>피드백 보내기</span>
             </Link>
-            <ThemeButton className="nav-item side-theme" />
             <LiveBadge status={status} />
             <span className="muted small">동기화 {formatAgo(farm?.lastReceivedAt ?? null, now)}</span>
           </div>
@@ -298,7 +296,7 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
           <>
             {section === 'overview' && <Overview farmId={farmId} goals={goals} base={base} catalog={catalog} progress={progress} farmer={farmer}
               photo={farm && <FarmPhoto farmId={farmId} photo={farm.photo} off={farm.photoOff} />} />}
-            {section !== 'overview' && section !== 'mods' && section !== 'guestbook' && !catalog && <p className="empty">도감 데이터를 불러오는 중…</p>}
+            {section !== 'overview' && section !== 'mods' && !catalog && <p className="empty">도감 데이터를 불러오는 중…</p>}
             {itemId && catalog && DETAIL_SECTIONS.includes(section) ? (
               <ItemDetail farmId={farmId} section={section as DetailSection} itemId={itemId} catalog={catalog} progress={progress}
                 farmer={farmer} goals={goals} backTo={`${base}/${section}`} />
@@ -320,7 +318,6 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
                 {section === 'goals' && catalog && <GoalsSection base={base} goals={goals} catalog={catalog} progress={progress} farmer={farmer} />}
                 {section === 'quests' && catalog && <QuestsSection quests={farmer.quests} />}
                 {section === 'compare' && catalog && <CompareSection farmId={farmId} base={base} name={farmName} catalog={catalog} progress={progress} farmer={farmer} />}
-                {section === 'guestbook' && <Guestbook farmId={farmId} date={progress.date} />}
                 {section === 'guides' && <GuideBoard base={`${base}/guides`} guideId={itemId} />}
                 {section === 'prices' && <PricesSection owned={progress.itemsOwned} catalog={catalog} currentSeason={progress.date?.season} />}
                 {section === 'buildings' && catalog && <BuildingsSection catalog={catalog} progress={progress} />}
@@ -405,7 +402,7 @@ function Overview({ farmId, goals, base, catalog, progress, farmer, photo }: Ove
             done={farmer.powers.completed} total={farmer.powers.total} />
         )}
       </div>
-      <GuestbookPreview farmId={farmId} to={`${base}/guestbook`} />
+      <Guestbook farmId={farmId} date={progress.date} />
     </div>
   )
 }

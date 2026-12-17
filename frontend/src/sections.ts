@@ -1,20 +1,18 @@
-import { BookOpen, NotebookPen, ChartLine, CookingPot, Fish, Hammer, Heart, House, Landmark, LayoutDashboard, Nut, Package, Puzzle, ScrollText, Sparkles, Store, Swords, Target, Trophy, Truck, Users, Wheat, type LucideIcon } from 'lucide-react'
+import { BookOpen, ChartLine, CookingPot, Fish, Hammer, Heart, House, Landmark, LayoutDashboard, Nut, Package, Puzzle, ScrollText, Sparkles, Store, Swords, Target, Trophy, Truck, Users, Wheat, type LucideIcon } from 'lucide-react'
 
-export type Section = 'overview' | 'goals' | 'quests' | 'growth' | 'compare' | 'guestbook' | 'farming' | 'fish' | 'cooking' | 'crafting' | 'shipping' | 'museum' | 'bundles' | 'walnuts' | 'buildings' | 'prices' | 'guides' | 'friends' | 'monsters' | 'achievements' | 'powers' | 'mods'
+export type Section = 'overview' | 'goals' | 'quests' | 'growth' | 'compare' | 'farming' | 'fish' | 'cooking' | 'crafting' | 'shipping' | 'museum' | 'bundles' | 'walnuts' | 'buildings' | 'prices' | 'guides' | 'friends' | 'monsters' | 'achievements' | 'powers' | 'mods'
 
-/** beta: 실제 게임에서 아직 확인하지 않았다(모드 1.5.0이나 생성한 게임 데이터가 필요). */
-interface SectionInfo { id: Section; label: string; icon: LucideIcon; path: string; beta?: boolean }
+/** beta: 실제 게임에서 아직 확인하지 않았다(모드 1.5.0이나 생성한 게임 데이터가 필요). hidden: 아직 공개하지 않아서 메뉴에도 없고 주소로도 열리지 않는다. */
+interface SectionInfo { id: Section; label: string; icon: LucideIcon; path: string; beta?: boolean; hidden?: boolean }
 
-/** 사이드바에 묶인 그대로의 농장 페이지 탭. 홈에서도 나열한다. */
-export const SECTION_GROUPS: { title?: string; sections: SectionInfo[] }[] = [
+const ALL_GROUPS: { title?: string; sections: SectionInfo[] }[] = [
   {
     sections: [
       { id: 'overview', label: '개요', icon: LayoutDashboard, path: '' },
       { id: 'goals', label: '목표', icon: Target, path: '/goals' },
       { id: 'quests', label: '퀘스트', icon: ScrollText, path: '/quests' },
       { id: 'growth', label: '성장', icon: ChartLine, path: '/growth', beta: true },
-      { id: 'compare', label: '친구와 비교', icon: Users, path: '/compare' },
-      { id: 'guestbook', label: '방명록', icon: NotebookPen, path: '/guestbook' },
+      { id: 'compare', label: '친구와 비교', icon: Users, path: '/compare', hidden: true },
     ],
   },
   {
@@ -54,4 +52,7 @@ export const SECTION_GROUPS: { title?: string; sections: SectionInfo[] }[] = [
     ],
   },
 ]
+
+/** 사이드바에 묶인 그대로의 농장 페이지 탭. 홈에서도 나열한다. */
+export const SECTION_GROUPS = ALL_GROUPS.map((g) => ({ ...g, sections: g.sections.filter((s) => !s.hidden) }))
 export const SECTIONS = SECTION_GROUPS.flatMap((g) => g.sections)

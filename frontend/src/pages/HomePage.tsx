@@ -3,7 +3,6 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { ApiError, api } from '../api'
 import Brand from '../components/Brand'
-import ThemeButton from '../components/ThemeButton'
 import SendToPc from '../components/SendToPc'
 import { isMobile } from '../device'
 import { downloadMod } from '../modDownload'
@@ -60,7 +59,6 @@ export default function HomePage() {
           <Link to="/install" className="home-nav-link">설치 가이드</Link>
           <Link to="/guides" className="home-nav-link">공략 게시판</Link>
           <Link to="/feedback" state={{ from: '/' }} className="home-nav-link">피드백</Link>
-          <ThemeButton />
         </nav>
       </header>
 
