@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 import org.slf4j.Logger;
@@ -54,11 +55,14 @@ public class FarmGoals {
     }
 
     /**
-     * @param section  대시보드의 섹션: fish, cooking, museum, friends, shipping, crafting 또는 bundles
+     * @param section  대시보드의 섹션: fish, cooking, museum, friends, shipping, crafting 또는 bundles. 숫자 목표는 count
+     * @param itemId   그 섹션의 항목 id. 숫자 목표는 세는 것(money, fish …, {@link CountGoals#METRICS})
      * @param doneAt   달성한 것을 확인한 시각. 아직이면 null
      * @param doneDate 그때의 게임 속 날짜. 아직이면 null
+     * @param target   숫자 목표가 도달할 숫자. 항목 목표는 null
      */
-    public record Goal(UUID id, long farmerId, String section, String itemId, Instant createdAt, Instant doneAt, GameDate doneDate) {}
+    public record Goal(UUID id, long farmerId, String section, String itemId, Instant createdAt, Instant doneAt, GameDate doneDate,
+                       Long target) {}
 
     /** 정한 순서대로. */
     @Transactional(readOnly = true)
@@ -76,18 +80,21 @@ public class FarmGoals {
                     return new Goal(rs.getObject("id", UUID.class), rs.getLong("farmer_id"), rs.getString("section"),
                             rs.getString("item_id"), rs.getTimestamp("created_at").toInstant(),
                             doneAt == null ? null : doneAt.toInstant(),
-                            doneAt == null ? null : new GameDate(rs.getInt("done_year"), rs.getString("done_season"), rs.getInt("done_day")));
+                            doneAt == null ? null : new GameDate(rs.getInt("done_year"), rs.getString("done_season"), rs.getInt("done_day")),
+                            rs.getObject("target", Long.class));
                 }).list();
     }
 
     /**
-     * 목표를 정한다. 이미 있으면 있는 것을 돌려준다.
+     * 목표를 정한다. 이미 있으면 있는 것을 돌려준다. 숫자 목표는 세는 것마다 하나라서, 다른 숫자로 정하면 그 숫자로
+     * 바꾸고 달성 기록을 지운다.
      *
+     * @param target   숫자 목표가 도달할 숫자. 항목 목표면 무시한다
      * @param farmerId 브라우저가 보낸 농부 id. 자바스크립트의 숫자는 double이라 큰 id의 끝자리가 바뀌어 오므로
      *                 double로 비교한다
      */
     @Transactional
-    public Goal add(UUID farmId, double farmerId, String section, String itemId, String ownerToken) {
+    public Goal add(UUID farmId, double farmerId, String section, String itemId, Long target, String ownerToken) {
         Farm farm = farms.findById(farmId).orElseThrow(() -> new FarmNotFoundException(farmId));
         owners.require(farmId, ownerToken);
         if (farm.getSnapshot() == null) {
@@ -96,22 +103,38 @@ public class FarmGoals {
         SaveProgress progress = calculator.calculate(jsonMapper.readValue(farm.getSnapshot(), FarmSnapshot.class));
         FarmerProgress farmer = progress.farmers().stream().filter(f -> (double) f.uniqueId() == farmerId).findFirst()
                 .orElseThrow(() -> new InvalidGoalException("Unknown farmer"));
+        boolean count = section.equals(CountGoals.SECTION);
+        Long goalTarget = count ? target : null;
+        if (count) {
+            Long value = CountGoals.METRICS.contains(itemId) ? CountGoals.value(itemId, progress, farmer) : null;
+            if (value == null || target == null || target > CountGoals.max(itemId, progress, farmer)) {
+                throw new InvalidGoalException("This cannot be a goal");
+            }
+        }
         Goal existing = find(farmId, farmer.uniqueId(), section, itemId);
-        if (existing != null) {
+        if (existing != null && Objects.equals(existing.target(), goalTarget)) {
             return existing;
         }
-        Boolean done = exists(section, itemId) ? done(section, itemId, progress, farmer) : null;
+        Boolean done = count || exists(section, itemId) ? done(section, itemId, goalTarget, progress, farmer) : null;
         if (done == null || done) {
             throw new InvalidGoalException(done == null ? "This cannot be a goal" : "Already done");
+        }
+        if (existing != null) {
+            jdbc.sql("""
+                    UPDATE farm_goals SET target = ?, done_at = NULL, done_year = NULL, done_season = NULL, done_day = NULL
+                    WHERE id = ?""")
+                    .params(goalTarget, existing.id()).update();
+            return find(farmId, farmer.uniqueId(), section, itemId);
         }
         if (jdbc.sql("SELECT count(*) FROM farm_goals WHERE farm_id = ?").param(farmId).query(Long.class).single() >= MAX_GOALS) {
             throw new InvalidGoalException("Too many goals");
         }
         // 동시에 두 번 눌러도 하나만 남는다.
         jdbc.sql("""
-                INSERT INTO farm_goals (id, farm_id, farmer_id, section, item_id, created_at) VALUES (?, ?, ?, ?, ?, ?)
+                INSERT INTO farm_goals (id, farm_id, farmer_id, section, item_id, created_at, target) VALUES (?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT DO NOTHING""")
-                .params(UUID.randomUUID(), farmId, farmer.uniqueId(), section, itemId, clock.instant().atOffset(ZoneOffset.UTC)).update();
+                .params(UUID.randomUUID(), farmId, farmer.uniqueId(), section, itemId, clock.instant().atOffset(ZoneOffset.UTC), goalTarget)
+                .update();
         return find(farmId, farmer.uniqueId(), section, itemId);
     }
 
@@ -144,7 +167,7 @@ public class FarmGoals {
             for (Goal goal : open) {
                 for (FarmerProgress farmer : progress.farmers()) {
                     if (farmer.uniqueId() == goal.farmerId()
-                            && Boolean.TRUE.equals(done(goal.section(), goal.itemId(), progress, farmer))) {
+                            && Boolean.TRUE.equals(done(goal.section(), goal.itemId(), goal.target(), progress, farmer))) {
                         GameDate date = snapshot.date();
                         jdbc.sql("UPDATE farm_goals SET done_at = ?, done_year = ?, done_season = ?, done_day = ? WHERE id = ?")
                                 .params(clock.instant().atOffset(ZoneOffset.UTC), date.year(), date.season(), date.day(), goal.id())
@@ -170,8 +193,12 @@ public class FarmGoals {
     }
 
     /** 달성했는지. 알 수 없거나 이 농장에서는 할 수 없으면 null. 화면의 goals.ts와 같은 규칙을 쓴다. */
-    private static Boolean done(String section, String itemId, SaveProgress progress, FarmerProgress farmer) {
+    private static Boolean done(String section, String itemId, Long target, SaveProgress progress, FarmerProgress farmer) {
         return switch (section) {
+            case CountGoals.SECTION -> {
+                Long value = target == null ? null : CountGoals.value(itemId, progress, farmer);
+                yield value == null ? null : value >= target;
+            }
             case "fish" -> completed(farmer.fish(), itemId);
             case "cooking" -> completed(farmer.cooking().cooked(), itemId);
             case "museum" -> completed(progress.museum(), itemId);

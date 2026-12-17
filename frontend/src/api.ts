@@ -392,6 +392,8 @@ export interface Goal {
   /** 서버가 달성을 확인한 시각과 그때의 게임 속 날짜. 아직이면 null. */
   doneAt: string | null
   doneDate: GameDate | null
+  /** 숫자 목표(section = "count")가 도달할 숫자. 항목 목표는 null. */
+  target: number | null
 }
 
 export type FishType = 'ROD' | 'CRAB_POT' | 'LEGENDARY' | 'LEGENDARY_FAMILY'
@@ -771,7 +773,7 @@ export const api = {
 
   getGoals: (farmId: string) => request<Goal[]>(`/api/farms/${encodeURIComponent(farmId)}/goals`),
 
-  addGoal: (farmId: string, goal: { farmerId: number; section: string; itemId: string }, ownerToken: string) =>
+  addGoal: (farmId: string, goal: { farmerId: number; section: string; itemId: string; target?: number }, ownerToken: string) =>
     request<Goal>(`/api/farms/${encodeURIComponent(farmId)}/goals`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-Farm-Owner': ownerToken },

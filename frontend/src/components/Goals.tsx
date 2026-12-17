@@ -1,9 +1,9 @@
-import { Check, Target, X } from 'lucide-react'
+import { Check, Plus, Target, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import type { Catalog, FarmerProgress, Goal, SaveProgress } from '../api'
 import { formatGameDate } from '../format'
-import { goalStatus } from '../goals'
+import { COUNT_GOALS, goalStatus, suggestTarget } from '../goals'
 import { SECTIONS, type Section } from '../sections'
 import type { Goals } from '../useGoals'
 import ListImage, { ImageCredit } from './ListImage'
@@ -37,14 +37,15 @@ export function GoalButton({ section, itemId, goals, catalog, progress, farmer }
 }
 
 function GoalRow({ goal, base, goals, catalog, progress, farmer, onImage }: Props & { goal: Goal; base: string; onImage: () => void }) {
-  const status = goalStatus(goal.section, goal.itemId, catalog, progress, farmer)
+  const status = goalStatus(goal.section, goal.itemId, catalog, progress, farmer, goal.target)
   const reached = goal.doneAt != null
+  const to = status?.link != null ? base + status.link : `${base}/${goal.section}/${encodeURIComponent(goal.itemId)}`
   return (
     <li className={reached ? 'done' : undefined}>
       <span className="goal-check" role="img" aria-label={reached ? '달성' : '아직'}>{reached && <Check size={12} strokeWidth={3} />}</span>
-      <Link to={`${base}/${goal.section}/${encodeURIComponent(goal.itemId)}`}>
+      <Link to={to}>
         {status?.image && <ListImage src={status.image} onLoad={onImage} />}
-        <span className="goal-name">{status ? `${status.name} ${status.action}` : '지금은 확인할 수 없는 목표'}</span>
+        <span className="goal-name">{status ? [status.name, status.action].filter(Boolean).join(' ') : '지금은 확인할 수 없는 목표'}</span>
         <span className="muted small">{goal.doneDate ? `${formatGameDate(goal.doneDate)} 달성` : status?.detail}</span>
       </Link>
       {goals.owner && (
@@ -109,7 +110,8 @@ export function GoalsSection({ base, goals, catalog, progress, farmer }: Props &
           {list(done)}
         </>
       )}
-      <h3 className="group-title">목표 정하는 방법</h3>
+      {goals.owner && <CountGoalForm goals={goals} catalog={catalog} progress={progress} farmer={farmer} />}
+      <h3 className="group-title">항목 목표 정하는 방법</h3>
       {goals.owner ? (
         <>
           <p className="muted small">아래에서 하나를 골라 항목을 누르고, 상세 페이지에서 &ldquo;목표에 추가&rdquo;를 누르세요. 게임에서 달성하면 자동으로 체크되고 날짜가 남아요.</p>
@@ -127,6 +129,60 @@ export function GoalsSection({ base, goals, catalog, progress, farmer }: Props &
   )
 }
 
+/** 숫자 목표 정하기: 무엇을 셀지 고르고 숫자를 적는다. 숫자 칸에는 다음 단계가 미리 들어간다. */
+function CountGoalForm({ goals, progress, farmer }: Props) {
+  const choices = COUNT_GOALS.flatMap((goal) => {
+    const value = goal.value(progress, farmer)
+    const max = goal.max(progress, farmer)
+    return value != null && value < max ? [{ goal, value, max }] : []
+  })
+  const [id, setId] = useState(choices[0]?.goal.id ?? '')
+  const choice = choices.find((c) => c.goal.id === id) ?? choices[0]
+  const [typed, setTyped] = useState<{ id: string; text: string } | null>(null)
+  if (!choice) return null
+  const suggested = suggestTarget(choice.goal, choice.value, choice.max)
+  const text = typed?.id === choice.goal.id ? typed.text : String(suggested)
+  const target = Number(text.replace(/[^0-9]/g, ''))
+  const existing = goals.all?.find((g) => g.farmerId === farmer.uniqueId && g.section === 'count' && g.itemId === choice.goal.id)
+  const problem = !Number.isFinite(target) || target <= choice.value
+    ? `지금 ${choice.goal.format(choice.value)}보다 큰 숫자를 적어 주세요.`
+    : target > choice.max ? `${choice.goal.format(choice.max)}까지 정할 수 있어요.` : null
+
+  return (
+    <div className="card stack-sm">
+      <h3 className="title-sm">숫자 목표 추가</h3>
+      <p className="muted small">골드, 기술 레벨, 도감 수처럼 숫자로 정하는 목표예요. 게임에서 그 숫자에 닿으면 자동으로 체크돼요.</p>
+      <div className="calc-settings">
+        <label className="calc-field">
+          <span className="label">무엇을</span>
+          <span className="select">
+            <select value={choice.goal.id} onChange={(e) => setId(e.target.value)}>
+              {choices.map((c) => <option key={c.goal.id} value={c.goal.id}>{c.goal.label} (지금 {c.goal.format(c.value)})</option>)}
+            </select>
+          </span>
+        </label>
+        <label className="calc-field">
+          <span className="label">목표 숫자</span>
+          <input className="calc-number" inputMode="numeric" value={text} aria-invalid={problem != null}
+            onChange={(e) => setTyped({ id: choice.goal.id, text: e.target.value })} />
+        </label>
+      </div>
+      {problem ? <p className="muted small">{problem}</p> : <p className="small">{choice.goal.title(target)}</p>}
+      {existing && !problem && (
+        <p className="muted small">
+          이미 있는 &ldquo;{existing.target != null ? choice.goal.title(existing.target) : choice.goal.label}&rdquo; 목표가 이 숫자로 바뀌어요.
+        </p>
+      )}
+      <div>
+        <button type="button" className="btn primary" disabled={goals.working || problem != null}
+          onClick={() => { goals.add(farmer.uniqueId, 'count', choice.goal.id, target); setTyped(null) }}>
+          <Plus size={16} /> 목표에 추가
+        </button>
+      </div>
+    </div>
+  )
+}
+
 /** 개요에 보여 주는 농부의 목표. 게임에서 달성하면 실시간으로 체크되고, 달성한 날짜와 함께 계속 남는다. */
 export function GoalsCard({ base, goals, catalog, progress, farmer }: Props & { base: string }) {
   const [hasImages, setHasImages] = useState(false)
@@ -134,7 +190,7 @@ export function GoalsCard({ base, goals, catalog, progress, farmer }: Props & { 
   const { mine, open, done } = goalsOf(goals.all, farmer)
   if (mine.length === 0) {
     return goals.owner
-      ? <p className="muted small"><Target size={14} className="inline-icon" />물고기나 요리 같은 항목의 상세 페이지에서 &ldquo;목표에 추가&rdquo;를 누르면 여기에 모이고, 달성하면 자동으로 체크돼요.</p>
+      ? <p className="muted small"><Target size={14} className="inline-icon" />물고기나 요리 같은 항목의 상세 페이지에서 &ldquo;목표에 추가&rdquo;를 누르거나, <Link to={`${base}/goals`}>목표 탭</Link>에서 골드·레벨 같은 숫자 목표를 정해 보세요. 달성하면 자동으로 체크돼요.</p>
       : null
   }
 

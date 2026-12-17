@@ -9,7 +9,8 @@ export interface Goals {
   owner: boolean
   working: boolean
   error: string | null
-  add: (farmerId: number, section: string, itemId: string) => void
+  /** target: 숫자 목표가 도달할 숫자. 같은 것을 세는 숫자 목표가 있으면 그 숫자를 바꾼다. */
+  add: (farmerId: number, section: string, itemId: string, target?: number) => void
   remove: (id: string) => void
 }
 
@@ -50,7 +51,8 @@ export function useGoals(farmId: string, version: string | null | undefined): Go
     owner: owner != null,
     working,
     error,
-    add: (farmerId, section, itemId) => void change(async (token) => { await api.addGoal(farmId, { farmerId, section, itemId }, token) }),
+    add: (farmerId, section, itemId, target) =>
+      void change(async (token) => { await api.addGoal(farmId, { farmerId, section, itemId, target }, token) }),
     remove: (id) => void change((token) => api.deleteGoal(farmId, id, token)),
   }
 }

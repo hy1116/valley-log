@@ -107,6 +107,42 @@ class FarmGoalsIntegrationTest {
         assertThat(jdbc.sql("SELECT count(*) FROM farm_goals WHERE farm_id = ?").param(farm).query(Long.class).single()).isZero();
     }
 
+    @Test
+    void countGoalsAreReachedByNumbersAndOneTargetPerThing() {
+        assertThat(addCount(HANA, "fish", 1L)).hasStatus(HttpStatus.CREATED);
+        assertThat(addCount(HANA, "money", 5L)).as("has 5g already").hasStatus(HttpStatus.BAD_REQUEST);
+        assertThat(addCount(HANA, "money", 100L)).hasStatus(HttpStatus.CREATED);
+        assertThat(addCount(HANA, "money", 200L)).as("replaces the target").hasStatus(HttpStatus.CREATED);
+        assertThat(goals()).hasSize(2);
+        assertThat(goals().get(1).get("target").asLong()).isEqualTo(200);
+        assertThat(goals().get(0).get("target").asLong()).isEqualTo(1);
+
+        play(5, "\"128\": 1", "", false);
+        assertThat(goals().get(0).get("doneDate").get("day").asInt()).as("caught one fish").isEqualTo(5);
+        assertThat(goals().get(1).get("doneAt").isNull()).isTrue();
+
+        // 달성한 목표에 새 숫자를 정하면 다시 진행 중이 된다.
+        assertThat(addCount(HANA, "fish", 2L)).hasStatus(HttpStatus.CREATED);
+        assertThat(goals().get(0).get("doneAt").isNull()).isTrue();
+    }
+
+    @Test
+    void refusesCountGoalsThatCannotBeCounted() {
+        assertThat(addCount(HANA, "weapons", 3L)).hasStatus(HttpStatus.BAD_REQUEST);
+        assertThat(addCount(HANA, "fish", null)).as("no target").hasStatus(HttpStatus.BAD_REQUEST);
+        assertThat(addCount(HANA, "fish", 0L)).hasStatus(HttpStatus.BAD_REQUEST);
+        assertThat(addCount(HANA, "fish", 9999L)).as("more fish than the game has").hasStatus(HttpStatus.BAD_REQUEST);
+        assertThat(addCount(HANA, "farming", 5L)).as("this mod sent no skills").hasStatus(HttpStatus.BAD_REQUEST);
+        assertThat(goals()).isEmpty();
+    }
+
+    private MvcTestResult addCount(long farmer, String metric, Long target) {
+        var body = new java.util.HashMap<String, Object>(Map.of("farmerId", (double) farmer, "section", "count", "itemId", metric));
+        body.put("target", target);
+        return mvc.post().uri(url()).contentType(MediaType.APPLICATION_JSON).header(FarmOwners.TOKEN_HEADER, owner)
+                .content(json.writeValueAsString(body)).exchange();
+    }
+
     private String url() {
         return "/api/farms/" + farm + "/goals";
     }
