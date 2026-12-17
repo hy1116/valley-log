@@ -302,7 +302,8 @@ function PlantedTrees({ catalog, progress, settings, prices, onImage }: {
   const season = isSeason(progress.date.season) ? progress.date.season : 'spring'
   const trees = (progress.fruitTrees ?? []).map((t) => {
     const price = t.price ?? (t.fruitId ? prices?.[t.fruitId]?.price : undefined) ?? 0
-    const name = (t.fruitId ? catalog.details.items?.[t.fruitId] : undefined) ?? t.name ?? t.treeId ?? '과일나무'
+    // 세이브로 올린 모드 나무는 이름을 알 수 없다.
+    const name = (t.fruitId ? catalog.details.items?.[t.fruitId] : undefined) ?? t.name ?? '모드 과일나무'
     return { planted: t, name, ...treeForecast(t, price, season, progress.date.day, settings) }
   })
   const giants = (progress.giantCrops ?? []).map((g) => {

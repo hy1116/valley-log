@@ -316,7 +316,8 @@ public class SaveFileParser {
             .collect(Collectors.toMap(Map.Entry::getValue, Map.Entry::getKey));
 
     /**
-     * {@code <TerrainFeature xsi:type="FruitTree"><treeId>628</treeId><daysUntilMature>-30</daysUntilMature><fruit><Item>..}.
+     * {@code <TerrainFeature xsi:type="FruitTree"><treeId>628</treeId><daysUntilMature>-30</daysUntilMature>
+     * <fruit xsi:type="Object"><itemId>638</itemId>..</fruit><fruit ..>}: 달린 열매마다 {@code <fruit>}가 하나다.
      * 1.5 세이브는 {@code <indexOfFruit>}와 {@code <fruitsOnTree>}를 쓴다.
      */
     private static List<PlantedFruitTree> readFruitTrees(String location, XmlNode terrainFeatures) {
@@ -328,18 +329,19 @@ public class SaveFileParser {
                 continue;
             }
             XmlNode t = tree.get();
-            String treeId = t.childText("treeId").filter(id -> !id.isBlank()).map(SaveFileParser::unqualify).orElse(null);
+            String savedTreeId = t.childText("treeId").map(SaveFileParser::unqualify).orElse(null);
+            List<XmlNode> fruit = t.children("fruit");
+            // 모드 나무는 표에 없으니 달린 열매에서 읽는다.
             String fruitId = t.childText("indexOfFruit").map(SaveFileParser::unqualify)
-                    .orElse(treeId == null ? null : FRUIT_OF_TREE.get(treeId));
-            if (treeId == null && fruitId != null) {
-                treeId = TREE_OF_FRUIT.get(fruitId);
-            }
+                    .or(() -> Optional.ofNullable(savedTreeId == null ? null : FRUIT_OF_TREE.get(savedTreeId)))
+                    .or(() -> fruit.stream().flatMap(f -> f.childText("itemId").stream()).findFirst().map(SaveFileParser::unqualify))
+                    .orElse(null);
+            String treeId = savedTreeId != null || fruitId == null ? savedTreeId : TREE_OF_FRUIT.get(fruitId);
             if (treeId == null && fruitId == null) {
                 continue;
             }
             int daysUntilMature = t.childText("daysUntilMature").map(SaveFileParser::parseInt).orElse(0);
-            int fruits = t.child("fruit").map(f -> f.children().size())
-                    .orElseGet(() -> t.childText("fruitsOnTree").map(SaveFileParser::parseInt).orElse(0));
+            int fruits = !fruit.isEmpty() ? fruit.size() : t.childText("fruitsOnTree").map(SaveFileParser::parseInt).orElse(0);
             boolean struck = t.childText("struckByLightningCountdown").map(SaveFileParser::parseInt).orElse(0) > 0;
             trees.add(new PlantedFruitTree(location, treeId, fruitId, null, null, 1, Math.max(0, daysUntilMature),
                     Math.clamp(fruits, 0, 100), fruitQuality(daysUntilMature, struck)));

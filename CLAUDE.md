@@ -16,12 +16,12 @@ Several computers, each with its own Claude Code, push to the same `main`. Only 
 
 What each computer can do:
 
-| | Mac that hosts the site | Other computers | PC with the game |
+| | Mac that hosts the site (has the game too) | Other computers | Windows PC with the game |
 |---|---|---|---|
 | Server and frontend work, tests | yes | yes | yes |
 | Read feedback and the access log (`scripts/`), `/handle-feedback` | yes | no | no |
-| Item images served by the site | yes | no | export only (`tools/ItemImages`) |
-| Build and release the mod, run `tools/CatalogGen` | no | no | yes |
+| Item images served by the site | yes, export too | no | export only (`tools/ItemImages`) |
+| Build and release the mod, run `tools/CatalogGen` | yes | no | yes (the usual place) |
 
 Work that needs another computer goes into `TODO.md`. Say clearly that it is not done yet.
 
@@ -47,7 +47,7 @@ dotnet test mod/ValleyLog.Tests                    # the mod's sync code; does n
 - `-PskipFrontend` leaves out `npm ci` and the Vite build, which otherwise run as part of `processResources`.
 - The frontend has no tests.
 - The server listens on 18080 (`PORT`). On the machine that hosts the site that port is the live app with the real database, also for `npm run dev`'s proxy: there, run a local server with another `PORT` and point the proxy in `frontend/vite.config.ts` at it.
-- Building the mod itself (`mod/ValleyLog`) needs Stardew Valley 1.6 and SMAPI 4 installed; see `mod/README.md`. A plain Release build overwrites the release zip in `mod/dist` and the mod installed in the game: to only check that it compiles, use `dotnet build mod/ValleyLog -c Release -p:EnableModZip=false -p:EnableModDeploy=false`. `tools/CatalogGen` and `tools/ItemImages` read the installed game too.
+- Building the mod itself (`mod/ValleyLog`) needs Stardew Valley 1.6 and SMAPI 4 installed; see `mod/README.md`. A plain Release build overwrites the release zip in `mod/dist` and the mod installed in the game: to only check that it compiles, use `dotnet build mod/ValleyLog -c Release -p:EnableModZip=false -p:EnableModDeploy=false`. `tools/CatalogGen` and `tools/ItemImages` read the installed game too. A mod built on the Mac runs on Windows as well: since 1.6 the game is the same .NET build everywhere. The game's DLLs are x64, so on an Apple Silicon Mac run the tools with an x64 .NET runtime: build them with `dotnet build`, then `DOTNET_ROOT=~/.dotnet-x64 ~/.dotnet-x64/dotnet tools/ItemImages/bin/Debug/net11.0/ItemImages.dll <out> "<game>/Contents/Resources/Content"` (install it with Microsoft's `dotnet-install.sh --runtime dotnet --architecture x64 --install-dir ~/.dotnet-x64`). Pass `-p:GamePath="<game>/Contents/MacOS"` when building them on the Mac.
 
 ## Deployment
 

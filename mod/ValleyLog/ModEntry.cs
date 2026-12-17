@@ -135,7 +135,8 @@ namespace ValleyLog
 
             try
             {
-                return synchronizer.TrySync(SnapshotBuilder.Build(config.ShareModList ? Helper.ModRegistry : null, config.InstallId), force, DateTime.UtcNow) != null;
+                return synchronizer.TrySync(SnapshotBuilder.Build(config.ShareModList ? Helper.ModRegistry : null, config.InstallId, ReportPartError),
+                    force, DateTime.UtcNow) != null;
             }
             catch (Exception e)
             {
@@ -143,6 +144,14 @@ namespace ValleyLog
                 ReportError(e);
                 return false;
             }
+        }
+
+        /// <summary>스냅샷의 일부를 읽지 못했다. 그 부분만 빼고 보낸다.</summary>
+        private void ReportPartError(Exception e)
+        {
+            // 동기화할 때마다 되풀이되니 콘솔에는 한 번만 크게 남긴다.
+            Monitor.LogOnce($"Could not read part of the farm state: {e}", LogLevel.Warn);
+            ReportError(e);
         }
 
         /// <summary>이 세이브가 농장에 연결되어 잘 동기화되고 있을 때만 사진을 찍는다.</summary>

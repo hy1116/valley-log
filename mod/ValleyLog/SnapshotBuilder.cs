@@ -17,7 +17,8 @@ namespace ValleyLog
         private const string MuseumLocation = "ArchaeologyHouse";
 
         /// <param name="modRegistry">함께 보낼 설치된 모드. null이면 모드 목록을 뺀다.</param>
-        public static FarmSnapshot Build(IModRegistry? modRegistry, string? installId)
+        /// <param name="onPartFailed">덤으로 보내는 부분(과일나무 등)을 읽지 못했을 때. 그 부분만 빼고 나머지는 보낸다.</param>
+        public static FarmSnapshot Build(IModRegistry? modRegistry, string? installId, Action<Exception>? onPartFailed = null)
         {
             // 접속하지 않은 일꾼도 포함한다. 주인 없는 오두막에는 이름 없는 일꾼이 있다.
             List<FarmerData> farmers = Game1.getAllFarmers()
@@ -46,8 +47,22 @@ namespace ValleyLog
                 Crops: ReadCrops(),
                 Buildings: ReadBuildings(),
                 UnlockedAreas: ReadUnlockedAreas(),
-                FruitTrees: ReadFruitTrees(),
-                GiantCrops: ReadGiantCrops()));
+                FruitTrees: ReadPart(ReadFruitTrees, onPartFailed),
+                GiantCrops: ReadPart(ReadGiantCrops, onPartFailed)));
+        }
+
+        /// <summary>새로 넣은 부분이 다른 모드의 특이한 나무 같은 것 때문에 실패해도 동기화 전체가 멈추지 않게 한다.</summary>
+        private static T? ReadPart<T>(Func<T> read, Action<Exception>? onFailed) where T : class
+        {
+            try
+            {
+                return read();
+            }
+            catch (Exception e)
+            {
+                onFailed?.Invoke(e);
+                return null;
+            }
         }
 
         /// <summary>버스는 꾸러미(ccVault)나 조자(jojaVault)로, 진저섬으로 가는 배는 윌리의 가게에서 고친다.</summary>
