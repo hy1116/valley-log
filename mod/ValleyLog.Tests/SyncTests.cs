@@ -508,6 +508,34 @@ namespace ValleyLog.Tests
             Assert.Equal(new[] { (1, true, 1), (2, false, 1), (2, true, 3) },
                 groups.Select(g => (g.DaysToHarvest ?? -1, g.Watered, g.Tiles)));
         }
+
+        [Theory]
+        [InlineData(5, false, 0)]     // 자라는 중
+        [InlineData(-111, false, 0)]
+        [InlineData(-112, false, 1)]  // 다 자란 지 1년: 은
+        [InlineData(-224, false, 2)]
+        [InlineData(-336, false, 3)]  // 3년: 이리듐
+        [InlineData(-900, false, 3)]
+        [InlineData(-400, true, 0)]   // 벼락을 맞았다
+        public void RaisesFruitQualityEveryYear(int daysUntilMature, bool struck, int expected)
+        {
+            Assert.Equal(expected, CropTiles.FruitQuality(daysUntilMature, struck));
+        }
+
+        [Fact]
+        public void GroupsEqualTreesAndGiantCrops()
+        {
+            PlantedFruitTree Tree(string id, int days, int fruits) => new("Farm", id, "638", "체리", 80, 1, days, fruits, 0);
+
+            IReadOnlyList<PlantedFruitTree> trees = CropTiles.GroupTrees(new[] { Tree("628", 0, 3), Tree("628", 0, 3), Tree("628", 10, 0), Tree("628", 0, 1) });
+            Assert.Equal(new[] { (0, 3, 2), (0, 1, 1), (10, 0, 1) }, trees.Select(t => (t.DaysToMature, t.Fruits, t.Trees)));
+
+            IReadOnlyList<GiantCropGroup> giants = CropTiles.GroupGiantCrops(new[]
+            {
+                new GiantCropGroup("Farm", "Pumpkin", "276", 1), new GiantCropGroup("Farm", "Cauliflower", "190", 1), new GiantCropGroup("Farm", "Pumpkin", "276", 1),
+            });
+            Assert.Equal(new[] { ("Cauliflower", 1), ("Pumpkin", 2) }, giants.Select(g => (g.CropId, g.Count)));
+        }
     }
 
     internal static class Snapshots

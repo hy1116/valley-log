@@ -143,6 +143,36 @@ export interface SaveProgress {
   buildings?: BuildingsData | null
   /** 사막과 진저섬에 갈 수 있는지. 모르면 null. */
   unlockedAreas?: UnlockedAreas | null
+  /** 과일나무를 종류와 상태별로 묶은 것. 모르면 null(모드 1.12.0까지). */
+  fruitTrees?: PlantedFruitTree[] | null
+  /** 거대 작물을 종류별로 센 것. 모르면 null(모드 1.12.0까지). */
+  giantCrops?: GiantCropGroup[] | null
+}
+
+/** 한 장소에서 같은 종류가 같은 상태인 과일나무. */
+export interface PlantedFruitTree {
+  location: string
+  /** 묘목 id. 1.5 세이브면 null. */
+  treeId: string | null
+  fruitId: string | null
+  /** 모드 나무를 위해 게임에서 가져온 열매 이름. 세이브를 가져왔으면 null. */
+  name: string | null
+  price: number | null
+  trees: number
+  /** 다 자랄 때까지 남은 일수. 다 자랐으면 0. */
+  daysToMature: number
+  /** 한 그루에 지금 달린 열매. */
+  fruits: number
+  /** 0 일반, 1 은, 2 금, 3 이리듐. */
+  quality: number
+}
+
+export interface GiantCropGroup {
+  location: string
+  /** 게임 Data/GiantCrops의 키. 예: "Cauliflower". */
+  cropId: string
+  harvestId: string | null
+  count: number
 }
 
 export interface UnlockedAreas {

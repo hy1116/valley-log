@@ -29,8 +29,10 @@ import com.valleylog.farm.FarmSnapshot.CommunityCenterData;
 import com.valleylog.farm.FarmSnapshot.FarmBuildingState;
 import com.valleylog.farm.FarmSnapshot.FarmerData;
 import com.valleylog.farm.FarmSnapshot.GameDate;
+import com.valleylog.farm.FarmSnapshot.GiantCropGroup;
 import com.valleylog.farm.FarmSnapshot.GoldenWalnutData;
 import com.valleylog.farm.FarmSnapshot.PlantedCrop;
+import com.valleylog.farm.FarmSnapshot.PlantedFruitTree;
 import com.valleylog.farm.FarmSnapshot.Skill;
 import com.valleylog.farm.FarmSnapshot.Skills;
 import com.valleylog.farm.FarmSnapshot.UnlockedAreas;
@@ -80,7 +82,10 @@ public class SaveFileParser {
         // 지금 읽는 장소(SaveGame/locations/GameLocation)와 그곳의 갈아 놓은 땅.
         String locationName = null;
         XmlNode terrainFeatures = null;
+        XmlNode resourceClumps = null;
         List<PlantedCrop> cropTiles = new ArrayList<>();
+        List<PlantedFruitTree> fruitTrees = new ArrayList<>();
+        List<GiantCropGroup> giantCrops = new ArrayList<>();
         // 지금 읽는 장소의 건물(농장 것만 남긴다): 안쪽이 아니라 단순한 필드만.
         List<Map<String, String>> locationBuildings = new ArrayList<>();
         List<FarmBuildingState> farmBuildings = new ArrayList<>();
@@ -93,12 +98,17 @@ public class SaveFileParser {
                 if (path.size() == 2 && ended.equals("GameLocation")) {
                     if (terrainFeatures != null && CROP_LOCATIONS.contains(locationName)) {
                         cropTiles.addAll(readCropTiles(locationName, terrainFeatures));
+                        fruitTrees.addAll(readFruitTrees(locationName, terrainFeatures));
+                    }
+                    if (resourceClumps != null && CROP_LOCATIONS.contains(locationName)) {
+                        giantCrops.addAll(readGiantCrops(locationName, resourceClumps));
                     }
                     if ("Farm".equals(locationName)) {
                         locationBuildings.stream().map(SaveFileParser::building).flatMap(Optional::stream).forEach(farmBuildings::add);
                     }
                     locationName = null;
                     terrainFeatures = null;
+                    resourceClumps = null;
                     locationBuildings = new ArrayList<>();
                 }
                 continue;
@@ -135,6 +145,8 @@ public class SaveFileParser {
                 locationName = reader.getElementText();
             } else if (depth == 4 && inLocation(path) && name.equals("terrainFeatures")) {
                 terrainFeatures = readSubtree(reader);
+            } else if (depth == 4 && inLocation(path) && name.equals("resourceClumps")) {
+                resourceClumps = readSubtree(reader);
             } else if (depth == 2 && name.equals("limitedNutDrops")) {
                 limitedNutDrops = readSubtree(reader);
             } else if (depth == 2 && name.equals("collectedNutTracker")) {
@@ -165,7 +177,8 @@ public class SaveFileParser {
         String farmName = player.childText("farmName").orElse("");
         return new FarmSnapshot(null, rootFields.get("gameVersion"), farmName, date, List.copyOf(farmers), Set.copyOf(museum),
                 null, null, null, communityCenter(bundleData, bundleProgress, player), weather(rootFields), null, null,
-                goldenWalnuts(rootFields, limitedNutDrops, collectedNuts), groupCrops(cropTiles), buildings(player, farmBuildings), unlockedAreas(player));
+                goldenWalnuts(rootFields, limitedNutDrops, collectedNuts), groupCrops(cropTiles), buildings(player, farmBuildings), unlockedAreas(player),
+                groupFruitTrees(fruitTrees), groupGiantCrops(giantCrops));
     }
 
     private static final Set<String> BUILDING_FIELDS = Set.of("buildingType", "daysOfConstructionLeft", "daysUntilUpgrade");
@@ -294,6 +307,116 @@ public class SaveFileParser {
     private static PlantedCrop withTiles(PlantedCrop c, int tiles) {
         return new PlantedCrop(c.location(), c.seedId(), c.harvestId(), c.name(), c.price(), tiles, c.daysToHarvest(),
                 c.regrowDays(), c.fertilizer(), c.watered(), c.dead());
+    }
+
+    /** 기본 게임의 과일나무: 묘목 id(Data/FruitTrees의 키) → 열매 id. 1.6 세이브에는 열매 id가, 1.5 세이브에는 묘목 id가 없다. */
+    private static final Map<String, String> FRUIT_OF_TREE = Map.of(
+            "628", "638", "629", "634", "630", "635", "631", "636", "632", "637", "633", "613", "69", "91", "835", "834");
+    private static final Map<String, String> TREE_OF_FRUIT = FRUIT_OF_TREE.entrySet().stream()
+            .collect(Collectors.toMap(Map.Entry::getValue, Map.Entry::getKey));
+
+    /**
+     * {@code <TerrainFeature xsi:type="FruitTree"><treeId>628</treeId><daysUntilMature>-30</daysUntilMature><fruit><Item>..}.
+     * 1.5 세이브는 {@code <indexOfFruit>}와 {@code <fruitsOnTree>}를 쓴다.
+     */
+    private static List<PlantedFruitTree> readFruitTrees(String location, XmlNode terrainFeatures) {
+        List<PlantedFruitTree> trees = new ArrayList<>();
+        for (XmlNode item : terrainFeatures.children("item")) {
+            Optional<XmlNode> tree = item.child("value").flatMap(XmlNode::firstChild)
+                    .filter(f -> "FruitTree".equals(f.attributes().get("type")));
+            if (tree.isEmpty() || tree.get().childText("stump").filter("true"::equals).isPresent()) {
+                continue;
+            }
+            XmlNode t = tree.get();
+            String treeId = t.childText("treeId").filter(id -> !id.isBlank()).map(SaveFileParser::unqualify).orElse(null);
+            String fruitId = t.childText("indexOfFruit").map(SaveFileParser::unqualify)
+                    .orElse(treeId == null ? null : FRUIT_OF_TREE.get(treeId));
+            if (treeId == null && fruitId != null) {
+                treeId = TREE_OF_FRUIT.get(fruitId);
+            }
+            if (treeId == null && fruitId == null) {
+                continue;
+            }
+            int daysUntilMature = t.childText("daysUntilMature").map(SaveFileParser::parseInt).orElse(0);
+            int fruits = t.child("fruit").map(f -> f.children().size())
+                    .orElseGet(() -> t.childText("fruitsOnTree").map(SaveFileParser::parseInt).orElse(0));
+            boolean struck = t.childText("struckByLightningCountdown").map(SaveFileParser::parseInt).orElse(0) > 0;
+            trees.add(new PlantedFruitTree(location, treeId, fruitId, null, null, 1, Math.max(0, daysUntilMature),
+                    Math.clamp(fruits, 0, 100), fruitQuality(daysUntilMature, struck)));
+        }
+        return trees;
+    }
+
+    /** 모드(CropTiles.FruitQuality)와 같다: 다 자란 뒤 112일마다 한 단계, 벼락을 맞았으면 일반. */
+    static int fruitQuality(int daysUntilMature, boolean struckByLightning) {
+        if (struckByLightning) {
+            return 0;
+        }
+        if (daysUntilMature <= -336) {
+            return 3;
+        }
+        if (daysUntilMature <= -224) {
+            return 2;
+        }
+        return daysUntilMature <= -112 ? 1 : 0;
+    }
+
+    private static List<PlantedFruitTree> groupFruitTrees(List<PlantedFruitTree> trees) {
+        if (trees.isEmpty()) {
+            return null;
+        }
+        Map<PlantedFruitTree, Integer> counts = new LinkedHashMap<>();
+        for (PlantedFruitTree tree : trees) {
+            counts.merge(withTrees(tree, 1), tree.trees(), Integer::sum);
+        }
+        return counts.entrySet().stream()
+                .map(e -> withTrees(e.getKey(), e.getValue()))
+                .sorted(Comparator.comparing(PlantedFruitTree::location)
+                        .thenComparing(t -> t.treeId() == null ? "" : t.treeId())
+                        .thenComparing(PlantedFruitTree::daysToMature)
+                        .thenComparing(PlantedFruitTree::quality, Comparator.reverseOrder())
+                        .thenComparing(PlantedFruitTree::fruits, Comparator.reverseOrder()))
+                .toList();
+    }
+
+    private static PlantedFruitTree withTrees(PlantedFruitTree t, int trees) {
+        return new PlantedFruitTree(t.location(), t.treeId(), t.fruitId(), t.name(), t.price(), trees, t.daysToMature(), t.fruits(), t.quality());
+    }
+
+    /** 기본 게임의 거대 작물: 1.6의 id(Data/GiantCrops의 키) → 수확물 id. 1.5 세이브는 번호(which)만 쓴다. */
+    private static final Map<String, String> GIANT_CROP_HARVESTS = Map.of(
+            "Cauliflower", "190", "Melon", "254", "Pumpkin", "276", "Powdermelon", "Powdermelon");
+    private static final List<String> GIANT_CROPS_1_5 = List.of("Cauliflower", "Melon", "Pumpkin");
+
+    /** {@code <resourceClumps><ResourceClump xsi:type="GiantCrop"><id>Cauliflower</id>..}. 바위와 그루터기도 여기에 있다. */
+    private static List<GiantCropGroup> readGiantCrops(String location, XmlNode resourceClumps) {
+        List<GiantCropGroup> crops = new ArrayList<>();
+        for (XmlNode clump : resourceClumps.children()) {
+            if (!"GiantCrop".equals(clump.attributes().get("type"))) {
+                continue;
+            }
+            Optional<String> id = clump.childText("id").or(() -> clump.childText("Id")).filter(v -> !v.isBlank());
+            if (id.isEmpty()) {
+                int which = clump.childText("which").map(SaveFileParser::parseInt).orElse(-1);
+                id = which >= 0 && which < GIANT_CROPS_1_5.size() ? Optional.of(GIANT_CROPS_1_5.get(which)) : Optional.empty();
+            }
+            id.ifPresent(cropId -> crops.add(new GiantCropGroup(location, cropId, GIANT_CROP_HARVESTS.get(cropId), 1)));
+        }
+        return crops;
+    }
+
+    private static List<GiantCropGroup> groupGiantCrops(List<GiantCropGroup> crops) {
+        if (crops.isEmpty()) {
+            return null;
+        }
+        Map<GiantCropGroup, Integer> counts = new LinkedHashMap<>();
+        for (GiantCropGroup crop : crops) {
+            counts.merge(new GiantCropGroup(crop.location(), crop.cropId(), crop.harvestId(), 1), crop.count(), Integer::sum);
+        }
+        return counts.entrySet().stream()
+                .map(e -> new GiantCropGroup(e.getKey().location(), e.getKey().cropId(), e.getKey().harvestId(), e.getValue()))
+                .sorted(Comparator.comparing(GiantCropGroup::location).thenComparing(GiantCropGroup::cropId))
+                .toList();
     }
 
     /** 루트에 있는 {@code <goldenWalnutsFound>}, {@code <goldenWalnuts>}, {@code <limitedNutDrops>}, {@code <collectedNutTracker>}. 오래된 세이브에는 없다. */

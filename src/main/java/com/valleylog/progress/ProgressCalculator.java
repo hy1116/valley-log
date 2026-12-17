@@ -52,7 +52,9 @@ public class ProgressCalculator {
                 save.goldenWalnuts(),
                 save.crops(),
                 save.buildings(),
-                UnlockedAreas.of(save, center));
+                UnlockedAreas.of(save, center),
+                save.fruitTrees(),
+                save.giantCrops());
     }
 
     private FarmerProgress farmer(FarmerData data) {

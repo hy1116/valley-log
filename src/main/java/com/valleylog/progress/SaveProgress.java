@@ -5,8 +5,10 @@ import java.util.Map;
 
 import com.valleylog.farm.FarmSnapshot.BuildingsData;
 import com.valleylog.farm.FarmSnapshot.GameDate;
+import com.valleylog.farm.FarmSnapshot.GiantCropGroup;
 import com.valleylog.farm.FarmSnapshot.GoldenWalnutData;
 import com.valleylog.farm.FarmSnapshot.PlantedCrop;
+import com.valleylog.farm.FarmSnapshot.PlantedFruitTree;
 import com.valleylog.farm.FarmSnapshot.QuestData;
 import com.valleylog.farm.FarmSnapshot.Skills;
 
@@ -31,7 +33,11 @@ public record SaveProgress(
         List<PlantedCrop> crops,
         /* 농장 건물과 로빈의 업그레이드. 모르면 null. */
         BuildingsData buildings,
-        UnlockedAreas unlockedAreas) {
+        UnlockedAreas unlockedAreas,
+        /* 과일나무를 종류와 상태별로 묶은 것. 모든 농부가 함께 쓴다. 모르면 null. */
+        List<PlantedFruitTree> fruitTrees,
+        /* 거대 작물을 종류별로 센 것. 모르면 null. */
+        List<GiantCropGroup> giantCrops) {
 
     public record FarmerProgress(
             long uniqueId,

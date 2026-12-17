@@ -1,7 +1,7 @@
 // 과일나무와 거대 작물. 게임의 Data/FruitTrees·Data/GiantCrops와 FruitTree.GetQuality를 따른다.
 // 나무가 8종뿐이라 카탈로그로 만들지 않고 손으로 적었다. 가격은 가격 카탈로그(/api/catalog/prices)에서 읽는다.
 
-import type { PriceEntry, SeasonId } from './api'
+import type { PlantedFruitTree, PriceEntry, SeasonId } from './api'
 import { DAYS_PER_SEASON, SEASON_ORDER, artisanProduct, type Settings } from './crops'
 
 export interface FruitTree {
@@ -100,3 +100,27 @@ export function fruitTreeProfit(tree: FruitTree, prices: Record<string, PriceEnt
 
 /** 거대 작물이 되는 작물의 수확물 id. 거대 작물 하나에서 15~21개가 나온다. */
 export const GIANT_CROP_HARVESTS = new Set(['190', '254', '276', 'Powdermelon'])
+
+/**
+ * 심어 둔 과일나무가 오늘부터 이번 계절이 끝날 때까지 줄 열매와 골드(매일 딴다고 본다). 지금 달린 열매도 넣는다.
+ * 밖에 있는 나무는 제철에만 열린다. 모드 나무처럼 계절을 모르면 지금 달린 열매만 센다.
+ */
+export function treeForecast(planted: PlantedFruitTree, price: number, season: SeasonId, day: number, s: Settings): {
+  tree: FruitTree | undefined
+  /** 이번 계절에 열매가 열리는지. 모르면 null. */
+  inSeason: boolean | null
+  fruits: number
+  revenue: number
+} {
+  const tree = FRUIT_TREES.find((t) => t.saplingId === planted.treeId || t.fruitId === planted.fruitId)
+  const inSeason = planted.location !== 'Farm' ? true : tree ? tree.seasons.includes(season) : null
+  let fruits = planted.fruits
+  if (inSeason) {
+    // 다 자란 나무는 내일부터 매일, 자라는 나무는 다 자라는 날부터 열린다.
+    fruits += planted.daysToMature === 0 ? DAYS_PER_SEASON - day : Math.max(0, DAYS_PER_SEASON + 1 - day - planted.daysToMature)
+  }
+  return { tree, inSeason, fruits, revenue: fruits * fruitValue(price, planted.quality, s).value * planted.trees }
+}
+
+/** 거대 작물 하나에서 나오는 수확물의 평균 개수(15~21개). */
+export const GIANT_CROP_YIELD = 18

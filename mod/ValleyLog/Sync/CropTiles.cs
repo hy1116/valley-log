@@ -41,5 +41,43 @@ namespace ValleyLog.Sync
                 .ThenBy(c => c.Watered)
                 .ToList();
         }
+
+        /// <summary>
+        /// 게임(FruitTree.GetQuality)처럼, 다 자란 뒤 112일마다 열매 품질이 한 단계 오른다. 벼락을 맞아 석탄이 열리는 동안은 일반이다.
+        /// </summary>
+        /// <param name="daysUntilMature">게임의 값. 다 자란 뒤에는 음수로 계속 줄어든다.</param>
+        /// <returns>0 일반, 1 은, 2 금, 3 이리듐.</returns>
+        public static int FruitQuality(int daysUntilMature, bool struckByLightning)
+        {
+            if (struckByLightning) return 0;
+            if (daysUntilMature <= -336) return 3;
+            if (daysUntilMature <= -224) return 2;
+            return daysUntilMature <= -112 ? 1 : 0;
+        }
+
+        /// <summary>값이 같은 나무(<see cref="PlantedFruitTree.Trees"/>만 빼고)를 세어 장소와 종류 순서로 정렬한다.</summary>
+        public static IReadOnlyList<PlantedFruitTree> GroupTrees(IEnumerable<PlantedFruitTree> trees)
+        {
+            return trees
+                .GroupBy(t => t with { Trees = 0 })
+                .Select(g => g.Key with { Trees = g.Sum(t => t.Trees) })
+                .OrderBy(t => t.Location, StringComparer.Ordinal)
+                .ThenBy(t => t.TreeId, StringComparer.Ordinal)
+                .ThenBy(t => t.DaysToMature)
+                .ThenByDescending(t => t.Quality)
+                .ThenByDescending(t => t.Fruits)
+                .ToList();
+        }
+
+        /// <summary>장소와 종류가 같은 거대 작물을 센다.</summary>
+        public static IReadOnlyList<GiantCropGroup> GroupGiantCrops(IEnumerable<GiantCropGroup> crops)
+        {
+            return crops
+                .GroupBy(c => c with { Count = 0 })
+                .Select(g => g.Key with { Count = g.Sum(c => c.Count) })
+                .OrderBy(c => c.Location, StringComparer.Ordinal)
+                .ThenBy(c => c.CropId, StringComparer.Ordinal)
+                .ToList();
+        }
     }
 }

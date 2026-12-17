@@ -131,6 +131,14 @@ export function artisanProduct(crop: Crop, sale: SaleMode): { name: string; pric
   return null
 }
 
+/** 일반 품질 수확물 하나를 파는 값. 거대 작물에서 나온 것처럼 품질을 뽑지 않는 경우에 쓴다. */
+export function harvestItemValue(crop: Crop, s: Settings): number {
+  const product = artisanProduct(crop, s.sale)
+  if (product) return Math.floor(product.price * (product.artisan && s.artisan ? 1.4 : 1))
+  const bonus = s.tiller && ['vegetable', 'fruit', 'flower'].includes(crop.category) ? 1.1 : 1
+  return Math.floor(crop.price * bonus)
+}
+
 /** 한 칸에서 한 번 수확할 때의 예상 골드와, 장인 물품으로 팔면 그 이름. */
 export function harvestValue(crop: Crop, s: Settings): { perHarvest: number; product: string | null } {
   const items = itemsPerHarvest(crop)

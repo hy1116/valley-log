@@ -80,6 +80,18 @@ class SaveFileParserTest {
     }
 
     @Test
+    void readsFruitTreesAndGiantCrops() {
+        FarmSnapshot save = parse("v16_coop.xml");
+
+        // 그루터기는 빼고, 다 자란 지 1년이 넘은 나무는 은 품질이다.
+        assertThat(save.fruitTrees()).containsExactly(
+                new FarmSnapshot.PlantedFruitTree("Farm", "628", "638", null, null, 2, 0, 2, 1),
+                new FarmSnapshot.PlantedFruitTree("Farm", "628", "638", null, null, 1, 12, 0, 0));
+        // 바위는 거대 작물이 아니다.
+        assertThat(save.giantCrops()).containsExactly(new FarmSnapshot.GiantCropGroup("Farm", "Pumpkin", "276", 1));
+    }
+
+    @Test
     void readsFarmBuildingsAndUpgrades() {
         FarmSnapshot save = parse("v16_coop.xml");
 
@@ -121,6 +133,8 @@ class SaveFileParserTest {
         assertThat(save.museumDonations()).containsExactly("101");
         assertThat(save.goldenWalnuts()).as("no walnuts in this save").isNull();
         assertThat(save.crops()).isNull();
+        assertThat(save.fruitTrees()).isNull();
+        assertThat(save.giantCrops()).isNull();
         assertThat(save.farmers().getFirst().powers()).as("1.5 has fields instead of mail flags").containsExactly("RustyKey", "ClubCard");
         assertThat(save.farmers().get(1).powers()).containsExactly("RustyKey");
         assertThat(save.farmers().getFirst().questsCompleted()).isEqualTo(7);

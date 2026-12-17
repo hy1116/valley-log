@@ -45,7 +45,9 @@ namespace ValleyLog
                 GoldenWalnuts: ReadGoldenWalnuts(),
                 Crops: ReadCrops(),
                 Buildings: ReadBuildings(),
-                UnlockedAreas: ReadUnlockedAreas()));
+                UnlockedAreas: ReadUnlockedAreas(),
+                FruitTrees: ReadFruitTrees(),
+                GiantCrops: ReadGiantCrops()));
         }
 
         /// <summary>버스는 꾸러미(ccVault)나 조자(jojaVault)로, 진저섬으로 가는 배는 윌리의 가게에서 고친다.</summary>
@@ -111,6 +113,52 @@ namespace ValleyLog
                 }
             }
             return CropTiles.Group(tiles);
+        }
+
+        /// <summary>농장, 온실, 진저섬 농장의 과일나무. 그루터기는 뺀다.</summary>
+        private static IReadOnlyList<PlantedFruitTree> ReadFruitTrees()
+        {
+            var trees = new List<PlantedFruitTree>();
+            foreach (string name in CropLocations)
+            {
+                GameLocation? location = Game1.getLocationFromName(name);
+                if (location == null) continue;
+                foreach (TerrainFeature feature in location.terrainFeatures.Values)
+                {
+                    if (feature is not FruitTree tree || tree.stump.Value || string.IsNullOrEmpty(tree.treeId.Value)) continue;
+                    string? fruitItem = tree.GetData()?.Fruit?.FirstOrDefault()?.ItemId;
+                    string? fruitId = string.IsNullOrEmpty(fruitItem) ? null : ItemIds.Unqualify(fruitItem);
+                    trees.Add(new PlantedFruitTree(
+                        Location: name,
+                        TreeId: ItemIds.Unqualify(tree.treeId.Value),
+                        FruitId: fruitId,
+                        Name: fruitId == null ? null : ItemRegistry.GetDataOrErrorItem("(O)" + fruitId).DisplayName,
+                        Price: fruitId != null && Game1.objectData.TryGetValue(fruitId, out var data) ? data.Price : null,
+                        Trees: 1,
+                        DaysToMature: Math.Max(0, tree.daysUntilMature.Value),
+                        Fruits: tree.fruit.Count,
+                        Quality: CropTiles.FruitQuality(tree.daysUntilMature.Value, tree.struckByLightningCountdown.Value > 0)));
+                }
+            }
+            return CropTiles.GroupTrees(trees);
+        }
+
+        /// <summary>농장, 온실, 진저섬 농장의 거대 작물.</summary>
+        private static IReadOnlyList<GiantCropGroup> ReadGiantCrops()
+        {
+            var crops = new List<GiantCropGroup>();
+            foreach (string name in CropLocations)
+            {
+                GameLocation? location = Game1.getLocationFromName(name);
+                if (location == null) continue;
+                foreach (ResourceClump clump in location.resourceClumps)
+                {
+                    if (clump is not GiantCrop giant || string.IsNullOrEmpty(giant.Id)) continue;
+                    string? from = giant.GetData()?.FromItemId;
+                    crops.Add(new GiantCropGroup(name, giant.Id, string.IsNullOrEmpty(from) ? null : ItemIds.Unqualify(from), 1));
+                }
+            }
+            return CropTiles.GroupGiantCrops(crops);
         }
 
         private static GoldenWalnutData ReadGoldenWalnuts()

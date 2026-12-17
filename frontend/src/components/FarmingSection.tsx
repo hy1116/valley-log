@@ -2,11 +2,13 @@ import { ArrowDown, ArrowUp } from 'lucide-react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { api, type Catalog, type FarmerProgress, type PriceEntry, type SaveProgress, type SeasonId } from '../api'
 import {
-  FERTILIZERS, LOCATION_NAMES, SALE_MODES, SEASON_ORDER, SHOP_NAMES, cropProfit, defaultSettings, forecast, isSeason,
+  FERTILIZERS, LOCATION_NAMES, SALE_MODES, SEASON_ORDER, SHOP_NAMES, cropProfit, defaultSettings, forecast, harvestItemValue, isSeason,
   type CropResult, type FertilizerId, type SaleMode, type Settings,
 } from '../crops'
 import { SEASONS, formatGold, formatSeasons } from '../format'
-import { FRUIT_TREES, FRUIT_TREE_GROW_DAYS, GIANT_CROP_HARVESTS, fruitTreeProfit } from '../fruitTrees'
+import {
+  FRUIT_TREES, FRUIT_TREE_GROW_DAYS, GIANT_CROP_HARVESTS, GIANT_CROP_YIELD, fruitTreeProfit, fruitValue, treeForecast,
+} from '../fruitTrees'
 import { itemImage } from '../itemImages'
 import ListImage, { ImageCredit } from './ListImage'
 
@@ -44,6 +46,12 @@ export default function FarmingSection({ catalog, progress, farmer }: { catalog:
   const set = <K extends keyof Settings>(key: K, value: Settings[K]) => setSettings((s) => ({ ...s, [key]: value }))
   const today = settings.season === farmSeason && settings.startDay === progress.date.day
   const nameOf = (r: CropResult) => cropName(catalog, r)
+  // 과일나무의 열매와 묘목 가격. 작물 카탈로그에는 없다.
+  const [prices, setPrices] = useState<Record<string, PriceEntry> | null>(null)
+  const [pricesFailed, setPricesFailed] = useState(false)
+  useEffect(() => {
+    api.getPrices().then(setPrices, () => setPricesFailed(true))
+  }, [])
 
   const rows = useMemo(() => {
     const results = catalog.crops
@@ -66,6 +74,9 @@ export default function FarmingSection({ catalog, progress, farmer }: { catalog:
   return (
     <div className="stack-lg">
       {progress.crops != null && <PlantedCrops catalog={catalog} progress={progress} settings={settings} onImage={onImage} />}
+      {(progress.fruitTrees != null || progress.giantCrops != null) && (
+        <PlantedTrees catalog={catalog} progress={progress} settings={settings} prices={prices} onImage={onImage} />
+      )}
       <section className="stack">
         <div className="section-head">
           <div className="section-title">
@@ -197,7 +208,7 @@ export default function FarmingSection({ catalog, progress, farmer }: { catalog:
           </div>
         )}
       </section>
-      <FruitTreesTable settings={settings} onImage={onImage} />
+      <FruitTreesTable settings={settings} prices={prices} failed={pricesFailed} onImage={onImage} />
       {hasImages && <ImageCredit />}
     </div>
   )
@@ -278,15 +289,117 @@ function PlantedCrops({ catalog, progress, settings, onImage }: {
   )
 }
 
+const QUALITY_NAMES = ['일반', '은', '금', '이리듐']
+
+/** 심어 둔 과일나무와 거대 작물이 이번 계절에 더 벌어 줄 돈(계산기 설정 기준). */
+function PlantedTrees({ catalog, progress, settings, prices, onImage }: {
+  catalog: Catalog
+  progress: SaveProgress
+  settings: Settings
+  prices: Record<string, PriceEntry> | null
+  onImage: () => void
+}) {
+  const season = isSeason(progress.date.season) ? progress.date.season : 'spring'
+  const trees = (progress.fruitTrees ?? []).map((t) => {
+    const price = t.price ?? (t.fruitId ? prices?.[t.fruitId]?.price : undefined) ?? 0
+    const name = (t.fruitId ? catalog.details.items?.[t.fruitId] : undefined) ?? t.name ?? t.treeId ?? '과일나무'
+    return { planted: t, name, ...treeForecast(t, price, season, progress.date.day, settings) }
+  })
+  const giants = (progress.giantCrops ?? []).map((g) => {
+    const crop = catalog.crops.find((c) => c.harvestId === g.harvestId)
+    const price = crop?.price ?? (g.harvestId ? prices?.[g.harvestId]?.price : undefined) ?? 0
+    // 거대 작물에서 나온 것은 모두 일반 품질이다.
+    const value = crop ? harvestItemValue(crop, settings) : fruitValue(price, 0, settings).value
+    const name = (g.harvestId ? catalog.details.items?.[g.harvestId] : undefined) ?? g.cropId
+    return { giant: g, name, items: GIANT_CROP_YIELD * g.count, revenue: GIANT_CROP_YIELD * g.count * value }
+  })
+  const total = trees.reduce((sum, r) => sum + r.revenue, 0) + giants.reduce((sum, r) => sum + r.revenue, 0)
+  const count = trees.reduce((sum, r) => sum + r.planted.trees, 0)
+
+  return (
+    <section className="stack">
+      <div className="section-head">
+        <div className="section-title">
+          <h2 className="title-sm">과일나무와 거대 작물</h2>
+          <span className="muted small">나무 {count.toLocaleString('ko-KR')}그루 · 계절 끝까지 예상 {formatGold(Math.round(total))}</span>
+        </div>
+        <p className="muted small">열매를 매일 딴다고 보고, 지금 달린 열매도 넣어 계산해요. 판매 방식과 직업은 아래 계산기 설정을 따라요.</p>
+      </div>
+      {trees.length === 0 && giants.length === 0 ? (
+        <p className="empty">과일나무와 거대 작물이 없어요.</p>
+      ) : (
+        <div className="table-wrap">
+          <table className="calc-table">
+            <thead>
+              <tr>
+                <th>나무</th>
+                <th>장소</th>
+                <th className="num">그루</th>
+                <th>상태</th>
+                <th className="num">달린 열매</th>
+                <th className="num">계절 끝까지 예상</th>
+              </tr>
+            </thead>
+            <tbody>
+              {trees.map((r) => {
+                const t = r.planted
+                return (
+                  <tr key={`${t.location}-${t.treeId}-${t.fruitId}-${t.daysToMature}-${t.fruits}-${t.quality}`} className={r.inSeason === false ? 'dim' : ''}>
+                    <td>
+                      <div className="calc-name">
+                        {t.fruitId && <ListImage src={itemImage(t.fruitId)} onLoad={onImage} />}
+                        <span className="calc-crop">{r.name}</span>
+                      </div>
+                    </td>
+                    <td>{LOCATION_NAMES[t.location] ?? t.location}</td>
+                    <td className="num">{t.trees.toLocaleString('ko-KR')}</td>
+                    <td>
+                      {t.daysToMature > 0
+                        ? `다 자라기까지 ${t.daysToMature}일`
+                        : <>다 자람 · {QUALITY_NAMES[t.quality] ?? '일반'} 품질</>}
+                      {r.inSeason === false && <span className="muted small calc-sub">{r.tree ? `${formatSeasons(r.tree.seasons)}에 열려요` : '제철이 아니에요'}</span>}
+                    </td>
+                    <td className="num">{t.fruits > 0 ? `${t.fruits}개` : <span className="muted">—</span>}</td>
+                    <td className="num">
+                      {r.fruits > 0 ? <>{formatGold(Math.round(r.revenue))}<span className="muted small calc-sub">열매 {(r.fruits * t.trees).toLocaleString('ko-KR')}개</span></> : '—'}
+                    </td>
+                  </tr>
+                )
+              })}
+              {giants.map((r) => (
+                <tr key={`${r.giant.location}-${r.giant.cropId}`}>
+                  <td>
+                    <div className="calc-name">
+                      {r.giant.harvestId && <ListImage src={itemImage(r.giant.harvestId)} onLoad={onImage} />}
+                      <span className="calc-crop">거대 {r.name}</span>
+                    </div>
+                  </td>
+                  <td>{LOCATION_NAMES[r.giant.location] ?? r.giant.location}</td>
+                  <td className="num">{r.giant.count.toLocaleString('ko-KR')}개</td>
+                  <td><span className="status-pill done">수확 가능</span></td>
+                  <td className="num"><span className="muted">—</span></td>
+                  <td className="num">
+                    {formatGold(Math.round(r.revenue))}<span className="muted small calc-sub">도끼로 베면 약 {r.items.toLocaleString('ko-KR')}개</span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  )
+}
+
 const GIANT_CROP_HINT = '콜리플라워·멜론·호박·파우더멜론은 다 자란 채로 3×3칸을 채우면 밤마다 1% 확률로 거대 작물이 돼요. 거대 작물 하나에서 15~21개가 나와요.'
 
 /** 과일나무 한 그루의 수익. 나무는 몇 해를 두고 키우니 계절이 아니라 한 해 단위로 보여 준다. */
-function FruitTreesTable({ settings, onImage }: { settings: Settings; onImage: () => void }) {
-  const [prices, setPrices] = useState<Record<string, PriceEntry> | null>(null)
-  const [failed, setFailed] = useState(false)
-  useEffect(() => {
-    api.getPrices().then(setPrices, () => setFailed(true))
-  }, [])
+function FruitTreesTable({ settings, prices, failed, onImage }: {
+  settings: Settings
+  prices: Record<string, PriceEntry> | null
+  failed: boolean
+  onImage: () => void
+}) {
   const rows = useMemo(() => (prices
     ? FRUIT_TREES.map((t) => fruitTreeProfit(t, prices, settings)).sort((a, b) => b.firstYear - a.firstYear)
     : []), [prices, settings])

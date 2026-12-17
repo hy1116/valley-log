@@ -22,7 +22,9 @@ namespace ValleyLog.Sync
         GoldenWalnutData? GoldenWalnuts = null,
         IReadOnlyList<PlantedCrop>? Crops = null,
         BuildingsData? Buildings = null,
-        UnlockedAreas? UnlockedAreas = null);
+        UnlockedAreas? UnlockedAreas = null,
+        IReadOnlyList<PlantedFruitTree>? FruitTrees = null,
+        IReadOnlyList<GiantCropGroup>? GiantCrops = null);
 
     /// <summary>갈 수 있게 된 먼 곳. 모든 플레이어가 함께 쓴다.</summary>
     /// <param name="Desert">버스를 고쳤다.</param>
@@ -73,6 +75,35 @@ namespace ValleyLog.Sync
         string? Fertilizer,
         bool Watered,
         bool Dead);
+
+    /// <summary>
+    /// 한 장소에서 같은 종류가 같은 상태인 과일나무. 그루터기는 뺀다.
+    /// </summary>
+    /// <param name="Location">Farm, Greenhouse 또는 IslandWest(진저섬 농장).</param>
+    /// <param name="TreeId">접두사 없는 묘목 id(Data/FruitTrees의 키).</param>
+    /// <param name="FruitId">접두사 없는 열매 id. 모르면 null.</param>
+    /// <param name="Name">게임 언어로 된 열매 이름. 모드 나무도 읽을 수 있게 한다.</param>
+    /// <param name="Price">열매의 기본 판매가.</param>
+    /// <param name="Trees">그루 수.</param>
+    /// <param name="DaysToMature">다 자랄 때까지 남은 일수. 다 자랐으면 0.</param>
+    /// <param name="Fruits">한 그루에 지금 달린 열매(최대 3개).</param>
+    /// <param name="Quality">지금 열리는 열매의 품질: 0 일반, 1 은, 2 금, 3 이리듐.</param>
+    public sealed record PlantedFruitTree(
+        string Location,
+        string TreeId,
+        string? FruitId,
+        string? Name,
+        int? Price,
+        int Trees,
+        int DaysToMature,
+        int Fruits,
+        int Quality);
+
+    /// <param name="Location">Farm, Greenhouse 또는 IslandWest(진저섬 농장).</param>
+    /// <param name="CropId">Data/GiantCrops의 키. 예: "Cauliflower".</param>
+    /// <param name="HarvestId">접두사 없는, 거대 작물이 되기 전의 수확물 id. 모르면 null.</param>
+    /// <param name="Count">거대 작물 수.</param>
+    public sealed record GiantCropGroup(string Location, string CropId, string? HarvestId, int Count);
 
     /// <summary>진저섬의 황금 호두. 모든 플레이어가 함께 쓴다.</summary>
     /// <param name="Found">지금까지 찾은 호두(기본 게임은 130개).</param>

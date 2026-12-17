@@ -33,6 +33,8 @@ import jakarta.validation.constraints.Size;
  *                     모르면 null(오래된 클라이언트)
  * @param buildings    농장 건물, 호스트의 농가, 로빈의 마을 업그레이드. 모르면 null
  * @param unlockedAreas 갈 수 있게 된 먼 곳. 모르면 null(1.5.0까지의 모드)
+ * @param fruitTrees   농장, 온실, 진저섬 농장의 과일나무를 종류와 상태별로 묶은 것. 모르면 null(1.12.0까지의 모드)
+ * @param giantCrops   농장, 온실, 진저섬 농장의 거대 작물을 종류별로 센 것. 모르면 null(1.12.0까지의 모드)
  */
 public record FarmSnapshot(
         Instant capturedAt,
@@ -51,7 +53,9 @@ public record FarmSnapshot(
         @Valid GoldenWalnutData goldenWalnuts,
         @Size(max = 500) List<@NotNull @Valid PlantedCrop> crops,
         @Valid BuildingsData buildings,
-        UnlockedAreas unlockedAreas) {
+        UnlockedAreas unlockedAreas,
+        @Size(max = 300) List<@NotNull @Valid PlantedFruitTree> fruitTrees,
+        @Size(max = 100) List<@NotNull @Valid GiantCropGroup> giantCrops) {
 
     /**
      * @param desert 버스를 고쳤다
@@ -110,6 +114,42 @@ public record FarmSnapshot(
             @Size(max = 64) String fertilizer,
             boolean watered,
             boolean dead) {}
+
+    /**
+     * 한 장소에서 같은 종류가 같은 상태인 과일나무. 그루터기는 뺀다.
+     *
+     * @param location     Farm, Greenhouse 또는 IslandWest(진저섬 농장)
+     * @param treeId       접두사 없는 묘목 id(게임 Data/FruitTrees의 키). 1.5 세이브면 null
+     * @param fruitId      접두사 없는 열매 id. 모르면 null
+     * @param name         플레이어의 언어로 된 열매 이름. 세이브를 가져왔으면 null
+     * @param price        열매의 기본 판매가. 세이브를 가져왔으면 null
+     * @param trees        그루 수
+     * @param daysToMature 다 자랄 때까지 남은 일수. 다 자랐으면 0
+     * @param fruits       한 그루에 지금 달린 열매(기본 게임은 3개까지)
+     * @param quality      지금 열리는 열매의 품질: 0 일반, 1 은, 2 금, 3 이리듐
+     */
+    public record PlantedFruitTree(
+            @NotBlank @Size(max = 32) String location,
+            @Size(max = 64) String treeId,
+            @Size(max = 64) String fruitId,
+            @Size(max = 100) String name,
+            @Min(0) Integer price,
+            @Min(1) int trees,
+            @Min(0) int daysToMature,
+            @Min(0) @Max(100) int fruits,
+            @Min(0) @Max(3) int quality) {}
+
+    /**
+     * @param location  Farm, Greenhouse 또는 IslandWest(진저섬 농장)
+     * @param cropId    게임 Data/GiantCrops의 키. 예: "Cauliflower"
+     * @param harvestId 접두사 없는, 거대 작물이 되기 전의 수확물 id. 모르면 null
+     * @param count     거대 작물 수
+     */
+    public record GiantCropGroup(
+            @NotBlank @Size(max = 32) String location,
+            @NotBlank @Size(max = 64) String cropId,
+            @Size(max = 64) String harvestId,
+            @Min(1) int count) {}
 
     /**
      * 모든 플레이어가 함께 쓴다.
@@ -225,6 +265,6 @@ public record FarmSnapshot(
 
     public FarmSnapshot withCapturedAt(Instant time) {
         return new FarmSnapshot(time, gameVersion, farmName, date, farmers, museumDonations, smapiVersion, mods, installId,
-                communityCenter, weather, timeOfDay, itemsOwned, goldenWalnuts, crops, buildings, unlockedAreas);
+                communityCenter, weather, timeOfDay, itemsOwned, goldenWalnuts, crops, buildings, unlockedAreas, fruitTrees, giantCrops);
     }
 }

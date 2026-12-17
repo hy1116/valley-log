@@ -68,6 +68,23 @@ namespace ValleyLog.Sync
                         Fertilizer = Truncate(c.Fertilizer, MaxKeyLength),
                     })
                     .ToList(),
+                FruitTrees = snapshot.FruitTrees?
+                    .Where(t => IsValidKey(t.Location, MaxShortTextLength) && IsValidKey(t.TreeId, MaxKeyLength)
+                        && (t.FruitId == null || IsValidKey(t.FruitId, MaxKeyLength)) && t.Trees > 0)
+                    .Take(MaxFruitTreeGroups)
+                    .Select(t => t with
+                    {
+                        Name = Truncate(t.Name, MaxNameLength),
+                        DaysToMature = Math.Max(0, t.DaysToMature),
+                        Fruits = Math.Clamp(t.Fruits, 0, MaxFruitsOnTree),
+                        Quality = Math.Clamp(t.Quality, 0, 3),
+                    })
+                    .ToList(),
+                GiantCrops = snapshot.GiantCrops?
+                    .Where(c => IsValidKey(c.Location, MaxShortTextLength) && IsValidKey(c.CropId, MaxKeyLength)
+                        && (c.HarvestId == null || IsValidKey(c.HarvestId, MaxKeyLength)) && c.Count > 0)
+                    .Take(MaxGiantCropGroups)
+                    .ToList(),
                 Buildings = snapshot.Buildings == null ? null : snapshot.Buildings with
                 {
                     Farm = snapshot.Buildings.Farm
@@ -82,6 +99,10 @@ namespace ValleyLog.Sync
 
         /// <summary>같은 작물과 상태로 묶은 밭의 수. 농장 하나에 수십 개를 넘는 일은 드물다.</summary>
         public const int MaxCropGroups = 500;
+        public const int MaxFruitTreeGroups = 300;
+        /// <summary>기본 게임은 3개까지지만 모드가 늘릴 수 있다.</summary>
+        public const int MaxFruitsOnTree = 100;
+        public const int MaxGiantCropGroups = 100;
         public const int MaxProfessions = 100;
         public const int MaxAchievements = 200;
         public const int MaxPowers = 500;
