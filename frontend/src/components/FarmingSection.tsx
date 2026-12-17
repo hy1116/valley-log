@@ -1,11 +1,12 @@
 import { ArrowDown, ArrowUp } from 'lucide-react'
-import { useMemo, useState, type ReactNode } from 'react'
-import type { Catalog, FarmerProgress, SaveProgress, SeasonId } from '../api'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { api, type Catalog, type FarmerProgress, type PriceEntry, type SaveProgress, type SeasonId } from '../api'
 import {
   FERTILIZERS, LOCATION_NAMES, SALE_MODES, SEASON_ORDER, SHOP_NAMES, cropProfit, defaultSettings, forecast, isSeason,
   type CropResult, type FertilizerId, type SaleMode, type Settings,
 } from '../crops'
-import { SEASONS, formatGold } from '../format'
+import { SEASONS, formatGold, formatSeasons } from '../format'
+import { FRUIT_TREES, FRUIT_TREE_GROW_DAYS, GIANT_CROP_HARVESTS, fruitTreeProfit } from '../fruitTrees'
 import { itemImage } from '../itemImages'
 import ListImage, { ImageCredit } from './ListImage'
 
@@ -140,6 +141,7 @@ export default function FarmingSection({ catalog, progress, farmer }: { catalog:
               : '직업은 내 농장 값이에요.'}
             {' '}추가 수확과 품질은 확률이라 평균으로 계산해요. 가공품은 기계 수가 충분하다고 보고, 비료값은 피에르 가격으로 한 번만 빼요.
           </p>
+          <p className="muted small">{GIANT_CROP_HINT} 언제 생길지 알 수 없어서 계산에는 넣지 않았어요.</p>
         </div>
 
         {rows.length === 0 ? (
@@ -171,6 +173,7 @@ export default function FarmingSection({ catalog, progress, farmer }: { catalog:
                             <span className="calc-crop">{nameOf(r)}</span>
                             {r.product && <span className="tag">{r.product}</span>}
                             {r.crop.trellis && <span className="muted small"> · 지지대</span>}
+                            {GIANT_CROP_HARVESTS.has(r.crop.harvestId) && <span className="muted small" title={GIANT_CROP_HINT}> · 거대 작물</span>}
                           </span>
                         </div>
                       </td>
@@ -194,6 +197,7 @@ export default function FarmingSection({ catalog, progress, farmer }: { catalog:
           </div>
         )}
       </section>
+      <FruitTreesTable settings={settings} onImage={onImage} />
       {hasImages && <ImageCredit />}
     </div>
   )
@@ -272,6 +276,81 @@ function PlantedCrops({ catalog, progress, settings, onImage }: {
       ))}
     </section>
   )
+}
+
+const GIANT_CROP_HINT = '콜리플라워·멜론·호박·파우더멜론은 다 자란 채로 3×3칸을 채우면 밤마다 1% 확률로 거대 작물이 돼요. 거대 작물 하나에서 15~21개가 나와요.'
+
+/** 과일나무 한 그루의 수익. 나무는 몇 해를 두고 키우니 계절이 아니라 한 해 단위로 보여 준다. */
+function FruitTreesTable({ settings, onImage }: { settings: Settings; onImage: () => void }) {
+  const [prices, setPrices] = useState<Record<string, PriceEntry> | null>(null)
+  const [failed, setFailed] = useState(false)
+  useEffect(() => {
+    api.getPrices().then(setPrices, () => setFailed(true))
+  }, [])
+  const rows = useMemo(() => (prices
+    ? FRUIT_TREES.map((t) => fruitTreeProfit(t, prices, settings)).sort((a, b) => b.firstYear - a.firstYear)
+    : []), [prices, settings])
+
+  return (
+    <section className="stack">
+      <div className="section-head">
+        <div className="section-title">
+          <h2 className="title-sm">과일나무</h2>
+          <span className="muted small">한 그루 기준 · {settings.anywhere ? '온실·진저섬에서는 1년 내내 열려요' : '제철에만 열려요'}</span>
+        </div>
+        <p className="muted small">
+          묘목은 {FRUIT_TREE_GROW_DAYS}일 뒤에 다 자라고, 그다음부터 하루에 열매 하나가 열려요. 열매 품질은 1년마다 한 단계씩 올라 3년 뒤 이리듐이 돼요.
+          {' '}본전은 위에서 고른 계절과 날에 심었을 때예요. 묘목 주변 8칸은 비워 둬야 자라요.
+        </p>
+      </div>
+      {failed ? <p className="empty">과일나무 정보를 불러오지 못했어요.</p> : !prices ? <p className="muted small">불러오는 중…</p> : (
+        <div className="table-wrap">
+          <table className="calc-table">
+            <thead>
+              <tr>
+                <th>나무</th>
+                <th className="num">묘목</th>
+                <th>열매</th>
+                <th className="num">첫 해 수익</th>
+                <th className="num">이리듐 품질이 된 뒤</th>
+                <th className="num">본전까지</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.tree.saplingId}>
+                  <td>
+                    <div className="calc-name">
+                      <ListImage src={itemImage(r.tree.fruitId)} onLoad={onImage} />
+                      <span>
+                        <span className="calc-crop">{r.name}</span>
+                        {r.product && <span className="tag">{r.product}</span>}
+                      </span>
+                    </div>
+                  </td>
+                  <td className="num">
+                    {r.saplingPrice != null ? formatGold(r.saplingPrice) : r.saplingTrade ?? <span className="muted">—</span>}
+                    {r.saplingTrade && r.saplingPrice == null && <span className="muted small calc-sub">진저섬 상인</span>}
+                  </td>
+                  <td>{settings.anywhere ? '1년 내내' : formatSeasons(r.tree.seasons)}<span className="muted small calc-sub">1년에 {r.fruitsPerYear}개</span></td>
+                  <td className="num">{formatGold(r.firstYear)}</td>
+                  <td className="num">{r.product ? <span className="muted">같음</span> : formatGold(r.iridiumYear)}</td>
+                  <td className="num">{r.paybackDays == null ? <span className="muted">—</span> : <>{r.paybackDays}일<span className="muted small calc-sub">{paybackHint(r.paybackDays)}</span></>}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  )
+}
+
+function paybackHint(days: number) {
+  const years = Math.floor(days / 112)
+  const seasons = Math.floor((days % 112) / 28)
+  if (years === 0) return seasons === 0 ? '심은 계절 안에' : `약 ${seasons}계절`
+  return seasons === 0 ? `약 ${years}년` : `약 ${years}년 ${seasons}계절`
 }
 
 function cropName(catalog: Catalog, r: CropResult) {
