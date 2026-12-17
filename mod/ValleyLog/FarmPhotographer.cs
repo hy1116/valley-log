@@ -6,6 +6,7 @@ using Microsoft.Xna.Framework.Graphics;
 using SkiaSharp;
 using StardewModdingAPI;
 using StardewValley;
+using StardewValley.Mods;
 using ValleyLog.Sync;
 
 namespace ValleyLog
@@ -114,8 +115,11 @@ namespace ValleyLog
             GraphicsDevice device = Game1.graphics.GraphicsDevice;
             IReflectedField<RenderTarget2D?> lightmap = reflection.GetField<RenderTarget2D?>(typeof(Game1), "_lightmap");
             IReflectedMethod draw = reflection.GetMethod(Game1.game1, "_draw");
+            // SMAPI는 이 훅으로 다른 모드에 그리기 이벤트를 보낸다. 그대로 두면 모드의 안내 상자 같은 것이 조각마다 찍힌다.
+            IReflectedField<ModHooks> hooks = reflection.GetField<ModHooks>(typeof(Game1), "hooks");
 
             RenderTarget2D? gameLightmap = lightmap.GetValue();
+            ModHooks smapiHooks = hooks.GetValue();
             xTile.Dimensions.Rectangle viewport = Game1.viewport;
             float zoom = Game1.options.baseZoomLevel;
             bool hud = Game1.displayHUD;
@@ -130,6 +134,7 @@ namespace ValleyLog
                     reflection.GetMethod(typeof(Game1), "allocateLightmap").Invoke(ChunkSize, ChunkSize);
 
                 Game1.viewport = new xTile.Dimensions.Rectangle(column * ChunkSize, row * ChunkSize, ChunkSize, ChunkSize);
+                hooks.SetValue(new ModHooks());
                 draw.Invoke(Game1.currentGameTime, full);
 
                 device.SetRenderTarget(small);
@@ -140,6 +145,7 @@ namespace ValleyLog
             }
             finally
             {
+                hooks.SetValue(smapiHooks);
                 device.SetRenderTarget(null);
                 s.Lightmap = lightmap.GetValue(); // 다음 조각에 다시 쓴다
                 lightmap.SetValue(gameLightmap);
