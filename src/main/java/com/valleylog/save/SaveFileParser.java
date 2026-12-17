@@ -390,7 +390,8 @@ public class SaveFileParser {
                 readInts(farmer, "achievements").orElse(null),
                 readPowers(farmer, hostFlags),
                 readQuestsCompleted(farmer),
-                null); // 특별 주문의 글이 세이브에 없어서, 일부만 보여 주는 대신 모드로만 받는다
+                null, // 특별 주문의 글이 세이브에 없어서, 일부만 보여 주는 대신 모드로만 받는다
+                readInts(farmer, "secretNotesSeen").orElse(null));
     }
 
     /** 1.6은 통계에, 1.5는 {@code <stats>}의 필드에 있다. 1.6은 한 번도 완료하지 않았으면 적지 않는다. */

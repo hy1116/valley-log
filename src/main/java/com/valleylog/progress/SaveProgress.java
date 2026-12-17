@@ -56,12 +56,14 @@ public record SaveProgress(
             CollectionProgress powers,
             /** 일지에 있는 퀘스트. 모르면 null(1.10.0까지의 모드, 세이브를 가져온 경우). */
             List<QuestData> quests,
+            /** 읽은 비밀 쪽지와 일지 조각의 번호. 모르면 null(1.11.0까지의 모드). */
+            List<Integer> secretNotes,
             /** 카탈로그 순서. */
             List<AchievementProgress> achievements) {
 
         FarmerProgress withAchievements(List<AchievementProgress> achievements) {
             return new FarmerProgress(uniqueId, name, host, money, totalMoneyEarned, fish, friendships, cooking, skills, shipping, crafting,
-                    monsterGoals, professions, powers, quests, achievements);
+                    monsterGoals, professions, powers, quests, secretNotes, achievements);
         }
     }
 

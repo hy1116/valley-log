@@ -72,6 +72,7 @@ public class ProgressCalculator {
                 data.professions(),
                 data.powers() == null ? null : collection(catalog.powers(), Set.copyOf(data.powers())),
                 data.quests(),
+                data.secretNotes(),
                 null);
     }
 

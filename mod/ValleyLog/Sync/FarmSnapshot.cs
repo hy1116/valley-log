@@ -113,6 +113,7 @@ namespace ValleyLog.Sync
     /// <param name="Powers">얻은 특별 아이템과 능력의 id(Data/Powers의 키).</param>
     /// <param name="QuestsCompleted">완료한 도움 필요함 요청과 특별 주문의 수. 심부름꾼 업적이 세는 수다.</param>
     /// <param name="Quests">일지에 있는 퀘스트와 특별 주문. 게임이 숨기는 비밀 퀘스트는 뺀다.</param>
+    /// <param name="SecretNotes">읽은 비밀 쪽지와 일지 조각(1001부터)의 번호(Data/SecretNotes의 키).</param>
     public sealed record FarmerData(
         long UniqueId,
         string Name,
@@ -131,7 +132,8 @@ namespace ValleyLog.Sync
         IReadOnlyList<int>? Achievements = null,
         IReadOnlyList<string>? Powers = null,
         int? QuestsCompleted = null,
-        IReadOnlyList<QuestData>? Quests = null);
+        IReadOnlyList<QuestData>? Quests = null,
+        IReadOnlyList<int>? SecretNotes = null);
 
     /// <summary>일지에 보이는 퀘스트. 글은 게임 언어로 되어 있어서 모드가 넣은 퀘스트도 읽을 수 있다.</summary>
     /// <param name="Kind">special(특별 주문), daily(도움 필요함 요청) 또는 story(그 밖의 퀘스트).</param>

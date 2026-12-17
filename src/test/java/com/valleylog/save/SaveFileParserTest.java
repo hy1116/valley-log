@@ -66,6 +66,8 @@ class SaveFileParserTest {
         // 읽지 않은 책(0)과 다른 메일은 세지 않는다.
         assertThat(host.powers()).containsExactly("SkullKey", "BearPaw", "Book_Void");
         assertThat(host.questsCompleted()).isEqualTo(12);
+        assertThat(host.secretNotes()).containsExactly(24, 1, 1001);
+        assertThat(farmhand.secretNotes()).as("not in the save").isNull();
         assertThat(host.quests()).as("the save lacks the texts of special orders").isNull();
         assertThat(farmhand.questsCompleted()).as("no stats in the save").isNull();
         assertThat(farmhand.powers()).as("the skull key is shared by the host").containsExactly("SkullKey");

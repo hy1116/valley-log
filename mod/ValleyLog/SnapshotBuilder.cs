@@ -217,7 +217,8 @@ namespace ValleyLog
                 Achievements: farmer.achievements.OrderBy(id => id).ToList(),
                 Powers: ReadPowers(farmer),
                 QuestsCompleted: (int)Math.Min(farmer.stats.QuestsCompleted, int.MaxValue),
-                Quests: ReadQuests(farmer));
+                Quests: ReadQuests(farmer),
+                SecretNotes: farmer.secretNotesSeen.OrderBy(id => id).ToList());
         }
 
         /// <summary>일지(F)에 보이는 것과 같은 목록. 게임이 화면에 쓰는 방법으로 읽어서 글이 게임 언어로 나온다.</summary>

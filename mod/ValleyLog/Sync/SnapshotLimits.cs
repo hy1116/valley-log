@@ -85,6 +85,7 @@ namespace ValleyLog.Sync
         public const int MaxProfessions = 100;
         public const int MaxAchievements = 200;
         public const int MaxPowers = 500;
+        public const int MaxSecretNotes = 500;
 
         public const int MaxQuests = 100;
         public const int MaxQuestTitleLength = 200;
@@ -140,6 +141,7 @@ namespace ValleyLog.Sync
                 Professions = farmer.Professions?.Take(MaxProfessions).ToList(),
                 Achievements = farmer.Achievements?.Take(MaxAchievements).ToList(),
                 Powers = farmer.Powers?.Where(id => IsValidKey(id, MaxKeyLength)).Take(MaxPowers).ToList(),
+                SecretNotes = farmer.SecretNotes?.Take(MaxSecretNotes).ToList(),
                 Quests = farmer.Quests?.Where(q => !string.IsNullOrWhiteSpace(q.Title)).Take(MaxQuests).Select(Apply).ToList(),
             };
         }

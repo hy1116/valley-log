@@ -706,6 +706,11 @@ a.bundle-item:hover { background: var(--hover); }
 .quest-done { display: flex; align-items: center; gap: 0.35rem; color: var(--success); }
 .tag.soon { color: var(--warning-fg); border-color: var(--warning-border); background: var(--warning-bg); }
 
+/* 비밀 쪽지 */
+.note-gifts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.2rem; }
+.note-gifts a { font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+.note-answer { margin-top: 0.4rem; }
+
 /* 보관함 */
 .storage-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0.5rem; }
 .storage-item { display: flex; align-items: center; gap: 0.6rem; min-height: 3.25rem; padding: 0.4rem 0.75rem; border: 1px solid var(--border); border-radius: var(--radius-sm); }

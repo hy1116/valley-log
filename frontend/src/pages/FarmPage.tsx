@@ -1,4 +1,4 @@
-import { Archive, ArrowRight, Cake, Check, ChevronLeft, ChevronRight, Clock, Coins, CookingPot, Download, ExternalLink, Fish, Gift, Hammer, Heart, Backpack, Landmark, Megaphone, Menu, MessageSquare, Nut, Package, Puzzle, Search, Smartphone, Sparkles, Sprout, Swords, TrendingUp, Trophy, Truck, Wheat, X, type LucideIcon } from 'lucide-react'
+import { Archive, ArrowRight, Cake, Check, ChevronLeft, ChevronRight, Clock, Coins, CookingPot, Download, ExternalLink, Fish, Gift, Hammer, Heart, Backpack, Landmark, Megaphone, Menu, MessageSquare, Nut, Package, Puzzle, Search, Smartphone, Sparkles, Sprout, StickyNote, Swords, TrendingUp, Trophy, Truck, Wheat, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation, useParams, useSearchParams } from 'react-router'
 import { ApiError, MOD_UPDATE_URL, api, farmPhotoUrl, type Catalog, type FarmerProgress, type Friendship, type InstalledMod, type Power, type SaveProgress } from '../api'
@@ -15,6 +15,8 @@ import FarmingSection from '../components/FarmingSection'
 import GrowthSection from '../components/GrowthSection'
 import { GoalsCard, GoalsSection } from '../components/Goals'
 import Guestbook from '../components/Guestbook'
+import SecretNotesSection from '../components/SecretNotesSection'
+import { TOTAL_NOTES, readNotes } from '../secretNotes'
 import StorageSection from '../components/StorageSection'
 import GuideBoard from '../components/GuideBoard'
 import QuestsSection from '../components/QuestsSection'
@@ -158,6 +160,7 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
         ...(farmer.monsterGoals ? { monsters: [farmer.monsterGoals.filter((g) => g.complete).length, farmer.monsterGoals.length] as [number, number] } : {}),
         ...(knowsAchievements(farmer) ? { achievements: [farmer.achievements.filter((a) => a.achieved).length, farmer.achievements.length] as [number, number] } : {}),
         ...(farmer.powers ? { powers: [farmer.powers.completed, farmer.powers.total] as [number, number] } : {}),
+        ...(farmer.secretNotes ? { notes: [readNotes(farmer.secretNotes), TOTAL_NOTES] as [number, number] } : {}),
         ...(progress.communityCenter ? { bundles: [progress.communityCenter.completed, progress.communityCenter.total] as [number, number] } : {}),
         ...(catalog && progress.buildings ? { buildings: reachedCount(catalog, progress) } : {}),
         ...(progress.goldenWalnuts ? { walnuts: [Math.min(progress.goldenWalnuts.found, TOTAL_WALNUTS), TOTAL_WALNUTS] as [number, number] } : {}),
@@ -316,6 +319,7 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
                 {section === 'monsters' && catalog && <MonstersSection catalog={catalog} farmer={farmer} />}
                 {section === 'achievements' && catalog && <AchievementsSection catalog={catalog} farmer={farmer} />}
                 {section === 'powers' && catalog && <PowersSection catalog={catalog} farmer={farmer} />}
+                {section === 'notes' && catalog && <SecretNotesSection base={base} catalog={catalog} seen={farmer.secretNotes} />}
                 {section === 'goals' && catalog && <GoalsSection base={base} goals={goals} catalog={catalog} progress={progress} farmer={farmer} />}
                 {section === 'quests' && catalog && <QuestsSection quests={farmer.quests} />}
                 {section === 'compare' && catalog && <CompareSection farmId={farmId} base={base} name={farmName} catalog={catalog} progress={progress} farmer={farmer} />}
@@ -402,6 +406,10 @@ function Overview({ farmId, goals, base, catalog, progress, farmer, photo }: Ove
         {farmer.powers && (
           <CollectionCard to={`${base}/powers`} icon={Sparkles} title="특별 아이템·능력" description="얻은 특별 아이템, 책, 마스터리"
             done={farmer.powers.completed} total={farmer.powers.total} />
+        )}
+        {farmer.secretNotes && farmer.secretNotes.length > 0 && (
+          <CollectionCard to={`${base}/notes`} icon={StickyNote} title="비밀 쪽지" description="읽은 비밀 쪽지와 일지 조각"
+            done={readNotes(farmer.secretNotes)} total={TOTAL_NOTES} />
         )}
       </div>
       <Guestbook farmId={farmId} date={progress.date} />

@@ -70,7 +70,7 @@ class UnlockedAreasTest {
 
     private static FarmSnapshot farm(CommunityCenterData center, GoldenWalnutData walnuts, Map<String, Integer> fish,
                                      Map<String, Integer> friends, List<FarmBuildingState> buildings, FarmSnapshot.UnlockedAreas areas) {
-        var farmer = new FarmerData(1, "Hana", true, 0, 0, fish, friends, null, null, null, null, null, null, null, null, null, null, null);
+        var farmer = new FarmerData(1, "Hana", true, 0, 0, fish, friends, null, null, null, null, null, null, null, null, null, null, null, null);
         return new FarmSnapshot(null, null, null, new GameDate(1, "spring", 1), List.of(farmer), Set.of(), null, null, null, center,
                 null, null, null, walnuts, null, new BuildingsData(0, null, buildings, false, false), areas);
     }

@@ -169,6 +169,7 @@ public record FarmSnapshot(
      * @param powers               얻은 특별 아이템과 능력의 id(Data/Powers의 키). 모르면 null(1.7.0까지의 모드)
      * @param questsCompleted      완료한 도움 필요함 요청과 특별 주문의 수. 모르면 null(1.8.0까지의 모드)
      * @param quests               일지에 있는 퀘스트와 특별 주문. 모르면 null(1.10.0까지의 모드, 세이브를 가져온 경우)
+     * @param secretNotes          읽은 비밀 쪽지와 일지 조각(1001부터)의 번호. 모르면 null(1.11.0까지의 모드)
      */
     public record FarmerData(
             long uniqueId,
@@ -188,7 +189,8 @@ public record FarmSnapshot(
             @Size(max = 200) List<@NotNull Integer> achievements,
             @Size(max = 500) List<@NotBlank @Size(max = 64) String> powers,
             @Min(0) Integer questsCompleted,
-            @Size(max = 100) List<@NotNull @Valid QuestData> quests) {}
+            @Size(max = 100) List<@NotNull @Valid QuestData> quests,
+            @Size(max = 500) List<@NotNull Integer> secretNotes) {}
 
     /**
      * 글은 플레이어의 게임 언어로 되어 있다.
