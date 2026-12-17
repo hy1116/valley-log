@@ -1,6 +1,6 @@
-import { Archive, BookOpen, ChartLine, CookingPot, Fish, Hammer, Heart, House, Landmark, LayoutDashboard, Nut, Package, Puzzle, ScrollText, Sparkles, StickyNote, Store, Swords, Target, Trophy, Truck, Users, Wheat, type LucideIcon } from 'lucide-react'
+import { Archive, BookOpen, CalendarDays, ChartLine, CookingPot, Fish, Hammer, Heart, House, Landmark, LayoutDashboard, Nut, Package, Puzzle, ScrollText, Sparkles, StickyNote, Store, Swords, Target, Trophy, Truck, Users, Wheat, type LucideIcon } from 'lucide-react'
 
-export type Section = 'overview' | 'goals' | 'quests' | 'growth' | 'compare' | 'storage' | 'farming' | 'fish' | 'cooking' | 'crafting' | 'shipping' | 'museum' | 'bundles' | 'walnuts' | 'buildings' | 'prices' | 'guides' | 'friends' | 'monsters' | 'achievements' | 'powers' | 'notes' | 'mods'
+export type Section = 'overview' | 'goals' | 'quests' | 'calendar' | 'growth' | 'compare' | 'storage' | 'farming' | 'fish' | 'cooking' | 'crafting' | 'shipping' | 'museum' | 'bundles' | 'walnuts' | 'buildings' | 'prices' | 'guides' | 'friends' | 'monsters' | 'achievements' | 'powers' | 'notes' | 'mods'
 
 /** beta: 실제 게임에서 아직 확인하지 않았다(모드 1.5.0이나 생성한 게임 데이터가 필요). hidden: 아직 공개하지 않아서 메뉴에도 없고 주소로도 열리지 않는다. */
 interface SectionInfo { id: Section; label: string; icon: LucideIcon; path: string; beta?: boolean; hidden?: boolean }
@@ -11,6 +11,7 @@ const ALL_GROUPS: { title?: string; sections: SectionInfo[] }[] = [
       { id: 'overview', label: '개요', icon: LayoutDashboard, path: '' },
       { id: 'goals', label: '목표', icon: Target, path: '/goals' },
       { id: 'quests', label: '퀘스트', icon: ScrollText, path: '/quests' },
+      { id: 'calendar', label: '캘린더', icon: CalendarDays, path: '/calendar' },
       { id: 'growth', label: '성장', icon: ChartLine, path: '/growth', beta: true },
       { id: 'compare', label: '친구와 비교', icon: Users, path: '/compare', hidden: true },
     ],

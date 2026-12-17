@@ -706,6 +706,35 @@ a.bundle-item:hover { background: var(--hover); }
 .quest-done { display: flex; align-items: center; gap: 0.35rem; color: var(--success); }
 .tag.soon { color: var(--warning-fg); border-color: var(--warning-border); background: var(--warning-bg); }
 
+/* 캘린더 */
+.calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; padding: 0.75rem; }
+.calendar-weekday { text-align: center; padding-bottom: 0.25rem; }
+.calendar-day { display: flex; flex-direction: column; gap: 3px; min-height: 92px; padding: 0.35rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; min-width: 0; }
+.calendar-day:hover { background: var(--hover); }
+.calendar-day.past { opacity: 0.45; }
+.calendar-day.today .calendar-date { background: var(--fg); color: var(--bg); }
+.calendar-day.picked { border-color: var(--fg); box-shadow: inset 0 0 0 1px var(--fg); }
+.calendar-date { align-self: flex-start; min-width: 1.5rem; padding: 0 0.3rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; text-align: center; }
+.calendar-events { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.calendar-event { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 0.3rem; border-left: 3px solid; border-radius: 2px; font-size: 0.72rem; line-height: 1.5; background: var(--hover); }
+.calendar-event.festival, .calendar-dot.festival { border-color: #8b5cf6; --dot: #8b5cf6; }
+.calendar-event.birthday, .calendar-dot.birthday { border-color: #ec4899; --dot: #ec4899; }
+.calendar-event.harvest, .calendar-dot.harvest { border-color: #f59e0b; --dot: #f59e0b; }
+.calendar-event.cart, .calendar-dot.cart { border-color: #71717a; --dot: #71717a; }
+.calendar-dot { display: inline-block; flex: none; width: 0.6rem; height: 0.6rem; border-radius: 999px; background: var(--dot); }
+.calendar-legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; }
+.calendar-legend > span { display: inline-flex; align-items: center; gap: 0.35rem; }
+.calendar-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.6rem; }
+.calendar-list li { display: flex; align-items: baseline; gap: 0.6rem; }
+.calendar-list a { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 640px) {
+  .calendar { gap: 2px; padding: 0.4rem; }
+  .calendar-day { min-height: 52px; padding: 0.2rem; align-items: center; }
+  .calendar-date { align-self: center; }
+  .calendar-events { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 3px; }
+  .calendar-event { width: 0.45rem; height: 0.45rem; padding: 0; border: none; border-radius: 999px; font-size: 0; background: var(--dot); }
+}
+
 /* 비밀 쪽지 */
 .note-gifts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.2rem; }
 .note-gifts a { font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }

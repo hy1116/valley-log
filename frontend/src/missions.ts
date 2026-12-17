@@ -16,7 +16,7 @@ export interface Mission {
 }
 
 /** 계절과 날짜별 축제. `end`는 들어갈 수 있는 마지막 시각이다. */
-const FESTIVALS: { season: SeasonId; from: number; to: number; name: string; place: string; end: number }[] = [
+export const FESTIVALS: { season: SeasonId; from: number; to: number; name: string; place: string; end: number }[] = [
   { season: 'spring', from: 13, to: 13, name: '달걀 축제', place: '마을, 오전 9시~오후 2시', end: 1400 },
   { season: 'spring', from: 15, to: 17, name: '사막 축제', place: '칼리코 사막, 오전 10시부터 (버스 필요)', end: 2600 },
   { season: 'spring', from: 24, to: 24, name: '봄꽃 무도회', place: '잉걸불 수액 숲, 오전 9시~오후 2시', end: 1400 },

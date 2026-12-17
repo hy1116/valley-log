@@ -15,6 +15,7 @@ import FarmingSection from '../components/FarmingSection'
 import GrowthSection from '../components/GrowthSection'
 import { GoalsCard, GoalsSection } from '../components/Goals'
 import Guestbook from '../components/Guestbook'
+import CalendarSection from '../components/CalendarSection'
 import SecretNotesSection from '../components/SecretNotesSection'
 import { TOTAL_NOTES, readNotes } from '../secretNotes'
 import StorageSection from '../components/StorageSection'
@@ -319,6 +320,7 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
                 {section === 'monsters' && catalog && <MonstersSection catalog={catalog} farmer={farmer} />}
                 {section === 'achievements' && catalog && <AchievementsSection catalog={catalog} farmer={farmer} />}
                 {section === 'powers' && catalog && <PowersSection catalog={catalog} farmer={farmer} />}
+                {section === 'calendar' && catalog && <CalendarSection base={base} catalog={catalog} progress={progress} />}
                 {section === 'notes' && catalog && <SecretNotesSection base={base} catalog={catalog} seen={farmer.secretNotes} />}
                 {section === 'goals' && catalog && <GoalsSection base={base} goals={goals} catalog={catalog} progress={progress} farmer={farmer} />}
                 {section === 'quests' && catalog && <QuestsSection quests={farmer.quests} />}
