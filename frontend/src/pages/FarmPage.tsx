@@ -1071,7 +1071,9 @@ function PowersSection({ catalog, farmer }: { catalog: Catalog; farmer: FarmerPr
                 <div key={p.id} className={`card goal${p.done ? ' done' : ''}`}>
                   <div className="bundle-head">
                     <span className="power-name">
-                      <ListImage src={powerImage(p.id)} onLoad={() => setHasImages(true)} />
+                      {/* 책은 아이템이기도 해서, 능력 이미지가 아직 없으면 같은 id의 아이템 이미지를 쓴다. */}
+                      <ListImage src={powerImage(p.id)} fallback={p.group === 'BOOK' ? itemImage(p.id) : undefined}
+                        onLoad={() => setHasImages(true)} />
                       <span className="bundle-name">{p.details?.nameKo ?? p.id}</span>
                     </span>
                     {p.done && <span className="status-pill done"><Check size={12} strokeWidth={3} /> {group.done}</span>}
