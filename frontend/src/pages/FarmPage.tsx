@@ -1,8 +1,9 @@
 import { Archive, ArrowRight, Cake, Check, ChevronLeft, ChevronRight, Clock, Coins, CookingPot, Download, ExternalLink, Fish, Gift, Hammer, Heart, Backpack, Landmark, Lock, Megaphone, Menu, MessageSquare, Nut, Package, Puzzle, Search, Smartphone, Sparkles, Sprout, StickyNote, Swords, TrendingUp, Trophy, Truck, Wheat, X, type LucideIcon } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link, NavLink, useLocation, useParams, useSearchParams } from 'react-router'
 import { ApiError, MOD_UPDATE_URL, api, farmPhotoUrl, type Catalog, type FarmerProgress, type Friendship, type InstalledMod, type Power, type SaveProgress } from '../api'
 import Brand from '../components/Brand'
+import TopBanners from '../components/TopBanners'
 import Filters from '../components/Filters'
 import { STATUS_FILTERS, matches, type StatusFilter } from '../filters'
 import ItemDetail, { type DetailSection } from './ItemDetail'
@@ -120,6 +121,21 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
     return () => window.removeEventListener('keydown', onKey)
   }, [menuOpen])
 
+  // 휴대폰 메뉴는 공지와 상단 바 바로 아래에서 열린다. 열려 있는 동안 그 위치를 재서 남은 화면 높이만큼만 쓴다.
+  const sidebarRef = useRef<HTMLElement>(null)
+  const [menuTop, setMenuTop] = useState<number | null>(null)
+  useLayoutEffect(() => {
+    if (!menuOpen) return
+    const update = () => setMenuTop(sidebarRef.current?.getBoundingClientRect().bottom ?? null)
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    return () => {
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+    }
+  }, [menuOpen])
+
   useEffect(() => {
     api.getCatalog().then(setCatalog).catch(() => setCatalog(null))
     const timer = setInterval(() => setNow(Date.now()), 5000)
@@ -145,6 +161,8 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
 
   if (error instanceof ApiError && error.status === 404) {
     return (
+      <>
+      <TopBanners />
       <div className="center-page">
         <div className="card narrow">
           <h1 className="title-sm">농장을 찾을 수 없어요</h1>
@@ -152,6 +170,7 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
           <Link to="/" className="btn">처음으로</Link>
         </div>
       </div>
+      </>
     )
   }
 
@@ -184,7 +203,9 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
 
   return (
     <div className={`layout${collapsed ? ' collapsed' : ''}`}>
-      <aside className={`sidebar${menuOpen ? ' menu-open' : ''}`}>
+      <TopBanners />
+      <aside ref={sidebarRef} className={`sidebar${menuOpen ? ' menu-open' : ''}`}
+        style={menuTop != null ? { '--menu-top': `${menuTop}px` } as CSSProperties : undefined}>
         <div className="sidebar-top">
           <Brand farmId={farmId} onClick={() => setMenuOpen(false)} />
           <button type="button" className="collapse-toggle" onClick={toggleCollapsed}

@@ -3,8 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Route, Routes } from 'react-router'
 import './index.css'
 import './appInstall'
-import NoticeBanner from './components/NoticeBanner'
-import ReplyBanner from './components/ReplyBanner'
+import { GlobalBanners } from './components/TopBanners'
 import ThemeButton from './components/ThemeButton'
 import { claimFromAddress } from './owners'
 import AppPage from './pages/AppPage'
@@ -22,8 +21,7 @@ claimFromAddress()
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
-      <NoticeBanner />
-      <ReplyBanner />
+      <GlobalBanners />
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/guides" element={<GuidesPage />} />
