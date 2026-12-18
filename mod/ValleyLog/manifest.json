@@ -1,7 +1,7 @@
 {
   "Name": "Valley Log",
   "Author": "Valley Log",
-  "Version": "1.13.0",
+  "Version": "1.14.0",
   "Description": "Sends your farm's progress (fish, museum, friendships, cooking, skills, bundles, shipping, crafting, monster goals, golden walnuts, quests, planted crops, buildings) to Valley Log in real time.",
   "UniqueID": "ValleyLog.Sync",
   "EntryDll": "ValleyLog.dll",

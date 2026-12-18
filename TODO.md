@@ -12,12 +12,11 @@
 
 - [ ] **확인:** 전체 화면과 창 모드를 바꿔 가며, 그리고 macOS에서도 F8로 브라우저가 열리는지 본다.
 
-## 박물관의 잃어버린 책 (모드에 넣었고 배포 전)
+## 박물관의 잃어버린 책 (모드 1.14.0, 배포함)
 
-박물관 탭 아래에 잃어버린 책 21권을 보여 준다(`components/LostBooks.tsx`). 서버, 세이브 파서(`<lostBooksFound>`), 화면은 배포했다. 세이브를 올린 농장은 바로 보인다.
+박물관 탭 아래에 잃어버린 책 21권을 보여 준다(`components/LostBooks.tsx`). 모드는 `Game1.netWorldState.Value.LostBooksFound`를 `lostBooksFound`로 보낸다.
 
-- 모드는 `Game1.netWorldState.Value.LostBooksFound`를 `lostBooksFound`로 보낸다. 컴파일과 `dotnet test`만 확인했다.
-- [ ] **모드 배포:** 게임에서 찾은 책 수가 맞게 전송되는지 보고 `/release-mod`로 내보낸다. 공지에 박물관 책을 적는다.
+- [x] **모드 배포:** 2026-12-19 Windows에서 임시 모드 폴더와 가짜 서버로 실제 세이브를 불러와 확인했다(세이브의 20권이 그대로 전송됨). macOS와 멀티플레이는 시험하지 않았다.
 
 ## 과일나무와 거대 작물 (모드 1.13.0, 배포함)
 
