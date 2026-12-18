@@ -9,8 +9,6 @@ import type { Goals } from '../useGoals'
 import ListImage, { ImageCredit } from './ListImage'
 import ProgressBar from './ProgressBar'
 
-/** 접지 않고 보여 주는, 최근에 달성한 목표 수. */
-const RECENT = 3
 /** 상세 페이지에서 목표를 정할 수 있는 탭. 서버의 FarmGoals와 같다. */
 const GOAL_SECTIONS: Section[] = ['fish', 'cooking', 'crafting', 'shipping', 'museum', 'bundles', 'friends']
 
@@ -247,37 +245,3 @@ function CountGoalForm({ goals, progress, farmer }: Props) {
   )
 }
 
-/** 개요에 보여 주는 농부의 목표. 게임에서 달성하면 실시간으로 체크되고, 달성한 날짜와 함께 계속 남는다. */
-export function GoalsCard({ base, goals, catalog, progress, farmer }: Props & { base: string }) {
-  const [hasImages, setHasImages] = useState(false)
-  if (!goals.all) return null
-  const { mine, open, done } = goalsOf(goals.all, farmer)
-  if (mine.length === 0) {
-    return goals.owner
-      ? <p className="muted small"><Target size={14} className="inline-icon" />물고기나 요리 같은 항목의 상세 페이지에서 &ldquo;목표에 추가&rdquo;를 누르거나, <Link to={`${base}/goals`}>목표 탭</Link>에서 골드·레벨 같은 숫자 목표나 하고 싶은 일을 직접 적어 보세요.</p>
-      : null
-  }
-
-  const row = (goal: Goal) => (
-    <GoalRow key={goal.id} goal={goal} base={base} goals={goals} catalog={catalog} progress={progress} farmer={farmer} onImage={() => setHasImages(true)} />
-  )
-
-  return (
-    <section className="card stack-sm">
-      <div className="section-title">
-        <h2 className="title-sm"><Target size={16} className="inline-icon" /><Link to={`${base}/goals`}>목표</Link></h2>
-        <span className="muted small">{done.length} / {mine.length} 달성</span>
-      </div>
-      {open.length === 0 && <p className="muted small">정한 목표를 모두 달성했어요!</p>}
-      <ul className="goal-list">{[...open, ...done.slice(0, RECENT)].map(row)}</ul>
-      {done.length > RECENT && (
-        <details className="details">
-          <summary>예전에 달성한 목표 {done.length - RECENT}개</summary>
-          <ul className="goal-list">{done.slice(RECENT).map(row)}</ul>
-        </details>
-      )}
-      {goals.error && <p className="alert error" role="alert">{goals.error}</p>}
-      {hasImages && <ImageCredit />}
-    </section>
-  )
-}
