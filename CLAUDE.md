@@ -27,7 +27,7 @@ Work that needs another computer goes into `TODO.md`. Say clearly that it is not
 
 `mod/CLAUDE.md` and `frontend/CLAUDE.md` hold what only matters there.
 
-`.claude/` is shared too: skills (`/handle-feedback`, `/release-mod`) and hooks in `.claude/hooks/`, which need `node`. When a session starts, a hook reports whether `main` is behind `origin/main` and which local changes are lying around; another blocks edits to migrations that are already on `origin/main`.
+`.claude/` is shared too: skills (`/handle-feedback`, `/release-mod`, `/todo` to list what is left in `TODO.md` without doing it) and hooks in `.claude/hooks/`, which need `node`. When a session starts, a hook reports whether `main` is behind `origin/main` and which local changes are lying around; another blocks edits to migrations that are already on `origin/main`.
 
 `.claude/settings.json` holds the permissions shared by all computers: only commands that check the work, never ones that push, deploy or change data. Personal ones go into `.claude/settings.local.json`, which is not committed.
 
