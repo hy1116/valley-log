@@ -56,6 +56,9 @@ const ALL_GROUPS: { title?: string; sections: SectionInfo[] }[] = [
   },
 ]
 
+/** 주인이 비공개로 돌릴 수 있는 탭. 서버의 PrivateSections와 같다. */
+export const PRIVATE_SECTIONS: Section[] = ['goals', 'storage', 'mods']
+
 /** 사이드바에 묶인 그대로의 농장 페이지 탭. 홈에서도 나열한다. */
 export const SECTION_GROUPS = ALL_GROUPS.map((g) => ({ ...g, sections: g.sections.filter((s) => !s.hidden) }))
 export const SECTIONS = SECTION_GROUPS.flatMap((g) => g.sections)

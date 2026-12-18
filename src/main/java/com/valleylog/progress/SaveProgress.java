@@ -39,6 +39,12 @@ public record SaveProgress(
         /* 거대 작물을 종류별로 센 것. 모르면 null. */
         List<GiantCropGroup> giantCrops) {
 
+    /** 보관함을 비공개로 돌린 농장을 주인이 아닌 사람에게 보여 줄 때. */
+    public SaveProgress withoutItemsOwned() {
+        return new SaveProgress(gameVersion, farmName, date, museum, farmers, communityCenter, weather, timeOfDay, null,
+                goldenWalnuts, crops, buildings, unlockedAreas, fruitTrees, giantCrops);
+    }
+
     public record FarmerProgress(
             long uniqueId,
             String name,

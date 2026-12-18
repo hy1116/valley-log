@@ -14,6 +14,7 @@ import com.valleylog.progress.SaveProgress;
  * @param installId    마지막 데이터를 보낸 모드 다운로드. 세이브를 가져왔으면 null
  * @param photo        최신 농장 사진. 아직 없거나 주인이 껐으면 null
  * @param photoOff     주인이 사진을 껐다
+ * @param privateSections 주인이 비공개로 돌린 탭({@link PrivateSections}). 주인이 아니면 그 탭의 데이터는 비어 있다
  */
 public record FarmView(
         UUID id,
@@ -25,4 +26,5 @@ public record FarmView(
         List<InstalledMod> mods,
         String installId,
         FarmPhotos.Photo photo,
-        boolean photoOff) {}
+        boolean photoOff,
+        List<String> privateSections) {}

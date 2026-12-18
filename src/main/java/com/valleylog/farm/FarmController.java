@@ -1,5 +1,6 @@
 package com.valleylog.farm;
 
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
@@ -19,6 +20,8 @@ import com.valleylog.farm.FarmService.CreatedFarm;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 @RestController
@@ -28,11 +31,13 @@ public class FarmController {
     private final FarmService service;
     private final FarmCreationLimiter limiter;
     private final AccessLog accessLog;
+    private final PrivateSections privateSections;
 
-    public FarmController(FarmService service, FarmCreationLimiter limiter, AccessLog accessLog) {
+    public FarmController(FarmService service, FarmCreationLimiter limiter, AccessLog accessLog, PrivateSections privateSections) {
         this.service = service;
         this.limiter = limiter;
         this.accessLog = accessLog;
+        this.privateSections = privateSections;
     }
 
     public record CreateFarmRequest(@Size(max = 100) String name) {}
@@ -49,9 +54,21 @@ public class FarmController {
         return farm;
     }
 
+    /** @param ownerToken 주인이면 비공개로 돌린 탭의 데이터도 받는다 */
     @GetMapping("/{farmId}")
-    public FarmView get(@PathVariable UUID farmId) {
-        return service.view(farmId);
+    public FarmView get(@PathVariable UUID farmId,
+                        @RequestHeader(name = FarmOwners.TOKEN_HEADER, required = false) String ownerToken) {
+        return service.view(farmId, ownerToken);
+    }
+
+    public record PrivateChange(@NotNull @Size(max = 10) List<@NotNull @Pattern(regexp = "goals|storage|mods") String> sections) {}
+
+    /** 주인이 탭을 비공개로 돌리거나 다시 공개한다. 목록에 없는 탭은 공개된다. */
+    @PutMapping("/{farmId}/private-sections")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void setPrivate(@PathVariable UUID farmId, @Valid @RequestBody PrivateChange change,
+                           @RequestHeader(name = FarmOwners.TOKEN_HEADER, required = false) String ownerToken) {
+        privateSections.set(farmId, change.sections(), ownerToken);
     }
 
     /** @param name 비우면 게임 속 이름으로 돌아간다 */

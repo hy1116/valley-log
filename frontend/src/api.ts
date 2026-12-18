@@ -303,6 +303,8 @@ export interface FarmView {
   photo: FarmPhoto | null
   /** 주인이 사진을 껐다. */
   photoOff: boolean
+  /** 주인이 비공개로 돌린 탭. 주인이 아닌 브라우저는 그 탭의 데이터(보관함, 모드 목록, 목표)를 받지 않는다. */
+  privateSections: string[]
 }
 
 export interface FarmPhoto {
@@ -683,7 +685,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 export const MOD_UPDATE_URL = '/api/mod/update'
 
 export const api = {
-  getFarm: (farmId: string) => request<FarmView>(`/api/farms/${encodeURIComponent(farmId)}`),
+  /** 주인 토큰을 주면 비공개로 돌린 탭의 데이터도 받는다. */
+  getFarm: (farmId: string, ownerToken?: string | null) =>
+    request<FarmView>(`/api/farms/${encodeURIComponent(farmId)}`, ownerToken ? { headers: { 'X-Farm-Owner': ownerToken } } : undefined),
 
   getHistory: (farmId: string) => request<FarmHistory>(`/api/farms/${encodeURIComponent(farmId)}/history`),
 
@@ -748,6 +752,16 @@ export const api = {
     if (!response.ok) throw new ApiError(response.status, response.statusText)
   },
 
+  /** 목록에 없는 탭은 공개된다. */
+  setPrivateSections: async (farmId: string, sections: string[], ownerToken: string) => {
+    const response = await fetch(`/api/farms/${encodeURIComponent(farmId)}/private-sections`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'X-Farm-Owner': ownerToken },
+      body: JSON.stringify({ sections }),
+    })
+    if (!response.ok) throw new ApiError(response.status, response.statusText)
+  },
+
   /** 끄면 저장된 사진도 지워진다. */
   setPhotoOff: async (farmId: string, off: boolean, ownerToken: string) => {
     const response = await fetch(`/api/farms/${encodeURIComponent(farmId)}/photo/off`, {
@@ -773,7 +787,9 @@ export const api = {
       body: JSON.stringify({ code }),
     }),
 
-  getGoals: (farmId: string) => request<Goal[]>(`/api/farms/${encodeURIComponent(farmId)}/goals`),
+  /** 목표 탭이 비공개면 주인 토큰이 있어야 목록을 받는다. */
+  getGoals: (farmId: string, ownerToken?: string | null) =>
+    request<Goal[]>(`/api/farms/${encodeURIComponent(farmId)}/goals`, ownerToken ? { headers: { 'X-Farm-Owner': ownerToken } } : undefined),
 
   addGoal: (farmId: string, goal: { farmerId: number; section: string; itemId?: string; target?: number; title?: string }, ownerToken: string) =>
     request<Goal>(`/api/farms/${encodeURIComponent(farmId)}/goals`, {

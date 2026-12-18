@@ -221,7 +221,7 @@ button, input, select { font: inherit; color: inherit; }
   .collapsed .sidebar { padding: 1.25rem 0.5rem; align-items: center; }
   .collapsed .sidebar-top { flex-direction: column; gap: 0.75rem; }
   .collapsed .sidebar .brand { padding: 0; }
-  .collapsed .brand-text, .collapsed .nav-item span, .collapsed .beta-tag, .collapsed .side-footer .small { display: none; }
+  .collapsed .brand-text, .collapsed .nav-item span, .collapsed .beta-tag, .collapsed .nav-lock, .collapsed .side-footer .small { display: none; }
   .collapsed .collapse-toggle { margin-left: 0; }
   .collapsed .nav-title { display: none; }
   .collapsed .nav-group + .nav-group { padding-top: 0.75rem; border-top: 1px solid var(--border); }
@@ -245,6 +245,7 @@ button, input, select { font: inherit; color: inherit; }
   margin-left: 0.4rem; padding: 0.1rem 0.35rem; border: 1px solid var(--warning-border); border-radius: 999px;
   background: var(--warning-bg); color: var(--warning-fg); font-size: 0.643rem; font-weight: 600; line-height: 1.2;
 }
+.nav-lock { flex: none; color: var(--muted); }
 .nav-count { margin-left: auto; font-size: 0.786rem; font-variant-numeric: tabular-nums; color: var(--muted); }
 .side-footer { margin-top: auto; display: flex; flex-direction: column; gap: 0.25rem; padding: 0.75rem 0.6rem 0; border-top: 1px solid var(--border); }
 .side-notices { margin: 0 -0.6rem; }
@@ -277,6 +278,8 @@ button, input, select { font: inherit; color: inherit; }
   .farm-photo-card { flex-wrap: wrap; gap: 0.75rem; }
   .farm-photo-open { width: 110px; }
 }
+.private-toggle { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+.private-toggle > .btn { flex: none; }
 .card-dialog-head { display: flex; align-items: center; justify-content: space-between; }
 
 /* 개요 */

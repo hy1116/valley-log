@@ -47,10 +47,15 @@ public class FarmOwners {
     /** 이 농장 주인의 비밀값이 아니면 {@link NotFarmOwnerException}을 던진다. */
     @Transactional(readOnly = true)
     public void require(UUID farmId, String token) {
-        if (token == null || !jdbc.sql("SELECT EXISTS (SELECT 1 FROM farm_owners WHERE token_hash = ? AND farm_id = ?)")
-                .params(SecretTokens.hash(token), farmId).query(Boolean.class).single()) {
+        if (!isOwner(farmId, token)) {
             throw new NotFarmOwnerException();
         }
+    }
+
+    @Transactional(readOnly = true)
+    public boolean isOwner(UUID farmId, String token) {
+        return token != null && jdbc.sql("SELECT EXISTS (SELECT 1 FROM farm_owners WHERE token_hash = ? AND farm_id = ?)")
+                .params(SecretTokens.hash(token), farmId).query(Boolean.class).single();
     }
 
     /**

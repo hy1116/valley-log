@@ -26,18 +26,20 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
-/** 주인 확인과 목표. 목표는 농장처럼 링크를 아는 사람이면 볼 수 있고, 주인만 바꿀 수 있다. */
+/** 주인 확인과 목표. 목표는 농장처럼 링크를 아는 사람이면 볼 수 있고(주인이 비공개로 돌리지 않았으면), 주인만 바꿀 수 있다. */
 @RestController
 public class FarmOwnerController {
 
     private final FarmOwners owners;
     private final OwnerCodes codes;
     private final FarmGoals goals;
+    private final PrivateSections privateSections;
 
-    FarmOwnerController(FarmOwners owners, OwnerCodes codes, FarmGoals goals) {
+    FarmOwnerController(FarmOwners owners, OwnerCodes codes, FarmGoals goals, PrivateSections privateSections) {
         this.owners = owners;
         this.codes = codes;
         this.goals = goals;
+        this.privateSections = privateSections;
     }
 
     public record Owner(String ownerToken) {}
@@ -81,9 +83,12 @@ public class FarmOwnerController {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(new Owner(codes.redeem(farmId, code.code())));
     }
 
+    /** 주인이 목표 탭을 비공개로 돌렸으면 주인에게만 보인다. 다른 사람은 빈 목록을 받는다. */
     @GetMapping("/api/farms/{farmId}/goals")
-    public List<Goal> goals(@PathVariable UUID farmId) {
-        return goals.list(farmId);
+    public List<Goal> goals(@PathVariable UUID farmId,
+                            @RequestHeader(name = FarmOwners.TOKEN_HEADER, required = false) String ownerToken) {
+        List<Goal> all = goals.list(farmId);
+        return privateSections.hiddenFrom(farmId, ownerToken).contains(PrivateSections.GOALS) ? List.of() : all;
     }
 
     @PostMapping("/api/farms/{farmId}/goals")

@@ -1,6 +1,7 @@
 import { Client } from '@stomp/stompjs'
 import { useEffect, useState } from 'react'
 import { ApiError, api, type FarmView } from './api'
+import { useOwnerToken } from './owners'
 
 export type LiveStatus = 'connecting' | 'live' | 'reconnecting'
 
@@ -21,6 +22,8 @@ function newer(current: FarmView | null, incoming: FarmView): FarmView {
  * 농장이 바뀌면 상태가 새로 시작되도록 농장마다 `key`를 주어 마운트한다.
  */
 export function useLiveFarm(farmId: string) {
+  // 주인이면 비공개로 돌린 탭의 데이터도 받는다. 실시간 메시지는 누구나 받는 것이라 그 데이터가 빠져 있다.
+  const owner = useOwnerToken(farmId)
   const [farm, setFarm] = useState<FarmView | null>(null)
   const [status, setStatus] = useState<LiveStatus>('connecting')
   const [error, setError] = useState<ApiError | Error | null>(null)
@@ -37,7 +40,7 @@ export function useLiveFarm(farmId: string) {
     // WebSocket이 막힌 곳에서도 페이지가 동작하도록 조회는 따로 한다.
     const refresh = () =>
       api
-        .getFarm(farmId)
+        .getFarm(farmId, owner)
         .then((fetched) => {
           if (active) setFarm((current) => newer(current, fetched))
         })
@@ -51,7 +54,9 @@ export function useLiveFarm(farmId: string) {
       setStatus('live')
       client.subscribe(`/topic/farms/${farmId}`, (message) => {
         const update = JSON.parse(message.body) as FarmView
-        setFarm((current) => newer(current, update))
+        // 비공개 탭이 있으면 메시지에 그 데이터가 없으니, 주인은 새로 받아 온다.
+        if (owner && update.privateSections.length > 0) void refresh()
+        else setFarm((current) => newer(current, update))
       })
       void refresh() // (재)연결하는 동안 온 것을 따라잡는다
     }
@@ -64,7 +69,7 @@ export function useLiveFarm(farmId: string) {
       active = false
       void client.deactivate()
     }
-  }, [farmId])
+  }, [farmId, owner])
 
   return { farm, status, error }
 }

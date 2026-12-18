@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.valleylog.catalog.NexusMods;
 import com.valleylog.farm.FarmSnapshot.InstalledMod;
 import com.valleylog.progress.ProgressCalculator;
+import com.valleylog.progress.SaveProgress;
 
 import tools.jackson.databind.json.JsonMapper;
 
@@ -24,19 +25,21 @@ public class FarmService {
     private final FarmGoals goals;
     private final FarmOwners owners;
     private final FarmPhotos photos;
+    private final PrivateSections privateSections;
     private final NexusMods nexusMods;
     private final JsonMapper jsonMapper;
     private final ApplicationEventPublisher events;
     private final Clock clock;
 
     public FarmService(FarmRepository farms, ProgressCalculator calculator, FarmHistory history, FarmGoals goals,
-                       FarmOwners owners, FarmPhotos photos, NexusMods nexusMods, JsonMapper jsonMapper, ApplicationEventPublisher events, Clock clock) {
+                       FarmOwners owners, FarmPhotos photos, PrivateSections privateSections, NexusMods nexusMods, JsonMapper jsonMapper, ApplicationEventPublisher events, Clock clock) {
         this.farms = farms;
         this.calculator = calculator;
         this.history = history;
         this.goals = goals;
         this.owners = owners;
         this.photos = photos;
+        this.privateSections = privateSections;
         this.nexusMods = nexusMods;
         this.jsonMapper = jsonMapper;
         this.events = events;
@@ -156,23 +159,37 @@ public class FarmService {
         return farm.getSnapshot() == null ? null : jsonMapper.readValue(farm.getSnapshot(), FarmSnapshot.class);
     }
 
+    /** 주인이 아닌 사람이 보는 농장. 비공개로 돌린 탭의 데이터는 빠져 있다. */
     @Transactional(readOnly = true)
     public FarmView view(UUID farmId) {
+        return view(farmId, null);
+    }
+
+    /** @param ownerToken 이 농장 주인의 것이면 비공개로 돌린 탭의 데이터도 넣는다 */
+    @Transactional(readOnly = true)
+    public FarmView view(UUID farmId, String ownerToken) {
         Farm farm = farms.findById(farmId).orElseThrow(() -> new FarmNotFoundException(farmId));
         FarmSnapshot snapshot = snapshot(farm);
         FarmPhotos.State photo = photos.state(farmId);
         String name = farm.getName() != null ? farm.getName() : snapshot != null ? snapshot.farmName() : null;
+        List<String> secret = privateSections.of(farmId);
+        List<String> hidden = secret.isEmpty() || owners.isOwner(farmId, ownerToken) ? List.of() : secret;
+        SaveProgress progress = snapshot == null ? null : calculator.calculate(snapshot);
+        if (progress != null && hidden.contains(PrivateSections.STORAGE)) {
+            progress = progress.withoutItemsOwned();
+        }
         return new FarmView(
                 farm.getId(),
                 name,
                 farm.getSnapshotCapturedAt(),
                 farm.getSnapshotReceivedAt(),
-                snapshot == null ? null : calculator.calculate(snapshot),
+                progress,
                 snapshot == null ? null : snapshot.smapiVersion(),
-                snapshot == null ? null : withNexusIds(snapshot.mods()),
+                snapshot == null || hidden.contains(PrivateSections.MODS) ? null : withNexusIds(snapshot.mods()),
                 snapshot == null ? null : snapshot.installId(),
                 photo.photo(),
-                photo.off());
+                photo.off(),
+                secret);
     }
 
     /** 모드가 보내지 않은 Nexus 페이지 번호를, 알려진 것이면 채운다. */

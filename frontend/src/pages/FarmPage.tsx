@@ -1,4 +1,4 @@
-import { Archive, ArrowRight, Cake, Check, ChevronLeft, ChevronRight, Clock, Coins, CookingPot, Download, ExternalLink, Fish, Gift, Hammer, Heart, Backpack, Landmark, Megaphone, Menu, MessageSquare, Nut, Package, Puzzle, Search, Smartphone, Sparkles, Sprout, StickyNote, Swords, TrendingUp, Trophy, Truck, Wheat, X, type LucideIcon } from 'lucide-react'
+import { Archive, ArrowRight, Cake, Check, ChevronLeft, ChevronRight, Clock, Coins, CookingPot, Download, ExternalLink, Fish, Gift, Hammer, Heart, Backpack, Landmark, Lock, Megaphone, Menu, MessageSquare, Nut, Package, Puzzle, Search, Smartphone, Sparkles, Sprout, StickyNote, Swords, TrendingUp, Trophy, Truck, Wheat, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation, useParams, useSearchParams } from 'react-router'
 import { ApiError, MOD_UPDATE_URL, api, farmPhotoUrl, type Catalog, type FarmerProgress, type Friendship, type InstalledMod, type Power, type SaveProgress } from '../api'
@@ -52,6 +52,8 @@ import { craftingImage, itemImage, powerImage } from '../itemImages'
 import { getNewFarm } from '../newFarm'
 import { rememberFarm } from '../recentFarms'
 import { SECTIONS, SECTION_GROUPS, type Section } from '../sections'
+import { PrivateNotice, PrivateToggle } from '../components/PrivateSection'
+import { useOwnerToken } from '../owners'
 import { useGoals } from '../useGoals'
 import { useLiveFarm } from '../useLiveFarm'
 
@@ -90,6 +92,10 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
   const { pathname } = useLocation()
   const { farm, status, error } = useLiveFarm(farmId)
   const goals = useGoals(farmId, farm?.lastReceivedAt)
+  const owner = useOwnerToken(farmId)
+  const privateSections = farm?.privateSections ?? []
+  // 주인이 비공개로 돌린 탭을 다른 사람이 열었다. 서버도 이 탭의 데이터를 보내지 않는다.
+  const locked = owner == null && privateSections.includes(section)
   useOpenAppHere()
   const [catalog, setCatalog] = useState<Catalog | null>(null)
   const [farmerIndex, setFarmerIndex] = useState(0)
@@ -204,6 +210,7 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
                     <Icon size={16} />
                     <span>{label}</span>
                     {beta && <span className="beta-tag" title="실제 게임에서 아직 확인하지 않은 기능이에요">beta</span>}
+                    {privateSections.includes(id) && <Lock size={12} className="nav-lock" aria-label="비공개" />}
                     {counts[id] && <span className="nav-count">{counts[id][0]}/{counts[id][1]}</span>}
                     {id === 'quests' && farmer?.quests && <span className="nav-count">{farmer.quests.length}</span>}
                     {id === 'mods' && modCount != null && <span className="nav-count">{modCount}</span>}
@@ -296,6 +303,8 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
           </div>
         )}
         {section !== 'mods' && <ModUpdate latest={latestMod} installed={installedMod} />}
+        {owner && farm && progress && <PrivateToggle farmId={farmId} section={section} privateSections={privateSections} ownerToken={owner} />}
+        {locked && progress && <PrivateNotice />}
 
         {progress && farmer && (
           <>
@@ -322,11 +331,11 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
                 {section === 'powers' && catalog && <PowersSection catalog={catalog} farmer={farmer} />}
                 {section === 'calendar' && catalog && <CalendarSection base={base} catalog={catalog} progress={progress} />}
                 {section === 'notes' && catalog && <SecretNotesSection base={base} catalog={catalog} seen={farmer.secretNotes} />}
-                {section === 'goals' && catalog && <GoalsSection base={base} goals={goals} catalog={catalog} progress={progress} farmer={farmer} />}
+                {section === 'goals' && catalog && !locked && <GoalsSection base={base} goals={goals} catalog={catalog} progress={progress} farmer={farmer} />}
                 {section === 'quests' && catalog && <QuestsSection quests={farmer.quests} />}
                 {section === 'compare' && catalog && <CompareSection farmId={farmId} base={base} name={farmName} catalog={catalog} progress={progress} farmer={farmer} />}
                 {section === 'guides' && <GuideBoard base={`${base}/guides`} guideId={itemId} />}
-                {section === 'storage' && (progress.itemsOwned ? <StorageSection owned={progress.itemsOwned} /> : <NeedsModUpdate icon={Archive} title="보관함" saveHelps={false} />)}
+                {section === 'storage' && !locked && (progress.itemsOwned ? <StorageSection owned={progress.itemsOwned} /> : <NeedsModUpdate icon={Archive} title="보관함" saveHelps={false} />)}
                 {section === 'prices' && <PricesSection owned={progress.itemsOwned} catalog={catalog} currentSeason={progress.date?.season} />}
                 {section === 'buildings' && catalog && <BuildingsSection catalog={catalog} progress={progress} />}
                 {section === 'walnuts' && <WalnutsSection walnuts={progress.goldenWalnuts} />}
@@ -336,7 +345,7 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
             {section === 'mods' && (
               <div className="stack">
                 <ModUpdate latest={latestMod} installed={installedMod} always />
-                <ModsSection mods={farm?.mods ?? null} />
+                {!locked && <ModsSection mods={farm?.mods ?? null} />}
                 {farmId && <ReplaceKey farmId={farmId} />}
               </div>
             )}

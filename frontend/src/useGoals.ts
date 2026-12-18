@@ -27,9 +27,9 @@ export function useGoals(farmId: string, version: string | null | undefined): Go
 
   useEffect(() => {
     let active = true
-    api.getGoals(farmId).then((goals) => active && setAll(goals)).catch(() => {})
+    api.getGoals(farmId, owner).then((goals) => active && setAll(goals)).catch(() => {})
     return () => { active = false }
-  }, [farmId, version])
+  }, [farmId, version, owner])
 
   const change = async (action: (token: string) => Promise<void>): Promise<boolean> => {
     if (!owner) return false
@@ -37,7 +37,7 @@ export function useGoals(farmId: string, version: string | null | undefined): Go
     setError(null)
     try {
       await action(owner)
-      setAll(await api.getGoals(farmId))
+      setAll(await api.getGoals(farmId, owner))
       return true
     } catch (err) {
       if (err instanceof ApiError && err.status === 403) {
