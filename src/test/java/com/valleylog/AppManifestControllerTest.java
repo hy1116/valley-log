@@ -40,6 +40,20 @@ class AppManifestControllerTest {
     }
 
     @Test
+    void farmPagesLinkTheirOwnManifest() {
+        var html = "<head><link rel=\"manifest\" href=\"/manifest.json\" /></head>";
+        assertThat(SpaController.withManifestStart(html, FARM + "/fish"))
+                .contains("href=\"/manifest.json?start=%2Ffarms%2F0b6f3c1e-5f7a-4c2d-9a8b-1c2d3e4f5a6b%2Ffish\"");
+        assertThat(SpaController.withManifestStart(html, "/farms/not-a-farm")).isEqualTo(html);
+    }
+
+    @Test
+    void farmPagesAreNotServedFromCache() {
+        assertThat(mvc.get().uri(FARM + "/fish")).hasStatusOk();
+        assertThat(mvc.get().uri("/")).headers().hasValue("Cache-Control", "no-cache");
+    }
+
+    @Test
     void ignoresAnythingElse() {
         assertThat(AppManifestController.startUrl("https://example.com/farms/x")).isEqualTo("/");
         assertThat(AppManifestController.startUrl("//example.com")).isEqualTo("/");

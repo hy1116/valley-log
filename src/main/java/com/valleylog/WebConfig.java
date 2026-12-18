@@ -39,6 +39,14 @@ class WebConfig implements WebMvcConfigurer {
                 return true;
             }
         }).addPathPatterns("/api/item-images/**");
+        // 페이지(index.html)는 이름에 해시가 없어서, 캐시해 두면 배포한 뒤에도 예전 화면과 스크립트가 남는다. 매번 확인하게 한다.
+        registry.addInterceptor(new HandlerInterceptor() {
+            @Override
+            public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
+                response.setHeader(HttpHeaders.CACHE_CONTROL, "no-cache");
+                return true;
+            }
+        }).addPathPatterns("/", "/index.html");
     }
 
     /** tools/ItemImages로 게임에서 잘라 낸 아이템 이미지. 저장소에는 없다. */
