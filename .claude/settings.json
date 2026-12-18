@@ -8,7 +8,34 @@
       "Bash(npm run build)",
       "Bash(npm run lint)",
       "Bash(dotnet test mod/ValleyLog.Tests)",
-      "Bash(curl -s https://valleylog.hypepia.com/actuator/info)"
+      "Bash(curl -s https://valleylog.hypepia.com/actuator/info)",
+      "Bash(curl -s https://valleylog.hypepia.com/api/mod/latest)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/session-start.mjs\"",
+            "timeout": 20
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/protect-migrations.mjs\"",
+            "timeout": 10
+          }
+        ]
+      }
     ]
   }
 }

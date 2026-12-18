@@ -25,6 +25,10 @@ What each computer can do:
 
 Work that needs another computer goes into `TODO.md`. Say clearly that it is not done yet.
 
+`mod/CLAUDE.md` and `frontend/CLAUDE.md` hold what only matters there.
+
+`.claude/` is shared too: skills (`/handle-feedback`, `/release-mod`) and hooks in `.claude/hooks/`, which need `node`. When a session starts, a hook reports whether `main` is behind `origin/main` and which local changes are lying around; another blocks edits to migrations that are already on `origin/main`.
+
 `.claude/settings.json` holds the permissions shared by all computers: only commands that check the work, never ones that push, deploy or change data. Personal ones go into `.claude/settings.local.json`, which is not committed.
 
 ## Commands
@@ -45,9 +49,8 @@ dotnet test mod/ValleyLog.Tests                    # the mod's sync code; does n
 ```
 
 - `-PskipFrontend` leaves out `npm ci` and the Vite build, which otherwise run as part of `processResources`.
-- The frontend has no tests.
 - The server listens on 18080 (`PORT`). On the machine that hosts the site that port is the live app with the real database, also for `npm run dev`'s proxy: there, run a local server with another `PORT` and point the proxy in `frontend/vite.config.ts` at it.
-- Building the mod itself (`mod/ValleyLog`) needs Stardew Valley 1.6 and SMAPI 4 installed; see `mod/README.md`. A plain Release build overwrites the release zip in `mod/dist` and the mod installed in the game: to only check that it compiles, use `dotnet build mod/ValleyLog -c Release -p:EnableModZip=false -p:EnableModDeploy=false`. `tools/CatalogGen` and `tools/ItemImages` read the installed game too. A mod built on the Mac runs on Windows as well: since 1.6 the game is the same .NET build everywhere. The game's DLLs are x64, so on an Apple Silicon Mac run the tools with an x64 .NET runtime: build them with `dotnet build`, then `DOTNET_ROOT=~/.dotnet-x64 ~/.dotnet-x64/dotnet tools/ItemImages/bin/Debug/net11.0/ItemImages.dll <out> "<game>/Contents/Resources/Content"` (install it with Microsoft's `dotnet-install.sh --runtime dotnet --architecture x64 --install-dir ~/.dotnet-x64`). Pass `-p:GamePath="<game>/Contents/MacOS"` when building them on the Mac.
+- The mod, `tools/CatalogGen` and `tools/ItemImages` need the installed game: see `mod/CLAUDE.md`.
 
 ## Deployment
 
@@ -69,8 +72,6 @@ Secrets and machine-specific settings live outside this public repository, in th
 
 **Operator's site.** `frontend/admin.html` is a second Vite entry (`src/admin`). `AdminFilter` serves it and `/api/admin/**` only on the admin host and only with a valid Cloudflare Access login, which the app verifies itself. Everywhere else they answer 404.
 
-**Client-side routes** need three places: `frontend/src/main.tsx`, the forwards in `SpaController` (or a reload gives 404), and `sections.ts` if it is a dashboard section.
-
 **Background jobs** are `@Scheduled` methods that delete what is past its retention (`AccessLog`, `FeedbackRetention`, `ApiTraffic`, `ModErrors`, `UnlinkedFarms`) or flush counters. There is a single server instance, and rate limits and pending counts are kept in memory.
 
 ## Rules specific to this project
@@ -78,8 +79,6 @@ Secrets and machine-specific settings live outside this public repository, in th
 - **Privacy policy:** `PrivacyPage.tsx` promises what is stored, for how long, and that farm data is not passed on. Keep code and page in step, and announce a change in `frontend/src/notices.ts` before it takes effect. `DiscordNotifier` leaves out farm names for this reason.
 - **No game art in the repository.** It is public and the images are ConcernedApe's; they are served from a folder outside it (`valleylog.item-images.dir`).
 - **Addresses of visitors** come from `ClientAddress`, never from `X-Forwarded-For`, which visitors can make up.
-- **Static files without a hash in their name** (favicon, icons) are cached by Cloudflare for hours: raise the `?v=` in the HTML when one changes.
 - User-facing text is Korean in a friendly 해요 style; comments and commit messages are Korean too, in the plain 한다 style; identifiers, exception and log messages are English. Commit subjects are short and say what changes ("운영자 사이트에 API 트래픽 표시").
 - **Never edit a migration that was deployed**, not even its comments: Flyway compares checksums and the server would not start. That is why the comments in `V1`–`V9` are still English.
-- The UI is clean and neutral (zinc tokens in `frontend/src/index.css`, light and dark), not decorated in the style of the game. Green is for completed things only. The theme is `data-theme` on `<html>`, set by `public/theme.js` and `src/theme.ts`: do not use `prefers-color-scheme` in CSS.
 - `TODO.md` (Korean) holds planned work, including what has to be done on the PC that has the game.
