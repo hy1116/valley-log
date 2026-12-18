@@ -762,6 +762,7 @@ button.goal-check:hover:not(:disabled) { border-color: var(--fg); }
 .storage-text { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.35; }
 .storage-name { font-weight: 500; overflow-wrap: anywhere; }
 .storage-count { flex: none; font-variant-numeric: tabular-nums; }
+.storage-where { overflow-wrap: anywhere; }
 
 /* 친구와 비교 */
 .friend-farms { display: flex; flex-wrap: wrap; gap: 0.5rem; }

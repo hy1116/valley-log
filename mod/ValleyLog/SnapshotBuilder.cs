@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Microsoft.Xna.Framework;
 using StardewModdingAPI;
 using StardewValley;
 using StardewValley.Locations;
@@ -27,6 +28,7 @@ namespace ValleyLog
                 .ThenBy(f => f.UniqueMultiplayerID)
                 .Select(ToFarmerData)
                 .ToList();
+            StoredItems? stored = ReadPart(ReadStorages, onPartFailed);
 
             return SnapshotLimits.Apply(new FarmSnapshot(
                 CapturedAt: DateTimeOffset.UtcNow,
@@ -48,7 +50,9 @@ namespace ValleyLog
                 Buildings: ReadBuildings(),
                 UnlockedAreas: ReadUnlockedAreas(),
                 FruitTrees: ReadPart(ReadFruitTrees, onPartFailed),
-                GiantCrops: ReadPart(ReadGiantCrops, onPartFailed)));
+                GiantCrops: ReadPart(ReadGiantCrops, onPartFailed),
+                ItemNames: stored?.Names,
+                Storages: stored?.Storages));
         }
 
         /// <summary>새로 넣은 부분이 다른 모드의 특이한 나무 같은 것 때문에 실패해도 동기화 전체가 멈추지 않게 한다.</summary>
@@ -411,6 +415,59 @@ namespace ValleyLog
                 result[id] = perQuality;
             return result;
         }
+
+        private sealed record StoredItems(IReadOnlyDictionary<string, string> Names, IReadOnlyList<ItemStorage> Storages);
+
+        /// <summary>
+        /// ReadItemsOwned와 같은 아이템을 넣어 둔 곳마다 나눠 센다. 다른 모드의 아이템은 서버가 이름을 모르니
+        /// 게임 언어로 된 이름도 함께 보낸다(기본 게임 아이템의 id는 대부분 숫자다).
+        /// </summary>
+        private static StoredItems ReadStorages()
+        {
+            var storages = new List<ItemStorage>();
+            var names = new SortedDictionary<string, string>(StringComparer.Ordinal);
+            var seen = new HashSet<object>(ReferenceEqualityComparer.Instance);
+
+            void Add(string kind, string? place, Vector2? tile, string? color, string? name, IEnumerable<Item?> items)
+            {
+                if (!seen.Add(items)) return; // 주니모 상자들은 보관함 하나를 함께 쓴다
+                var counts = new SortedDictionary<string, int>(StringComparer.Ordinal);
+                foreach (Item? item in items)
+                {
+                    if (item is not StardewValley.Object || !item.QualifiedItemId.StartsWith("(O)")) continue;
+                    counts[item.ItemId] = counts.GetValueOrDefault(item.ItemId) + item.Stack;
+                    if (!item.ItemId.All(c => c is >= '0' and <= '9') && !string.IsNullOrWhiteSpace(item.DisplayName))
+                        names[item.ItemId] = item.DisplayName;
+                }
+                if (counts.Count > 0)
+                    storages.Add(new ItemStorage(kind, place, (int?)tile?.X, (int?)tile?.Y, color, name, counts));
+            }
+
+            foreach (Farmer farmer in Game1.getAllFarmers().OrderByDescending(f => f.IsMainPlayer).ThenBy(f => f.UniqueMultiplayerID))
+                Add("inventory", null, null, null, farmer.Name, farmer.Items);
+            Utility.ForEachLocation(location =>
+            {
+                string? place = string.IsNullOrWhiteSpace(location.DisplayName) ? null : location.DisplayName;
+                if (location is FarmHouse house && house.fridge.Value != null)
+                    Add("fridge", place, null, null, null, house.fridge.Value.Items);
+                if (location is IslandFarmHouse islandHouse && islandHouse.fridge.Value != null)
+                    Add("fridge", place, null, null, null, islandHouse.fridge.Value.Items);
+                foreach ((Vector2 tile, StardewValley.Object obj) in location.objects.Pairs)
+                {
+                    if (obj is not StardewValley.Objects.Chest { playerChest.Value: true } chest) continue;
+                    if (chest.SpecialChestType == StardewValley.Objects.Chest.SpecialChestTypes.JunimoChest)
+                        Add("junimo", null, null, null, chest.DisplayName, chest.GetItemsForPlayer());
+                    else
+                        Add(chest.fridge.Value ? "fridge" : "chest", place, tile, ColorHex(chest.playerChoiceColor.Value), chest.DisplayName, chest.GetItemsForPlayer());
+                }
+                return true;
+            });
+            return new StoredItems(names, StorageOrder.Sort(storages));
+        }
+
+        /// <summary>색을 고르지 않은 상자는 검은색으로 되어 있다.</summary>
+        private static string? ColorHex(Color color) =>
+            color == Color.Black || color.A == 0 ? null : $"#{color.R:x2}{color.G:x2}{color.B:x2}";
 
         /// <summary>품질 0, 1, 2, 4 → 위치 0~3.</summary>
         private static int QualityIndex(int quality) => quality switch { >= 4 => 3, 2 => 2, 1 => 1, _ => 0 };

@@ -47,6 +47,19 @@ namespace ValleyLog.Sync
                 InstallId = Truncate(snapshot.InstallId, MaxShortTextLength),
                 Weather = Truncate(snapshot.Weather, 16),
                 ItemsOwned = snapshot.ItemsOwned == null ? null : LimitOwned(snapshot.ItemsOwned),
+                ItemNames = snapshot.ItemNames == null ? null : LimitNames(snapshot.ItemNames),
+                Storages = snapshot.Storages?
+                    .Where(s => IsValidKey(s.Kind, MaxShortTextLength))
+                    .Select(s => s with
+                    {
+                        Place = Truncate(s.Place, MaxNameLength),
+                        Name = Truncate(s.Name, MaxNameLength),
+                        Color = s.Color is { Length: 7 } color && color[0] == '#' ? color : null,
+                        Items = Limit(s.Items.Where(i => i.Value > 0), MaxStorageItems),
+                    })
+                    .Where(s => s.Items.Count > 0)
+                    .Take(MaxStorages)
+                    .ToList(),
                 CommunityCenter = snapshot.CommunityCenter == null ? null : Apply(snapshot.CommunityCenter),
                 GoldenWalnuts = snapshot.GoldenWalnuts == null ? null : snapshot.GoldenWalnuts with
                 {
@@ -96,6 +109,11 @@ namespace ValleyLog.Sync
         }
 
         public const int MaxBuildings = 300;
+
+        /// <summary>상자가 수백 개인 농장도 있다. 상자 하나는 기본 게임에서 70칸까지지만 모드가 늘릴 수 있다.</summary>
+        public const int MaxStorages = 500;
+        public const int MaxStorageItems = 300;
+        public const int MaxItemNames = 1000;
 
         /// <summary>같은 작물과 상태로 묶은 밭의 수. 농장 하나에 수십 개를 넘는 일은 드물다.</summary>
         public const int MaxCropGroups = 500;
@@ -192,8 +210,19 @@ namespace ValleyLog.Sync
             return result;
         }
 
+        private static IReadOnlyDictionary<string, string> LimitNames(IReadOnlyDictionary<string, string> source)
+        {
+            var result = new SortedDictionary<string, string>(StringComparer.Ordinal);
+            foreach (KeyValuePair<string, string> pair in source.OrderBy(p => p.Key, StringComparer.Ordinal))
+            {
+                if (result.Count >= MaxItemNames) break;
+                if (IsValidKey(pair.Key, MaxKeyLength) && !string.IsNullOrWhiteSpace(pair.Value)) result[pair.Key] = Truncate(pair.Value, MaxNameLength)!;
+            }
+            return result;
+        }
+
         /// <summary>키가 허용되는 항목만 남기고, 지문이 흔들리지 않도록 정렬한다.</summary>
-        private static IReadOnlyDictionary<string, int> Limit(IReadOnlyDictionary<string, int> source, int maxEntries = MaxEntries, int maxKeyLength = MaxKeyLength)
+        private static IReadOnlyDictionary<string, int> Limit(IEnumerable<KeyValuePair<string, int>> source, int maxEntries = MaxEntries, int maxKeyLength = MaxKeyLength)
         {
             var result = new SortedDictionary<string, int>(StringComparer.Ordinal);
             foreach (KeyValuePair<string, int> pair in source.OrderBy(p => p.Key, StringComparer.Ordinal))

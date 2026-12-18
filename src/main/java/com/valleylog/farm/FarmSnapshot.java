@@ -35,6 +35,8 @@ import jakarta.validation.constraints.Size;
  * @param unlockedAreas 갈 수 있게 된 먼 곳. 모르면 null(1.5.0까지의 모드)
  * @param fruitTrees   농장, 온실, 진저섬 농장의 과일나무를 종류와 상태별로 묶은 것. 모르면 null(1.12.0까지의 모드)
  * @param giantCrops   농장, 온실, 진저섬 농장의 거대 작물을 종류별로 센 것. 모르면 null(1.12.0까지의 모드)
+ * @param itemNames    가진 아이템 중 id가 숫자가 아닌 것(대부분 다른 모드의 아이템)의 게임 언어로 된 이름. 모르면 null
+ * @param storages     itemsOwned를 넣어 둔 곳마다 나눠 센 것. 모르면 null(세이브 파일, 보관함을 나눠 보내기 전의 모드)
  */
 public record FarmSnapshot(
         Instant capturedAt,
@@ -55,7 +57,29 @@ public record FarmSnapshot(
         @Valid BuildingsData buildings,
         UnlockedAreas unlockedAreas,
         @Size(max = 300) List<@NotNull @Valid PlantedFruitTree> fruitTrees,
-        @Size(max = 100) List<@NotNull @Valid GiantCropGroup> giantCrops) {
+        @Size(max = 100) List<@NotNull @Valid GiantCropGroup> giantCrops,
+        @Size(max = 1000) Map<@Size(max = 64) String, @NotBlank @Size(max = 100) String> itemNames,
+        @Size(max = 500) List<@NotNull @Valid ItemStorage> storages) {
+
+    /**
+     * 아이템을 넣어 두는 곳 하나. 보관함을 함께 쓰는 주니모 상자들은 하나로 온다.
+     *
+     * @param kind  inventory(농부의 소지품), fridge(냉장고, 미니 냉장고), junimo(주니모 상자), chest(그 밖의 상자).
+     *              나중에 다른 종류가 올 수 있다
+     * @param place 플레이어의 언어로 된 장소 이름. 소지품과 주니모 상자는 null
+     * @param x     놓인 칸. 농가의 냉장고, 소지품, 주니모 상자는 null
+     * @param color 플레이어가 고른 상자 색("#rrggbb"). 고르지 않았으면 null
+     * @param name  소지품이면 농부 이름, 상자면 플레이어의 언어로 된 상자 종류(예: "큰 상자")
+     * @param items 접두사 없는 id → 개수(품질 합계)
+     */
+    public record ItemStorage(
+            @NotBlank @Size(max = 32) String kind,
+            @Size(max = 100) String place,
+            Integer x,
+            Integer y,
+            @Size(max = 7) String color,
+            @Size(max = 100) String name,
+            @NotNull @Size(max = 300) Map<@NotBlank @Size(max = 64) String, @NotNull @Min(1) Integer> items) {}
 
     /**
      * @param desert 버스를 고쳤다
@@ -265,6 +289,6 @@ public record FarmSnapshot(
 
     public FarmSnapshot withCapturedAt(Instant time) {
         return new FarmSnapshot(time, gameVersion, farmName, date, farmers, museumDonations, smapiVersion, mods, installId,
-                communityCenter, weather, timeOfDay, itemsOwned, goldenWalnuts, crops, buildings, unlockedAreas, fruitTrees, giantCrops);
+                communityCenter, weather, timeOfDay, itemsOwned, goldenWalnuts, crops, buildings, unlockedAreas, fruitTrees, giantCrops, itemNames, storages);
     }
 }

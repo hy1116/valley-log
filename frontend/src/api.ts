@@ -147,6 +147,10 @@ export interface SaveProgress {
   fruitTrees?: PlantedFruitTree[] | null
   /** 거대 작물을 종류별로 센 것. 모르면 null(모드 1.12.0까지). */
   giantCrops?: GiantCropGroup[] | null
+  /** 가진 아이템 중 서버가 모르는(다른 모드의) 아이템의 게임 속 이름. 모르면 null. */
+  itemNames?: Record<string, string> | null
+  /** itemsOwned를 넣어 둔 곳마다 나눠 센 것. 모르면 null(세이브 파일, 보관함을 나눠 보내기 전의 모드). */
+  storages?: ItemStorage[] | null
 }
 
 /** 한 장소에서 같은 종류가 같은 상태인 과일나무. */
@@ -173,6 +177,22 @@ export interface GiantCropGroup {
   cropId: string
   harvestId: string | null
   count: number
+}
+
+/** 아이템을 넣어 두는 곳 하나. 보관함을 함께 쓰는 주니모 상자들은 하나로 온다. */
+export interface ItemStorage {
+  /** inventory(소지품), fridge(냉장고, 미니 냉장고), junimo(주니모 상자), chest(그 밖의 상자). 다른 값이 올 수도 있다. */
+  kind: string
+  /** 게임 속 장소 이름. 소지품과 주니모 상자는 null. */
+  place: string | null
+  x: number | null
+  y: number | null
+  /** 플레이어가 고른 상자 색("#rrggbb"). 고르지 않았으면 null. */
+  color: string | null
+  /** 소지품이면 농부 이름, 상자면 게임 속 상자 종류(예: "큰 상자"). */
+  name: string | null
+  /** id → 개수(품질 합계). */
+  items: Record<string, number>
 }
 
 export interface UnlockedAreas {

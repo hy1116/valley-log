@@ -356,7 +356,7 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
                 {section === 'quests' && catalog && <QuestsSection quests={farmer.quests} />}
                 {section === 'compare' && catalog && <CompareSection farmId={farmId} base={base} name={farmName} catalog={catalog} progress={progress} farmer={farmer} />}
                 {section === 'guides' && <GuideBoard base={`${base}/guides`} guideId={itemId} />}
-                {section === 'storage' && !locked && (progress.itemsOwned ? <StorageSection owned={progress.itemsOwned} /> : <NeedsModUpdate icon={Archive} title="보관함" saveHelps={false} />)}
+                {section === 'storage' && !locked && (progress.itemsOwned ? <StorageSection owned={progress.itemsOwned} names={progress.itemNames} storages={progress.storages} /> : <NeedsModUpdate icon={Archive} title="보관함" saveHelps={false} />)}
                 {section === 'prices' && <PricesSection owned={progress.itemsOwned} catalog={catalog} currentSeason={progress.date?.season} />}
                 {section === 'buildings' && catalog && <BuildingsSection catalog={catalog} progress={progress} />}
                 {section === 'walnuts' && <WalnutsSection walnuts={progress.goldenWalnuts} />}

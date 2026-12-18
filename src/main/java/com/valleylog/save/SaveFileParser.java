@@ -178,7 +178,7 @@ public class SaveFileParser {
         return new FarmSnapshot(null, rootFields.get("gameVersion"), farmName, date, List.copyOf(farmers), Set.copyOf(museum),
                 null, null, null, communityCenter(bundleData, bundleProgress, player), weather(rootFields), null, null,
                 goldenWalnuts(rootFields, limitedNutDrops, collectedNuts), groupCrops(cropTiles), buildings(player, farmBuildings), unlockedAreas(player),
-                groupFruitTrees(fruitTrees), groupGiantCrops(giantCrops));
+                groupFruitTrees(fruitTrees), groupGiantCrops(giantCrops), null, null);
     }
 
     private static final Set<String> BUILDING_FIELDS = Set.of("buildingType", "daysOfConstructionLeft", "daysUntilUpgrade");

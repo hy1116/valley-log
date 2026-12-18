@@ -40,6 +40,8 @@ class PrivateSectionsIntegrationTest {
                 .contentType(MediaType.APPLICATION_JSON).content("""
                         {"date": {"year": 1, "season": "spring", "day": 3}, "museumDonations": [],
                          "itemsOwned": {"24": [3, 0, 2, 0]},
+                         "itemNames": {"A.Mod_Item": "모드 아이템"},
+                         "storages": [{"kind": "fridge", "place": "농가", "items": {"24": 5}}],
                          "mods": [{"id": "Pathoschild.LookupAnything", "name": "Lookup Anything", "version": "1.49.0"}],
                          "farmers": [{"uniqueId": %d, "name": "Hana", "host": true, "money": 5, "totalMoneyEarned": 10,
                                       "fishCaught": {}, "friendshipPoints": {}, "cookingRecipesKnown": [], "recipesCooked": {}}]}"""
@@ -81,6 +83,8 @@ class PrivateSectionsIntegrationTest {
         assertThat(view(null)).hasStatusOk().bodyJson()
                 .hasPathSatisfying("$.privateSections", v -> v.assertThat().asList().containsExactly("goals", "storage", "mods"))
                 .hasPathSatisfying("$.progress.itemsOwned", v -> v.assertThat().isNull())
+                .hasPathSatisfying("$.progress.itemNames", v -> v.assertThat().isNull())
+                .hasPathSatisfying("$.progress.storages", v -> v.assertThat().isNull())
                 .hasPathSatisfying("$.mods", v -> v.assertThat().isNull())
                 .hasPathSatisfying("$.progress.farmers[0].money", v -> v.assertThat().isEqualTo(5));
         assertThat(view("guess")).bodyJson().hasPathSatisfying("$.mods", v -> v.assertThat().isNull());
@@ -88,6 +92,7 @@ class PrivateSectionsIntegrationTest {
 
         assertThat(view(owner)).hasStatusOk().bodyJson()
                 .hasPathSatisfying("$.progress.itemsOwned.24[0]", v -> v.assertThat().isEqualTo(3))
+                .hasPathSatisfying("$.progress.storages[0].items.24", v -> v.assertThat().isEqualTo(5))
                 .hasPathSatisfying("$.mods[0].id", v -> v.assertThat().isEqualTo("Pathoschild.LookupAnything"));
         assertThat(goals(owner)).bodyJson().hasPathSatisfying("$", v -> v.assertThat().asList().hasSize(1));
     }

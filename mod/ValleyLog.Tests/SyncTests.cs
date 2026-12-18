@@ -48,6 +48,13 @@ namespace ValleyLog.Tests
             Assert.Equal("rainy", root.GetProperty("weather").GetString());
             Assert.Equal(1400, root.GetProperty("timeOfDay").GetInt32());
             Assert.Equal(2, root.GetProperty("itemsOwned").GetProperty("24")[2].GetInt32());
+            Assert.Equal("Fir Wax", root.GetProperty("itemNames").GetProperty("FlashShifter.SVE_Fir_Wax").GetString());
+            JsonElement chest = root.GetProperty("storages")[1];
+            Assert.Equal("chest", chest.GetProperty("kind").GetString());
+            Assert.Equal("농장", chest.GetProperty("place").GetString());
+            Assert.Equal(12, chest.GetProperty("x").GetInt32());
+            Assert.Equal("#ff0000", chest.GetProperty("color").GetString());
+            Assert.Equal(5, chest.GetProperty("items").GetProperty("24").GetInt32());
             JsonElement walnuts = root.GetProperty("goldenWalnuts");
             Assert.Equal(42, walnuts.GetProperty("found").GetInt32());
             Assert.Equal(7, walnuts.GetProperty("held").GetInt32());
@@ -414,6 +421,47 @@ namespace ValleyLog.Tests
         }
 
         [Fact]
+        public void LimitsStorages()
+        {
+            string longId = new string('x', SnapshotLimits.MaxKeyLength + 1);
+            ItemStorage chest = new("chest", new string('p', 150), 1, 2, "red", null,
+                new SortedDictionary<string, int>(StringComparer.Ordinal) { ["24"] = 3, ["0"] = 0, [longId] = 1 });
+            ItemStorage empty = new("chest", "농장", 3, 4, null, null, new SortedDictionary<string, int>(StringComparer.Ordinal) { ["24"] = 0 });
+            FarmSnapshot limited = SnapshotLimits.Apply(Snapshots.Sample(fish: 1) with
+            {
+                Storages = new[] { chest, empty }.Concat(Enumerable.Repeat(chest with { Color = "#00ff00" }, SnapshotLimits.MaxStorages)).ToList(),
+                ItemNames = new SortedDictionary<string, string>(StringComparer.Ordinal) { ["A.B_C"] = new string('n', 150), [longId] = "x", ["D.E_F"] = " " },
+            });
+
+            Assert.Equal(SnapshotLimits.MaxStorages, limited.Storages!.Count);
+            ItemStorage first = limited.Storages[0];
+            Assert.Equal(new[] { "24" }, first.Items.Keys);
+            Assert.Null(first.Color);
+            Assert.Equal(SnapshotLimits.MaxNameLength, first.Place!.Length);
+            Assert.Equal("#00ff00", limited.Storages[1].Color);
+            Assert.Equal(new[] { "A.B_C" }, limited.ItemNames!.Keys);
+            Assert.Equal(SnapshotLimits.MaxNameLength, limited.ItemNames["A.B_C"].Length);
+        }
+
+        [Fact]
+        public void SortsStoragesTheSameWayEveryTime()
+        {
+            ItemStorage S(string kind, string? place, int? x, int? y, string? name = null) =>
+                new(kind, place, x, y, null, name, new SortedDictionary<string, int>(StringComparer.Ordinal) { ["24"] = 1 });
+
+            IReadOnlyList<ItemStorage> sorted = StorageOrder.Sort(new[]
+            {
+                S("chest", "헛간", 1, 1), S("chest", "농장", 5, 2), S("inventory", null, null, null, "호스트"), S("chest", "농장", 9, 1),
+                S("junimo", null, null, null), S("fridge", "농가", null, null), S("inventory", null, null, null, "일꾼"), S("something", "농장", 0, 0),
+            });
+
+            Assert.Equal(new[] { "호스트", "일꾼" }, sorted.Take(2).Select(s => s.Name));
+            Assert.Equal(new[] { "fridge", "junimo" }, sorted.Skip(2).Take(2).Select(s => s.Kind));
+            Assert.Equal(new[] { ("농장", 9), ("농장", 5), ("헛간", 1) }, sorted.Skip(4).Take(3).Select(s => (s.Place!, s.X!.Value)));
+            Assert.Equal("something", sorted[^1].Kind);
+        }
+
+        [Fact]
         public void LeavesValidSnapshotUnchanged()
         {
             FarmSnapshot sample = Snapshots.Sample(fish: 2);
@@ -603,7 +651,15 @@ namespace ValleyLog.Tests
                 Crops: new[] { new PlantedCrop("Farm", "472", "24", "파스닙", 35, 12, 2, 0, "368", true, false) },
                 Buildings: new BuildingsData(1, null, new[] { new FarmBuilding("Coop"), new FarmBuilding("Barn", UpgradeDaysLeft: 2) },
                     PamHouse: false, Shortcuts: true),
-                UnlockedAreas: new UnlockedAreas(Desert: true, Island: false));
+                UnlockedAreas: new UnlockedAreas(Desert: true, Island: false),
+                ItemNames: new SortedDictionary<string, string>(StringComparer.Ordinal) { ["FlashShifter.SVE_Fir_Wax"] = "Fir Wax" },
+                Storages: new[]
+                {
+                    new ItemStorage("inventory", null, null, null, null, "농부",
+                        new SortedDictionary<string, int>(StringComparer.Ordinal) { ["24"] = 3 }),
+                    new ItemStorage("chest", "농장", 12, 5, "#ff0000", "상자",
+                        new SortedDictionary<string, int>(StringComparer.Ordinal) { ["24"] = 5 }),
+                });
         }
     }
 }

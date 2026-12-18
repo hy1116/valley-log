@@ -7,6 +7,7 @@ import com.valleylog.farm.FarmSnapshot.BuildingsData;
 import com.valleylog.farm.FarmSnapshot.GameDate;
 import com.valleylog.farm.FarmSnapshot.GiantCropGroup;
 import com.valleylog.farm.FarmSnapshot.GoldenWalnutData;
+import com.valleylog.farm.FarmSnapshot.ItemStorage;
 import com.valleylog.farm.FarmSnapshot.PlantedCrop;
 import com.valleylog.farm.FarmSnapshot.PlantedFruitTree;
 import com.valleylog.farm.FarmSnapshot.QuestData;
@@ -37,12 +38,16 @@ public record SaveProgress(
         /* 과일나무를 종류와 상태별로 묶은 것. 모든 농부가 함께 쓴다. 모르면 null. */
         List<PlantedFruitTree> fruitTrees,
         /* 거대 작물을 종류별로 센 것. 모르면 null. */
-        List<GiantCropGroup> giantCrops) {
+        List<GiantCropGroup> giantCrops,
+        /* 가진 아이템 중 서버가 모르는(다른 모드의) 아이템의 게임 속 이름. 모르면 null. */
+        Map<String, String> itemNames,
+        /* itemsOwned를 넣어 둔 곳마다 나눠 센 것. 모르면 null. */
+        List<ItemStorage> storages) {
 
-    /** 보관함을 비공개로 돌린 농장을 주인이 아닌 사람에게 보여 줄 때. */
+    /** 보관함을 비공개로 돌린 농장을 주인이 아닌 사람에게 보여 줄 때. 상자별 내용과 아이템 이름도 뺀다. */
     public SaveProgress withoutItemsOwned() {
         return new SaveProgress(gameVersion, farmName, date, museum, farmers, communityCenter, weather, timeOfDay, null,
-                goldenWalnuts, crops, buildings, unlockedAreas, fruitTrees, giantCrops);
+                goldenWalnuts, crops, buildings, unlockedAreas, fruitTrees, giantCrops, null, null);
     }
 
     public record FarmerProgress(

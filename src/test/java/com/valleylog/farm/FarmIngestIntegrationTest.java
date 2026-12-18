@@ -105,6 +105,9 @@ class FarmIngestIntegrationTest {
                 .hasPathSatisfying("$.progress.farmers[0].crafting.crafted.completed", v -> v.assertThat().isEqualTo(1))
                 .hasPathSatisfying("$.progress.weather", v -> v.assertThat().isEqualTo("rainy"))
                 .hasPathSatisfying("$.progress.itemsOwned.24[2]", v -> v.assertThat().isEqualTo(2))
+                .hasPathSatisfying("$.progress.itemNames['FlashShifter.SVE_Fir_Wax']", v -> v.assertThat().isEqualTo("전나무 왁스"))
+                .hasPathSatisfying("$.progress.storages[1].color", v -> v.assertThat().isEqualTo("#ff0000"))
+                .hasPathSatisfying("$.progress.storages[1].items.24", v -> v.assertThat().isEqualTo(4))
                 .hasPathSatisfying("$.progress.goldenWalnuts.found", v -> v.assertThat().isEqualTo(42))
                 .hasPathSatisfying("$.progress.goldenWalnuts.limitedDrops.IslandFishing", v -> v.assertThat().isEqualTo(3))
                 .hasPathSatisfying("$.progress.goldenWalnuts.collected[0]", v -> v.assertThat().isEqualTo("Mermaid"))
@@ -277,6 +280,9 @@ class FarmIngestIntegrationTest {
                   "weather": "rainy",
                   "timeOfDay": 1400,
                   "itemsOwned": {"24": [3, 0, 2, 0]},
+                  "itemNames": {"FlashShifter.SVE_Fir_Wax": "전나무 왁스"},
+                  "storages": [{"kind": "inventory", "name": "Hana", "items": {"24": 1}},
+                               {"kind": "chest", "place": "농장", "x": 12, "y": 5, "color": "#ff0000", "name": "상자", "items": {"24": 4}}],
                   "goldenWalnuts": {"found": 42, "held": 7, "limitedDrops": {"IslandFishing": 3}, "collected": ["Mermaid"]},
                   "crops": [{"location": "Farm", "seedId": "472", "harvestId": "24", "name": "파스닙", "price": 35, "tiles": 12,
                              "daysToHarvest": 2, "regrowDays": 0, "fertilizer": "368", "watered": true, "dead": false}],

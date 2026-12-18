@@ -24,7 +24,28 @@ namespace ValleyLog.Sync
         BuildingsData? Buildings = null,
         UnlockedAreas? UnlockedAreas = null,
         IReadOnlyList<PlantedFruitTree>? FruitTrees = null,
-        IReadOnlyList<GiantCropGroup>? GiantCrops = null);
+        IReadOnlyList<GiantCropGroup>? GiantCrops = null,
+        IReadOnlyDictionary<string, string>? ItemNames = null,
+        IReadOnlyList<ItemStorage>? Storages = null);
+
+    /// <summary>
+    /// 아이템을 넣어 두는 곳 하나와 그 안의 아이템. ItemsOwned와 같은 아이템을 곳마다 나눠 센 것이다.
+    /// 보관함을 함께 쓰는 주니모 상자들은 하나로 보낸다.
+    /// </summary>
+    /// <param name="Kind">inventory(농부의 소지품), fridge(냉장고, 미니 냉장고), junimo(주니모 상자), chest(그 밖의 상자).</param>
+    /// <param name="Place">게임 언어로 된 장소 이름. 소지품과 주니모 상자는 null.</param>
+    /// <param name="X">놓인 칸. 농가의 냉장고, 소지품, 주니모 상자는 null.</param>
+    /// <param name="Color">플레이어가 고른 상자 색("#rrggbb"). 고르지 않았으면 null.</param>
+    /// <param name="Name">소지품이면 농부 이름, 상자면 게임 언어로 된 상자 종류(예: "큰 상자").</param>
+    /// <param name="Items">접두사 없는 id → 개수(품질 합계).</param>
+    public sealed record ItemStorage(
+        string Kind,
+        string? Place,
+        int? X,
+        int? Y,
+        string? Color,
+        string? Name,
+        IReadOnlyDictionary<string, int> Items);
 
     /// <summary>갈 수 있게 된 먼 곳. 모든 플레이어가 함께 쓴다.</summary>
     /// <param name="Desert">버스를 고쳤다.</param>
