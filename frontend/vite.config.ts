@@ -9,6 +9,7 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': 'http://localhost:18080',
+      '/manifest.json': 'http://localhost:18080',
       '/ws': { target: 'ws://localhost:18080', ws: true },
     },
   },

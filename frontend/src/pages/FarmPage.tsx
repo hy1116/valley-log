@@ -7,7 +7,7 @@ import TopBanners from '../components/TopBanners'
 import Filters from '../components/Filters'
 import { STATUS_FILTERS, matches, type StatusFilter } from '../filters'
 import ItemDetail, { type DetailSection } from './ItemDetail'
-import { isInstalledApp, useOpenAppHere } from '../appInstall'
+import { isInstalledApp, useAppManifestStart } from '../appInstall'
 import BuildingsSection from '../components/BuildingsSection'
 import { buildingStatuses } from '../buildings'
 import CompareSection from '../components/CompareSection'
@@ -97,7 +97,7 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
   const privateSections = farm?.privateSections ?? []
   // 주인이 비공개로 돌린 탭을 다른 사람이 열었다. 서버도 이 탭의 데이터를 보내지 않는다.
   const locked = owner == null && privateSections.includes(section)
-  useOpenAppHere()
+  useAppManifestStart(pathname)
   const [catalog, setCatalog] = useState<Catalog | null>(null)
   const [farmerIndex, setFarmerIndex] = useState(0)
   const [flash, setFlash] = useState<Set<string>>(new Set())

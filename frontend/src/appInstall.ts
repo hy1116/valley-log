@@ -40,20 +40,16 @@ export function isInstalledApp() {
   return window.matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true
 }
 
-/** iPad는 자신을 Mac이라고 알리지만, Mac에는 터치스크린이 없다. */
-function isIos() {
-  return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.userAgent.includes('Macintosh') && navigator.maxTouchPoints > 1)
-}
-
 /**
- * iPhone에서는 설치된 앱이 Safari와 저장소를 나눠 쓰지 않아서 최근 농장 없이 열린다. 매니페스트가 없으면
- * 앱이 추가한 페이지에서 열리므로, 농장 페이지에서는 매니페스트를 뺀다.
+ * 홈 화면 앱은 매니페스트의 시작 주소로 열린다. iPhone에서는 설치된 앱이 Safari와 저장소를 나눠 쓰지 않아서
+ * 첫 화면으로 열리면 최근 농장도 없으므로, 농장 화면에서는 시작 주소를 지금 화면으로 맞춘다.
+ * 페이지를 처음 열 때는 public/app-manifest.js가 같은 일을 먼저 한다.
  */
-export function useOpenAppHere() {
+export function useAppManifestStart(pathname: string) {
   useEffect(() => {
-    if (!isIos()) return
-    const manifest = document.querySelector('link[rel=manifest]')
-    manifest?.remove()
-    return () => { if (manifest) document.head.append(manifest) }
-  }, [])
+    const link = document.querySelector<HTMLLinkElement>('link[rel=manifest]')
+    if (!link) return
+    link.href = `/manifest.json?start=${encodeURIComponent(pathname)}`
+    return () => { link.href = '/manifest.json' }
+  }, [pathname])
 }
