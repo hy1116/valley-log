@@ -156,6 +156,33 @@ class FarmIngestIntegrationTest {
     }
 
     @Test
+    void doesNotRewriteTheDayWhileItGoesOnButShowsItUpToNow() {
+        putSnapshot(token, onDay(3, 600, 1000, snapshot("2026-12-14T10:00:00Z", "128")));
+        putSnapshot(token, onDay(3, 1400, 1200, snapshot("2026-12-14T10:10:00Z", "128", "129")));
+        assertThat(storedTime(3)).as("only the morning is stored").isEqualTo(600);
+        String url = "/api/farms/" + farmId + "/history";
+        assertThat(mvc.get().uri(url)).bodyJson()
+                .hasPathSatisfying("$.days[0].earned", v -> v.assertThat().isEqualTo(1200))
+                .hasPathSatisfying("$.days[0].income", v -> v.assertThat().isEqualTo(200));
+
+        // 날이 바뀌면 끝난 날의 마지막 상태가 남는다.
+        putSnapshot(token, onDay(3, 2200, 1500, snapshot("2026-12-14T10:20:00Z", "128", "129")));
+        putSnapshot(token, onDay(4, 600, 5000, snapshot("2026-12-14T10:30:00Z", "128", "129")));
+        assertThat(storedTime(3)).isEqualTo(2200);
+        assertThat(storedTime(4)).isEqualTo(600);
+
+        // 저장하지 않고 같은 날을 다시 시작하면 바로 쓴다.
+        putSnapshot(token, onDay(4, 1300, 5200, snapshot("2026-12-14T10:40:00Z", "128", "129")));
+        putSnapshot(token, onDay(4, 900, 5100, snapshot("2026-12-14T10:50:00Z", "128", "129")));
+        assertThat(storedTime(4)).isEqualTo(900);
+    }
+
+    private int storedTime(int day) {
+        return jdbc.sql("SELECT (record->>'time')::int FROM farm_days WHERE farm_id = ? AND day = ?")
+                .params(farmId, day - 1).query(Integer.class).single();
+    }
+
+    @Test
     void farmsFromBeforeDaysWereRecordedStartWithWhatTheyHad() {
         putSnapshot(token, onDay(3, 600, 1000, snapshot("2026-12-14T10:00:00Z", "128")));
         jdbc.sql("DELETE FROM farm_days WHERE farm_id = ?").param(farmId).update();

@@ -39,6 +39,7 @@ class LiveUpdatesIntegrationTest {
 
     @LocalServerPort int port;
     @Autowired JsonMapper json;
+    @Autowired FarmWatchers watchers;
 
     private RestClient http;
     private WebSocketStompClient stompClient;
@@ -69,6 +70,31 @@ class LiveUpdatesIntegrationTest {
         assertThat(update.get("id").asString()).isEqualTo(farmId.toString());
         assertThat(update.at("/progress/farmName").asString()).isEqualTo("Live Farm");
         assertThat(update.at("/progress/farmers/0/fish/completed").asInt()).isEqualTo(1);
+    }
+
+    @Test
+    void knowsWhetherAnyoneIsWatchingAFarm() throws Exception {
+        assertThat(watchers.isWatched(farmId)).isFalse();
+
+        StompSession first = connect();
+        subscribe(first, "/topic/farms/" + farmId);
+        StompSession.Subscription second = connect().subscribe("/topic/farms/" + farmId,
+                new QueueingHandler(new LinkedBlockingQueue<>()));
+        awaitWatched(true);
+
+        first.disconnect();
+        Thread.sleep(300);
+        assertThat(watchers.isWatched(farmId)).as("the other one still watches").isTrue();
+
+        second.unsubscribe();
+        awaitWatched(false);
+    }
+
+    private void awaitWatched(boolean expected) throws InterruptedException {
+        for (int i = 0; i < 40 && watchers.isWatched(farmId) != expected; i++) {
+            Thread.sleep(50);
+        }
+        assertThat(watchers.isWatched(farmId)).isEqualTo(expected);
     }
 
     @Test

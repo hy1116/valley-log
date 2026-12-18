@@ -59,12 +59,18 @@ class FarmHistory {
      * 스냅샷의 날을 기록한다. 스냅샷을 저장한 트랜잭션 안에서 부른다. 그 트랜잭션이 농장을 잠그고 있어서 같은 날이
      * 동시에 두 번 쓰이지 않는다. 차트는 덤이므로, 실패하면 로그를 남기고 되돌릴 뿐 트랜잭션을 실패시키지 않는다.
      *
+     * <p>모드는 몇 초마다 보내므로, 같은 날이 이어질 뿐이면 아무것도 쓰지 않는다. 그날의 시작값은 첫 스냅샷이 남기고,
+     * 끝난 날의 마지막 상태는 날이 바뀔 때 {@code previous}로 남긴다. 진행 중인 오늘은 {@link #view}가 지금 스냅샷으로 채운다.
+     *
      * @param previous 이번에 바뀌기 전의 스냅샷 또는 null. 날짜 기록이 생기기 전의 농장은 여기서 시작한다.
      */
     void record(UUID farmId, FarmSnapshot previous, FarmSnapshot snapshot) {
+        if (previous != null && sameDayGoesOn(previous, snapshot)) {
+            return;
+        }
         jdbc.sql("SAVEPOINT farm_history").update();
         try {
-            if (previous != null && isEmpty(farmId)) {
+            if (previous != null && (isEmpty(farmId) || !sameDay(previous, snapshot))) {
                 store(farmId, previous);
             }
             store(farmId, snapshot);
@@ -72,6 +78,25 @@ class FarmHistory {
             log.error("Could not record the day of farm {}", farmId, e);
             jdbc.sql("ROLLBACK TO SAVEPOINT farm_history").update();
         }
+    }
+
+    /** 같은 세이브의 같은 날을 처음부터 다시 시작하지 않고 이어서 하고 있다. {@link DayRecord#after}와 같은 기준이다. */
+    static boolean sameDayGoesOn(FarmSnapshot previous, FarmSnapshot snapshot) {
+        return sameDay(previous, snapshot)
+                && time(snapshot) >= time(previous)
+                && earned(snapshot) >= earned(previous);
+    }
+
+    private static boolean sameDay(FarmSnapshot a, FarmSnapshot b) {
+        return saveId(a) == saveId(b) && dayIndex(a.date()) == dayIndex(b.date());
+    }
+
+    private static int time(FarmSnapshot snapshot) {
+        return snapshot.timeOfDay() == null ? DayRecord.MORNING : snapshot.timeOfDay();
+    }
+
+    private static long earned(FarmSnapshot snapshot) {
+        return snapshot.farmers().stream().mapToLong(FarmerData::totalMoneyEarned).max().orElse(0);
     }
 
     private void store(UUID farmId, FarmSnapshot snapshot) {
@@ -109,8 +134,13 @@ class FarmHistory {
                 """)
                 .params(farmId, saveId(current), today)
                 .query((rs, i) -> new StoredDay(rs.getInt("day"), read(rs.getString("record")))).list();
+        DayRecord now = DayRecord.of(calculator.calculate(current));
         if (stored.isEmpty()) {
-            stored = List.of(new StoredDay(today, DayRecord.of(calculator.calculate(current))));
+            stored = List.of(new StoredDay(today, now));
+        } else if (stored.getLast().day() == today) {
+            // 오늘 기록에는 그날의 시작만 있을 수 있다. 지금까지 한 것은 지금 스냅샷에서 가져온다.
+            stored = new ArrayList<>(stored);
+            stored.set(stored.size() - 1, new StoredDay(today, now.after(stored.getLast().state())));
         }
         return compare(withoutAbandoned(stored));
     }
