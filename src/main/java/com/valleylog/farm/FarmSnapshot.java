@@ -36,7 +36,7 @@ import jakarta.validation.constraints.Size;
  * @param fruitTrees   농장, 온실, 진저섬 농장의 과일나무를 종류와 상태별로 묶은 것. 모르면 null(1.12.0까지의 모드)
  * @param giantCrops   농장, 온실, 진저섬 농장의 거대 작물을 종류별로 센 것. 모르면 null(1.12.0까지의 모드)
  * @param itemNames    가진 아이템 중 id가 숫자가 아닌 것(대부분 다른 모드의 아이템)의 게임 언어로 된 이름. 모르면 null
- * @param storages     itemsOwned를 넣어 둔 곳마다 나눠 센 것. 모르면 null(세이브 파일, 보관함을 나눠 보내기 전의 모드)
+ * @param storages     itemsOwned를 넣어 둔 곳마다 나눠 센 것. 모르면 null(세이브 파일, 1.12.0까지의 모드)
  */
 public record FarmSnapshot(
         Instant capturedAt,

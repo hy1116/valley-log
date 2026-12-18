@@ -149,7 +149,7 @@ export interface SaveProgress {
   giantCrops?: GiantCropGroup[] | null
   /** 가진 아이템 중 서버가 모르는(다른 모드의) 아이템의 게임 속 이름. 모르면 null. */
   itemNames?: Record<string, string> | null
-  /** itemsOwned를 넣어 둔 곳마다 나눠 센 것. 모르면 null(세이브 파일, 보관함을 나눠 보내기 전의 모드). */
+  /** itemsOwned를 넣어 둔 곳마다 나눠 센 것. 모르면 null(세이브 파일, 1.12.0까지의 모드). */
   storages?: ItemStorage[] | null
 }
 

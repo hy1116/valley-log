@@ -21,9 +21,9 @@ function nameFromId(id: string) {
 
 interface Props {
   owned: ItemsOwned
-  /** 다른 모드 아이템의 게임 속 이름. 예전 모드는 보내지 않는다. */
+  /** 다른 모드 아이템의 게임 속 이름. 1.12.0까지의 모드는 보내지 않는다. */
   names?: Record<string, string> | null
-  /** 넣어 둔 곳마다 나눠 센 것. 예전 모드는 보내지 않는다. */
+  /** 넣어 둔 곳마다 나눠 센 것. 1.12.0까지의 모드는 보내지 않는다. */
   storages?: ItemStorage[] | null
 }
 
