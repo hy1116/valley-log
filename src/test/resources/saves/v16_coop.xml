@@ -96,6 +96,7 @@
     </Farmer>
   </farmhands>
   <bundleData><item><key><string>Pantry/0</string></key><value><string>Spring Crops/O 465 20/24 1 0 188 1 0 190 1 0 192 1 0/0///Spring Crops</string></value></item></bundleData>
+  <lostBooksFound>6</lostBooksFound>
   <goldenWalnuts>4</goldenWalnuts>
   <goldenWalnutsFound>37</goldenWalnutsFound>
   <goldenCoconutCracked>true</goldenCoconutCracked>

@@ -61,6 +61,7 @@ namespace ValleyLog.Sync
                     .Take(MaxStorages)
                     .ToList(),
                 CommunityCenter = snapshot.CommunityCenter == null ? null : Apply(snapshot.CommunityCenter),
+                LostBooksFound = snapshot.LostBooksFound is int books ? Math.Clamp(books, 0, MaxLostBooks) : null,
                 GoldenWalnuts = snapshot.GoldenWalnuts == null ? null : snapshot.GoldenWalnuts with
                 {
                     Found = Math.Clamp(snapshot.GoldenWalnuts.Found, 0, MaxWalnuts),
@@ -136,6 +137,9 @@ namespace ValleyLog.Sync
         public const int MaxWalnuts = 1000;
         public const int MaxWalnutSources = 100;
         public const int MaxWalnutSpots = 500;
+
+        /// <summary>기본 게임에는 잃어버린 책이 21권 있다. 모드가 늘릴 수 있어 넉넉히 둔다.</summary>
+        public const int MaxLostBooks = 1000;
 
         public const int MaxBundles = 200;
         public const int MaxBundleKeyLength = 100;

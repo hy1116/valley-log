@@ -151,6 +151,8 @@ export interface SaveProgress {
   itemNames?: Record<string, string> | null
   /** itemsOwned를 넣어 둔 곳마다 나눠 센 것. 모르면 null(세이브 파일, 1.12.0까지의 모드). */
   storages?: ItemStorage[] | null
+  /** 박물관 도서관에 모은 잃어버린 책의 수. 모든 농부가 함께 모은다. 모르면 null(모드 1.13.0까지). */
+  lostBooksFound?: number | null
 }
 
 /** 한 장소에서 같은 종류가 같은 상태인 과일나무. */

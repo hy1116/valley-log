@@ -52,7 +52,9 @@ namespace ValleyLog
                 FruitTrees: ReadPart(ReadFruitTrees, onPartFailed),
                 GiantCrops: ReadPart(ReadGiantCrops, onPartFailed),
                 ItemNames: stored?.Names,
-                Storages: stored?.Storages));
+                Storages: stored?.Storages,
+                // 박물관 도서관의 잃어버린 책. 모든 농부가 함께 모은다.
+                LostBooksFound: Game1.netWorldState.Value.LostBooksFound));
         }
 
         /// <summary>새로 넣은 부분이 다른 모드의 특이한 나무 같은 것 때문에 실패해도 동기화 전체가 멈추지 않게 한다.</summary>

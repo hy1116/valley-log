@@ -42,12 +42,14 @@ public record SaveProgress(
         /* 가진 아이템 중 서버가 모르는(다른 모드의) 아이템의 게임 속 이름. 모르면 null. */
         Map<String, String> itemNames,
         /* itemsOwned를 넣어 둔 곳마다 나눠 센 것. 모르면 null. */
-        List<ItemStorage> storages) {
+        List<ItemStorage> storages,
+        /* 박물관 도서관에 모은 잃어버린 책의 수. 모든 농부가 함께 모은다. 모르면 null. */
+        Integer lostBooksFound) {
 
     /** 보관함을 비공개로 돌린 농장을 주인이 아닌 사람에게 보여 줄 때. 상자별 내용과 아이템 이름도 뺀다. */
     public SaveProgress withoutItemsOwned() {
         return new SaveProgress(gameVersion, farmName, date, museum, farmers, communityCenter, weather, timeOfDay, null,
-                goldenWalnuts, crops, buildings, unlockedAreas, fruitTrees, giantCrops, null, null);
+                goldenWalnuts, crops, buildings, unlockedAreas, fruitTrees, giantCrops, null, null, lostBooksFound);
     }
 
     public record FarmerProgress(

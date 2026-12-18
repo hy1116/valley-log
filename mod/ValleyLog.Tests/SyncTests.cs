@@ -55,6 +55,7 @@ namespace ValleyLog.Tests
             Assert.Equal(12, chest.GetProperty("x").GetInt32());
             Assert.Equal("#ff0000", chest.GetProperty("color").GetString());
             Assert.Equal(5, chest.GetProperty("items").GetProperty("24").GetInt32());
+            Assert.Equal(9, root.GetProperty("lostBooksFound").GetInt32());
             JsonElement walnuts = root.GetProperty("goldenWalnuts");
             Assert.Equal(42, walnuts.GetProperty("found").GetInt32());
             Assert.Equal(7, walnuts.GetProperty("held").GetInt32());
@@ -485,6 +486,7 @@ namespace ValleyLog.Tests
             {
                 Farmers = new[] { farmer },
                 MuseumDonations = new[] { "96", longId, " " },
+                LostBooksFound = -3,
                 Mods = new[]
                 {
                     new InstalledMod("A.Mod", new string('n', 300), new string('1', 80), null, 1915),
@@ -498,6 +500,7 @@ namespace ValleyLog.Tests
             Assert.Equal(new[] { "194" }, f.RecipesCooked!.Keys);
             Assert.Equal(new[] { "Fried Egg" }, f.CookingRecipesKnown);
             Assert.Equal(new[] { "96" }, limited.MuseumDonations);
+            Assert.Equal(0, limited.LostBooksFound);
             InstalledMod mod = Assert.Single(limited.Mods!);
             Assert.Equal(SnapshotLimits.MaxModTextLength, mod.Name.Length);
             Assert.Equal(SnapshotLimits.MaxModVersionLength, mod.Version.Length);
@@ -659,7 +662,8 @@ namespace ValleyLog.Tests
                         new SortedDictionary<string, int>(StringComparer.Ordinal) { ["24"] = 3 }),
                     new ItemStorage("chest", "농장", 12, 5, "#ff0000", "상자",
                         new SortedDictionary<string, int>(StringComparer.Ordinal) { ["24"] = 5 }),
-                });
+                },
+                LostBooksFound: 9);
         }
     }
 }

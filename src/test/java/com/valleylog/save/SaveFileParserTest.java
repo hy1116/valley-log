@@ -59,6 +59,7 @@ class SaveFileParserTest {
         assertThat(save.goldenWalnuts()).isEqualTo(
                 new FarmSnapshot.GoldenWalnutData(37, 4, Map.of("IslandFishing", 2, "VolcanoMining", 5),
                         List.of("Bush_IslandEast_17_37", "GoldenCoconut", "Mermaid")));
+        assertThat(save.lostBooksFound()).isEqualTo(6);
 
         assertThat(host.professions()).containsExactly(1, 5);
         assertThat(host.achievements()).containsExactly(6, 0);
@@ -132,6 +133,7 @@ class SaveFileParserTest {
         assertThat(save.farmers().getFirst().recipesCooked()).isEqualTo(Map.of("194", 2));
         assertThat(save.museumDonations()).containsExactly("101");
         assertThat(save.goldenWalnuts()).as("no walnuts in this save").isNull();
+        assertThat(save.lostBooksFound()).isNull();
         assertThat(save.crops()).isNull();
         assertThat(save.fruitTrees()).isNull();
         assertThat(save.giantCrops()).isNull();

@@ -35,6 +35,7 @@ import MissionLine from '../components/MissionLine'
 import LiveBadge from '../components/LiveBadge'
 import BundlesSection from '../components/BundlesSection'
 import ModUpdate, { KeepFolder } from '../components/ModUpdate'
+import LostBooks from '../components/LostBooks'
 import ReplaceKey from '../components/ReplaceKey'
 import { installedVersion, useLatestModVersion } from '../modVersion'
 import { canFillBundleSlot, craftableTimes, fillable, lacksKitchen, ownedCount, type ItemsOwned } from '../owned'
@@ -803,6 +804,7 @@ function MuseumSection({ base, catalog, progress, flash }: { base: string; catal
           />
         </div>
       ))}
+      {!f.query && !ownedOnly && <LostBooks found={progress.lostBooksFound} />}
     </section>
   )
 }
