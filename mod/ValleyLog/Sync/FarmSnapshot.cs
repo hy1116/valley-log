@@ -27,7 +27,8 @@ namespace ValleyLog.Sync
         IReadOnlyList<GiantCropGroup>? GiantCrops = null,
         IReadOnlyDictionary<string, string>? ItemNames = null,
         IReadOnlyList<ItemStorage>? Storages = null,
-        int? LostBooksFound = null);
+        int? LostBooksFound = null,
+        IReadOnlyDictionary<string, string>? ModFish = null);
 
     /// <summary>
     /// 아이템을 넣어 두는 곳 하나와 그 안의 아이템. ItemsOwned와 같은 아이템을 곳마다 나눠 센 것이다.

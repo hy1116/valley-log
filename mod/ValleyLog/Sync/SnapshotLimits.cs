@@ -48,6 +48,7 @@ namespace ValleyLog.Sync
                 Weather = Truncate(snapshot.Weather, 16),
                 ItemsOwned = snapshot.ItemsOwned == null ? null : LimitOwned(snapshot.ItemsOwned),
                 ItemNames = snapshot.ItemNames == null ? null : LimitNames(snapshot.ItemNames),
+                ModFish = snapshot.ModFish == null ? null : LimitNames(snapshot.ModFish),
                 Storages = snapshot.Storages?
                     .Where(s => IsValidKey(s.Kind, MaxShortTextLength))
                     .Select(s => s with

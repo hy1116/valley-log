@@ -54,7 +54,26 @@ namespace ValleyLog
                 ItemNames: stored?.Names,
                 Storages: stored?.Storages,
                 // 박물관 도서관의 잃어버린 책. 모든 농부가 함께 모은다.
-                LostBooksFound: Game1.netWorldState.Value.LostBooksFound));
+                LostBooksFound: Game1.netWorldState.Value.LostBooksFound,
+                ModFish: ReadPart(ReadModFish, onPartFailed)));
+        }
+
+        /// <summary>
+        /// 게임의 물고기 도감에 드는 물고기 중 id가 숫자가 아닌 것(대부분 다른 모드의 물고기)의 게임 언어로 된 이름.
+        /// 서버는 기본 게임 물고기만 알아서, 대확장 같은 모드의 물고기를 도감에 보여 주려면 이름이 필요하다.
+        /// 망둥이처럼 id가 숫자가 아닌 기본 게임 물고기도 들어가지만 서버가 걸러 낸다.
+        /// </summary>
+        private static IReadOnlyDictionary<string, string> ReadModFish()
+        {
+            var names = new SortedDictionary<string, string>(StringComparer.Ordinal);
+            foreach (KeyValuePair<string, StardewValley.GameData.Objects.ObjectData> pair in Game1.objectData)
+            {
+                var data = pair.Value;
+                if (data.Type != "Fish" || data.Category != StardewValley.Object.FishCategory || data.ExcludeFromFishingCollection) continue;
+                if (pair.Key.All(c => c >= '0' && c <= '9')) continue;
+                names[pair.Key] = ItemRegistry.GetDataOrErrorItem("(O)" + pair.Key).DisplayName;
+            }
+            return names;
         }
 
         /// <summary>새로 넣은 부분이 다른 모드의 특이한 나무 같은 것 때문에 실패해도 동기화 전체가 멈추지 않게 한다.</summary>
