@@ -8,6 +8,7 @@ import com.valleylog.farm.FarmSnapshot.GameDate;
 import com.valleylog.farm.FarmSnapshot.GiantCropGroup;
 import com.valleylog.farm.FarmSnapshot.GoldenWalnutData;
 import com.valleylog.farm.FarmSnapshot.ItemStorage;
+import com.valleylog.farm.FarmSnapshot.ModCrop;
 import com.valleylog.farm.FarmSnapshot.PlantedCrop;
 import com.valleylog.farm.FarmSnapshot.PlantedFruitTree;
 import com.valleylog.farm.FarmSnapshot.QuestData;
@@ -46,12 +47,14 @@ public record SaveProgress(
         /* 박물관 도서관에 모은 잃어버린 책의 수. 모든 농부가 함께 모은다. 모르면 null. */
         Integer lostBooksFound,
         /* 게임의 물고기 도감에 들지만 카탈로그에 없는(다른 모드의) 물고기: id → 게임 속 이름. 모르면 null(1.14.0까지의 모드, 세이브). */
-        Map<String, String> modFish) {
+        Map<String, String> modFish,
+        /* 카탈로그에 없는(다른 모드의) 작물. 작물 수익 계산표에 함께 넣는다. 모르면 null(1.14.0까지의 모드, 세이브). */
+        List<ModCrop> modCrops) {
 
     /** 보관함을 비공개로 돌린 농장을 주인이 아닌 사람에게 보여 줄 때. 상자별 내용과 아이템 이름도 뺀다. */
     public SaveProgress withoutItemsOwned() {
         return new SaveProgress(gameVersion, farmName, date, museum, farmers, communityCenter, weather, timeOfDay, null,
-                goldenWalnuts, crops, buildings, unlockedAreas, fruitTrees, giantCrops, null, null, lostBooksFound, modFish);
+                goldenWalnuts, crops, buildings, unlockedAreas, fruitTrees, giantCrops, null, null, lostBooksFound, modFish, modCrops);
     }
 
     public record FarmerProgress(

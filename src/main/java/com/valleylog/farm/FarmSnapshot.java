@@ -6,6 +6,8 @@ import java.util.Map;
 import java.util.Set;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -40,6 +42,7 @@ import jakarta.validation.constraints.Size;
  * @param lostBooksFound 박물관 도서관에 모은 잃어버린 책의 수. 모든 농부가 함께 모은다. 모르면 null(1.13.0까지의 모드)
  * @param modFish      게임의 물고기 도감에 드는 물고기 중 id가 숫자가 아닌 것(대부분 다른 모드의 물고기)의 게임 언어로 된 이름.
  *                     모르면 null(1.14.0까지의 모드, 세이브 파일)
+ * @param modCrops     씨앗 id가 숫자가 아닌(대부분 다른 모드의) 작물. 모르면 null(1.14.0까지의 모드, 세이브 파일)
  */
 public record FarmSnapshot(
         Instant capturedAt,
@@ -64,7 +67,36 @@ public record FarmSnapshot(
         @Size(max = 1000) Map<@Size(max = 64) String, @NotBlank @Size(max = 100) String> itemNames,
         @Size(max = 500) List<@NotNull @Valid ItemStorage> storages,
         @Min(0) @Max(1000) Integer lostBooksFound,
-        @Size(max = 1000) Map<@Size(max = 64) String, @NotBlank @Size(max = 100) String> modFish) {
+        @Size(max = 1000) Map<@Size(max = 64) String, @NotBlank @Size(max = 100) String> modFish,
+        @Size(max = 300) List<@NotNull @Valid ModCrop> modCrops) {
+
+    /**
+     * 다른 모드의 작물. 작물 수익 계산표의 카탈로그 작물({@code catalog/crops.json})과 같은 형식이다.
+     *
+     * @param id           접두사 없는 씨앗 id(게임 Data/Crops의 키)
+     * @param name         플레이어의 언어로 된 수확물 이름
+     * @param seasons      spring, summer, fall, winter
+     * @param phaseDays    성장 단계별 일수
+     * @param regrowDays   다시 자라는 데 걸리는 일수. 한 번만 수확하면 0
+     * @param price        수확물의 기본 판매가
+     * @param category     vegetable, fruit, flower 또는 other
+     * @param seedPrices   상점(SeedShop, Joja, Sandy, EggFestival) → 씨앗 가격
+     */
+    public record ModCrop(
+            @NotBlank @Size(max = 64) String id,
+            @NotBlank @Size(max = 100) String name,
+            @NotBlank @Size(max = 64) String harvestId,
+            @NotEmpty @Size(max = 4) List<@NotBlank @Size(max = 32) String> seasons,
+            @NotEmpty @Size(max = 20) List<@NotNull @Min(0) @Max(1000) Integer> phaseDays,
+            @Min(0) @Max(1000) int regrowDays,
+            @Min(1) @Max(1000) int harvestMin,
+            @Min(1) @Max(1000) int harvestMax,
+            @DecimalMin("0") @DecimalMax("1") double extraHarvestChance,
+            @Min(0) int price,
+            @NotBlank @Size(max = 32) String category,
+            boolean trellis,
+            boolean paddy,
+            @NotNull @Size(max = 20) Map<@NotBlank @Size(max = 32) String, @NotNull @Min(0) Integer> seedPrices) {}
 
     /**
      * 아이템을 넣어 두는 곳 하나. 보관함을 함께 쓰는 주니모 상자들은 하나로 온다.
@@ -294,6 +326,6 @@ public record FarmSnapshot(
 
     public FarmSnapshot withCapturedAt(Instant time) {
         return new FarmSnapshot(time, gameVersion, farmName, date, farmers, museumDonations, smapiVersion, mods, installId,
-                communityCenter, weather, timeOfDay, itemsOwned, goldenWalnuts, crops, buildings, unlockedAreas, fruitTrees, giantCrops, itemNames, storages, lostBooksFound, modFish);
+                communityCenter, weather, timeOfDay, itemsOwned, goldenWalnuts, crops, buildings, unlockedAreas, fruitTrees, giantCrops, itemNames, storages, lostBooksFound, modFish, modCrops);
     }
 }

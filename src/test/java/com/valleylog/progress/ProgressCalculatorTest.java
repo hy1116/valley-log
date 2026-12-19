@@ -14,6 +14,7 @@ import com.valleylog.catalog.GameCatalog;
 import com.valleylog.farm.FarmSnapshot;
 import com.valleylog.farm.FarmSnapshot.FarmerData;
 import com.valleylog.farm.FarmSnapshot.GameDate;
+import com.valleylog.farm.FarmSnapshot.ModCrop;
 import com.valleylog.progress.SaveProgress.AchievementProgress;
 import com.valleylog.progress.SaveProgress.FarmerProgress;
 import com.valleylog.progress.SaveProgress.Friendship;
@@ -113,7 +114,7 @@ class ProgressCalculatorTest {
         // 망둥이처럼 id가 숫자가 아닌 기본 게임 물고기도 오지만 다른 모드의 물고기로 보여 주지 않는다.
         var save = new FarmSnapshot(null, null, null, new GameDate(1, "spring", 1), List.of(farmer), Set.of(), null, null, null, null,
                 null, null, null, null, null, null, null, null, null, null, null, null,
-                Map.of(bonefish, "뼈고기", lunaloo, "아기 루나루", "Goby", "망둥이", "SeaJelly", "바다 해파리"));
+                Map.of(bonefish, "뼈고기", lunaloo, "아기 루나루", "Goby", "망둥이", "SeaJelly", "바다 해파리"), null);
 
         SaveProgress progress = calculator.calculate(save);
 
@@ -121,5 +122,20 @@ class ProgressCalculatorTest {
         FarmerProgress hana = progress.farmers().getFirst();
         assertThat(hana.modFishCaught()).containsExactly(bonefish);
         assertThat(hana.fish().completedIds()).as("the catalog count stays the game's own").containsExactly("128");
+    }
+
+    @Test
+    void passesCropsFromOtherModsToTheProfitTable() {
+        var cucumber = new ModCrop("FlashShifter.StardewValleyExpandedCP_Cucumber_Seed", "오이", "FlashShifter.StardewValleyExpandedCP_Cucumber",
+                List.of("spring"), List.of(1, 2, 2, 2), 0, 1, 1, 0, 70, "vegetable", false, false, Map.of("Joja", 63));
+        // 당근 씨앗처럼 id가 숫자가 아닌 기본 게임 작물도 오지만 카탈로그에 이미 있다.
+        var carrot = new ModCrop("CarrotSeeds", "당근", "Carrot", List.of("spring"), List.of(1, 1, 1), 0, 1, 1, 0, 35, "vegetable",
+                false, false, Map.of());
+        var farmer = new FarmerData(1, "Hana", true, 0, 0, Map.of(), Map.of(),
+                null, null, null, null, null, null, null, null, null, null, null, null);
+        var save = new FarmSnapshot(null, null, null, new GameDate(1, "spring", 1), List.of(farmer), Set.of(), null, null, null, null,
+                null, null, null, null, null, null, null, null, null, null, null, null, null, List.of(cucumber, carrot));
+
+        assertThat(calculator.calculate(save).modCrops()).containsExactly(cucumber);
     }
 }

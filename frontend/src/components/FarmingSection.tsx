@@ -54,7 +54,8 @@ export default function FarmingSection({ catalog, progress, farmer }: { catalog:
   }, [])
 
   const rows = useMemo(() => {
-    const results = catalog.crops
+    // 다른 모드의 작물은 모드가 게임에서 읽어 보낸다. 이름은 이미 게임 언어로 되어 있다.
+    const results = [...catalog.crops, ...(progress.modCrops ?? [])]
       .filter((c) => !buyableOnly || Object.keys(c.seedPrices).length > 0)
       .map((c) => cropProfit(c, settings))
       .filter((r): r is CropResult => r != null)
@@ -66,7 +67,9 @@ export default function FarmingSection({ catalog, progress, farmer }: { catalog:
       const y = sortValue(b, sort.key, cropName(catalog, b))
       return (typeof x === 'string' ? x.localeCompare(y as string, 'ko') : x - (y as number)) * direction
     })
-  }, [catalog, settings, buyableOnly, sort])
+  }, [catalog, progress.modCrops, settings, buyableOnly, sort])
+
+  const modCropIds = new Set((progress.modCrops ?? []).map((c) => c.id))
 
   const toggleSort = (key: SortKey) =>
     setSort((s) => (s.key === key ? { key, desc: !s.desc } : { key, desc: key !== 'name' && key !== 'seed' && key !== 'grow' }))
@@ -184,6 +187,7 @@ export default function FarmingSection({ catalog, progress, farmer }: { catalog:
                             <span className="calc-crop">{nameOf(r)}</span>
                             {r.product && <span className="tag">{r.product}</span>}
                             {r.crop.trellis && <span className="muted small"> · 지지대</span>}
+                            {modCropIds.has(r.crop.id) && <span className="muted small"> · 다른 모드</span>}
                             {GIANT_CROP_HARVESTS.has(r.crop.harvestId) && <span className="muted small" title={GIANT_CROP_HINT}> · 거대 작물</span>}
                           </span>
                         </div>

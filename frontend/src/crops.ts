@@ -259,7 +259,7 @@ export interface PlantedForecast {
  * 없으니 이번 계절이 끝날 때까지). 씨앗은 이미 심었으니 비용은 없다.
  */
 export function forecast(planted: PlantedCrop, catalog: Catalog, progress: SaveProgress, s: Settings): PlantedForecast {
-  const known = catalog.crops.find((c) => c.id === planted.seedId)
+  const known = catalog.crops.find((c) => c.id === planted.seedId) ?? progress.modCrops?.find((c) => c.id === planted.seedId)
   const harvestName = planted.harvestId ? catalog.details.items?.[planted.harvestId] : undefined
   const name = catalog.details.crops?.[planted.seedId]?.nameKo ?? planted.name ?? harvestName ?? planted.seedId
   const crop: Crop = known ?? {

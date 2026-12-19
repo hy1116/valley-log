@@ -157,6 +157,8 @@ export interface SaveProgress {
   lostBooksFound?: number | null
   /** 게임의 물고기 도감에 들지만 카탈로그에 없는(다른 모드의) 물고기: id → 게임 속 이름. 모르면 null(모드 1.14.0까지, 세이브 파일). */
   modFish?: Record<string, string> | null
+  /** 카탈로그에 없는(다른 모드의) 작물. name은 게임 속 수확물 이름이다. 모르면 null(모드 1.14.0까지, 세이브 파일). */
+  modCrops?: Crop[] | null
 }
 
 /** 한 장소에서 같은 종류가 같은 상태인 과일나무. */

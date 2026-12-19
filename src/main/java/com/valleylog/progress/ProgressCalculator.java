@@ -59,7 +59,9 @@ public class ProgressCalculator {
                 save.itemNames(),
                 save.storages(),
                 save.lostBooksFound(),
-                modFish);
+                modFish,
+                save.modCrops() == null ? null : save.modCrops().stream()
+                        .filter(c -> !catalog.crops().contains(c.id()) && !catalog.prices().containsKey(c.id())).toList());
     }
 
     /**
