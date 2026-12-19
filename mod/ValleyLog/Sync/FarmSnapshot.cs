@@ -28,7 +28,35 @@ namespace ValleyLog.Sync
         IReadOnlyDictionary<string, string>? ItemNames = null,
         IReadOnlyList<ItemStorage>? Storages = null,
         int? LostBooksFound = null,
-        IReadOnlyDictionary<string, string>? ModFish = null);
+        IReadOnlyDictionary<string, string>? ModFish = null,
+        IReadOnlyList<ModCrop>? ModCrops = null);
+
+    /// <summary>
+    /// 씨앗 id가 숫자가 아닌(대부분 다른 모드의) 작물. 서버의 작물 수익 계산표와 같은 형식이다.
+    /// </summary>
+    /// <param name="Id">접두사 없는 씨앗 id(Data/Crops의 키).</param>
+    /// <param name="Name">게임 언어로 된 수확물 이름.</param>
+    /// <param name="Seasons">spring, summer, fall, winter.</param>
+    /// <param name="PhaseDays">성장 단계별 일수.</param>
+    /// <param name="RegrowDays">다시 자라는 데 걸리는 일수. 한 번만 수확하면 0.</param>
+    /// <param name="Price">수확물의 기본 판매가.</param>
+    /// <param name="Category">vegetable, fruit, flower 또는 other.</param>
+    /// <param name="SeedPrices">상점(SeedShop, Joja, Sandy, EggFestival) → 조자 회원이 아닐 때의 씨앗 가격.</param>
+    public sealed record ModCrop(
+        string Id,
+        string Name,
+        string HarvestId,
+        IReadOnlyList<string> Seasons,
+        IReadOnlyList<int> PhaseDays,
+        int RegrowDays,
+        int HarvestMin,
+        int HarvestMax,
+        double ExtraHarvestChance,
+        int Price,
+        string Category,
+        bool Trellis,
+        bool Paddy,
+        IReadOnlyDictionary<string, int> SeedPrices);
 
     /// <summary>
     /// 아이템을 넣어 두는 곳 하나와 그 안의 아이템. ItemsOwned와 같은 아이템을 곳마다 나눠 센 것이다.

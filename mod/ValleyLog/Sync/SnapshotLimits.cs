@@ -49,6 +49,19 @@ namespace ValleyLog.Sync
                 ItemsOwned = snapshot.ItemsOwned == null ? null : LimitOwned(snapshot.ItemsOwned),
                 ItemNames = snapshot.ItemNames == null ? null : LimitNames(snapshot.ItemNames),
                 ModFish = snapshot.ModFish == null ? null : LimitNames(snapshot.ModFish),
+                ModCrops = snapshot.ModCrops?
+                    .Where(c => IsValidKey(c.Id, MaxKeyLength) && IsValidKey(c.HarvestId, MaxKeyLength) && !string.IsNullOrWhiteSpace(c.Name)
+                        && c.Seasons.Count is > 0 and <= 4 && c.Seasons.All(s => IsValidKey(s, MaxShortTextLength))
+                        && c.PhaseDays.Count is > 0 and <= MaxCropPhases && c.PhaseDays.All(d => d is >= 0 and <= MaxCropDays)
+                        && c.RegrowDays is >= 0 and <= MaxCropDays && c.HarvestMin >= 1 && c.HarvestMax >= c.HarvestMin && c.HarvestMax <= MaxCropHarvest
+                        && c.ExtraHarvestChance is >= 0 and <= 1 && c.Price >= 0 && IsValidKey(c.Category, MaxShortTextLength))
+                    .Take(MaxModCrops)
+                    .Select(c => c with
+                    {
+                        Name = Truncate(c.Name, MaxNameLength)!,
+                        SeedPrices = Limit(c.SeedPrices.Where(p => p.Value >= 0), MaxSeedShops, MaxShortTextLength),
+                    })
+                    .ToList(),
                 Storages = snapshot.Storages?
                     .Where(s => IsValidKey(s.Kind, MaxShortTextLength))
                     .Select(s => s with
@@ -123,6 +136,11 @@ namespace ValleyLog.Sync
         /// <summary>기본 게임은 3개까지지만 모드가 늘릴 수 있다.</summary>
         public const int MaxFruitsOnTree = 100;
         public const int MaxGiantCropGroups = 100;
+        public const int MaxModCrops = 300;
+        public const int MaxCropPhases = 20;
+        public const int MaxCropDays = 1000;
+        public const int MaxCropHarvest = 1000;
+        public const int MaxSeedShops = 20;
         public const int MaxProfessions = 100;
         public const int MaxAchievements = 200;
         public const int MaxPowers = 500;

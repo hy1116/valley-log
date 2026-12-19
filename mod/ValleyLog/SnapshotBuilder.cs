@@ -55,7 +55,8 @@ namespace ValleyLog
                 Storages: stored?.Storages,
                 // 박물관 도서관의 잃어버린 책. 모든 농부가 함께 모은다.
                 LostBooksFound: Game1.netWorldState.Value.LostBooksFound,
-                ModFish: ReadPart(ReadModFish, onPartFailed)));
+                ModFish: ReadPart(ReadModFish, onPartFailed),
+                ModCrops: ReadPart(ModCrops.Read, onPartFailed)));
         }
 
         /// <summary>

@@ -445,6 +445,30 @@ namespace ValleyLog.Tests
         }
 
         [Fact]
+        public void LimitsModCrops()
+        {
+            ModCrop cucumber = new("SVE_Cucumber_Seed", new string('n', 150), "SVE_Cucumber", new[] { "spring" }, new[] { 1, 2, 2, 2 },
+                0, 1, 1, 0, 70, "vegetable", false, false,
+                new SortedDictionary<string, int>(StringComparer.Ordinal) { ["Joja"] = 63, ["Free"] = -1 });
+            FarmSnapshot limited = SnapshotLimits.Apply(Snapshots.Sample(fish: 1) with
+            {
+                ModCrops = new[]
+                {
+                    cucumber,
+                    cucumber with { Id = "NoSeasons", Seasons = Array.Empty<string>() },
+                    cucumber with { Id = "Negative", PhaseDays = new[] { -1 } },
+                    cucumber with { Id = "FewerThanMin", HarvestMin = 3, HarvestMax = 2 },
+                }.Concat(Enumerable.Repeat(cucumber, SnapshotLimits.MaxModCrops)).ToList(),
+            });
+
+            Assert.Equal(SnapshotLimits.MaxModCrops, limited.ModCrops!.Count);
+            ModCrop first = limited.ModCrops[0];
+            Assert.Equal(SnapshotLimits.MaxNameLength, first.Name.Length);
+            Assert.Equal(new[] { "Joja" }, first.SeedPrices.Keys);
+            Assert.All(limited.ModCrops, c => Assert.Equal("SVE_Cucumber_Seed", c.Id));
+        }
+
+        [Fact]
         public void SortsStoragesTheSameWayEveryTime()
         {
             ItemStorage S(string kind, string? place, int? x, int? y, string? name = null) =>
