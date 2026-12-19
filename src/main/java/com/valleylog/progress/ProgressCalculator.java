@@ -1,5 +1,7 @@
 package com.valleylog.progress;
 
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -20,6 +22,7 @@ import com.valleylog.progress.SaveProgress.Friendship;
 import com.valleylog.progress.SaveProgress.MonsterGoalProgress;
 import com.valleylog.farm.FarmSnapshot;
 import com.valleylog.farm.FarmSnapshot.FarmerData;
+import com.valleylog.farm.FarmSnapshot.ModVillager;
 
 /** 읽어 들인 세이브 데이터를 게임 카탈로그와 비교한다. 카탈로그에 없는 id는 무시한다. */
 @Component
@@ -37,13 +40,14 @@ public class ProgressCalculator {
         CommunityCenterProgress center = save.communityCenter() == null ? null : CommunityCenterProgress.of(save.communityCenter());
         CollectionProgress museum = collection(catalog.museum(), save.museumDonations());
         Map<String, String> modFish = modFish(save.modFish());
+        Map<String, ModVillager> modVillagers = modVillagers(save.modVillagers());
         return new SaveProgress(
                 save.gameVersion(),
                 save.farmName(),
                 save.date(),
                 museum,
                 save.farmers().stream().map(data -> {
-                    FarmerProgress progress = farmer(data, modFish);
+                    FarmerProgress progress = farmer(data, modFish, modVillagers);
                     return progress.withAchievements(AchievementCalculator.of(catalog, save, data, progress, museum));
                 }).toList(),
                 center,
@@ -77,7 +81,18 @@ public class ProgressCalculator {
         return result;
     }
 
-    private FarmerProgress farmer(FarmerData data, Map<String, String> modFish) {
+    /** 모드가 보낸 주민 중 카탈로그에 없는 것, 이름순. */
+    private Map<String, ModVillager> modVillagers(Map<String, ModVillager> villagers) {
+        if (villagers == null) return null;
+        Map<String, ModVillager> result = new LinkedHashMap<>();
+        villagers.entrySet().stream()
+                .filter(e -> !catalog.villagers().contains(e.getKey()))
+                .sorted(Comparator.comparing((Map.Entry<String, ModVillager> e) -> e.getValue().name()).thenComparing(Map.Entry::getKey))
+                .forEach(e -> result.put(e.getKey(), e.getValue()));
+        return result;
+    }
+
+    private FarmerProgress farmer(FarmerData data, Map<String, String> modFish, Map<String, ModVillager> modVillagers) {
         return new FarmerProgress(
                 data.uniqueId(),
                 data.name(),
@@ -96,7 +111,11 @@ public class ProgressCalculator {
                 data.quests(),
                 data.secretNotes(),
                 null,
-                modFish == null ? null : modFish.keySet().stream().filter(id -> data.fishCaught().getOrDefault(id, 0) > 0).toList());
+                modFish == null ? null : modFish.keySet().stream().filter(id -> data.fishCaught().getOrDefault(id, 0) > 0).toList(),
+                modVillagers == null ? null : modVillagers.entrySet().stream()
+                        .map(e -> friendship(e.getKey(), e.getValue().name(), e.getValue().datable(),
+                                data.friendshipPoints().getOrDefault(e.getKey(), 0)))
+                        .toList());
     }
 
     private CraftingProgress crafting(Map<String, Integer> recipes) {
@@ -147,8 +166,12 @@ public class ProgressCalculator {
     }
 
     private static Friendship friendship(Villager villager, int points) {
+        return friendship(villager.id(), villager.name(), villager.marriageable(), points);
+    }
+
+    private static Friendship friendship(String id, String name, boolean marriageable, int points) {
         int hearts = Math.min(points / POINTS_PER_HEART, 14);
-        return new Friendship(villager.id(), villager.name(), points, hearts, villager.maxHearts());
+        return new Friendship(id, name, points, hearts, marriageable ? 8 : 10);
     }
 
     private static <T extends CatalogEntry> CollectionProgress collection(Catalog<T> catalog, Set<String> doneIds) {

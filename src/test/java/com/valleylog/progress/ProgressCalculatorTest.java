@@ -15,6 +15,7 @@ import com.valleylog.farm.FarmSnapshot;
 import com.valleylog.farm.FarmSnapshot.FarmerData;
 import com.valleylog.farm.FarmSnapshot.GameDate;
 import com.valleylog.farm.FarmSnapshot.ModCrop;
+import com.valleylog.farm.FarmSnapshot.ModVillager;
 import com.valleylog.progress.SaveProgress.AchievementProgress;
 import com.valleylog.progress.SaveProgress.FarmerProgress;
 import com.valleylog.progress.SaveProgress.Friendship;
@@ -103,6 +104,27 @@ class ProgressCalculatorTest {
         assertThat(progress.itemsOwned()).as("chests are not read from saves").isNull();
         assertThat(progress.modFish()).as("unknown for save imports").isNull();
         assertThat(host.modFishCaught()).isNull();
+        assertThat(host.modFriendships()).as("unknown for save imports").isNull();
+    }
+
+    @Test
+    void listsVillagersFromOtherModsApartFromTheCatalog() {
+        var farmer = new FarmerData(1, "Hana", true, 0, 0, Map.of(), Map.of("Sophia", 1000, "Victor", 2600, "Abigail", 500),
+                null, null, null, null, null, null, null, null, null, null, null, null);
+        // 기본 게임 주민도 오지만 위의 목록에 이미 있다. 만난 적 없는 주민은 점수가 없다.
+        var save = new FarmSnapshot(null, null, null, new GameDate(1, "spring", 1), List.of(farmer), Set.of(), null, null, null, null,
+                null, null, null, null, null, null, null, null, null, null, null, null, null, null,
+                Map.of("Victor", new ModVillager("빅터", true), "Sophia", new ModVillager("소피아", true),
+                        "Lance", new ModVillager("랜스", false), "Abigail", new ModVillager("애비게일", true)));
+
+        FarmerProgress hana = calculator.calculate(save).farmers().getFirst();
+
+        assertThat(hana.modFriendships()).containsExactly(
+                new Friendship("Lance", "랜스", 0, 0, 10),
+                new Friendship("Victor", "빅터", 2600, 10, 8),
+                new Friendship("Sophia", "소피아", 1000, 4, 8));
+        assertThat(hana.friendships()).as("the catalog list stays the game's own").extracting(Friendship::villagerId)
+                .doesNotContain("Sophia", "Victor", "Lance");
     }
 
     @Test
@@ -114,7 +136,7 @@ class ProgressCalculatorTest {
         // 망둥이처럼 id가 숫자가 아닌 기본 게임 물고기도 오지만 다른 모드의 물고기로 보여 주지 않는다.
         var save = new FarmSnapshot(null, null, null, new GameDate(1, "spring", 1), List.of(farmer), Set.of(), null, null, null, null,
                 null, null, null, null, null, null, null, null, null, null, null, null,
-                Map.of(bonefish, "뼈고기", lunaloo, "아기 루나루", "Goby", "망둥이", "SeaJelly", "바다 해파리"), null);
+                Map.of(bonefish, "뼈고기", lunaloo, "아기 루나루", "Goby", "망둥이", "SeaJelly", "바다 해파리"), null, null);
 
         SaveProgress progress = calculator.calculate(save);
 
@@ -134,7 +156,7 @@ class ProgressCalculatorTest {
         var farmer = new FarmerData(1, "Hana", true, 0, 0, Map.of(), Map.of(),
                 null, null, null, null, null, null, null, null, null, null, null, null);
         var save = new FarmSnapshot(null, null, null, new GameDate(1, "spring", 1), List.of(farmer), Set.of(), null, null, null, null,
-                null, null, null, null, null, null, null, null, null, null, null, null, null, List.of(cucumber, carrot));
+                null, null, null, null, null, null, null, null, null, null, null, null, null, List.of(cucumber, carrot), null);
 
         assertThat(calculator.calculate(save).modCrops()).containsExactly(cucumber);
     }

@@ -85,11 +85,13 @@ public record SaveProgress(
             /** 카탈로그 순서. */
             List<AchievementProgress> achievements,
             /** 잡은 적 있는 {@link SaveProgress#modFish()}의 물고기. 그 목록을 모르면 null. */
-            List<String> modFishCaught) {
+            List<String> modFishCaught,
+            /** 카탈로그에 없는(다른 모드의) 주민의 호감도, 이름순. 위의 하트 합계에는 넣지 않는다. 모르면 null(1.15.0까지의 모드, 세이브). */
+            List<Friendship> modFriendships) {
 
         FarmerProgress withAchievements(List<AchievementProgress> achievements) {
             return new FarmerProgress(uniqueId, name, host, money, totalMoneyEarned, fish, friendships, cooking, skills, shipping, crafting,
-                    monsterGoals, professions, powers, quests, secretNotes, achievements, modFishCaught);
+                    monsterGoals, professions, powers, quests, secretNotes, achievements, modFishCaught, modFriendships);
         }
     }
 

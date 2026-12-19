@@ -58,6 +58,8 @@ export interface FarmerProgress {
   achievements: AchievementProgress[]
   /** 잡은 적 있는 SaveProgress.modFish의 물고기. 그 목록을 모르면 null. */
   modFishCaught?: string[] | null
+  /** 카탈로그에 없는(다른 모드의) 주민의 호감도. 위의 하트 합계에 넣지 않는다. 모르면 null(1.15.0까지의 모드, 세이브). */
+  modFriendships?: Friendship[] | null
 }
 
 /** 글은 플레이어의 게임 언어로 되어 있다. */

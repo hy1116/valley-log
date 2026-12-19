@@ -179,7 +179,7 @@ public class SaveFileParser {
                 null, null, null, communityCenter(bundleData, bundleProgress, player), weather(rootFields), null, null,
                 goldenWalnuts(rootFields, limitedNutDrops, collectedNuts), groupCrops(cropTiles), buildings(player, farmBuildings), unlockedAreas(player),
                 groupFruitTrees(fruitTrees), groupGiantCrops(giantCrops), null, null,
-                rootFields.containsKey("lostBooksFound") ? parseInt(rootFields.get("lostBooksFound")) : null, null, null);
+                rootFields.containsKey("lostBooksFound") ? parseInt(rootFields.get("lostBooksFound")) : null, null, null, null);
     }
 
     private static final Set<String> BUILDING_FIELDS = Set.of("buildingType", "daysOfConstructionLeft", "daysUntilUpgrade");

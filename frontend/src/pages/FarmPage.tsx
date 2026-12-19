@@ -867,6 +867,10 @@ function FriendsSection({ base, catalog, farmer, flash }: { base: string; catalo
   const shown = farmer.friendships
     .filter((x) => matches([nameOf(x), x.name], isMaxed(x), f.query, f.status))
     .sort((a, b) => (sort === 'hearts' ? b.points - a.points : 0) || byName(a, b))
+  const modFriends = farmer.modFriendships ?? []
+  const modShown = modFriends
+    .filter((x) => matches([x.name, x.villagerId], isMaxed(x), f.query, f.status))
+    .sort((a, b) => (sort === 'hearts' ? b.points - a.points : 0) || a.name.localeCompare(b.name, 'ko'))
   return (
     <section className="stack">
       <SectionHeader title="주민 호감도" done={hearts} total={totalHearts} unit="하트">
@@ -890,6 +894,23 @@ function FriendsSection({ base, catalog, farmer, flash }: { base: string; catalo
         nameOf={nameOf}
         linkTo={(id) => `${base}/friends/${id}`}
       />
+      {modFriends.length > 0 && (
+        <div className="stack-sm">
+          <div>
+            <h3 className="group-title">
+              다른 모드의 주민 <span className="muted">{modFriends.filter(isMaxed).length} / {modFriends.length}</span>
+            </h3>
+            <p className="muted small">설치한 다른 모드가 더한 주민이에요. 위의 하트 숫자에는 들어가지 않아요.</p>
+          </div>
+          <FriendshipList
+            friendships={modShown}
+            // 연애할 수 있는 주민만 하트 한도가 8이다.
+            marriageable={new Set(modFriends.filter((x) => x.maxHearts === 8).map((x) => x.villagerId))}
+            highlightIds={flash}
+            nameOf={(x) => x.name}
+          />
+        </div>
+      )}
     </section>
   )
 }

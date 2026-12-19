@@ -43,6 +43,8 @@ import jakarta.validation.constraints.Size;
  * @param modFish      게임의 물고기 도감에 드는 물고기 중 id가 숫자가 아닌 것(대부분 다른 모드의 물고기)의 게임 언어로 된 이름.
  *                     모르면 null(1.14.0까지의 모드, 세이브 파일)
  * @param modCrops     씨앗 id가 숫자가 아닌(대부분 다른 모드의) 작물. 모르면 null(1.14.0까지의 모드, 세이브 파일)
+ * @param modVillagers 사귈 수 있는 주민: 내부 이름 → 게임 언어로 된 이름과 연애 가능 여부. 기본 게임 주민도 들어 있고 서버가 걸러 낸다.
+ *                     모르면 null(1.15.0까지의 모드, 세이브 파일)
  */
 public record FarmSnapshot(
         Instant capturedAt,
@@ -68,7 +70,11 @@ public record FarmSnapshot(
         @Size(max = 500) List<@NotNull @Valid ItemStorage> storages,
         @Min(0) @Max(1000) Integer lostBooksFound,
         @Size(max = 1000) Map<@Size(max = 64) String, @NotBlank @Size(max = 100) String> modFish,
-        @Size(max = 300) List<@NotNull @Valid ModCrop> modCrops) {
+        @Size(max = 300) List<@NotNull @Valid ModCrop> modCrops,
+        @Size(max = 1000) Map<@Size(max = 64) String, @NotNull @Valid ModVillager> modVillagers) {
+
+    /** @param datable 연애할 수 있다(꽃다발을 주기 전에는 하트가 8에서 멈춘다) */
+    public record ModVillager(@NotBlank @Size(max = 100) String name, boolean datable) {}
 
     /**
      * 다른 모드의 작물. 작물 수익 계산표의 카탈로그 작물({@code catalog/crops.json})과 같은 형식이다.
@@ -326,6 +332,6 @@ public record FarmSnapshot(
 
     public FarmSnapshot withCapturedAt(Instant time) {
         return new FarmSnapshot(time, gameVersion, farmName, date, farmers, museumDonations, smapiVersion, mods, installId,
-                communityCenter, weather, timeOfDay, itemsOwned, goldenWalnuts, crops, buildings, unlockedAreas, fruitTrees, giantCrops, itemNames, storages, lostBooksFound, modFish, modCrops);
+                communityCenter, weather, timeOfDay, itemsOwned, goldenWalnuts, crops, buildings, unlockedAreas, fruitTrees, giantCrops, itemNames, storages, lostBooksFound, modFish, modCrops, modVillagers);
     }
 }
