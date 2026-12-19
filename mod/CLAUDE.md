@@ -9,7 +9,7 @@ Read with the root `CLAUDE.md`. This applies to `mod/` and to `tools/CatalogGen`
 
 ## Releasing
 
-Use `/release-mod [version]` (`.claude/skills/release-mod`). In short: the version lives in both `ValleyLog.csproj` and `manifest.json`; the server serves the highest `mod/dist/ValleyLog <version>.zip` to everyone as soon as it is pushed, so a released version is never rebuilt or overwritten; the user tests the zip in the game before it is committed; a notice in `frontend/src/notices.ts` goes out with it.
+Use `/release-mod [version]` (`.claude/skills/release-mod`). In short: the version lives in both `ValleyLog.csproj` and `manifest.json`; the server serves the highest `mod/dist/ValleyLog <version>.zip` to everyone as soon as it is pushed, so a released version is never rebuilt or overwritten; with few players, it goes out without waiting for a test in the game, and what to check there goes into `TODO.md`; a notice in `frontend/src/notices.ts` goes out with it.
 
 ## Sync code
 

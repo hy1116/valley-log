@@ -1,6 +1,6 @@
 ---
 name: release-mod
-description: Valley Log 모드의 새 버전을 낸다. 버전을 올리고, 릴리스 zip을 빌드해 게임에서 시험하게 하고, 공지와 TODO를 고친 뒤 커밋·푸시하고 사이트가 새 버전을 내려 주는지 확인한다. 사용자가 /release-mod [버전]을 입력할 때만 쓴다.
+description: Valley Log 모드의 새 버전을 낸다. 버전을 올리고, 릴리스 zip을 빌드하고, 게임에서 확인할 것을 TODO에 남기고, 공지와 TODO를 고친 뒤 커밋·푸시하고 사이트가 새 버전을 내려 주는지 확인한다. 사용자가 /release-mod [버전]을 입력할 때만 쓴다.
 argument-hint: "[버전, 예: 1.13.0 (생략하면 마이너 버전을 하나 올린다)]"
 disable-model-invocation: true
 ---
@@ -29,15 +29,16 @@ disable-model-invocation: true
 3. `dotnet build mod/ValleyLog -c Release`. 게임의 `Mods` 폴더에 설치되고 `mod/dist/ValleyLog <버전>.zip`이 만들어진다. 게임 위치를 못 찾으면 `mod/README.md`대로 `-p:GamePath=...`를 넘긴다.
 4. zip 안의 `ValleyLog/manifest.json` 버전이 맞는지, `config.json`이 들어 있지 않은지 확인한다(`unzip -l`, `unzip -p`).
 
-## 3. 게임에서 시험 (사용자가 한다)
+## 3. 게임에서 확인할 것 (기다리지 않는다)
 
-사용자에게 게임을 켜서 시험해 달라고 하고, 결과를 들을 때까지 커밋하지 않는다. 이번 변경에 맞춰 무엇을 보면 되는지 짧게 적어 준다. 보통은 다음과 같다.
+이용자가 거의 없으니 게임에서 시험하기를 기다리지 않고 바로 배포한다(2026-12-19 사용자가 정했다). 대신 이번 변경에서 게임으로
+확인할 것을 `TODO.md`의 해당 항목에 `- [ ] **확인:**`으로 적고, 시험하지 않고 배포했다고 날짜와 함께 남긴다. 보통은 다음과 같다.
 
 - SMAPI 콘솔에 오류 없이 새 버전이 뜨는지
 - 세이브를 불러오면 대시보드에 바로 반영되는지(`valleylog_status`, `valleylog_sync`)
 - 이번에 바뀐 기능이 실제로 보이는지
 
-시험한 운영체제와 날짜, 시험하지 못한 것(macOS, 멀티플레이 등)을 `TODO.md`의 해당 항목에 적는다. 문제가 있으면 고치고 2번부터 다시 한다. 아직 커밋 전이라 같은 버전으로 다시 빌드해도 된다.
+나중에 문제가 나오면 고쳐서 다음 버전을 낸다.
 
 ## 4. 공지와 TODO
 
