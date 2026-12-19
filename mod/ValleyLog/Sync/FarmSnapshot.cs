@@ -29,7 +29,13 @@ namespace ValleyLog.Sync
         IReadOnlyList<ItemStorage>? Storages = null,
         int? LostBooksFound = null,
         IReadOnlyDictionary<string, string>? ModFish = null,
-        IReadOnlyList<ModCrop>? ModCrops = null);
+        IReadOnlyList<ModCrop>? ModCrops = null,
+        IReadOnlyDictionary<string, ModVillager>? ModVillagers = null);
+
+    /// <summary>사귈 수 있는 주민(키는 내부 이름). 기본 게임 주민도 들어가고, 서버가 다른 모드의 주민만 골라 보여 준다.</summary>
+    /// <param name="Name">게임 언어로 된 이름.</param>
+    /// <param name="Datable">연애할 수 있다(꽃다발을 주기 전에는 하트가 8에서 멈춘다).</param>
+    public sealed record ModVillager(string Name, bool Datable);
 
     /// <summary>
     /// 씨앗 id가 숫자가 아닌(대부분 다른 모드의) 작물. 서버의 작물 수익 계산표와 같은 형식이다.

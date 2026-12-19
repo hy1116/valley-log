@@ -49,6 +49,7 @@ namespace ValleyLog.Sync
                 ItemsOwned = snapshot.ItemsOwned == null ? null : LimitOwned(snapshot.ItemsOwned),
                 ItemNames = snapshot.ItemNames == null ? null : LimitNames(snapshot.ItemNames),
                 ModFish = snapshot.ModFish == null ? null : LimitNames(snapshot.ModFish),
+                ModVillagers = snapshot.ModVillagers == null ? null : LimitVillagers(snapshot.ModVillagers),
                 ModCrops = snapshot.ModCrops?
                     .Where(c => IsValidKey(c.Id, MaxKeyLength) && IsValidKey(c.HarvestId, MaxKeyLength) && !string.IsNullOrWhiteSpace(c.Name)
                         && c.Seasons.Count is > 0 and <= 4 && c.Seasons.All(s => IsValidKey(s, MaxShortTextLength))
@@ -229,6 +230,20 @@ namespace ValleyLog.Sync
             {
                 if (result.Count >= MaxShippedEntries) break;
                 if (IsValidKey(pair.Key, MaxKeyLength) && pair.Value.Count == 4) result[pair.Key] = pair.Value;
+            }
+            return result;
+        }
+
+        private static IReadOnlyDictionary<string, ModVillager> LimitVillagers(IReadOnlyDictionary<string, ModVillager> source)
+        {
+            var result = new SortedDictionary<string, ModVillager>(StringComparer.Ordinal);
+            foreach (KeyValuePair<string, ModVillager> pair in source.OrderBy(p => p.Key, StringComparer.Ordinal))
+            {
+                if (result.Count >= MaxItemNames) break;
+                if (IsValidKey(pair.Key, MaxKeyLength) && !string.IsNullOrWhiteSpace(pair.Value.Name))
+                {
+                    result[pair.Key] = pair.Value with { Name = Truncate(pair.Value.Name, MaxNameLength)! };
+                }
             }
             return result;
         }

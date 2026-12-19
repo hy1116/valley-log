@@ -56,7 +56,8 @@ namespace ValleyLog
                 // 박물관 도서관의 잃어버린 책. 모든 농부가 함께 모은다.
                 LostBooksFound: Game1.netWorldState.Value.LostBooksFound,
                 ModFish: ReadPart(ReadModFish, onPartFailed),
-                ModCrops: ReadPart(ModCrops.Read, onPartFailed)));
+                ModCrops: ReadPart(ModCrops.Read, onPartFailed),
+                ModVillagers: ReadPart(ReadModVillagers, onPartFailed)));
         }
 
         /// <summary>
@@ -75,6 +76,21 @@ namespace ValleyLog
                 names[pair.Key] = ItemRegistry.GetDataOrErrorItem("(O)" + pair.Key).DisplayName;
             }
             return names;
+        }
+
+        /// <summary>
+        /// 사귈 수 있는 주민의 게임 언어로 된 이름과 연애 가능 여부. 서버는 기본 게임 주민만 알아서,
+        /// 대확장 같은 모드의 주민을 호감도 목록에 보여 주려면 이름이 필요하다. 호감도 점수는 농부 데이터로 따로 간다.
+        /// </summary>
+        private static IReadOnlyDictionary<string, ModVillager> ReadModVillagers()
+        {
+            var villagers = new SortedDictionary<string, ModVillager>(StringComparer.Ordinal);
+            Utility.ForEachVillager(npc =>
+            {
+                if (npc.CanSocialize && !villagers.ContainsKey(npc.Name)) villagers[npc.Name] = new ModVillager(npc.displayName, npc.datable.Value);
+                return true;
+            });
+            return villagers;
         }
 
         /// <summary>새로 넣은 부분이 다른 모드의 특이한 나무 같은 것 때문에 실패해도 동기화 전체가 멈추지 않게 한다.</summary>

@@ -469,6 +469,25 @@ namespace ValleyLog.Tests
         }
 
         [Fact]
+        public void LimitsModVillagers()
+        {
+            FarmSnapshot limited = SnapshotLimits.Apply(Snapshots.Sample(fish: 1) with
+            {
+                ModVillagers = new Dictionary<string, ModVillager>
+                {
+                    ["Sophia"] = new(new string('n', 150), true),
+                    ["Lance"] = new("랜스", false),
+                    ["Blank"] = new(" ", false),
+                    [new string('k', 100)] = new("Long", false),
+                },
+            });
+
+            Assert.Equal(new[] { "Lance", "Sophia" }, limited.ModVillagers!.Keys);
+            Assert.Equal(SnapshotLimits.MaxNameLength, limited.ModVillagers["Sophia"].Name.Length);
+            Assert.True(limited.ModVillagers["Sophia"].Datable);
+        }
+
+        [Fact]
         public void SortsStoragesTheSameWayEveryTime()
         {
             ItemStorage S(string kind, string? place, int? x, int? y, string? name = null) =>
