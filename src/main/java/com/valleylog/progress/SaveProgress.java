@@ -44,12 +44,14 @@ public record SaveProgress(
         /* itemsOwned를 넣어 둔 곳마다 나눠 센 것. 모르면 null. */
         List<ItemStorage> storages,
         /* 박물관 도서관에 모은 잃어버린 책의 수. 모든 농부가 함께 모은다. 모르면 null. */
-        Integer lostBooksFound) {
+        Integer lostBooksFound,
+        /* 게임의 물고기 도감에 들지만 카탈로그에 없는(다른 모드의) 물고기: id → 게임 속 이름. 모르면 null(1.14.0까지의 모드, 세이브). */
+        Map<String, String> modFish) {
 
     /** 보관함을 비공개로 돌린 농장을 주인이 아닌 사람에게 보여 줄 때. 상자별 내용과 아이템 이름도 뺀다. */
     public SaveProgress withoutItemsOwned() {
         return new SaveProgress(gameVersion, farmName, date, museum, farmers, communityCenter, weather, timeOfDay, null,
-                goldenWalnuts, crops, buildings, unlockedAreas, fruitTrees, giantCrops, null, null, lostBooksFound);
+                goldenWalnuts, crops, buildings, unlockedAreas, fruitTrees, giantCrops, null, null, lostBooksFound, modFish);
     }
 
     public record FarmerProgress(
@@ -78,11 +80,13 @@ public record SaveProgress(
             /** 읽은 비밀 쪽지와 일지 조각의 번호. 모르면 null(1.11.0까지의 모드). */
             List<Integer> secretNotes,
             /** 카탈로그 순서. */
-            List<AchievementProgress> achievements) {
+            List<AchievementProgress> achievements,
+            /** 잡은 적 있는 {@link SaveProgress#modFish()}의 물고기. 그 목록을 모르면 null. */
+            List<String> modFishCaught) {
 
         FarmerProgress withAchievements(List<AchievementProgress> achievements) {
             return new FarmerProgress(uniqueId, name, host, money, totalMoneyEarned, fish, friendships, cooking, skills, shipping, crafting,
-                    monsterGoals, professions, powers, quests, secretNotes, achievements);
+                    monsterGoals, professions, powers, quests, secretNotes, achievements, modFishCaught);
         }
     }
 

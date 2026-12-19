@@ -38,6 +38,8 @@ import jakarta.validation.constraints.Size;
  * @param itemNames    가진 아이템 중 id가 숫자가 아닌 것(대부분 다른 모드의 아이템)의 게임 언어로 된 이름. 모르면 null
  * @param storages     itemsOwned를 넣어 둔 곳마다 나눠 센 것. 모르면 null(세이브 파일, 1.12.0까지의 모드)
  * @param lostBooksFound 박물관 도서관에 모은 잃어버린 책의 수. 모든 농부가 함께 모은다. 모르면 null(1.13.0까지의 모드)
+ * @param modFish      게임의 물고기 도감에 드는 물고기 중 id가 숫자가 아닌 것(대부분 다른 모드의 물고기)의 게임 언어로 된 이름.
+ *                     모르면 null(1.14.0까지의 모드, 세이브 파일)
  */
 public record FarmSnapshot(
         Instant capturedAt,
@@ -61,7 +63,8 @@ public record FarmSnapshot(
         @Size(max = 100) List<@NotNull @Valid GiantCropGroup> giantCrops,
         @Size(max = 1000) Map<@Size(max = 64) String, @NotBlank @Size(max = 100) String> itemNames,
         @Size(max = 500) List<@NotNull @Valid ItemStorage> storages,
-        @Min(0) @Max(1000) Integer lostBooksFound) {
+        @Min(0) @Max(1000) Integer lostBooksFound,
+        @Size(max = 1000) Map<@Size(max = 64) String, @NotBlank @Size(max = 100) String> modFish) {
 
     /**
      * 아이템을 넣어 두는 곳 하나. 보관함을 함께 쓰는 주니모 상자들은 하나로 온다.
@@ -291,6 +294,6 @@ public record FarmSnapshot(
 
     public FarmSnapshot withCapturedAt(Instant time) {
         return new FarmSnapshot(time, gameVersion, farmName, date, farmers, museumDonations, smapiVersion, mods, installId,
-                communityCenter, weather, timeOfDay, itemsOwned, goldenWalnuts, crops, buildings, unlockedAreas, fruitTrees, giantCrops, itemNames, storages, lostBooksFound);
+                communityCenter, weather, timeOfDay, itemsOwned, goldenWalnuts, crops, buildings, unlockedAreas, fruitTrees, giantCrops, itemNames, storages, lostBooksFound, modFish);
     }
 }

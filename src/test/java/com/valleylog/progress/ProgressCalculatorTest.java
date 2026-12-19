@@ -4,10 +4,16 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
 import com.valleylog.catalog.GameCatalog;
+import com.valleylog.farm.FarmSnapshot;
+import com.valleylog.farm.FarmSnapshot.FarmerData;
+import com.valleylog.farm.FarmSnapshot.GameDate;
 import com.valleylog.progress.SaveProgress.AchievementProgress;
 import com.valleylog.progress.SaveProgress.FarmerProgress;
 import com.valleylog.progress.SaveProgress.Friendship;
@@ -94,5 +100,26 @@ class ProgressCalculatorTest {
         assertThat(progress.weather()).isEqualTo("rainy");
         assertThat(progress.timeOfDay()).as("unknown for save imports").isNull();
         assertThat(progress.itemsOwned()).as("chests are not read from saves").isNull();
+        assertThat(progress.modFish()).as("unknown for save imports").isNull();
+        assertThat(host.modFishCaught()).isNull();
+    }
+
+    @Test
+    void listsFishFromOtherModsApartFromTheCatalog() {
+        String bonefish = "FlashShifter.StardewValleyExpandedCP_Bonefish";
+        String lunaloo = "FlashShifter.StardewValleyExpandedCP_Baby_Lunaloo";
+        var farmer = new FarmerData(1, "Hana", true, 0, 0, Map.of(bonefish, 2, "128", 1), Map.of(),
+                null, null, null, null, null, null, null, null, null, null, null, null);
+        // 망둥이처럼 id가 숫자가 아닌 기본 게임 물고기도 오지만 다른 모드의 물고기로 보여 주지 않는다.
+        var save = new FarmSnapshot(null, null, null, new GameDate(1, "spring", 1), List.of(farmer), Set.of(), null, null, null, null,
+                null, null, null, null, null, null, null, null, null, null, null, null,
+                Map.of(bonefish, "뼈고기", lunaloo, "아기 루나루", "Goby", "망둥이", "SeaJelly", "바다 해파리"));
+
+        SaveProgress progress = calculator.calculate(save);
+
+        assertThat(progress.modFish()).containsOnlyKeys(bonefish, lunaloo).containsEntry(bonefish, "뼈고기");
+        FarmerProgress hana = progress.farmers().getFirst();
+        assertThat(hana.modFishCaught()).containsExactly(bonefish);
+        assertThat(hana.fish().completedIds()).as("the catalog count stays the game's own").containsExactly("128");
     }
 }

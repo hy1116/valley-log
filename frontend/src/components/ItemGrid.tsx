@@ -17,8 +17,8 @@ interface Props {
   partial?: { ids: Set<string>; label: string }
   /** 지금 바로 만들 수 있는 상태와 그 라벨. 부분 완료 라벨 대신 보여 준다. */
   ready?: { ids: Set<string>; label: string }
-  /** 아이템 상세 페이지의 경로. */
-  linkTo: (id: string) => string
+  /** 아이템 상세 페이지의 경로. 없으면(다른 모드의 아이템) 누를 수 없다. */
+  linkTo?: (id: string) => string
   /** 아이템 이미지의 경로. */
   imageOf: (id: string) => string
 }
@@ -34,21 +34,22 @@ export default function ItemGrid({ items, doneIds, highlightIds, partial, ready,
           const isPartial = !done && partial?.ids.has(item.id)
           const isReady = ready?.ids.has(item.id)
           const note = [item.badge, isReady ? ready!.label : isPartial && partial!.label].filter(Boolean).join(' · ')
+          const className = `item${done ? ' done' : ''}${isPartial ? ' partial' : ''}${highlightIds.has(item.id) ? ' flash' : ''}`
+          const content = (
+            <>
+              <span className="item-check" aria-label={done ? '완료' : '미완료'}>
+                {done && <Check size={12} strokeWidth={3} />}
+              </span>
+              <ListImage src={imageOf(item.id)} onLoad={() => setHasImages(true)} />
+              <span className="item-text">
+                <span className="item-name">{item.name}</span>
+                {note && <span className={`item-note${isReady ? ' ready' : ''}`}>{note}</span>}
+              </span>
+            </>
+          )
           return (
             <li key={item.id}>
-              <Link
-                to={linkTo(item.id)}
-                className={`item${done ? ' done' : ''}${isPartial ? ' partial' : ''}${highlightIds.has(item.id) ? ' flash' : ''}`}
-              >
-                <span className="item-check" aria-label={done ? '완료' : '미완료'}>
-                  {done && <Check size={12} strokeWidth={3} />}
-                </span>
-                <ListImage src={imageOf(item.id)} onLoad={() => setHasImages(true)} />
-                <span className="item-text">
-                  <span className="item-name">{item.name}</span>
-                  {note && <span className={`item-note${isReady ? ' ready' : ''}`}>{note}</span>}
-                </span>
-              </Link>
+              {linkTo ? <Link to={linkTo(item.id)} className={className}>{content}</Link> : <div className={className}>{content}</div>}
             </li>
           )
         })}

@@ -56,6 +56,8 @@ export interface FarmerProgress {
   secretNotes: number[] | null
   /** 카탈로그 순서. */
   achievements: AchievementProgress[]
+  /** 잡은 적 있는 SaveProgress.modFish의 물고기. 그 목록을 모르면 null. */
+  modFishCaught?: string[] | null
 }
 
 /** 글은 플레이어의 게임 언어로 되어 있다. */
@@ -153,6 +155,8 @@ export interface SaveProgress {
   storages?: ItemStorage[] | null
   /** 박물관 도서관에 모은 잃어버린 책의 수. 모든 농부가 함께 모은다. 모르면 null(모드 1.13.0까지). */
   lostBooksFound?: number | null
+  /** 게임의 물고기 도감에 들지만 카탈로그에 없는(다른 모드의) 물고기: id → 게임 속 이름. 모르면 null(모드 1.14.0까지, 세이브 파일). */
+  modFish?: Record<string, string> | null
 }
 
 /** 한 장소에서 같은 종류가 같은 상태인 과일나무. */

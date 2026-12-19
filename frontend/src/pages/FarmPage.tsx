@@ -722,7 +722,39 @@ function FishSection({ base, catalog, farmer, progress, flash }: FishSectionProp
         linkTo={(id) => `${base}/fish/${id}`}
         imageOf={itemImage}
       />
+      {!nowOnly && <ModFish names={progress.modFish} caught={farmer.modFishCaught} query={f.query} status={f.status} flash={flash} />}
     </section>
+  )
+}
+
+/** 대확장 같은 다른 모드가 더한 물고기. 잡는 곳과 시간은 몰라서 이름과 잡았는지만 보여 준다. */
+function ModFish({ names, caught, query, status, flash }: {
+  names: Record<string, string> | null | undefined
+  caught: string[] | null | undefined
+  query: string
+  status: StatusFilter
+  flash: Set<string>
+}) {
+  if (!names || Object.keys(names).length === 0) return null
+  const done = new Set(caught ?? [])
+  const items = Object.entries(names)
+    .map(([id, name]) => ({ id, name }))
+    .sort((a, b) => a.name.localeCompare(b.name, 'ko'))
+  return (
+    <div className="stack-sm">
+      <div>
+        <h3 className="group-title">
+          다른 모드의 물고기 <span className="muted">{items.filter((i) => done.has(i.id)).length} / {items.length}</span>
+        </h3>
+        <p className="muted small">설치한 다른 모드가 더한 물고기예요. 위의 도감 숫자에는 들어가지 않아요.</p>
+      </div>
+      <ItemGrid
+        items={items.filter((i) => matches([i.name, i.id], done.has(i.id), query, status))}
+        doneIds={done}
+        highlightIds={flash}
+        imageOf={itemImage}
+      />
+    </div>
   )
 }
 

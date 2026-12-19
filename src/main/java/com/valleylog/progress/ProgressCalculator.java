@@ -36,13 +36,14 @@ public class ProgressCalculator {
     public SaveProgress calculate(FarmSnapshot save) {
         CommunityCenterProgress center = save.communityCenter() == null ? null : CommunityCenterProgress.of(save.communityCenter());
         CollectionProgress museum = collection(catalog.museum(), save.museumDonations());
+        Map<String, String> modFish = modFish(save.modFish());
         return new SaveProgress(
                 save.gameVersion(),
                 save.farmName(),
                 save.date(),
                 museum,
                 save.farmers().stream().map(data -> {
-                    FarmerProgress progress = farmer(data);
+                    FarmerProgress progress = farmer(data, modFish);
                     return progress.withAchievements(AchievementCalculator.of(catalog, save, data, progress, museum));
                 }).toList(),
                 center,
@@ -57,10 +58,24 @@ public class ProgressCalculator {
                 save.giantCrops(),
                 save.itemNames(),
                 save.storages(),
-                save.lostBooksFound());
+                save.lostBooksFound(),
+                modFish);
     }
 
-    private FarmerProgress farmer(FarmerData data) {
+    /**
+     * 모드가 보낸 도감 물고기 중 기본 게임에 없는 것. 망둥이나 해파리처럼 id가 숫자가 아닌 기본 게임 아이템은
+     * 모든 기본 게임 아이템이 든 가격 목록으로 걸러 낸다.
+     */
+    private Map<String, String> modFish(Map<String, String> names) {
+        if (names == null) return null;
+        Map<String, String> result = new java.util.TreeMap<>();
+        names.forEach((id, name) -> {
+            if (!catalog.prices().containsKey(id) && !catalog.fish().contains(id)) result.put(id, name);
+        });
+        return result;
+    }
+
+    private FarmerProgress farmer(FarmerData data, Map<String, String> modFish) {
         return new FarmerProgress(
                 data.uniqueId(),
                 data.name(),
@@ -78,7 +93,8 @@ public class ProgressCalculator {
                 data.powers() == null ? null : collection(catalog.powers(), Set.copyOf(data.powers())),
                 data.quests(),
                 data.secretNotes(),
-                null);
+                null,
+                modFish == null ? null : modFish.keySet().stream().filter(id -> data.fishCaught().getOrDefault(id, 0) > 0).toList());
     }
 
     private CraftingProgress crafting(Map<String, Integer> recipes) {
