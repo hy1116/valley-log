@@ -10,7 +10,10 @@
     <experiencePoints><int>4500</int><int>900</int><int>0</int><int>1500</int><int>0</int><int>0</int></experiencePoints>
     <totalMoneyEarned>480000</totalMoneyEarned>
     <UniqueMultiplayerID>-6029473862117289401</UniqueMultiplayerID>
-    <items><Item xsi:type="Object"><name>Parsnip</name></Item></items>
+    <items><Item xsi:type="Object"><name>Parsnip</name></Item><Item xsi:type="Pickaxe"><itemId>GoldPickaxe</itemId><upgradeLevel>3</upgradeLevel></Item><Item xsi:type="Hoe"><itemId>Hoe</itemId><upgradeLevel>0</upgradeLevel></Item><Item xsi:type="WateringCan"><itemId>CopperWateringCan</itemId><upgradeLevel>1</upgradeLevel></Item><Item xsi:type="FishingRod"><itemId>IridiumRod</itemId><upgradeLevel>3</upgradeLevel></Item></items>
+    <trashCanLevel>2</trashCanLevel>
+    <toolBeingUpgraded xsi:type="Axe"><itemId>SteelAxe</itemId><upgradeLevel>2</upgradeLevel></toolBeingUpgraded>
+    <daysLeftForToolUpgrade>1</daysLeftForToolUpgrade>
     <friendshipData>
       <item><key><string>Abigail</string></key><value><Friendship><Points>2125</Points><GiftsThisWeek>0</GiftsThisWeek><Status>Dating</Status></Friendship></value></item>
       <item><key><string>Lewis</string></key><value><Friendship><Points>999</Points><Status>Friendly</Status></Friendship></value></item>

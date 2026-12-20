@@ -77,6 +77,7 @@ namespace ValleyLog.Sync
                     .ToList(),
                 CommunityCenter = snapshot.CommunityCenter == null ? null : Apply(snapshot.CommunityCenter),
                 LostBooksFound = snapshot.LostBooksFound is int books ? Math.Clamp(books, 0, MaxLostBooks) : null,
+                BooksellerDays = snapshot.BooksellerDays?.Where(d => d is >= 1 and <= MaxDayOfMonth).Take(MaxBooksellerDays).ToList(),
                 GoldenWalnuts = snapshot.GoldenWalnuts == null ? null : snapshot.GoldenWalnuts with
                 {
                     Found = Math.Clamp(snapshot.GoldenWalnuts.Found, 0, MaxWalnuts),
@@ -146,6 +147,9 @@ namespace ValleyLog.Sync
         public const int MaxAchievements = 200;
         public const int MaxPowers = 500;
         public const int MaxSecretNotes = 500;
+        public const int MaxToolLevel = 10;
+        public const int MaxBooksellerDays = 10;
+        public const int MaxDayOfMonth = 31;
 
         public const int MaxQuests = 100;
         public const int MaxQuestTitleLength = 200;
@@ -205,8 +209,21 @@ namespace ValleyLog.Sync
                 Achievements = farmer.Achievements?.Take(MaxAchievements).ToList(),
                 Powers = farmer.Powers?.Where(id => IsValidKey(id, MaxKeyLength)).Take(MaxPowers).ToList(),
                 SecretNotes = farmer.SecretNotes?.Take(MaxSecretNotes).ToList(),
+                Tools = farmer.Tools == null ? null : Apply(farmer.Tools),
                 Quests = farmer.Quests?.Where(q => !string.IsNullOrWhiteSpace(q.Title)).Take(MaxQuests).Select(Apply).ToList(),
             };
+        }
+
+        /// <summary>다른 모드가 단계를 늘려도 서버가 받는 범위 안에 둔다. 모르는 도구 종류는 뺀다.</summary>
+        private static ToolsData Apply(ToolsData tools)
+        {
+            static int? Level(int? level) => level is int l ? Math.Clamp(l, 0, MaxToolLevel) : null;
+            return new ToolsData(
+                Level(tools.Hoe), Level(tools.Pickaxe), Level(tools.Axe), Level(tools.WateringCan), Level(tools.Pan),
+                Math.Clamp(tools.TrashCan, 0, MaxToolLevel),
+                tools.Upgrading is { } u && IsValidKey(u.Tool, MaxShortTextLength)
+                    ? new ToolUpgrade(u.Tool, Math.Clamp(u.Level, 0, MaxToolLevel), Math.Max(0, u.DaysLeft))
+                    : null);
         }
 
         private static QuestData Apply(QuestData quest)

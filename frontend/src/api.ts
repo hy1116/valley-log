@@ -60,6 +60,8 @@ export interface FarmerProgress {
   modFishCaught?: string[] | null
   /** 카탈로그에 없는(다른 모드의) 주민의 호감도. 위의 하트 합계에 넣지 않는다. 모르면 null(1.15.0까지의 모드, 세이브). */
   modFriendships?: Friendship[] | null
+  /** 도구 업그레이드 단계. 모르면 null(모드 1.16.0까지). */
+  tools?: Tools | null
 }
 
 /** 글은 플레이어의 게임 언어로 되어 있다. */
@@ -161,6 +163,8 @@ export interface SaveProgress {
   modFish?: Record<string, string> | null
   /** 카탈로그에 없는(다른 모드의) 작물. name은 게임 속 수확물 이름이다. 모르면 null(모드 1.14.0까지, 세이브 파일). */
   modCrops?: Crop[] | null
+  /** 이번 계절에 서적상이 오는 날. 모르면 null(모드 1.16.0까지, 세이브 파일). */
+  booksellerDays?: number[] | null
 }
 
 /** 한 장소에서 같은 종류가 같은 상태인 과일나무. */
@@ -942,4 +946,21 @@ export const api = {
     ])
     return { fish, museum, villagers, cooking, shipping, crafting, monsters, achievements, powers, crops, buildings, details }
   },
+}
+
+export type ToolKind = 'hoe' | 'pickaxe' | 'axe' | 'wateringCan' | 'pan' | 'trashCan'
+
+/**
+ * 클린트가 업그레이드하는 도구의 단계: 0 기본, 1 구리, 2 강철, 3 금, 4 이리듐. 선광 냄비는 1부터다.
+ * 소지품에 없는 도구(클린트에게 맡긴 것도)는 null이다.
+ */
+export interface Tools {
+  hoe: number | null
+  pickaxe: number | null
+  axe: number | null
+  wateringCan: number | null
+  pan: number | null
+  trashCan: number
+  /** 클린트에게 맡긴 도구. level은 끝나면 될 단계, daysLeft가 0이면 찾으러 가면 된다. */
+  upgrading: { tool: ToolKind; level: number; daysLeft: number } | null
 }

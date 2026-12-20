@@ -30,7 +30,29 @@ namespace ValleyLog.Sync
         int? LostBooksFound = null,
         IReadOnlyDictionary<string, string>? ModFish = null,
         IReadOnlyList<ModCrop>? ModCrops = null,
-        IReadOnlyDictionary<string, ModVillager>? ModVillagers = null);
+        IReadOnlyDictionary<string, ModVillager>? ModVillagers = null,
+        IReadOnlyList<int>? BooksellerDays = null);
+
+    /// <summary>
+    /// 클린트가 업그레이드하는 도구의 단계: 0 기본, 1 구리, 2 강철, 3 금, 4 이리듐. 선광 냄비는 1(구리)부터 시작한다.
+    /// 소지품에 없는 도구(클린트에게 맡긴 것도)는 null이다.
+    /// </summary>
+    /// <param name="Pan">선광 냄비. 없으면 null.</param>
+    /// <param name="TrashCan">쓰레기통. 소지품이 아니라 농부에게 붙어 있다.</param>
+    /// <param name="Upgrading">클린트에게 맡긴 도구. 없으면 null.</param>
+    public sealed record ToolsData(
+        int? Hoe,
+        int? Pickaxe,
+        int? Axe,
+        int? WateringCan,
+        int? Pan,
+        int TrashCan,
+        ToolUpgrade? Upgrading);
+
+    /// <param name="Tool">hoe, pickaxe, axe, wateringCan, pan 또는 trashCan.</param>
+    /// <param name="Level">업그레이드가 끝나면 될 단계.</param>
+    /// <param name="DaysLeft">끝나기까지 남은 일수. 0이면 다 되어서 찾으러 가면 된다.</param>
+    public sealed record ToolUpgrade(string Tool, int Level, int DaysLeft);
 
     /// <summary>사귈 수 있는 주민(키는 내부 이름). 기본 게임 주민도 들어가고, 서버가 다른 모드의 주민만 골라 보여 준다.</summary>
     /// <param name="Name">게임 언어로 된 이름.</param>
@@ -202,6 +224,7 @@ namespace ValleyLog.Sync
     /// <param name="QuestsCompleted">완료한 도움 필요함 요청과 특별 주문의 수. 심부름꾼 업적이 세는 수다.</param>
     /// <param name="Quests">일지에 있는 퀘스트와 특별 주문. 게임이 숨기는 비밀 퀘스트는 뺀다.</param>
     /// <param name="SecretNotes">읽은 비밀 쪽지와 일지 조각(1001부터)의 번호(Data/SecretNotes의 키).</param>
+    /// <param name="Tools">도구 업그레이드 단계.</param>
     public sealed record FarmerData(
         long UniqueId,
         string Name,
@@ -221,7 +244,8 @@ namespace ValleyLog.Sync
         IReadOnlyList<string>? Powers = null,
         int? QuestsCompleted = null,
         IReadOnlyList<QuestData>? Quests = null,
-        IReadOnlyList<int>? SecretNotes = null);
+        IReadOnlyList<int>? SecretNotes = null,
+        ToolsData? Tools = null);
 
     /// <summary>일지에 보이는 퀘스트. 글은 게임 언어로 되어 있어서 모드가 넣은 퀘스트도 읽을 수 있다.</summary>
     /// <param name="Kind">special(특별 주문), daily(도움 필요함 요청) 또는 story(그 밖의 퀘스트).</param>

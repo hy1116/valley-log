@@ -466,6 +466,12 @@ a.bundle-item:hover { background: var(--hover); }
 .skill-level { font-weight: 700; font-variant-numeric: tabular-nums; }
 .skill-xp { text-align: right; font-variant-numeric: tabular-nums; }
 
+/* 도구 업그레이드 */
+.skill.tool { grid-template-columns: 90px 48px minmax(80px, 1fr) 260px; }
+.tool-upgrading { display: flex; align-items: center; gap: 0.4rem; margin: 0; }
+.tool-upgrading svg { flex: none; color: var(--muted); }
+.tool-ready { color: var(--fg); font-weight: 600; }
+
 /* 댓글 */
 .comments { padding-top: 1.25rem; border-top: 1px solid var(--border); }
 .comments .group-title { display: inline-flex; align-items: center; gap: 0.4rem; margin: 0; }
@@ -684,6 +690,7 @@ a.bundle-item:hover { background: var(--hover); }
   .hearts { grid-column: 1 / -1; grid-row: 2; }
   .skill { grid-template-columns: 80px 44px minmax(0, 1fr); }
   .skill-xp { grid-column: 1 / -1; text-align: left; }
+  .skill.tool { grid-template-columns: 80px 44px minmax(0, 1fr); }
   .calc-settings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .price-row { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
 }
@@ -737,6 +744,7 @@ button.goal-check:hover:not(:disabled) { border-color: var(--fg); }
 .calendar-event.birthday, .calendar-dot.birthday { border-color: #ec4899; --dot: #ec4899; }
 .calendar-event.harvest, .calendar-dot.harvest { border-color: #f59e0b; --dot: #f59e0b; }
 .calendar-event.cart, .calendar-dot.cart { border-color: #71717a; --dot: #71717a; }
+.calendar-event.bookseller, .calendar-dot.bookseller { border-color: #0ea5e9; --dot: #0ea5e9; }
 .calendar-dot { display: inline-block; flex: none; width: 0.6rem; height: 0.6rem; border-radius: 999px; background: var(--dot); }
 .calendar-legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; }
 .calendar-legend > span { display: inline-flex; align-items: center; gap: 0.35rem; }

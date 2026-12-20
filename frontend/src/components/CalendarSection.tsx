@@ -5,7 +5,7 @@ import { type CalendarEvent, WEEKDAYS, seasonEvents } from '../calendar'
 import { SEASON_ORDER, isSeason } from '../crops'
 import { SEASONS } from '../format'
 
-const KIND_LABELS: Record<CalendarEvent['kind'], string> = { festival: '축제', birthday: '생일', harvest: '수확', cart: '여행 상인' }
+const KIND_LABELS: Record<CalendarEvent['kind'], string> = { festival: '축제', birthday: '생일', harvest: '수확', bookseller: '서적상', cart: '여행 상인' }
 
 export default function CalendarSection({ base, catalog, progress }: { base: string; catalog: Catalog; progress: SaveProgress }) {
   const current = isSeason(progress.date.season) ? progress.date.season : 'spring'
@@ -26,7 +26,9 @@ export default function CalendarSection({ base, catalog, progress }: { base: str
           <h2 className="title-sm">캘린더</h2>
           <span className="muted small">오늘은 {SEASONS[current]} {progress.date.day}일이에요</span>
         </div>
-        <p className="muted small">축제와 주민 생일, 여행 상인이 오는 날을 보여 줘요. 이번 계절에는 심어 둔 작물의 수확일도 나와요(물을 매일 준다고 보고 계산해요).</p>
+        <p className="muted small">축제와 주민 생일, 여행 상인이 오는 날을 보여 줘요. 이번 계절에는 서적상이 오는 날과 심어 둔 작물의 수확일도 나와요(물을 매일 준다고 보고 계산해요).</p>
+        {isNow && progress.booksellerDays == null && <p className="muted small">서적상이 오는 날은 모드를 최신 버전으로 업데이트하면 보여요.</p>}
+        {!isNow && <p className="muted small">서적상이 오는 날은 농장마다 달라서, 그 계절이 되면 보여요.</p>}
       </div>
       <div className="segmented" role="group" aria-label="계절">
         {SEASON_ORDER.map((s) => (

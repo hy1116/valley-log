@@ -4,6 +4,7 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -35,6 +36,8 @@ import com.valleylog.farm.FarmSnapshot.PlantedCrop;
 import com.valleylog.farm.FarmSnapshot.PlantedFruitTree;
 import com.valleylog.farm.FarmSnapshot.Skill;
 import com.valleylog.farm.FarmSnapshot.Skills;
+import com.valleylog.farm.FarmSnapshot.ToolUpgrade;
+import com.valleylog.farm.FarmSnapshot.ToolsData;
 import com.valleylog.farm.FarmSnapshot.UnlockedAreas;
 
 /**
@@ -179,7 +182,7 @@ public class SaveFileParser {
                 null, null, null, communityCenter(bundleData, bundleProgress, player), weather(rootFields), null, null,
                 goldenWalnuts(rootFields, limitedNutDrops, collectedNuts), groupCrops(cropTiles), buildings(player, farmBuildings), unlockedAreas(player),
                 groupFruitTrees(fruitTrees), groupGiantCrops(giantCrops), null, null,
-                rootFields.containsKey("lostBooksFound") ? parseInt(rootFields.get("lostBooksFound")) : null, null, null, null);
+                rootFields.containsKey("lostBooksFound") ? parseInt(rootFields.get("lostBooksFound")) : null, null, null, null, null);
     }
 
     private static final Set<String> BUILDING_FIELDS = Set.of("buildingType", "daysOfConstructionLeft", "daysUntilUpgrade");
@@ -517,7 +520,42 @@ public class SaveFileParser {
                 readPowers(farmer, hostFlags),
                 readQuestsCompleted(farmer),
                 null, // 특별 주문의 글이 세이브에 없어서, 일부만 보여 주는 대신 모드로만 받는다
-                readInts(farmer, "secretNotesSeen").orElse(null));
+                readInts(farmer, "secretNotesSeen").orElse(null),
+                readTools(farmer));
+    }
+
+    /** 세이브의 도구 종류({@code xsi:type}) → 전송 형식의 이름. */
+    private static final Map<String, String> TOOL_TYPES = Map.of(
+            "Hoe", "hoe", "Pickaxe", "pickaxe", "Axe", "axe", "WateringCan", "wateringCan", "Pan", "pan");
+
+    /**
+     * 소지품의 {@code <Item xsi:type="Axe">..<upgradeLevel>3</upgradeLevel>}, {@code <trashCanLevel>}, 클린트에게 맡긴
+     * {@code <toolBeingUpgraded xsi:type="Axe">}와 {@code <daysLeftForToolUpgrade>}. 같은 도구가 여럿이면 가장 좋은 것.
+     */
+    private static ToolsData readTools(XmlNode farmer) {
+        Map<String, Integer> levels = new HashMap<>();
+        farmer.child("items").stream().flatMap(items -> items.children("Item").stream()).forEach(item -> {
+            String tool = TOOL_TYPES.get(item.attributes().get("type"));
+            if (tool != null) levels.merge(tool, toolLevel(item.childText("upgradeLevel").orElse(null)), Math::max);
+        });
+        ToolUpgrade upgrading = farmer.child("toolBeingUpgraded")
+                .filter(t -> !"true".equals(t.attributes().get("nil")))
+                .flatMap(t -> {
+                    String type = t.attributes().get("type");
+                    String tool = TOOL_TYPES.get(type);
+                    if (tool == null && "GenericTool".equals(type) && t.childText("itemId").orElse("").contains("TrashCan")) tool = "trashCan";
+                    if (tool == null) return Optional.empty();
+                    int days = Math.max(0, parseInt(farmer.childText("daysLeftForToolUpgrade").orElse(null)));
+                    return Optional.of(new ToolUpgrade(tool, toolLevel(t.childText("upgradeLevel").orElse(null)), days));
+                })
+                .orElse(null);
+        return new ToolsData(levels.get("hoe"), levels.get("pickaxe"), levels.get("axe"), levels.get("wateringCan"), levels.get("pan"),
+                toolLevel(farmer.childText("trashCanLevel").orElse(null)), upgrading);
+    }
+
+    /** 다른 모드가 단계를 늘려도 서버가 받는 범위 안에 둔다. */
+    private static int toolLevel(String value) {
+        return Math.clamp(parseInt(value), 0, 10);
     }
 
     /** 1.6은 통계에, 1.5는 {@code <stats>}의 필드에 있다. 1.6은 한 번도 완료하지 않았으면 적지 않는다. */

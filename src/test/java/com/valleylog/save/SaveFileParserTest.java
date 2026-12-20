@@ -17,6 +17,8 @@ import com.valleylog.farm.FarmSnapshot;
 import com.valleylog.farm.FarmSnapshot.FarmerData;
 import com.valleylog.farm.FarmSnapshot.GameDate;
 import com.valleylog.farm.FarmSnapshot.PlantedCrop;
+import com.valleylog.farm.FarmSnapshot.ToolUpgrade;
+import com.valleylog.farm.FarmSnapshot.ToolsData;
 
 import tools.jackson.databind.json.JsonMapper;
 
@@ -69,6 +71,10 @@ class SaveFileParserTest {
         assertThat(host.questsCompleted()).isEqualTo(12);
         assertThat(host.secretNotes()).containsExactly(24, 1, 1001);
         assertThat(farmhand.secretNotes()).as("not in the save").isNull();
+        // 낚싯대는 클린트가 업그레이드하지 않는다. 도끼는 클린트에게 맡겨서 소지품에 없다.
+        assertThat(host.tools()).isEqualTo(new ToolsData(0, 3, null, 1, null, 2, new ToolUpgrade("axe", 2, 1)));
+        assertThat(farmhand.tools()).isEqualTo(new ToolsData(null, null, null, null, null, 0, null));
+        assertThat(save.booksellerDays()).as("the game picks them from a random number").isNull();
         assertThat(host.quests()).as("the save lacks the texts of special orders").isNull();
         assertThat(farmhand.questsCompleted()).as("no stats in the save").isNull();
         assertThat(farmhand.powers()).as("the skull key is shared by the host").containsExactly("SkullKey");

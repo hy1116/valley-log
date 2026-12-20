@@ -13,6 +13,7 @@ import com.valleylog.farm.FarmSnapshot.PlantedCrop;
 import com.valleylog.farm.FarmSnapshot.PlantedFruitTree;
 import com.valleylog.farm.FarmSnapshot.QuestData;
 import com.valleylog.farm.FarmSnapshot.Skills;
+import com.valleylog.farm.FarmSnapshot.ToolsData;
 
 /** 세이브 전체의 진행도. 박물관 기증은 모든 농부가 함께 쓰고, 나머지는 농부마다 따로다. */
 public record SaveProgress(
@@ -49,12 +50,15 @@ public record SaveProgress(
         /* 게임의 물고기 도감에 들지만 카탈로그에 없는(다른 모드의) 물고기: id → 게임 속 이름. 모르면 null(1.14.0까지의 모드, 세이브). */
         Map<String, String> modFish,
         /* 카탈로그에 없는(다른 모드의) 작물. 작물 수익 계산표에 함께 넣는다. 모르면 null(1.14.0까지의 모드, 세이브). */
-        List<ModCrop> modCrops) {
+        List<ModCrop> modCrops,
+        /* 이번 계절에 서적상이 오는 날. 모르면 null(1.16.0까지의 모드, 세이브). */
+        List<Integer> booksellerDays) {
 
     /** 보관함을 비공개로 돌린 농장을 주인이 아닌 사람에게 보여 줄 때. 상자별 내용과 아이템 이름도 뺀다. */
     public SaveProgress withoutItemsOwned() {
         return new SaveProgress(gameVersion, farmName, date, museum, farmers, communityCenter, weather, timeOfDay, null,
-                goldenWalnuts, crops, buildings, unlockedAreas, fruitTrees, giantCrops, null, null, lostBooksFound, modFish, modCrops);
+                goldenWalnuts, crops, buildings, unlockedAreas, fruitTrees, giantCrops, null, null, lostBooksFound, modFish, modCrops,
+                booksellerDays);
     }
 
     public record FarmerProgress(
@@ -87,11 +91,13 @@ public record SaveProgress(
             /** 잡은 적 있는 {@link SaveProgress#modFish()}의 물고기. 그 목록을 모르면 null. */
             List<String> modFishCaught,
             /** 카탈로그에 없는(다른 모드의) 주민의 호감도, 이름순. 위의 하트 합계에는 넣지 않는다. 모르면 null(1.15.0까지의 모드, 세이브). */
-            List<Friendship> modFriendships) {
+            List<Friendship> modFriendships,
+            /** 도구 업그레이드 단계. 모르면 null(1.16.0까지의 모드). */
+            ToolsData tools) {
 
         FarmerProgress withAchievements(List<AchievementProgress> achievements) {
             return new FarmerProgress(uniqueId, name, host, money, totalMoneyEarned, fish, friendships, cooking, skills, shipping, crafting,
-                    monsterGoals, professions, powers, quests, secretNotes, achievements, modFishCaught, modFriendships);
+                    monsterGoals, professions, powers, quests, secretNotes, achievements, modFishCaught, modFriendships, tools);
         }
     }
 

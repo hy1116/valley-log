@@ -2,7 +2,7 @@ import type { Catalog, SaveProgress, SeasonId } from './api'
 import { DAYS_PER_SEASON, LOCATION_NAMES } from './crops'
 import { FESTIVALS } from './missions'
 
-export type CalendarKind = 'festival' | 'birthday' | 'cart' | 'harvest'
+export type CalendarKind = 'festival' | 'birthday' | 'cart' | 'bookseller' | 'harvest'
 
 export interface CalendarEvent {
   kind: CalendarKind
@@ -37,7 +37,11 @@ export function seasonEvents(catalog: Catalog, progress: SaveProgress, season: S
     // 겨울 야시장에는 축제 안에 따로 상인이 있다.
     if (isCartDay(d)) days[d - 1].push({ kind: 'cart', label: '여행 상인', detail: '잉걸불 수액 숲 위쪽, 오전 6시~오후 8시' })
   }
+  // 서적상이 오는 날은 게임이 세이브와 연도마다 정해서, 모드가 보내 준 이번 계절 것만 안다.
   if (progress.date.season === season) {
+    for (const d of progress.booksellerDays ?? []) {
+      if (d >= 1 && d <= DAYS_PER_SEASON) days[d - 1].push({ kind: 'bookseller', label: '서적상', detail: '마을에 와서 책을 팔아요' })
+    }
     for (const planted of progress.crops ?? []) {
       if (planted.dead || planted.daysToHarvest == null) continue
       const known = catalog.crops.find((c) => c.id === planted.seedId)
@@ -51,6 +55,6 @@ export function seasonEvents(catalog: Catalog, progress: SaveProgress, season: S
       }
     }
   }
-  const order: CalendarKind[] = ['festival', 'birthday', 'harvest', 'cart']
+  const order: CalendarKind[] = ['festival', 'birthday', 'harvest', 'bookseller', 'cart']
   return days.map((events) => events.sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind)))
 }

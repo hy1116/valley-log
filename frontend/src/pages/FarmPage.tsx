@@ -44,6 +44,7 @@ import FarmCardButton from '../components/FarmCardButton'
 import FarmPhoto from '../components/FarmPhoto'
 import SendToPc from '../components/SendToPc'
 import SkillsPanel from '../components/SkillsPanel'
+import ToolsPanel from '../components/ToolsPanel'
 import ShareButton from '../components/ShareButton'
 import { SEASONS, formatAgo, formatGameDate, formatGold, percent } from '../format'
 import { defaultSettings, forecast } from '../crops'
@@ -401,6 +402,7 @@ function Overview({ farmId, base, catalog, progress, farmer, photo }: OverviewPr
       {catalog && progress.crops && progress.crops.length > 0 && <CropsSummary base={base} catalog={catalog} progress={progress} farmer={farmer} />}
       {photo}
       <SkillsPanel skills={farmer.skills} />
+      <ToolsPanel tools={farmer.tools} owned={progress.itemsOwned} />
       <div className="card-grid">
         <CollectionCard to={`${base}/fish`} icon={Fish} title="물고기" description="낚시·통발로 잡은 물고기"
           done={farmer.fish.completed} total={farmer.fish.total} />

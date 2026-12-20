@@ -65,7 +65,8 @@ public class ProgressCalculator {
                 save.lostBooksFound(),
                 modFish,
                 save.modCrops() == null ? null : save.modCrops().stream()
-                        .filter(c -> !catalog.crops().contains(c.id()) && !catalog.prices().containsKey(c.id())).toList());
+                        .filter(c -> !catalog.crops().contains(c.id()) && !catalog.prices().containsKey(c.id())).toList(),
+                save.booksellerDays());
     }
 
     /**
@@ -115,7 +116,8 @@ public class ProgressCalculator {
                 modVillagers == null ? null : modVillagers.entrySet().stream()
                         .map(e -> friendship(e.getKey(), e.getValue().name(), e.getValue().datable(),
                                 data.friendshipPoints().getOrDefault(e.getKey(), 0)))
-                        .toList());
+                        .toList(),
+                data.tools());
     }
 
     private CraftingProgress crafting(Map<String, Integer> recipes) {

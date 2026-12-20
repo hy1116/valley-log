@@ -57,7 +57,9 @@ namespace ValleyLog
                 LostBooksFound: Game1.netWorldState.Value.LostBooksFound,
                 ModFish: ReadPart(ReadModFish, onPartFailed),
                 ModCrops: ReadPart(ModCrops.Read, onPartFailed),
-                ModVillagers: ReadPart(ReadModVillagers, onPartFailed)));
+                ModVillagers: ReadPart(ReadModVillagers, onPartFailed),
+                // 게임이 세이브와 연도마다 다르게 정해서 서버가 계산할 수 없다.
+                BooksellerDays: ReadPart(() => Utility.getDaysOfBooksellerThisSeason().OrderBy(d => d).ToList(), onPartFailed)));
         }
 
         /// <summary>
@@ -323,7 +325,40 @@ namespace ValleyLog
                 Powers: ReadPowers(farmer),
                 QuestsCompleted: (int)Math.Min(farmer.stats.QuestsCompleted, int.MaxValue),
                 Quests: ReadQuests(farmer),
-                SecretNotes: farmer.secretNotesSeen.OrderBy(id => id).ToList());
+                SecretNotes: farmer.secretNotesSeen.OrderBy(id => id).ToList(),
+                Tools: ReadTools(farmer));
+        }
+
+        /// <summary>도구 종류 → 전송 형식의 이름. 클린트가 업그레이드하는 것만.</summary>
+        private static string? ToolKind(Tool tool)
+        {
+            return tool switch
+            {
+                StardewValley.Tools.Hoe => "hoe",
+                StardewValley.Tools.Pickaxe => "pickaxe",
+                StardewValley.Tools.Axe => "axe",
+                StardewValley.Tools.WateringCan => "wateringCan",
+                StardewValley.Tools.Pan => "pan",
+                StardewValley.Tools.GenericTool when tool.ItemId.Contains("TrashCan") => "trashCan",
+                _ => null,
+            };
+        }
+
+        /// <summary>소지품의 도구와 클린트에게 맡긴 도구. 같은 도구가 여럿이면 가장 좋은 것.</summary>
+        private static ToolsData ReadTools(Farmer farmer)
+        {
+            var levels = new Dictionary<string, int>();
+            foreach (Item? item in farmer.Items)
+            {
+                if (item is not Tool tool || ToolKind(tool) is not string kind) continue;
+                levels[kind] = levels.TryGetValue(kind, out int level) ? Math.Max(level, tool.UpgradeLevel) : tool.UpgradeLevel;
+            }
+            Tool? at = farmer.toolBeingUpgraded.Value;
+            ToolUpgrade? upgrading = at != null && ToolKind(at) is string atKind
+                ? new ToolUpgrade(atKind, at.UpgradeLevel, Math.Max(0, farmer.daysLeftForToolUpgrade.Value))
+                : null;
+            int? Get(string kind) => levels.TryGetValue(kind, out int level) ? level : null;
+            return new ToolsData(Get("hoe"), Get("pickaxe"), Get("axe"), Get("wateringCan"), Get("pan"), farmer.trashCanLevel, upgrading);
         }
 
         /// <summary>일지(F)에 보이는 것과 같은 목록. 게임이 화면에 쓰는 방법으로 읽어서 글이 게임 언어로 나온다.</summary>

@@ -56,6 +56,7 @@ namespace ValleyLog.Tests
             Assert.Equal("#ff0000", chest.GetProperty("color").GetString());
             Assert.Equal(5, chest.GetProperty("items").GetProperty("24").GetInt32());
             Assert.Equal(9, root.GetProperty("lostBooksFound").GetInt32());
+            Assert.Equal(22, root.GetProperty("booksellerDays")[1].GetInt32());
             JsonElement walnuts = root.GetProperty("goldenWalnuts");
             Assert.Equal(42, walnuts.GetProperty("found").GetInt32());
             Assert.Equal(7, walnuts.GetProperty("held").GetInt32());
@@ -66,6 +67,12 @@ namespace ValleyLog.Tests
             Assert.Equal("RustyKey", farmer.GetProperty("powers")[1].GetString());
             Assert.Equal(12, farmer.GetProperty("questsCompleted").GetInt32());
             Assert.Equal(1001, farmer.GetProperty("secretNotes")[1].GetInt32());
+            JsonElement tools = farmer.GetProperty("tools");
+            Assert.Equal(3, tools.GetProperty("pickaxe").GetInt32());
+            Assert.Equal(JsonValueKind.Null, tools.GetProperty("axe").ValueKind);
+            Assert.Equal(2, tools.GetProperty("trashCan").GetInt32());
+            Assert.Equal("axe", tools.GetProperty("upgrading").GetProperty("tool").GetString());
+            Assert.Equal(1, tools.GetProperty("upgrading").GetProperty("daysLeft").GetInt32());
             JsonElement order = farmer.GetProperty("quests")[0];
             Assert.Equal("special", order.GetProperty("kind").GetString());
             Assert.Equal(30, order.GetProperty("objectives")[0].GetProperty("count").GetInt32());
@@ -661,7 +668,8 @@ namespace ValleyLog.Tests
                     new QuestData("special", "로빈의 특별 주문", "나무가 필요해요.", new[] { new QuestObjective("나무 모으기", 30, 100) }, DaysLeft: 5, MoneyReward: 2000),
                     new QuestData("story", "목마른 팸", null, new[] { new QuestObjective("팸에게 페일 에일 가져다주기.") }, Complete: true),
                 },
-                SecretNotes: new[] { 10, 1001 });
+                SecretNotes: new[] { 10, 1001 },
+                Tools: new ToolsData(0, 3, null, 1, null, 2, new ToolUpgrade("axe", 2, 1)));
             return new FarmSnapshot(
                 CapturedAt: new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero),
                 GameVersion: "1.6.15",
@@ -706,7 +714,8 @@ namespace ValleyLog.Tests
                     new ItemStorage("chest", "농장", 12, 5, "#ff0000", "상자",
                         new SortedDictionary<string, int>(StringComparer.Ordinal) { ["24"] = 5 }),
                 },
-                LostBooksFound: 9);
+                LostBooksFound: 9,
+                BooksellerDays: new[] { 11, 22 });
         }
     }
 }

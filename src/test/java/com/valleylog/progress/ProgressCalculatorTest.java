@@ -110,12 +110,12 @@ class ProgressCalculatorTest {
     @Test
     void listsVillagersFromOtherModsApartFromTheCatalog() {
         var farmer = new FarmerData(1, "Hana", true, 0, 0, Map.of(), Map.of("Sophia", 1000, "Victor", 2600, "Abigail", 500),
-                null, null, null, null, null, null, null, null, null, null, null, null);
+                null, null, null, null, null, null, null, null, null, null, null, null, null);
         // 기본 게임 주민도 오지만 위의 목록에 이미 있다. 만난 적 없는 주민은 점수가 없다.
         var save = new FarmSnapshot(null, null, null, new GameDate(1, "spring", 1), List.of(farmer), Set.of(), null, null, null, null,
                 null, null, null, null, null, null, null, null, null, null, null, null, null, null,
                 Map.of("Victor", new ModVillager("빅터", true), "Sophia", new ModVillager("소피아", true),
-                        "Lance", new ModVillager("랜스", false), "Abigail", new ModVillager("애비게일", true)));
+                        "Lance", new ModVillager("랜스", false), "Abigail", new ModVillager("애비게일", true)), null);
 
         FarmerProgress hana = calculator.calculate(save).farmers().getFirst();
 
@@ -132,11 +132,11 @@ class ProgressCalculatorTest {
         String bonefish = "FlashShifter.StardewValleyExpandedCP_Bonefish";
         String lunaloo = "FlashShifter.StardewValleyExpandedCP_Baby_Lunaloo";
         var farmer = new FarmerData(1, "Hana", true, 0, 0, Map.of(bonefish, 2, "128", 1), Map.of(),
-                null, null, null, null, null, null, null, null, null, null, null, null);
+                null, null, null, null, null, null, null, null, null, null, null, null, null);
         // 망둥이처럼 id가 숫자가 아닌 기본 게임 물고기도 오지만 다른 모드의 물고기로 보여 주지 않는다.
         var save = new FarmSnapshot(null, null, null, new GameDate(1, "spring", 1), List.of(farmer), Set.of(), null, null, null, null,
                 null, null, null, null, null, null, null, null, null, null, null, null,
-                Map.of(bonefish, "뼈고기", lunaloo, "아기 루나루", "Goby", "망둥이", "SeaJelly", "바다 해파리"), null, null);
+                Map.of(bonefish, "뼈고기", lunaloo, "아기 루나루", "Goby", "망둥이", "SeaJelly", "바다 해파리"), null, null, null);
 
         SaveProgress progress = calculator.calculate(save);
 
@@ -154,9 +154,9 @@ class ProgressCalculatorTest {
         var carrot = new ModCrop("CarrotSeeds", "당근", "Carrot", List.of("spring"), List.of(1, 1, 1), 0, 1, 1, 0, 35, "vegetable",
                 false, false, Map.of());
         var farmer = new FarmerData(1, "Hana", true, 0, 0, Map.of(), Map.of(),
-                null, null, null, null, null, null, null, null, null, null, null, null);
+                null, null, null, null, null, null, null, null, null, null, null, null, null);
         var save = new FarmSnapshot(null, null, null, new GameDate(1, "spring", 1), List.of(farmer), Set.of(), null, null, null, null,
-                null, null, null, null, null, null, null, null, null, null, null, null, null, List.of(cucumber, carrot), null);
+                null, null, null, null, null, null, null, null, null, null, null, null, null, List.of(cucumber, carrot), null, null);
 
         assertThat(calculator.calculate(save).modCrops()).containsExactly(cucumber);
     }

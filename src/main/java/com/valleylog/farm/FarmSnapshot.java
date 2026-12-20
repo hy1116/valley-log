@@ -45,6 +45,8 @@ import jakarta.validation.constraints.Size;
  * @param modCrops     씨앗 id가 숫자가 아닌(대부분 다른 모드의) 작물. 모르면 null(1.14.0까지의 모드, 세이브 파일)
  * @param modVillagers 사귈 수 있는 주민: 내부 이름 → 게임 언어로 된 이름과 연애 가능 여부. 기본 게임 주민도 들어 있고 서버가 걸러 낸다.
  *                     모르면 null(1.15.0까지의 모드, 세이브 파일)
+ * @param booksellerDays 이번 계절에 서적상이 마을에 오는 날. 게임이 세이브마다 다르게 정한다.
+ *                     모르면 null(1.16.0까지의 모드, 세이브 파일)
  */
 public record FarmSnapshot(
         Instant capturedAt,
@@ -71,7 +73,32 @@ public record FarmSnapshot(
         @Min(0) @Max(1000) Integer lostBooksFound,
         @Size(max = 1000) Map<@Size(max = 64) String, @NotBlank @Size(max = 100) String> modFish,
         @Size(max = 300) List<@NotNull @Valid ModCrop> modCrops,
-        @Size(max = 1000) Map<@Size(max = 64) String, @NotNull @Valid ModVillager> modVillagers) {
+        @Size(max = 1000) Map<@Size(max = 64) String, @NotNull @Valid ModVillager> modVillagers,
+        @Size(max = 10) List<@NotNull @Min(1) @Max(31) Integer> booksellerDays) {
+
+    /**
+     * 클린트가 업그레이드하는 도구의 단계: 0 기본, 1 구리, 2 강철, 3 금, 4 이리듐. 선광 냄비는 1(구리)부터 시작한다.
+     *
+     * @param hoe       소지품에 없으면 null(클린트에게 맡긴 동안에도)
+     * @param pan       선광 냄비. 없으면 null
+     * @param trashCan  쓰레기통. 소지품이 아니라 농부에게 붙어 있어서 늘 있다
+     * @param upgrading 클린트에게 맡긴 도구. 없으면 null
+     */
+    public record ToolsData(
+            @Min(0) @Max(10) Integer hoe,
+            @Min(0) @Max(10) Integer pickaxe,
+            @Min(0) @Max(10) Integer axe,
+            @Min(0) @Max(10) Integer wateringCan,
+            @Min(0) @Max(10) Integer pan,
+            @Min(0) @Max(10) int trashCan,
+            @Valid ToolUpgrade upgrading) {}
+
+    /**
+     * @param tool     hoe, pickaxe, axe, wateringCan, pan 또는 trashCan
+     * @param level    업그레이드가 끝나면 될 단계
+     * @param daysLeft 끝나기까지 남은 일수. 0이면 다 되어서 찾으러 가면 된다
+     */
+    public record ToolUpgrade(@NotBlank @Size(max = 32) String tool, @Min(0) @Max(10) int level, @Min(0) int daysLeft) {}
 
     /** @param datable 연애할 수 있다(꽃다발을 주기 전에는 하트가 8에서 멈춘다) */
     public record ModVillager(@NotBlank @Size(max = 100) String name, boolean datable) {}
@@ -277,6 +304,7 @@ public record FarmSnapshot(
      * @param questsCompleted      완료한 도움 필요함 요청과 특별 주문의 수. 모르면 null(1.8.0까지의 모드)
      * @param quests               일지에 있는 퀘스트와 특별 주문. 모르면 null(1.10.0까지의 모드, 세이브를 가져온 경우)
      * @param secretNotes          읽은 비밀 쪽지와 일지 조각(1001부터)의 번호. 모르면 null(1.11.0까지의 모드)
+     * @param tools                도구 업그레이드 단계. 모르면 null(1.16.0까지의 모드)
      */
     public record FarmerData(
             long uniqueId,
@@ -297,7 +325,8 @@ public record FarmSnapshot(
             @Size(max = 500) List<@NotBlank @Size(max = 64) String> powers,
             @Min(0) Integer questsCompleted,
             @Size(max = 100) List<@NotNull @Valid QuestData> quests,
-            @Size(max = 500) List<@NotNull Integer> secretNotes) {}
+            @Size(max = 500) List<@NotNull Integer> secretNotes,
+            @Valid ToolsData tools) {}
 
     /**
      * 글은 플레이어의 게임 언어로 되어 있다.
@@ -332,6 +361,6 @@ public record FarmSnapshot(
 
     public FarmSnapshot withCapturedAt(Instant time) {
         return new FarmSnapshot(time, gameVersion, farmName, date, farmers, museumDonations, smapiVersion, mods, installId,
-                communityCenter, weather, timeOfDay, itemsOwned, goldenWalnuts, crops, buildings, unlockedAreas, fruitTrees, giantCrops, itemNames, storages, lostBooksFound, modFish, modCrops, modVillagers);
+                communityCenter, weather, timeOfDay, itemsOwned, goldenWalnuts, crops, buildings, unlockedAreas, fruitTrees, giantCrops, itemNames, storages, lostBooksFound, modFish, modCrops, modVillagers, booksellerDays);
     }
 }
