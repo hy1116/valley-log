@@ -43,8 +43,8 @@ function NextUpgrade({ tool, level, owned }: { tool: ToolKind; level: number; ow
   )
 }
 
-/** 클린트에게 맡긴 도구가 있으면 그 이야기. */
-function Upgrading({ upgrading }: { upgrading: NonNullable<Tools['upgrading']> }) {
+/** 클린트에게 맡긴 도구가 있으면 그 이야기. 찾으러 가는 날을 놓치지 않게 개요에도 보인다. */
+export function Upgrading({ upgrading }: { upgrading: NonNullable<Tools['upgrading']> }) {
   const name = `${LEVELS[upgrading.level] ?? ''} ${LABELS[upgrading.tool]}`.trim()
   return (
     <p className="tool-upgrading small">

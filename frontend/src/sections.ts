@@ -35,7 +35,7 @@ const ALL_GROUPS: { title?: string; sections: SectionInfo[] }[] = [
     sections: [
       { id: 'storage', label: '보관함', icon: Archive, path: '/storage' },
       { id: 'farming', label: '농사', icon: Wheat, path: '/farming', beta: true },
-      { id: 'buildings', label: '건축물', icon: House, path: '/buildings', beta: true },
+      { id: 'buildings', label: '건축·도구', icon: House, path: '/buildings', beta: true },
     ],
   },
   {

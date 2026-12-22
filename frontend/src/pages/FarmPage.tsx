@@ -44,7 +44,7 @@ import FarmCardButton from '../components/FarmCardButton'
 import FarmPhoto from '../components/FarmPhoto'
 import SendToPc from '../components/SendToPc'
 import SkillsPanel from '../components/SkillsPanel'
-import ToolsPanel from '../components/ToolsPanel'
+import ToolsPanel, { Upgrading } from '../components/ToolsPanel'
 import ShareButton from '../components/ShareButton'
 import { SEASONS, formatAgo, formatGameDate, formatGold, percent } from '../format'
 import { defaultSettings, forecast } from '../crops'
@@ -360,7 +360,12 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
                 {section === 'guides' && <GuideBoard base={`${base}/guides`} guideId={itemId} />}
                 {section === 'storage' && !locked && (progress.itemsOwned ? <StorageSection owned={progress.itemsOwned} names={progress.itemNames} storages={progress.storages} /> : <NeedsModUpdate icon={Archive} title="보관함" saveHelps={false} />)}
                 {section === 'prices' && <PricesSection owned={progress.itemsOwned} catalog={catalog} currentSeason={progress.date?.season} />}
-                {section === 'buildings' && catalog && <BuildingsSection catalog={catalog} progress={progress} />}
+                {section === 'buildings' && catalog && (
+                  <div className="stack-lg">
+                    <ToolsPanel tools={farmer.tools} owned={progress.itemsOwned} />
+                    <BuildingsSection catalog={catalog} progress={progress} />
+                  </div>
+                )}
                 {section === 'walnuts' && <WalnutsSection walnuts={progress.goldenWalnuts} />}
                 {section === 'farming' && catalog && <FarmingSection catalog={catalog} progress={progress} farmer={farmer} />}
               </>
@@ -399,10 +404,10 @@ function Overview({ farmId, base, catalog, progress, farmer, photo }: OverviewPr
         <Stat icon={TrendingUp} label="총 수익" value={formatGold(farmer.totalMoneyEarned)} />
       </div>
       {catalog && <TodayPanel base={base} catalog={catalog} progress={progress} farmer={farmer} />}
+      {farmer.tools?.upgrading && <Link to={`${base}/buildings`} className="card today-card"><Upgrading upgrading={farmer.tools.upgrading} /></Link>}
       {catalog && progress.crops && progress.crops.length > 0 && <CropsSummary base={base} catalog={catalog} progress={progress} farmer={farmer} />}
       {photo}
       <SkillsPanel skills={farmer.skills} />
-      <ToolsPanel tools={farmer.tools} owned={progress.itemsOwned} />
       <div className="card-grid">
         <CollectionCard to={`${base}/fish`} icon={Fish} title="물고기" description="낚시·통발로 잡은 물고기"
           done={farmer.fish.completed} total={farmer.fish.total} />
