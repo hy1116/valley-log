@@ -397,17 +397,19 @@ interface OverviewProps {
 function Overview({ farmId, base, catalog, progress, farmer, photo }: OverviewProps) {
   const [hearts, totalHearts] = heartTotals(farmer.friendships)
   const goalsDone = farmer.monsterGoals?.filter((g) => g.complete).length ?? 0
+  const hasCrops = catalog != null && progress.crops != null && progress.crops.length > 0
   return (
     <div className="stack-lg">
       {catalog && <MissionLine base={base} catalog={catalog} progress={progress} farmer={farmer} />}
       <div className="stat-grid">
         <Stat icon={Coins} label="보유 골드" value={formatGold(farmer.money)} />
         <Stat icon={TrendingUp} label="총 수익" value={formatGold(farmer.totalMoneyEarned)} />
+        {/* 심은 작물이 없으면 작물 카드가 없어서 여기에 둔다. */}
+        {!hasCrops && photo}
       </div>
       {catalog && <TodayPanel base={base} catalog={catalog} progress={progress} farmer={farmer} />}
       {farmer.tools?.upgrading && <Link to={`${base}/buildings`} className="card today-card"><Upgrading upgrading={farmer.tools.upgrading} /></Link>}
-      {catalog && progress.crops && progress.crops.length > 0 && <CropsSummary base={base} catalog={catalog} progress={progress} farmer={farmer} />}
-      {photo}
+      {hasCrops && <CropsSummary base={base} catalog={catalog} progress={progress} farmer={farmer} photo={photo} />}
       <SkillsPanel skills={farmer.skills} masteryExperience={farmer.masteryExperience} powers={farmer.powers?.completedIds} />
       <div className="card-grid">
         <CollectionCard to={`${base}/fish`} icon={Fish} title="물고기" description="낚시·통발로 잡은 물고기"
@@ -530,7 +532,7 @@ function reachedCount(catalog: Catalog, progress: SaveProgress): [number, number
 }
 
 /** 다음 수확과, 심은 작물이 이번 계절에 벌어 줄 돈. */
-function CropsSummary({ base, catalog, progress, farmer }: { base: string; catalog: Catalog; progress: SaveProgress; farmer: FarmerProgress }) {
+function CropsSummary({ base, catalog, progress, farmer, photo }: { base: string; catalog: Catalog; progress: SaveProgress; farmer: FarmerProgress; photo: ReactNode }) {
   const settings = defaultSettings(progress, farmer)
   const rows = (progress.crops ?? []).map((c) => forecast(c, catalog, progress, settings))
   const growing = rows.filter((r) => r.planted.daysToHarvest != null)
@@ -556,6 +558,7 @@ function CropsSummary({ base, catalog, progress, farmer }: { base: string; catal
           심어진 작물 그대로 팔 때{warnings > 0 && <> · <span className="warn-text">확인할 칸 {warnings.toLocaleString('ko-KR')}개</span></>}
         </span>
       </Link>
+      {photo}
     </div>
   )
 }
