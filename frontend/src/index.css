@@ -466,7 +466,9 @@ a.bundle-item:hover { background: var(--hover); }
 .skill-level { font-weight: 700; font-variant-numeric: tabular-nums; }
 .skill-xp { text-align: right; font-variant-numeric: tabular-nums; }
 
-.mastery { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.mastery-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 0.75rem; }
+.goal.mastery { align-items: center; justify-content: space-between; gap: 0.5rem; text-align: center; }
+.mastery > svg { color: var(--muted); }
 
 /* 도구 업그레이드 */
 .skill.tool { grid-template-columns: 90px 48px minmax(80px, 1fr) 260px; }

@@ -49,31 +49,35 @@ function MasteryPanel({ experience, powers }: { experience: number | null | unde
         <h2 className="title-sm">마스터리</h2>
         <p className="muted small">다섯 기술이 모두 10레벨이에요. 이제 얻는 경험치는 마스터리로 쌓여요.</p>
       </div>
-      <ul className="skill-list">
-        {level != null && experience != null && (
-          <li className="skill">
-            <span className="skill-name"><Sparkles size={15} /> 단계</span>
-            <span className="skill-level">{level} / {MASTERY_XP.length}</span>
-            <div className="skill-bar">
-              {end != null ? <ProgressBar done={experience - start} total={end - start} /> : <ProgressBar done={1} total={1} />}
-            </div>
-            <span className="muted small skill-xp">
-              {end != null ? `다음 단계까지 ${(end - experience).toLocaleString('ko-KR')} XP` : '최고 단계'}
-            </span>
-          </li>
-        )}
-        {powers && MASTERIES.map(({ id, skill }) => {
-          const { label, icon: Icon } = SKILLS.find((s) => s.key === skill)!
-          return (
-            <li key={id} className="mastery">
-              <span className="skill-name"><Icon size={15} /> {label} 마스터리</span>
-              {learned.has(id)
-                ? <span className="status-pill done"><Check size={12} strokeWidth={3} /> 배움</span>
-                : <span className="muted small">아직</span>}
-            </li>
-          )
-        })}
-      </ul>
+      {level != null && experience != null && (
+        <div className="skill">
+          <span className="skill-name"><Sparkles size={15} /> 단계</span>
+          <span className="skill-level">{level} / {MASTERY_XP.length}</span>
+          <div className="skill-bar">
+            {end != null ? <ProgressBar done={experience - start} total={end - start} /> : <ProgressBar done={1} total={1} />}
+          </div>
+          <span className="muted small skill-xp">
+            {end != null ? `다음 단계까지 ${(end - experience).toLocaleString('ko-KR')} XP` : '최고 단계'}
+          </span>
+        </div>
+      )}
+      {powers && (
+        <ul className="mastery-grid">
+          {MASTERIES.map(({ id, skill }) => {
+            const { label, icon: Icon } = SKILLS.find((s) => s.key === skill)!
+            const done = learned.has(id)
+            return (
+              <li key={id} className={`card goal mastery${done ? ' done' : ''}`}>
+                <Icon size={22} />
+                <span className="bundle-name">{label}</span>
+                {done
+                  ? <span className="status-pill done"><Check size={12} strokeWidth={3} /> 배움</span>
+                  : <span className="muted small">아직</span>}
+              </li>
+            )
+          })}
+        </ul>
+      )}
       {toLearn > 0 && <p className="small">지금 마스터리 {toLearn}개를 배울 수 있어요. 잉걸불 수액 숲의 마스터리 동굴로 가세요.</p>}
       {level == null && <p className="muted small">마스터리 단계와 경험치는 모드를 최신 버전으로 업데이트하면 보여요.</p>}
     </div>
