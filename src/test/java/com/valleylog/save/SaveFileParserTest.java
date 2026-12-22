@@ -74,6 +74,9 @@ class SaveFileParserTest {
         // 낚싯대는 클린트가 업그레이드하지 않는다. 도끼는 클린트에게 맡겨서 소지품에 없다.
         assertThat(host.tools()).isEqualTo(new ToolsData(0, 3, null, 1, null, 2, new ToolUpgrade("axe", 2, 1)));
         assertThat(farmhand.tools()).isEqualTo(new ToolsData(null, null, null, null, null, 0, null));
+        assertThat(host.masteryExperience()).isEqualTo(12000);
+        assertThat(farmhand.masteryExperience()).as("no stats in the save").isNull();
+        assertThat(save.rarecrows()).as("in a chest, in the backpack and placed").containsExactly("110", "126", "140");
         assertThat(save.booksellerDays()).as("the game picks them from a random number").isNull();
         assertThat(host.quests()).as("the save lacks the texts of special orders").isNull();
         assertThat(farmhand.questsCompleted()).as("no stats in the save").isNull();

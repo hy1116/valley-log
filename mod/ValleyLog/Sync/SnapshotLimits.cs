@@ -78,6 +78,7 @@ namespace ValleyLog.Sync
                 CommunityCenter = snapshot.CommunityCenter == null ? null : Apply(snapshot.CommunityCenter),
                 LostBooksFound = snapshot.LostBooksFound is int books ? Math.Clamp(books, 0, MaxLostBooks) : null,
                 BooksellerDays = snapshot.BooksellerDays?.Where(d => d is >= 1 and <= MaxDayOfMonth).Take(MaxBooksellerDays).ToList(),
+                Rarecrows = snapshot.Rarecrows?.Where(id => IsValidKey(id, MaxKeyLength)).Take(MaxRarecrows).ToList(),
                 GoldenWalnuts = snapshot.GoldenWalnuts == null ? null : snapshot.GoldenWalnuts with
                 {
                     Found = Math.Clamp(snapshot.GoldenWalnuts.Found, 0, MaxWalnuts),
@@ -149,6 +150,7 @@ namespace ValleyLog.Sync
         public const int MaxSecretNotes = 500;
         public const int MaxToolLevel = 10;
         public const int MaxBooksellerDays = 10;
+        public const int MaxRarecrows = 20;
         public const int MaxDayOfMonth = 31;
 
         public const int MaxQuests = 100;
@@ -210,6 +212,7 @@ namespace ValleyLog.Sync
                 Powers = farmer.Powers?.Where(id => IsValidKey(id, MaxKeyLength)).Take(MaxPowers).ToList(),
                 SecretNotes = farmer.SecretNotes?.Take(MaxSecretNotes).ToList(),
                 Tools = farmer.Tools == null ? null : Apply(farmer.Tools),
+                MasteryExperience = farmer.MasteryExperience is int mastery ? Math.Max(0, mastery) : null,
                 Quests = farmer.Quests?.Where(q => !string.IsNullOrWhiteSpace(q.Title)).Take(MaxQuests).Select(Apply).ToList(),
             };
         }

@@ -14,6 +14,7 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.IntFunction;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import javax.xml.stream.XMLInputFactory;
 import javax.xml.stream.XMLStreamConstants;
@@ -93,6 +94,10 @@ public class SaveFileParser {
         List<Map<String, String>> locationBuildings = new ArrayList<>();
         List<FarmBuildingState> farmBuildings = new ArrayList<>();
 
+        // 장소에 놓인 물건과 상자 속 아이템 중 희귀한 허수아비. <name> 바로 뒤에 <parentSheetIndex>(id와 같다)가 온다.
+        Set<String> rarecrows = new LinkedHashSet<>();
+        boolean atRarecrow = false;
+
         List<String> path = new ArrayList<>();
         while (reader.hasNext()) {
             int event = reader.next();
@@ -156,6 +161,11 @@ public class SaveFileParser {
                 collectedNuts = readSubtree(reader);
             } else if (depth == 2 && ROOT_FIELDS.contains(name)) {
                 rootFields.put(name, reader.getElementText());
+            } else if (name.equals("name") && path.contains("objects")) {
+                atRarecrow = "Rarecrow".equals(reader.getElementText());
+            } else if (atRarecrow && name.equals("parentSheetIndex")) {
+                rarecrows.add(reader.getElementText().strip());
+                atRarecrow = false;
             } else {
                 path.add(name);
             }
@@ -182,7 +192,8 @@ public class SaveFileParser {
                 null, null, null, communityCenter(bundleData, bundleProgress, player), weather(rootFields), null, null,
                 goldenWalnuts(rootFields, limitedNutDrops, collectedNuts), groupCrops(cropTiles), buildings(player, farmBuildings), unlockedAreas(player),
                 groupFruitTrees(fruitTrees), groupGiantCrops(giantCrops), null, null,
-                rootFields.containsKey("lostBooksFound") ? parseInt(rootFields.get("lostBooksFound")) : null, null, null, null, null);
+                rootFields.containsKey("lostBooksFound") ? parseInt(rootFields.get("lostBooksFound")) : null, null, null, null, null,
+                rarecrows(rarecrows, Stream.concat(Stream.of(player), farmhands.stream()).toList()));
     }
 
     private static final Set<String> BUILDING_FIELDS = Set.of("buildingType", "daysOfConstructionLeft", "daysUntilUpgrade");
@@ -521,7 +532,8 @@ public class SaveFileParser {
                 readQuestsCompleted(farmer),
                 null, // 특별 주문의 글이 세이브에 없어서, 일부만 보여 주는 대신 모드로만 받는다
                 readInts(farmer, "secretNotesSeen").orElse(null),
-                readTools(farmer));
+                readTools(farmer),
+                readMasteryExperience(farmer));
     }
 
     /** 세이브의 도구 종류({@code xsi:type}) → 전송 형식의 이름. */
@@ -535,13 +547,13 @@ public class SaveFileParser {
     private static ToolsData readTools(XmlNode farmer) {
         Map<String, Integer> levels = new HashMap<>();
         farmer.child("items").stream().flatMap(items -> items.children("Item").stream()).forEach(item -> {
-            String tool = TOOL_TYPES.get(item.attributes().get("type"));
+            String tool = TOOL_TYPES.get(item.attributes().getOrDefault("type", "")); // 빈 칸은 <Item xsi:nil="true"/>라서 종류가 없다
             if (tool != null) levels.merge(tool, toolLevel(item.childText("upgradeLevel").orElse(null)), Math::max);
         });
         ToolUpgrade upgrading = farmer.child("toolBeingUpgraded")
                 .filter(t -> !"true".equals(t.attributes().get("nil")))
                 .flatMap(t -> {
-                    String type = t.attributes().get("type");
+                    String type = t.attributes().getOrDefault("type", "");
                     String tool = TOOL_TYPES.get(type);
                     if (tool == null && "GenericTool".equals(type) && t.childText("itemId").orElse("").contains("TrashCan")) tool = "trashCan";
                     if (tool == null) return Optional.empty();
@@ -561,12 +573,38 @@ public class SaveFileParser {
     /** 1.6은 통계에, 1.5는 {@code <stats>}의 필드에 있다. 1.6은 한 번도 완료하지 않았으면 적지 않는다. */
     private static Integer readQuestsCompleted(XmlNode farmer) {
         Optional<XmlNode> stats = farmer.child("stats");
-        Optional<String> count = stats.flatMap(s -> s.child("Values")).stream()
-                .flatMap(v -> v.children("item").stream())
-                .filter(i -> i.child("key").flatMap(XmlNode::firstChildText).filter("questsCompleted"::equals).isPresent())
-                .findFirst().flatMap(i -> i.child("value")).flatMap(XmlNode::firstChildText)
-                .or(() -> stats.flatMap(s -> s.childText("questsCompleted")));
+        Optional<String> count = stat(farmer, "questsCompleted").or(() -> stats.flatMap(s -> s.childText("questsCompleted")));
         return stats.isEmpty() ? null : (int) Math.clamp(parseLong(count.orElse(null)), 0, Integer.MAX_VALUE);
+    }
+
+    /** 1.6에서 생겼다. 아직 쌓지 않았으면 세이브에 없다. */
+    private static Integer readMasteryExperience(XmlNode farmer) {
+        if (farmer.child("stats").flatMap(s -> s.child("Values")).isEmpty()) return null;
+        return (int) Math.clamp(parseLong(stat(farmer, "MasteryExp").orElse(null)), 0, Integer.MAX_VALUE);
+    }
+
+    /** 1.6의 통계 하나: {@code <stats><Values><item><key><string>K</string></key><value><unsignedInt>V</..>}. */
+    private static Optional<String> stat(XmlNode farmer, String key) {
+        return farmer.child("stats").flatMap(s -> s.child("Values")).stream()
+                .flatMap(v -> v.children("item").stream())
+                .filter(i -> i.child("key").flatMap(XmlNode::firstChildText).filter(key::equals).isPresent())
+                .findFirst().flatMap(i -> i.child("value")).flatMap(XmlNode::firstChildText);
+    }
+
+    /** 희귀한 허수아비 여덟 가지의 id. 이름은 모두 Rarecrow다. */
+    private static final List<String> RARECROWS = List.of("110", "113", "126", "136", "137", "138", "139", "140");
+
+    /**
+     * @param inLocations 세워 둔 것과 상자에 든 것의 id
+     */
+    private static List<String> rarecrows(Set<String> inLocations, List<XmlNode> farmers) {
+        // 여덟 가지를 다 모으면 편지가 온다. 그 뒤에 팔거나 버렸어도 모은 것이다.
+        if (farmers.stream().anyMatch(f -> mail(f).contains("RarecrowSociety"))) return RARECROWS;
+        Set<String> found = new LinkedHashSet<>(inLocations);
+        farmers.stream().flatMap(f -> f.child("items").stream()).flatMap(items -> items.children("Item").stream())
+                .filter(item -> item.childText("name").filter("Rarecrow"::equals).isPresent())
+                .forEach(item -> item.childText("itemId").or(() -> item.childText("parentSheetIndex")).ifPresent(found::add));
+        return RARECROWS.stream().filter(found::contains).toList();
     }
 
     /** 1.5에서는 메일 플래그가 아니라 농부의 필드였던 특별 아이템: 1.6의 플래그 → 필드. */

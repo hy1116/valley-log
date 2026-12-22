@@ -62,6 +62,8 @@ export interface FarmerProgress {
   modFriendships?: Friendship[] | null
   /** 도구 업그레이드 단계. 모르면 null(모드 1.16.0까지). */
   tools?: Tools | null
+  /** 다섯 기술이 모두 10레벨이 된 뒤 쌓은 마스터리 경험치. 모르면 null(모드 1.17.0까지, 1.5 세이브). */
+  masteryExperience?: number | null
 }
 
 /** 글은 플레이어의 게임 언어로 되어 있다. */
@@ -165,6 +167,8 @@ export interface SaveProgress {
   modCrops?: Crop[] | null
   /** 이번 계절에 서적상이 오는 날. 모르면 null(모드 1.16.0까지, 세이브 파일). */
   booksellerDays?: number[] | null
+  /** 모은 희귀한 허수아비의 id. 모르면 null(모드 1.17.0까지). */
+  rarecrows?: string[] | null
 }
 
 /** 한 장소에서 같은 종류가 같은 상태인 과일나무. */

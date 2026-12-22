@@ -36,6 +36,7 @@ import LiveBadge from '../components/LiveBadge'
 import BundlesSection from '../components/BundlesSection'
 import ModUpdate, { KeepFolder } from '../components/ModUpdate'
 import LostBooks from '../components/LostBooks'
+import Rarecrows from '../components/Rarecrows'
 import ReplaceKey from '../components/ReplaceKey'
 import { installedVersion, useLatestModVersion } from '../modVersion'
 import { canFillBundleSlot, craftableTimes, fillable, lacksKitchen, ownedCount, type ItemsOwned } from '../owned'
@@ -351,7 +352,7 @@ function FarmDashboard({ farmId, section, itemId }: { farmId: string; section: S
                 {section === 'shipping' && catalog && <ShippingSection base={base} catalog={catalog} farmer={farmer} owned={progress.itemsOwned} flash={flash} />}
                 {section === 'monsters' && catalog && <MonstersSection catalog={catalog} farmer={farmer} />}
                 {section === 'achievements' && catalog && <AchievementsSection catalog={catalog} farmer={farmer} />}
-                {section === 'powers' && catalog && <PowersSection catalog={catalog} farmer={farmer} />}
+                {section === 'powers' && catalog && <PowersSection catalog={catalog} farmer={farmer} rarecrows={progress.rarecrows} />}
                 {section === 'calendar' && catalog && <CalendarSection base={base} catalog={catalog} progress={progress} />}
                 {section === 'notes' && catalog && <SecretNotesSection base={base} catalog={catalog} seen={farmer.secretNotes} />}
                 {section === 'goals' && catalog && !locked && <GoalsSection base={base} goals={goals} catalog={catalog} progress={progress} farmer={farmer} />}
@@ -407,7 +408,7 @@ function Overview({ farmId, base, catalog, progress, farmer, photo }: OverviewPr
       {farmer.tools?.upgrading && <Link to={`${base}/buildings`} className="card today-card"><Upgrading upgrading={farmer.tools.upgrading} /></Link>}
       {catalog && progress.crops && progress.crops.length > 0 && <CropsSummary base={base} catalog={catalog} progress={progress} farmer={farmer} />}
       {photo}
-      <SkillsPanel skills={farmer.skills} />
+      <SkillsPanel skills={farmer.skills} masteryExperience={farmer.masteryExperience} powers={farmer.powers?.completedIds} />
       <div className="card-grid">
         <CollectionCard to={`${base}/fish`} icon={Fish} title="물고기" description="낚시·통발로 잡은 물고기"
           done={farmer.fish.completed} total={farmer.fish.total} />
@@ -1127,7 +1128,7 @@ const POWER_GROUPS: { id: Power['group']; title: string; done: string }[] = [
   { id: 'MASTERY', title: '마스터리', done: '배움' },
 ]
 
-function PowersSection({ catalog, farmer }: { catalog: Catalog; farmer: FarmerProgress }) {
+function PowersSection({ catalog, farmer, rarecrows }: { catalog: Catalog; farmer: FarmerProgress; rarecrows: string[] | null | undefined }) {
   const f = useFilter()
   const [hasImages, setHasImages] = useState(false)
   const unlocked = new Set(farmer.powers?.completedIds)
@@ -1151,7 +1152,7 @@ function PowersSection({ catalog, farmer }: { catalog: Catalog; farmer: FarmerPr
           {intro}
         </div>
       )}
-      {rows.length === 0 && <p className="empty">조건에 맞는 항목이 없어요.</p>}
+      {rows.length === 0 && <p className="empty">조건에 맞는 특별 아이템·능력이 없어요.</p>}
       {POWER_GROUPS.map((group) => {
         const inGroup = rows.filter((p) => p.group === group.id)
         if (inGroup.length === 0) return null
@@ -1179,6 +1180,7 @@ function PowersSection({ catalog, farmer }: { catalog: Catalog; farmer: FarmerPr
           </section>
         )
       })}
+      <Rarecrows found={rarecrows} query={f.query} status={f.status} onImage={() => setHasImages(true)} />
       {hasImages && <ImageCredit />}
     </section>
   )

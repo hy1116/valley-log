@@ -66,7 +66,8 @@ public class ProgressCalculator {
                 modFish,
                 save.modCrops() == null ? null : save.modCrops().stream()
                         .filter(c -> !catalog.crops().contains(c.id()) && !catalog.prices().containsKey(c.id())).toList(),
-                save.booksellerDays());
+                save.booksellerDays(),
+                save.rarecrows());
     }
 
     /**
@@ -117,7 +118,8 @@ public class ProgressCalculator {
                         .map(e -> friendship(e.getKey(), e.getValue().name(), e.getValue().datable(),
                                 data.friendshipPoints().getOrDefault(e.getKey(), 0)))
                         .toList(),
-                data.tools());
+                data.tools(),
+                data.masteryExperience());
     }
 
     private CraftingProgress crafting(Map<String, Integer> recipes) {

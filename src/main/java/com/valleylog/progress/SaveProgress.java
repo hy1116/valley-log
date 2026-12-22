@@ -52,13 +52,15 @@ public record SaveProgress(
         /* 카탈로그에 없는(다른 모드의) 작물. 작물 수익 계산표에 함께 넣는다. 모르면 null(1.14.0까지의 모드, 세이브). */
         List<ModCrop> modCrops,
         /* 이번 계절에 서적상이 오는 날. 모르면 null(1.16.0까지의 모드, 세이브). */
-        List<Integer> booksellerDays) {
+        List<Integer> booksellerDays,
+        /* 모은 희귀한 허수아비의 id. 모르면 null(1.17.0까지의 모드). */
+        List<String> rarecrows) {
 
     /** 보관함을 비공개로 돌린 농장을 주인이 아닌 사람에게 보여 줄 때. 상자별 내용과 아이템 이름도 뺀다. */
     public SaveProgress withoutItemsOwned() {
         return new SaveProgress(gameVersion, farmName, date, museum, farmers, communityCenter, weather, timeOfDay, null,
                 goldenWalnuts, crops, buildings, unlockedAreas, fruitTrees, giantCrops, null, null, lostBooksFound, modFish, modCrops,
-                booksellerDays);
+                booksellerDays, rarecrows);
     }
 
     public record FarmerProgress(
@@ -93,11 +95,13 @@ public record SaveProgress(
             /** 카탈로그에 없는(다른 모드의) 주민의 호감도, 이름순. 위의 하트 합계에는 넣지 않는다. 모르면 null(1.15.0까지의 모드, 세이브). */
             List<Friendship> modFriendships,
             /** 도구 업그레이드 단계. 모르면 null(1.16.0까지의 모드). */
-            ToolsData tools) {
+            ToolsData tools,
+            /** 마스터리 경험치. 모르면 null(1.17.0까지의 모드, 1.5 세이브). */
+            Integer masteryExperience) {
 
         FarmerProgress withAchievements(List<AchievementProgress> achievements) {
             return new FarmerProgress(uniqueId, name, host, money, totalMoneyEarned, fish, friendships, cooking, skills, shipping, crafting,
-                    monsterGoals, professions, powers, quests, secretNotes, achievements, modFishCaught, modFriendships, tools);
+                    monsterGoals, professions, powers, quests, secretNotes, achievements, modFishCaught, modFriendships, tools, masteryExperience);
         }
     }
 

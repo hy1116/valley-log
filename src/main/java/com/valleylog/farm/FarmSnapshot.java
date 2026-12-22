@@ -47,6 +47,8 @@ import jakarta.validation.constraints.Size;
  *                     모르면 null(1.15.0까지의 모드, 세이브 파일)
  * @param booksellerDays 이번 계절에 서적상이 마을에 오는 날. 게임이 세이브마다 다르게 정한다.
  *                     모르면 null(1.16.0까지의 모드, 세이브 파일)
+ * @param rarecrows    모은 희귀한 허수아비의 id. 세워 둔 것과 소지품·상자에 있는 것이고, 여덟 가지를 다 모아 편지를 받았으면 전부다.
+ *                     모르면 null(1.17.0까지의 모드)
  */
 public record FarmSnapshot(
         Instant capturedAt,
@@ -74,7 +76,8 @@ public record FarmSnapshot(
         @Size(max = 1000) Map<@Size(max = 64) String, @NotBlank @Size(max = 100) String> modFish,
         @Size(max = 300) List<@NotNull @Valid ModCrop> modCrops,
         @Size(max = 1000) Map<@Size(max = 64) String, @NotNull @Valid ModVillager> modVillagers,
-        @Size(max = 10) List<@NotNull @Min(1) @Max(31) Integer> booksellerDays) {
+        @Size(max = 10) List<@NotNull @Min(1) @Max(31) Integer> booksellerDays,
+        @Size(max = 20) List<@NotBlank @Size(max = 64) String> rarecrows) {
 
     /**
      * 클린트가 업그레이드하는 도구의 단계: 0 기본, 1 구리, 2 강철, 3 금, 4 이리듐. 선광 냄비는 1(구리)부터 시작한다.
@@ -305,6 +308,7 @@ public record FarmSnapshot(
      * @param quests               일지에 있는 퀘스트와 특별 주문. 모르면 null(1.10.0까지의 모드, 세이브를 가져온 경우)
      * @param secretNotes          읽은 비밀 쪽지와 일지 조각(1001부터)의 번호. 모르면 null(1.11.0까지의 모드)
      * @param tools                도구 업그레이드 단계. 모르면 null(1.16.0까지의 모드)
+     * @param masteryExperience    다섯 기술이 모두 10레벨이 된 뒤 쌓은 마스터리 경험치. 모르면 null(1.17.0까지의 모드, 1.5 세이브)
      */
     public record FarmerData(
             long uniqueId,
@@ -326,7 +330,8 @@ public record FarmSnapshot(
             @Min(0) Integer questsCompleted,
             @Size(max = 100) List<@NotNull @Valid QuestData> quests,
             @Size(max = 500) List<@NotNull Integer> secretNotes,
-            @Valid ToolsData tools) {}
+            @Valid ToolsData tools,
+            @Min(0) Integer masteryExperience) {}
 
     /**
      * 글은 플레이어의 게임 언어로 되어 있다.
@@ -361,6 +366,6 @@ public record FarmSnapshot(
 
     public FarmSnapshot withCapturedAt(Instant time) {
         return new FarmSnapshot(time, gameVersion, farmName, date, farmers, museumDonations, smapiVersion, mods, installId,
-                communityCenter, weather, timeOfDay, itemsOwned, goldenWalnuts, crops, buildings, unlockedAreas, fruitTrees, giantCrops, itemNames, storages, lostBooksFound, modFish, modCrops, modVillagers, booksellerDays);
+                communityCenter, weather, timeOfDay, itemsOwned, goldenWalnuts, crops, buildings, unlockedAreas, fruitTrees, giantCrops, itemNames, storages, lostBooksFound, modFish, modCrops, modVillagers, booksellerDays, rarecrows);
     }
 }

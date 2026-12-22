@@ -31,7 +31,8 @@ namespace ValleyLog.Sync
         IReadOnlyDictionary<string, string>? ModFish = null,
         IReadOnlyList<ModCrop>? ModCrops = null,
         IReadOnlyDictionary<string, ModVillager>? ModVillagers = null,
-        IReadOnlyList<int>? BooksellerDays = null);
+        IReadOnlyList<int>? BooksellerDays = null,
+        IReadOnlyList<string>? Rarecrows = null);
 
     /// <summary>
     /// 클린트가 업그레이드하는 도구의 단계: 0 기본, 1 구리, 2 강철, 3 금, 4 이리듐. 선광 냄비는 1(구리)부터 시작한다.
@@ -225,6 +226,7 @@ namespace ValleyLog.Sync
     /// <param name="Quests">일지에 있는 퀘스트와 특별 주문. 게임이 숨기는 비밀 퀘스트는 뺀다.</param>
     /// <param name="SecretNotes">읽은 비밀 쪽지와 일지 조각(1001부터)의 번호(Data/SecretNotes의 키).</param>
     /// <param name="Tools">도구 업그레이드 단계.</param>
+    /// <param name="MasteryExperience">다섯 기술이 모두 10레벨이 된 뒤 쌓은 마스터리 경험치.</param>
     public sealed record FarmerData(
         long UniqueId,
         string Name,
@@ -245,7 +247,8 @@ namespace ValleyLog.Sync
         int? QuestsCompleted = null,
         IReadOnlyList<QuestData>? Quests = null,
         IReadOnlyList<int>? SecretNotes = null,
-        ToolsData? Tools = null);
+        ToolsData? Tools = null,
+        int? MasteryExperience = null);
 
     /// <summary>일지에 보이는 퀘스트. 글은 게임 언어로 되어 있어서 모드가 넣은 퀘스트도 읽을 수 있다.</summary>
     /// <param name="Kind">special(특별 주문), daily(도움 필요함 요청) 또는 story(그 밖의 퀘스트).</param>

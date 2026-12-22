@@ -57,6 +57,7 @@ namespace ValleyLog.Tests
             Assert.Equal(5, chest.GetProperty("items").GetProperty("24").GetInt32());
             Assert.Equal(9, root.GetProperty("lostBooksFound").GetInt32());
             Assert.Equal(22, root.GetProperty("booksellerDays")[1].GetInt32());
+            Assert.Equal("126", root.GetProperty("rarecrows")[1].GetString());
             JsonElement walnuts = root.GetProperty("goldenWalnuts");
             Assert.Equal(42, walnuts.GetProperty("found").GetInt32());
             Assert.Equal(7, walnuts.GetProperty("held").GetInt32());
@@ -67,6 +68,7 @@ namespace ValleyLog.Tests
             Assert.Equal("RustyKey", farmer.GetProperty("powers")[1].GetString());
             Assert.Equal(12, farmer.GetProperty("questsCompleted").GetInt32());
             Assert.Equal(1001, farmer.GetProperty("secretNotes")[1].GetInt32());
+            Assert.Equal(12000, farmer.GetProperty("masteryExperience").GetInt32());
             JsonElement tools = farmer.GetProperty("tools");
             Assert.Equal(3, tools.GetProperty("pickaxe").GetInt32());
             Assert.Equal(JsonValueKind.Null, tools.GetProperty("axe").ValueKind);
@@ -531,12 +533,14 @@ namespace ValleyLog.Tests
                 RecipesCooked = new SortedDictionary<string, int>(StringComparer.Ordinal) { ["194"] = 1, [longId] = 1 },
                 CookingRecipesKnown = new[] { "Fried Egg", new string('r', SnapshotLimits.MaxRecipeNameLength + 1) },
                 Powers = new[] { longId, "RustyKey" },
+                MasteryExperience = -5,
             };
             FarmSnapshot limited = SnapshotLimits.Apply(sample with
             {
                 Farmers = new[] { farmer },
                 MuseumDonations = new[] { "96", longId, " " },
                 LostBooksFound = -3,
+                Rarecrows = new[] { longId, "110" },
                 Mods = new[]
                 {
                     new InstalledMod("A.Mod", new string('n', 300), new string('1', 80), null, 1915),
@@ -551,6 +555,8 @@ namespace ValleyLog.Tests
             Assert.Equal(new[] { "Fried Egg" }, f.CookingRecipesKnown);
             Assert.Equal(new[] { "96" }, limited.MuseumDonations);
             Assert.Equal(0, limited.LostBooksFound);
+            Assert.Equal(new[] { "110" }, limited.Rarecrows);
+            Assert.Equal(0, f.MasteryExperience);
             InstalledMod mod = Assert.Single(limited.Mods!);
             Assert.Equal(SnapshotLimits.MaxModTextLength, mod.Name.Length);
             Assert.Equal(SnapshotLimits.MaxModVersionLength, mod.Version.Length);
@@ -669,7 +675,8 @@ namespace ValleyLog.Tests
                     new QuestData("story", "목마른 팸", null, new[] { new QuestObjective("팸에게 페일 에일 가져다주기.") }, Complete: true),
                 },
                 SecretNotes: new[] { 10, 1001 },
-                Tools: new ToolsData(0, 3, null, 1, null, 2, new ToolUpgrade("axe", 2, 1)));
+                Tools: new ToolsData(0, 3, null, 1, null, 2, new ToolUpgrade("axe", 2, 1)),
+                MasteryExperience: 12000);
             return new FarmSnapshot(
                 CapturedAt: new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero),
                 GameVersion: "1.6.15",
@@ -715,7 +722,8 @@ namespace ValleyLog.Tests
                         new SortedDictionary<string, int>(StringComparer.Ordinal) { ["24"] = 5 }),
                 },
                 LostBooksFound: 9,
-                BooksellerDays: new[] { 11, 22 });
+                BooksellerDays: new[] { 11, 22 },
+                Rarecrows: new[] { "110", "126" });
         }
     }
 }

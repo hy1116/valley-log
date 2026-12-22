@@ -52,6 +52,10 @@ foreach (var id in CatalogIds("crafting"))
 foreach (var id in BundleRewardIds("BO"))
     Save($"big/{id}.png", () => BigCraftableImage(id));
 
+// 희귀한 허수아비 여덟 가지.
+foreach (var id in new[] { "110", "113", "126", "136", "137", "138", "139", "140" })
+    Save($"big/{id}.png", () => BigCraftableImage(id));
+
 foreach (var id in CatalogIds("villagers"))
     Save($"villagers/{FileName(id)}.png", () => Sprite("Portraits/" + (characters[id].TextureName ?? id), 0, 64, 64));
 

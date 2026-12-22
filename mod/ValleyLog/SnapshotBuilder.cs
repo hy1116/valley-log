@@ -59,7 +59,8 @@ namespace ValleyLog
                 ModCrops: ReadPart(ModCrops.Read, onPartFailed),
                 ModVillagers: ReadPart(ReadModVillagers, onPartFailed),
                 // 게임이 세이브와 연도마다 다르게 정해서 서버가 계산할 수 없다.
-                BooksellerDays: ReadPart(() => Utility.getDaysOfBooksellerThisSeason().OrderBy(d => d).ToList(), onPartFailed)));
+                BooksellerDays: ReadPart(() => Utility.getDaysOfBooksellerThisSeason().OrderBy(d => d).ToList(), onPartFailed),
+                Rarecrows: ReadPart(ReadRarecrows, onPartFailed)));
         }
 
         /// <summary>
@@ -326,7 +327,8 @@ namespace ValleyLog
                 QuestsCompleted: (int)Math.Min(farmer.stats.QuestsCompleted, int.MaxValue),
                 Quests: ReadQuests(farmer),
                 SecretNotes: farmer.secretNotesSeen.OrderBy(id => id).ToList(),
-                Tools: ReadTools(farmer));
+                Tools: ReadTools(farmer),
+                MasteryExperience: (int)Math.Min(farmer.stats.Get("MasteryExp"), int.MaxValue));
         }
 
         /// <summary>도구 종류 → 전송 형식의 이름. 클린트가 업그레이드하는 것만.</summary>
@@ -487,6 +489,41 @@ namespace ValleyLog
             foreach ((string id, int[] perQuality) in counts)
                 result[id] = perQuality;
             return result;
+        }
+
+        /// <summary>희귀한 허수아비 여덟 가지의 id.</summary>
+        private static readonly string[] RarecrowIds = { "110", "113", "126", "136", "137", "138", "139", "140" };
+
+        /// <summary>
+        /// 모은 희귀한 허수아비: 어디든 세워 둔 것과 소지품·상자에 있는 것. 여덟 가지를 다 모으면 게임이 편지를 보내므로,
+        /// 편지를 받았으면 그 뒤에 팔거나 버렸어도 전부 모은 것으로 본다.
+        /// </summary>
+        private static IReadOnlyList<string> ReadRarecrows()
+        {
+            if (Game1.getAllFarmers().Any(f => f.hasOrWillReceiveMail("RarecrowSociety")))
+                return RarecrowIds;
+
+            var found = new HashSet<string>(StringComparer.Ordinal);
+            void Add(Item? item)
+            {
+                if (item is StardewValley.Object obj && obj.bigCraftable.Value) found.Add(obj.ItemId);
+            }
+
+            foreach (Farmer farmer in Game1.getAllFarmers())
+            {
+                foreach (Item? item in farmer.Items) Add(item);
+            }
+            Utility.ForEachLocation(location =>
+            {
+                foreach (StardewValley.Object obj in location.objects.Values)
+                {
+                    Add(obj);
+                    if (obj is not StardewValley.Objects.Chest { playerChest.Value: true } chest) continue;
+                    foreach (Item? item in chest.GetItemsForPlayer()) Add(item);
+                }
+                return true;
+            });
+            return RarecrowIds.Where(found.Contains).ToList();
         }
 
         private sealed record StoredItems(IReadOnlyDictionary<string, string> Names, IReadOnlyList<ItemStorage> Storages);
